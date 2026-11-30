@@ -212,7 +212,7 @@ def build_flatpak_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: E
     steps.append(InstallStep(
         "verify", "verifying",
         f"Verify that {app_id} is installed",
-        ["flatpak", "info", "--show-version", app_id],
+        ["flatpak", "info", app_id],
         timeout=60,
     ))
     return InstallPlan(
@@ -793,8 +793,12 @@ def _execute_flatpak(job: Job, plan: InstallPlan, env: Environment) -> dict[str,
                 remediation="Check the job log; a system-scope Flatpak may need authorization.",
                 details={"tail": outcome.lines[-10:]},
             )
-        if step.id == "verify" and outcome.lines:
-            version = outcome.lines[-1].strip() or None
+        if step.id == "verify":
+            for line in outcome.lines:
+                line = line.strip()
+                if line.lower().startswith("version:"):
+                    version = line.split(":", 1)[1].strip() or None
+                    break
     job.set_progress(100)
     return {
         "installed": True,
