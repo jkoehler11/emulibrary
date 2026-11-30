@@ -1,7 +1,7 @@
 # EmuLibrary
 
 EmuLibrary is a cross-platform emulator, BIOS, save, configuration, layout and
-launch manager for Linux, macOS and Windows. The core is a C++20 shared library
+launch manager for Linux, macOS and Windows. The core is a C++17 shared library
 with a small, stable C ABI and JSON messages; C, C++, C#, Python, Rust and other
 front-ends can embed it without running a web service.
 
@@ -136,7 +136,7 @@ JSON data independently, and callers can point `data_dir` at a custom set.
 
 ```
 include/emulibrary/     Public C ABI header
-src/                    C++20 implementation
+src/                    C++17 implementation
 bindings/python/        ctypes binding
 data/                   Runtime catalogue
 tests/                  C++ tests plus the Python compatibility test suite

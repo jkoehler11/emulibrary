@@ -37,6 +37,7 @@ jobs:
           cp bindings/python/emulibrary_native.py package/bindings/python/
           cp data/*.json package/data/
           cp "${{ matrix.library }}" package/
+          find build -maxdepth 3 \( -name 'emulibrary.lib' -o -name 'emulibrary.exp' \) -exec cp {} package/ \;
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
