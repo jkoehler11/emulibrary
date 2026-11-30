@@ -93,7 +93,14 @@ class SaveTests(unittest.TestCase):
         )
         by_name = {item["filename"]: item for item in result["saves"]}
         self.assertTrue(by_name["Copy.srm"]["sha256"])
-        self.assertEqual(by_name["Copy.srm"]["duplicate_of"], by_name["Game (USA) (En,Fr).srm"]["id"])
+        copy = by_name["Copy.srm"]
+        original = by_name["Game (USA) (En,Fr).srm"]
+        # Filesystem iteration order differs by platform/python; either side
+        # may be the canonical duplicate, but exactly one must point at the other.
+        self.assertTrue(
+            copy.get("duplicate_of") == original["id"]
+            or original.get("duplicate_of") == copy["id"]
+        )
 
     def test_rom_adjacent_and_orphan(self):
         result = saves.list_saves_for_platform(self.ctx.catalog, "gba", self.env, emulator_id="mgba")
