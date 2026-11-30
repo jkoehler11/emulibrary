@@ -1,0 +1,1759 @@
+// EmuLibrary native core.
+//
+// The library is deliberately data-driven: the JSON catalogue remains the
+// source of truth, while this file owns path resolution, host detection,
+// launch planning and the C ABI consumed by front-ends.
+
+#include "emulibrary/emulibrary.h"
+
+#include <nlohmann/json.hpp>
+
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cctype>
+#include <cerrno>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <iomanip>
+#include <cstdio>
+#include <map>
+#include <mutex>
+#include <optional>
+#include <regex>
+#include <set>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <thread>
+#include <vector>
+
+#if defined(_WIN32)
+#  include <windows.h>
+#  include <io.h>
+#  define EMULIB_POPEN _popen
+#  define EMULIB_PCLOSE _pclose
+#else
+#  include <dlfcn.h>
+#  include <sys/utsname.h>
+#  include <sys/stat.h>
+#  include <unistd.h>
+#  define EMULIB_POPEN popen
+#  define EMULIB_PCLOSE pclose
+#endif
+
+#if defined(__APPLE__)
+#  include <sys/sysctl.h>
+#endif
+
+namespace fs = std::filesystem;
+using json = nlohmann::ordered_json;
+
+#ifndef EMULIBRARY_VERSION
+#  define EMULIBRARY_VERSION "1.0.0"
+#endif
+
+namespace {
+
+constexpr int kAbiVersion = 1;
+thread_local std::string g_last_error;
+
+std::string lower(std::string value) {
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return value;
+}
+
+std::string upper(std::string value) {
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    return value;
+}
+
+std::string trim(std::string value) {
+    const auto first = value.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos) return {};
+    const auto last = value.find_last_not_of(" \t\r\n");
+    return value.substr(first, last - first + 1);
+}
+
+bool starts_with(const std::string &text, const std::string &prefix) {
+    return text.size() >= prefix.size() && text.compare(0, prefix.size(), prefix) == 0;
+}
+
+bool ends_with(const std::string &text, const std::string &suffix) {
+    return text.size() >= suffix.size() &&
+           text.compare(text.size() - suffix.size(), suffix.size(), suffix) == 0;
+}
+
+std::string read_file(const fs::path &path) {
+    std::ifstream stream(path, std::ios::binary);
+    if (!stream) return {};
+    std::ostringstream out;
+    out << stream.rdbuf();
+    return out.str();
+}
+
+bool write_file_atomic(const fs::path &path, const std::string &contents, int mode = 0600) {
+    std::error_code ec;
+    fs::create_directories(path.parent_path(), ec);
+    const fs::path temp = path.string() + ".tmp-" + std::to_string(
+        std::chrono::steady_clock::now().time_since_epoch().count());
+    {
+        std::ofstream stream(temp, std::ios::binary | std::ios::trunc);
+        if (!stream) return false;
+        stream << contents;
+        if (!stream.good()) return false;
+    }
+#if !defined(_WIN32)
+    if (mode) ::chmod(temp.c_str(), static_cast<mode_t>(mode));
+#endif
+    fs::rename(temp, path, ec);
+#if defined(_WIN32)
+    if (ec) {
+        // Windows rename does not replace an existing destination.
+        std::error_code ignored;
+        fs::remove(path, ignored);
+        ec.clear();
+        fs::rename(temp, path, ec);
+    }
+#endif
+    if (ec) {
+        fs::remove(temp, ec);
+        return false;
+    }
+    return true;
+}
+
+json read_json(const fs::path &path, json fallback = json::object()) {
+    const std::string text = read_file(path);
+    if (text.empty()) return fallback;
+    try {
+        return json::parse(text);
+    } catch (...) {
+        return fallback;
+    }
+}
+
+std::string json_text(const json &value) {
+    return value.dump();
+}
+
+std::string get_string(const json &value, const std::string &key, const std::string &fallback = {}) {
+    if (!value.is_object() || !value.contains(key) || value[key].is_null()) return fallback;
+    if (value[key].is_string()) return value[key].get<std::string>();
+    if (value[key].is_boolean()) return value[key].get<bool>() ? "true" : "false";
+    if (value[key].is_number()) return value[key].dump();
+    return fallback;
+}
+
+bool get_bool(const json &value, const std::string &key, bool fallback = false) {
+    if (!value.is_object() || !value.contains(key) || value[key].is_null()) return fallback;
+    if (value[key].is_boolean()) return value[key].get<bool>();
+    if (value[key].is_number()) return value[key].get<double>() != 0.0;
+    if (value[key].is_string()) {
+        const std::string text = lower(trim(value[key].get<std::string>()));
+        return text == "1" || text == "true" || text == "yes" || text == "on";
+    }
+    return fallback;
+}
+
+std::vector<std::string> string_list(const json &value, const std::string &key) {
+    std::vector<std::string> result;
+    if (!value.is_object() || !value.contains(key) || !value[key].is_array()) return result;
+    for (const auto &item : value[key]) {
+        if (item.is_string()) result.push_back(item.get<std::string>());
+    }
+    return result;
+}
+
+std::string env_value(const char *name) {
+    const char *value = std::getenv(name);
+    return value ? std::string(value) : std::string();
+}
+
+fs::path home_dir() {
+#if defined(_WIN32)
+    const std::string profile = env_value("USERPROFILE");
+    if (!profile.empty()) return fs::path(profile);
+    const std::string drive = env_value("HOMEDRIVE");
+    const std::string path = env_value("HOMEPATH");
+    if (!drive.empty() || !path.empty()) return fs::path(drive + path);
+#else
+    const std::string home = env_value("HOME");
+    if (!home.empty()) return fs::path(home);
+#endif
+    return fs::current_path();
+}
+
+fs::path expand_user(const std::string &raw, const fs::path &home) {
+    const std::string text = trim(raw);
+    if (text == "~") return home;
+    if (starts_with(text, "~/") || starts_with(text, "~\\")) return home / text.substr(2);
+    return fs::path(text);
+}
+
+fs::path canonical_path(const fs::path &path) {
+    std::error_code ec;
+    const fs::path resolved = fs::weakly_canonical(path, ec);
+    return ec ? path : resolved;
+}
+
+std::string path_string(const fs::path &path) {
+    return path.generic_string();
+}
+
+std::string now_iso() {
+    const auto now = std::chrono::system_clock::now();
+    const auto time = std::chrono::system_clock::to_time_t(now);
+    std::tm tm{};
+#if defined(_WIN32)
+    gmtime_s(&tm, &time);
+#else
+    gmtime_r(&time, &tm);
+#endif
+    std::ostringstream out;
+    out << std::put_time(&tm, "%Y-%m-%dT%H:%M:%SZ");
+    return out.str();
+}
+
+std::string run_command(const std::string &command) {
+    FILE *pipe = EMULIB_POPEN(command.c_str(), "r");
+    if (!pipe) return {};
+    std::string output;
+    std::array<char, 4096> buffer{};
+    while (fgets(buffer.data(), static_cast<int>(buffer.size()), pipe)) output += buffer.data();
+    EMULIB_PCLOSE(pipe);
+    return output;
+}
+
+std::string library_dir() {
+#if defined(_WIN32)
+    HMODULE module = nullptr;
+    if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                               GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           reinterpret_cast<LPCWSTR>(&library_dir), &module)) {
+        wchar_t path[MAX_PATH]{};
+        if (GetModuleFileNameW(module, path, MAX_PATH)) {
+            return fs::path(path).parent_path().string();
+        }
+    }
+#else
+    Dl_info info{};
+    if (dladdr(reinterpret_cast<void *>(&library_dir), &info) && info.dli_fname) {
+        return fs::path(info.dli_fname).parent_path().string();
+    }
+#endif
+    return fs::current_path().string();
+}
+
+fs::path locate_data_dir(const std::string &configured) {
+    if (!configured.empty()) {
+        const fs::path path = expand_user(configured, home_dir());
+        if (fs::is_directory(path)) return canonical_path(path);
+    }
+    const std::string env = env_value("EMULIBRARY_DATA_DIR");
+    if (!env.empty() && fs::is_directory(env)) return canonical_path(env);
+    const fs::path lib = library_dir();
+    const std::vector<fs::path> candidates = {
+        lib / "data",
+        lib / "../share/emulibrary/data",
+        lib / "../Resources/emulibrary/data",
+        lib / "../../emulibrary/data",
+        fs::current_path() / "emulibrary/data",
+        fs::current_path() / "data",
+    };
+    for (const auto &candidate : candidates) {
+        if (fs::is_regular_file(candidate / "catalog.json")) return canonical_path(candidate);
+    }
+    return canonical_path(lib / "data");
+}
+
+struct OsInfo {
+    std::string family = "linux";
+    std::string distro = "unknown";
+    std::string version;
+    std::string version_full;
+    std::string arch;
+    std::string label;
+    std::string pretty;
+    std::string source;
+
+    std::string canonical() const {
+        if (distro.empty() || distro == "unknown") return family;
+        if (version.empty()) return family + "/" + distro;
+        return family + "/" + distro + "/" + version;
+    }
+
+    json to_json() const {
+        return json{{"family", family}, {"distro", distro}, {"version", version},
+                    {"version_full", version_full}, {"arch", arch},
+                    {"canonical", canonical()}, {"label", label.empty() ? canonical() : label},
+                    {"pretty", pretty.empty() ? label : pretty}, {"source", source}};
+    }
+};
+
+std::map<std::string, std::string> parse_os_release() {
+    std::map<std::string, std::string> values;
+    std::istringstream stream(read_file("/etc/os-release"));
+    std::string line;
+    while (std::getline(stream, line)) {
+        const auto equal = line.find('=');
+        if (equal == std::string::npos) continue;
+        std::string key = trim(line.substr(0, equal));
+        std::string value = trim(line.substr(equal + 1));
+        if (value.size() >= 2 && value.front() == value.back() &&
+            (value.front() == '"' || value.front() == '\'')) {
+            value = value.substr(1, value.size() - 2);
+        }
+        values[key] = value;
+    }
+    return values;
+}
+
+OsInfo detect_os() {
+    OsInfo os;
+    std::string machine;
+#if defined(_WIN32)
+    os.family = "windows";
+    os.distro = "windows";
+    os.source = "GetVersionEx";
+    os.arch = sizeof(void *) == 8 ? "x86_64" : "x86";
+    os.version_full = "10";
+    os.version = "10";
+    os.label = "Windows";
+    os.pretty = "Windows";
+#elif defined(__APPLE__)
+    os.family = "macos";
+    os.distro = "macos";
+    os.source = "sysctl";
+    os.arch = sizeof(void *) == 8 ? "x86_64" : "arm64";
+    char value[256]{};
+    size_t size = sizeof(value);
+    if (sysctlbyname("kern.osproductversion", value, &size, nullptr, 0) == 0) {
+        os.version_full = value;
+        os.version = os.version_full.substr(0, os.version_full.find('.'));
+    }
+    os.label = "macOS";
+    os.pretty = os.version_full.empty() ? "macOS" : "macOS " + os.version_full;
+#else
+    const auto release = parse_os_release();
+    os.family = "linux";
+    os.distro = lower(release.count("ID") ? release.at("ID") : "linux");
+    os.version_full = release.count("VERSION_ID") ? release.at("VERSION_ID") : "";
+    os.version = os.version_full;
+    const auto dash = os.version.find('.');
+    if (dash != std::string::npos) os.version = os.version.substr(0, dash);
+    os.label = release.count("PRETTY_NAME") ? release.at("PRETTY_NAME") : "Linux";
+    os.pretty = os.label;
+    os.source = "/etc/os-release";
+    utsname info{};
+    if (uname(&info) == 0) {
+        machine = info.machine;
+        if (std::string(info.sysname) == "Linux") os.family = "linux";
+    }
+    os.arch = machine.empty() ? (sizeof(void *) == 8 ? "x86_64" : "x86") : machine;
+#endif
+    return os;
+}
+
+struct EmuDeckInfo {
+    bool detected = false;
+    fs::path active_root;
+    fs::path roms;
+    fs::path bios;
+    fs::path saves;
+    fs::path tools;
+    fs::path settings_sh;
+    fs::path settings_json;
+    std::vector<std::string> warnings;
+
+    json to_json() const {
+        auto optional = [](const fs::path &p) { return p.empty() ? json(nullptr) : json(path_string(p)); };
+        return json{{"detected", detected}, {"active_root", optional(active_root)},
+                    {"roms", optional(roms)}, {"bios", optional(bios)},
+                    {"saves", optional(saves)}, {"tools", optional(tools)},
+                    {"settings_sh", optional(settings_sh)}, {"settings_json", optional(settings_json)},
+                    {"warnings", warnings}};
+    }
+};
+
+std::string shell_value(const std::string &text) {
+    std::string value = trim(text);
+    if (value.size() >= 2 && value.front() == value.back() &&
+        (value.front() == '"' || value.front() == '\'')) {
+        value = value.substr(1, value.size() - 2);
+    }
+    return value;
+}
+
+std::map<std::string, std::string> parse_shell_settings(const fs::path &path) {
+    std::map<std::string, std::string> values;
+    std::istringstream stream(read_file(path));
+    std::string line;
+    const std::regex assignment(R"(^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)\s*$)");
+    while (std::getline(stream, line)) {
+        if (trim(line).empty() || trim(line).front() == '#') continue;
+        std::smatch match;
+        if (std::regex_match(line, match, assignment)) {
+            values[match[1].str()] = shell_value(match[2].str());
+        }
+    }
+    return values;
+}
+
+std::string expand_setting(std::string value, const fs::path &home) {
+    for (const auto &[token, replacement] : std::vector<std::pair<std::string, std::string>>{
+             {"$HOME", path_string(home)}, {"${HOME}", path_string(home)},
+             {"$XDG_CONFIG_HOME", env_value("XDG_CONFIG_HOME").empty()
+                                     ? path_string(home / ".config")
+                                     : env_value("XDG_CONFIG_HOME")},
+             {"$XDG_DATA_HOME", env_value("XDG_DATA_HOME").empty()
+                                   ? path_string(home / ".local/share")
+                                   : env_value("XDG_DATA_HOME")}}) {
+        size_t at = 0;
+        while ((at = value.find(token, at)) != std::string::npos) {
+            value.replace(at, token.size(), replacement);
+            at += replacement.size();
+        }
+    }
+    if (!value.empty() && value.front() == '~') value = path_string(home) + value.substr(1);
+    return value;
+}
+
+EmuDeckInfo detect_emudeck(const fs::path &home, const fs::path &override_root = {}) {
+    EmuDeckInfo info;
+    info.settings_sh = home / ".config/EmuDeck/settings.sh";
+    info.settings_json = home / ".config/EmuDeck/settings.json";
+    auto values = parse_shell_settings(info.settings_sh);
+    for (auto &[key, value] : values) value = expand_setting(value, home);
+    const json settings = read_json(info.settings_json);
+    if (settings.is_object() && settings.contains("storagePath") &&
+        settings["storagePath"].is_string() && !values.count("storagePath")) {
+        values["storagePath"] = settings["storagePath"].get<std::string>();
+    }
+
+    auto configured_path = [&](const std::string &key) -> fs::path {
+        const auto it = values.find(key);
+        if (it == values.end() || it->second.empty()) return {};
+        return canonical_path(expand_user(it->second, home));
+    };
+    const fs::path roms = configured_path("romsPath");
+    const fs::path bios = configured_path("biosPath");
+    const fs::path saves = configured_path("savesPath");
+    const fs::path tools = configured_path("toolsPath");
+    const fs::path storage = configured_path("storagePath");
+    const fs::path emulation = configured_path("emulationPath");
+
+    std::vector<fs::path> candidates;
+    if (!override_root.empty()) candidates.push_back(canonical_path(expand_user(path_string(override_root), home)));
+    if (!roms.empty() && roms.filename() == "roms") candidates.push_back(roms.parent_path());
+    if (!bios.empty() && bios.filename() == "bios") candidates.push_back(bios.parent_path());
+    if (!saves.empty() && saves.filename() == "saves") candidates.push_back(saves.parent_path());
+    if (!tools.empty() && tools.filename() == "tools") candidates.push_back(tools.parent_path());
+    if (!emulation.empty()) candidates.push_back(emulation);
+    if (!storage.empty()) {
+        candidates.push_back(storage);
+        candidates.push_back(storage / "Emulation");
+    }
+    candidates.push_back(home / "Emulation");
+    candidates.push_back(home / "Emulation" / "Emulation");
+
+    auto score = [](const fs::path &candidate) {
+        if (!fs::is_directory(candidate)) return -100;
+        int points = 0;
+        if (fs::is_directory(candidate / "roms")) points += 4;
+        if (fs::is_directory(candidate / "bios")) points += 2;
+        if (fs::is_directory(candidate / "saves")) points += 2;
+        if (fs::is_directory(candidate / "tools")) points += 1;
+        if (candidate.filename() == "Emulation") points += 1;
+        return points;
+    };
+    std::sort(candidates.begin(), candidates.end(), [&](const fs::path &a, const fs::path &b) {
+        return score(a) > score(b);
+    });
+    candidates.erase(std::unique(candidates.begin(), candidates.end()), candidates.end());
+    for (const auto &candidate : candidates) {
+        if (score(candidate) <= 0) continue;
+        info.active_root = candidate;
+        info.detected = true;
+        break;
+    }
+    if (!info.detected) return info;
+    info.roms = !roms.empty() && fs::is_directory(roms) ? roms : info.active_root / "roms";
+    info.bios = !bios.empty() && fs::is_directory(bios) ? bios : info.active_root / "bios";
+    info.saves = !saves.empty() && fs::is_directory(saves) ? saves : info.active_root / "saves";
+    info.tools = !tools.empty() && fs::is_directory(tools) ? tools : info.active_root / "tools";
+    if (!storage.empty() && info.active_root != storage &&
+        starts_with(path_string(info.active_root), path_string(storage) + "/")) {
+        info.warnings.push_back("EmuDeck storagePath points at " + path_string(storage) +
+                                " but the active tree is nested at " + path_string(info.active_root));
+    }
+    return info;
+}
+
+struct Layout {
+    std::string requested_preset = "auto";
+    std::string preset = "portable";
+    fs::path root;
+    fs::path roms_root;
+    fs::path bios_root;
+    fs::path saves_root;
+    fs::path states_root;
+    fs::path tools_root;
+    std::string naming = "romm";
+    bool configured = false;
+    bool detected = false;
+    std::vector<std::string> warnings;
+    std::vector<std::string> created;
+
+    json to_json() const {
+        std::vector<std::string> presets;
+        for (const auto &name : {"auto", "emudeck", "romm", "portable", "custom"}) presets.emplace_back(name);
+        json list = json::array();
+        for (const auto &preset_name : presets) {
+            std::string label = preset_name;
+            std::string description;
+            std::string naming_value = "romm";
+            if (preset_name == "auto") {
+                label = "Automatic";
+                description = "Use a detected EmuDeck tree, otherwise a portable ~/EmuLibrary tree.";
+                naming_value = "auto";
+            } else if (preset_name == "emudeck") {
+                label = "EmuDeck-compatible";
+                description = "<root>/roms, <root>/bios, <root>/saves and <root>/tools with EmuDeck folder names.";
+                naming_value = "emudeck";
+            } else if (preset_name == "romm") {
+                label = "RomM mirror";
+                description = "<root>/roms/<server fs_slug>, <root>/bios, <root>/saves and <root>/states.";
+            } else if (preset_name == "portable") {
+                label = "Portable EmuLibrary";
+                description = "A self-contained <root> with roms, bios, saves, states and tools.";
+            } else if (preset_name == "custom") {
+                label = "Custom roots";
+                description = "Independent ROM, BIOS, save and state roots; naming can be RomM or EmuDeck.";
+            }
+            list.push_back({{"id", preset_name}, {"label", label}, {"description", description},
+                            {"naming", naming_value}, {"available", true}});
+        }
+        return json{{"requested_preset", requested_preset}, {"preset", preset},
+                    {"root", path_string(root)}, {"roms_root", path_string(roms_root)},
+                    {"bios_root", path_string(bios_root)}, {"saves_root", path_string(saves_root)},
+                    {"states_root", path_string(states_root)}, {"tools_root", path_string(tools_root)},
+                    {"naming", naming}, {"configured", configured}, {"detected", detected},
+                    {"exists", fs::is_directory(root)}, {"warnings", warnings},
+                    {"created", created}, {"presets", list}, {"platforms", json::array()}};
+    }
+};
+
+}  // namespace
+
+namespace {
+
+class DomainError : public std::runtime_error {
+public:
+    DomainError(std::string code, std::string message)
+        : std::runtime_error(message), code_(std::move(code)) {}
+    const std::string &code() const { return code_; }
+private:
+    std::string code_;
+};
+
+struct Config {
+    fs::path home;
+    fs::path data_dir;
+    fs::path state_dir;
+    fs::path config_file;
+    std::optional<fs::path> emulation_root;
+    bool create_layout = false;
+};
+
+Config config_from_json(const json &value) {
+    Config config;
+    config.home = value.contains("home") && value["home"].is_string()
+                      ? expand_user(value["home"].get<std::string>(), home_dir())
+                      : home_dir();
+    if (value.contains("data_dir") && value["data_dir"].is_string()) {
+        config.data_dir = locate_data_dir(value["data_dir"].get<std::string>());
+    } else {
+        config.data_dir = locate_data_dir("");
+    }
+    config.state_dir = value.contains("state_dir") && value["state_dir"].is_string()
+                           ? expand_user(value["state_dir"].get<std::string>(), config.home)
+                           : config.home / ".local/state/emulibrary";
+    config.config_file = value.contains("config_file") && value["config_file"].is_string()
+                             ? expand_user(value["config_file"].get<std::string>(), config.home)
+                             : config.home / ".config/emulibrary/config.json";
+    if (value.contains("emulation_root") && value["emulation_root"].is_string() &&
+        !value["emulation_root"].get<std::string>().empty()) {
+        config.emulation_root = expand_user(value["emulation_root"].get<std::string>(), config.home);
+    }
+    return config;
+}
+
+std::string platform_folder(const json &platform, const std::string &naming) {
+    const std::string id = get_string(platform, "id");
+    if (naming == "emudeck") return get_string(platform, "emudeck_dir", id);
+    if (id == "gc") return "ngc";
+    return id;
+}
+
+Layout resolve_layout(const fs::path &home, const json &raw, const EmuDeckInfo &emudeck) {
+    Layout layout;
+    const json value = raw.is_object() ? raw : json::object();
+    layout.requested_preset = lower(get_string(value, "preset", "auto"));
+    if (layout.requested_preset != "auto" && layout.requested_preset != "emudeck" &&
+        layout.requested_preset != "romm" && layout.requested_preset != "portable" &&
+        layout.requested_preset != "custom") {
+        layout.requested_preset = "auto";
+    }
+    layout.preset = layout.requested_preset == "auto"
+                        ? (emudeck.detected ? "emudeck" : "portable")
+                        : layout.requested_preset;
+    fs::path root;
+    if (value.contains("root") && value["root"].is_string() && !value["root"].get<std::string>().empty()) {
+        root = expand_user(value["root"].get<std::string>(), home);
+    } else if (layout.preset == "emudeck" && !emudeck.active_root.empty()) {
+        root = emudeck.active_root;
+    } else if (layout.preset == "romm") {
+        root = home / "RomM";
+    } else if (layout.preset == "portable") {
+        root = home / "EmuLibrary";
+    } else {
+        root = home / "EmuLibrary";
+    }
+    layout.root = canonical_path(root);
+    auto field = [&](const char *key, const fs::path &fallback) {
+        if (value.contains(key) && value[key].is_string() && !value[key].get<std::string>().empty()) {
+            return canonical_path(expand_user(value[key].get<std::string>(), home));
+        }
+        return canonical_path(fallback);
+    };
+    layout.roms_root = field("roms_root", layout.root / "roms");
+    layout.bios_root = field("bios_root", layout.root / "bios");
+    layout.saves_root = field("saves_root", layout.root / "saves");
+    const bool emudeck_naming = layout.preset == "emudeck" ||
+        lower(get_string(value, "naming", "")) == "emudeck";
+    layout.naming = emudeck_naming ? "emudeck" : "romm";
+    layout.states_root = field("states_root", emudeck_naming ? layout.saves_root : layout.root / "states");
+    layout.tools_root = field("tools_root", layout.root / "tools");
+    layout.configured = raw.is_object() && !raw.empty();
+    layout.detected = emudeck.detected;
+    if (!fs::is_directory(layout.root)) layout.warnings.push_back("layout root does not exist yet: " + path_string(layout.root));
+    if (!fs::is_directory(layout.roms_root)) layout.warnings.push_back("ROM root does not exist yet: " + path_string(layout.roms_root));
+    return layout;
+}
+
+std::vector<std::string> create_layout_dirs(const Layout &layout) {
+    std::vector<std::string> created;
+    const std::vector<std::pair<std::string, fs::path>> dirs = {
+        {"root", layout.root}, {"roms", layout.roms_root}, {"bios", layout.bios_root},
+        {"saves", layout.saves_root}, {"states", layout.states_root}, {"tools", layout.tools_root},
+    };
+    for (const auto &[label, path] : dirs) {
+        std::error_code ec;
+        const bool existed = fs::is_directory(path);
+        fs::create_directories(path, ec);
+        if (ec) throw DomainError("LAYOUT_CREATE_FAILED", "could not create " + path_string(path) + ": " + ec.message());
+        if (!existed) created.push_back(label);
+    }
+    return created;
+}
+
+struct Catalog {
+    json raw;
+    json platforms = json::array();
+    json emulators = json::array();
+    std::map<std::string, size_t> platform_index;
+    std::map<std::string, size_t> emulator_index;
+
+    static Catalog load(const fs::path &data_dir) {
+        Catalog catalog;
+        catalog.raw = read_json(data_dir / "catalog.json");
+        if (!catalog.raw.is_object()) throw DomainError("CATALOG_MISSING", "catalog.json is missing or invalid");
+        catalog.platforms = catalog.raw.value("platforms", json::array());
+        catalog.emulators = catalog.raw.value("emulators", json::array());
+        for (size_t i = 0; i < catalog.platforms.size(); ++i) {
+            const json &platform = catalog.platforms[i];
+            catalog.platform_index[get_string(platform, "id")] = i;
+            for (const auto &alias : string_list(platform, "aliases")) catalog.platform_index[lower(alias)] = i;
+            const std::string emudeck_dir = get_string(platform, "emudeck_dir");
+            if (!emudeck_dir.empty()) catalog.platform_index[lower(emudeck_dir)] = i;
+        }
+        for (size_t i = 0; i < catalog.emulators.size(); ++i) {
+            const json &emulator = catalog.emulators[i];
+            catalog.emulator_index[get_string(emulator, "id")] = i;
+            for (const auto &alias : string_list(emulator, "aliases")) catalog.emulator_index[lower(alias)] = i;
+        }
+        return catalog;
+    }
+
+    const json *platform(const std::string &id) const {
+        const auto it = platform_index.find(lower(id));
+        return it == platform_index.end() ? nullptr : &platforms[it->second];
+    }
+
+    const json *emulator(const std::string &id) const {
+        const auto it = emulator_index.find(lower(id));
+        return it == emulator_index.end() ? nullptr : &emulators[it->second];
+    }
+
+    json emulators_for_platform(const std::string &id) const {
+        json result = json::array();
+        const json *platform_value = platform(id);
+        if (!platform_value) return result;
+        for (const auto &emulator : emulators) {
+            for (const auto &candidate : emulator.value("platforms", json::array())) {
+                if (candidate.is_string() && candidate.get<std::string>() == get_string(*platform_value, "id")) {
+                    result.push_back(emulator);
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    json summary() const {
+        return json{{"schema", raw.value("schema", 0)}, {"updated", raw.value("updated", "")},
+                    {"platforms", platforms.size()}, {"emulators", emulators.size()},
+                    {"bios_groups", 0}, {"devices", 0}, {"os_families", 0},
+                    {"builtin_configs", 0}};
+    }
+};
+
+struct PathContext {
+    fs::path home;
+    fs::path config_home;
+    fs::path data_home;
+    fs::path state_home;
+    fs::path cache_home;
+    Layout layout;
+    EmuDeckInfo emudeck;
+
+    std::string variable(const std::string &name, const std::string &app_id = "") const {
+        if (name == "home") return path_string(home);
+        if (name == "config_home" || name == "xdg_config") return path_string(config_home);
+        if (name == "data_home" || name == "xdg_data") return path_string(data_home);
+        if (name == "state_home") return path_string(state_home);
+        if (name == "cache_home") return path_string(cache_home);
+        if (name == "layout_root") return path_string(layout.root);
+        if (name == "layout_roms") return path_string(layout.roms_root);
+        if (name == "layout_bios") return path_string(layout.bios_root);
+        if (name == "layout_saves") return path_string(layout.saves_root);
+        if (name == "layout_states") return path_string(layout.states_root);
+        if (name == "layout_tools") return path_string(layout.tools_root);
+        if (name == "emulation_root") {
+            if (!emudeck.active_root.empty()) return path_string(emudeck.active_root);
+            return path_string(layout.root);
+        }
+        if (name == "emudeck_roms" && !emudeck.roms.empty()) return path_string(emudeck.roms);
+        if (name == "emudeck_bios" && !emudeck.bios.empty()) return path_string(emudeck.bios);
+        if (name == "emudeck_saves" && !emudeck.saves.empty()) return path_string(emudeck.saves);
+        if (name == "emudeck_tools" && !emudeck.tools.empty()) return path_string(emudeck.tools);
+        if (starts_with(name, "flatpak_") && !app_id.empty()) {
+            const fs::path base = home / ".var/app" / app_id;
+            if (name == "flatpak_config") return path_string(base / "config");
+            if (name == "flatpak_data") return path_string(base / "data");
+            if (name == "flatpak_cache") return path_string(base / "cache");
+        }
+        return {};
+    }
+
+    std::optional<fs::path> expand(const std::string &pattern, const std::string &app_id = "") const {
+        std::string result = pattern;
+        size_t start = 0;
+        while ((start = result.find('{', start)) != std::string::npos) {
+            const size_t end = result.find('}', start + 1);
+            if (end == std::string::npos) return std::nullopt;
+            const std::string name = result.substr(start + 1, end - start - 1);
+            const std::string value = variable(name, app_id);
+            if (value.empty()) return std::nullopt;
+            result.replace(start, end - start + 1, value);
+            start += value.size();
+        }
+        return canonical_path(expand_user(result, home));
+    }
+};
+
+bool command_exists(const std::string &name, std::string *path_out = nullptr) {
+    if (name.empty()) return false;
+    const fs::path candidate(name);
+    if (candidate.is_absolute() && fs::is_regular_file(candidate)) {
+        if (path_out) *path_out = path_string(candidate);
+        return true;
+    }
+    const std::string path_env = env_value("PATH");
+#if defined(_WIN32)
+    const char separator = ';';
+#else
+    const char separator = ':';
+#endif
+    size_t start = 0;
+    while (start <= path_env.size()) {
+        const size_t end = path_env.find(separator, start);
+        const std::string part = path_env.substr(start, end == std::string::npos ? std::string::npos : end - start);
+        if (!part.empty()) {
+            const fs::path path = fs::path(part) / name;
+            if (fs::is_regular_file(path)) {
+                if (path_out) *path_out = path_string(path);
+                return true;
+            }
+#if defined(_WIN32)
+            const fs::path exe = fs::path(part) / (name + ".exe");
+            if (fs::is_regular_file(exe)) {
+                if (path_out) *path_out = path_string(exe);
+                return true;
+            }
+#endif
+        }
+        if (end == std::string::npos) break;
+        start = end + 1;
+    }
+    return false;
+}
+
+json detect_emulator(const Catalog &catalog, const json &emulator, const PathContext &ctx,
+                     const std::vector<std::string> &flatpak_apps) {
+    const std::string id = get_string(emulator, "id");
+    json installs = json::array();
+    bool flatpak_installed = false;
+    for (const auto &method : emulator.value("install_methods", json::array())) {
+        if (lower(get_string(method, "type")) != "flatpak") continue;
+        const std::string app_id = get_string(method, "app_id");
+        if (app_id.empty()) continue;
+        if (std::find(flatpak_apps.begin(), flatpak_apps.end(), app_id) != flatpak_apps.end()) {
+            flatpak_installed = true;
+            installs.push_back({{"kind", "flatpak"}, {"variant", "flatpak:" + app_id},
+                                {"app_id", app_id}, {"path", ""}, {"scope", get_string(method, "scope", "user")}});
+        }
+    }
+    std::string native_path;
+    for (const auto &binary : string_list(emulator, "binaries")) {
+        if (command_exists(binary, &native_path)) {
+            installs.push_back({{"kind", "native"}, {"variant", "native"}, {"app_id", ""},
+                                {"path", native_path}, {"scope", "native"}});
+            break;
+        }
+    }
+    // AppImages live in a few conventional places; matching by binary/id is
+    // deliberately case-insensitive and only accepts executable files.
+    std::vector<fs::path> app_dirs = {ctx.home / "Applications", ctx.home / ".local/bin",
+                                      ctx.layout.tools_root};
+    const std::string wanted_id = lower(id);
+    for (const auto &dir : app_dirs) {
+        if (!fs::is_directory(dir)) continue;
+        for (const auto &entry : fs::directory_iterator(dir)) {
+            if (!entry.is_regular_file()) continue;
+            const std::string name = lower(entry.path().filename().string());
+            if (!ends_with(name, ".appimage")) continue;
+            if (name.find(wanted_id) == std::string::npos) continue;
+            installs.push_back({{"kind", "appimage"}, {"variant", "appimage:" + entry.path().filename().string()},
+                                {"app_id", ""}, {"path", path_string(entry.path())}, {"scope", "native"}});
+            break;
+        }
+        if (!installs.empty() && installs.back().value("kind", "") == "appimage") break;
+    }
+    const bool installed = !installs.empty();
+    std::string install_state = installed ? "installed" : "not_installed";
+    for (const auto &method : emulator.value("install_methods", json::array())) {
+        if (get_string(method, "type") == "appimage" && !installed) install_state = "manual_required";
+    }
+    return json{{"id", id}, {"name", get_string(emulator, "name", id)},
+                {"platforms", emulator.value("platforms", json::array())},
+                {"homepage", get_string(emulator, "homepage")},
+                {"capabilities", emulator.value("capabilities", json::object())},
+                {"launcher_ids", emulator.value("launcher_ids", json::array())},
+                {"installed", installed}, {"install_state", install_state},
+                {"preferred_variant", installed ? installs.front().value("variant", "") : ""},
+                {"installs", installs}, {"install_methods", emulator.value("install_methods", json::array())}};
+}
+
+json emudeck_launchers(const EmuDeckInfo &info) {
+    json launchers = json::array();
+    if (!info.detected || info.tools.empty()) return launchers;
+    const fs::path root = info.tools / "launchers";
+    if (!fs::is_directory(root)) return launchers;
+    for (const auto &entry : fs::directory_iterator(root)) {
+        if (!entry.is_regular_file() || entry.path().extension() != ".sh") continue;
+        launchers.push_back({{"name", entry.path().stem().string()}, {"path", path_string(entry.path())},
+                             {"ready", true}});
+    }
+    return launchers;
+}
+
+json emudeck_cores(const EmuDeckInfo &info) {
+    json cores = json::array();
+    if (!info.detected || info.tools.empty()) return cores;
+    const fs::path root = info.tools / "retroarch/cores";
+    if (!fs::is_directory(root)) return cores;
+    for (const auto &entry : fs::directory_iterator(root)) {
+        if (!entry.is_regular_file()) continue;
+        const std::string name = entry.path().filename().string();
+        if (ends_with(name, "_libretro.so") || ends_with(name, "_libretro.dylib") ||
+            ends_with(name, "_libretro.dll")) {
+            std::string stem = name;
+            const auto dot = stem.find("_libretro.");
+            if (dot != std::string::npos) stem = stem.substr(0, dot);
+            cores.push_back({{"name", stem}, {"path", path_string(entry.path())}});
+        }
+    }
+    return cores;
+}
+
+}  // namespace
+
+namespace {
+
+std::string save_id(const std::string &emulator, const std::string &platform,
+                    const std::string &location, const std::string &relative);
+bool glob_match(const std::string &relative, const std::string &pattern);
+std::string format_for_extension(const fs::path &path);
+bool save_kind(const std::string &kind);
+std::string save_stem(const std::string &name);
+
+class Library {
+public:
+    explicit Library(const Config &config) : config_(config) {
+        std::error_code ec;
+        fs::create_directories(config_.state_dir, ec);
+        file_config_ = read_json(config_.config_file);
+        if (!file_config_.is_object()) file_config_ = json::object();
+        os_ = detect_os();
+        emudeck_ = detect_emudeck(config_.home, config_.emulation_root.value_or(fs::path{}));
+        layout_ = resolve_layout(config_.home, file_config_.value("layout", json::object()), emudeck_);
+        catalog_ = Catalog::load(config_.data_dir);
+        bios_data_ = read_json(config_.data_dir / "bios.json");
+        configs_data_ = read_json(config_.data_dir / "configs.json");
+        launch_data_ = read_json(config_.data_dir / "launch.json");
+        os_data_ = read_json(config_.data_dir / "os.json");
+        devices_data_ = read_json(config_.data_dir / "devices.json");
+        if (file_config_.contains("layout") && file_config_["layout"].is_object()) {
+            const bool create = get_bool(config_.create_layout ? json{{"create", true}} : json::object(), "create");
+            (void)create;
+        }
+    }
+
+    json status() {
+        const std::vector<std::string> apps = flatpak_apps();
+        json catalog_summary = catalog_.summary();
+        catalog_summary["bios_groups"] = bios_data_.value("groups", json::array()).size();
+        catalog_summary["builtin_configs"] = configs_data_.value("configs", json::array()).size();
+        catalog_summary["devices"] = devices_data_.value("devices", json::array()).size();
+        catalog_summary["os_families"] = os_data_.value("families", json::array()).size();
+        std::vector<std::string> warnings;
+        if (!command_exists("flatpak")) warnings.push_back("flatpak is not installed; Flatpak installs and Flatpak app detection are unavailable");
+        json layout = layout_json();
+        return json{{"available", true}, {"version", EMULIBRARY_VERSION}, {"os", os_.to_json()},
+                    {"device", device_json()}, {"catalog", catalog_summary},
+                    {"emudeck", emudeck_.to_json()}, {"layout", layout},
+                    {"warnings", warnings}, {"generated_at", now_iso()}};
+    }
+
+    json layout_json() {
+        json value = layout_.to_json();
+        json platforms = json::array();
+        for (const auto &platform : catalog_.platforms) {
+            platforms.push_back({{"id", get_string(platform, "id")},
+                                 {"name", get_string(platform, "name", get_string(platform, "id"))},
+                                 {"folder", platform_folder(platform, layout_.naming)}});
+        }
+        value["platforms"] = platforms;
+        return value;
+    }
+
+    json set_layout(const json &payload) {
+        const std::string preset = lower(get_string(payload, "preset", "auto"));
+        if (preset != "auto" && preset != "emudeck" && preset != "romm" && preset != "portable" && preset != "custom") {
+            throw DomainError("LAYOUT_PRESET_UNKNOWN", "unknown layout preset '" + preset + "'");
+        }
+        json normalized = json{{"preset", preset}};
+        for (const char *key : {"root", "roms_root", "bios_root", "saves_root", "states_root", "tools_root"}) {
+            if ((payload.contains(key) && payload[key].is_string() && !payload[key].get<std::string>().empty())) {
+                const fs::path path = expand_user(payload[key].get<std::string>(), config_.home);
+                if (!path.is_absolute()) throw DomainError("LAYOUT_PATH_NOT_ABSOLUTE", std::string(key) + " must be an absolute path");
+                if (path == path.root_path()) throw DomainError("LAYOUT_PATH_UNSAFE", std::string(key) + " cannot be the filesystem root");
+                normalized[key] = path_string(canonical_path(path));
+            }
+        }
+        if (preset == "custom" && !normalized.contains("root") && !normalized.contains("roms_root") &&
+            !normalized.contains("bios_root")) {
+            throw DomainError("LAYOUT_CUSTOM_ROOTS_REQUIRED", "custom layout needs a root or explicit roms_root/bios_root");
+        }
+        file_config_["layout"] = normalized;
+        if (!write_file_atomic(config_.config_file, file_config_.dump(2) + "\n")) {
+            throw DomainError("CONFIG_WRITE_FAILED", "could not write " + path_string(config_.config_file));
+        }
+        layout_ = resolve_layout(config_.home, normalized, emudeck_);
+        if (get_bool(payload, "create", false)) layout_.created = create_layout_dirs(layout_);
+        return layout_json();
+    }
+
+    json emulators(const std::string &platform_id) {
+        json list = json::array();
+        const std::vector<std::string> apps = flatpak_apps();
+        const json candidates = platform_id.empty() ? catalog_.emulators : catalog_.emulators_for_platform(platform_id);
+        int installed = 0;
+        for (const auto &emulator : candidates) {
+            json detected = detect_emulator(catalog_, emulator, path_context(), apps);
+            if (detected.value("installed", false)) installed++;
+            list.push_back(detected);
+        }
+        return json{{"emulators", list}, {"count", list.size()}, {"installed_count", installed},
+                    {"host_os", os_.canonical()}, {"platform", platform_id}};
+    }
+
+    json platform_mapping(const std::string &platform_id) {
+        const json *platform = catalog_.platform(platform_id);
+        if (!platform) return nullptr;
+        const std::string id = get_string(*platform, "id");
+        const std::vector<std::string> apps = flatpak_apps();
+        json chosen;
+        json detected = json::array();
+        json default_candidate;
+        const std::string default_id = get_string(*platform, "default_emulator");
+        for (const auto &emulator : catalog_.emulators_for_platform(id)) {
+            json candidate = detect_emulator(catalog_, emulator, path_context(), apps);
+            detected.push_back(candidate);
+            if (candidate.value("id", "") == default_id) default_candidate = candidate;
+        }
+        if (!default_candidate.is_null() && default_candidate.value("installed", false)) {
+            chosen = default_candidate;
+        }
+        if (chosen.is_null()) {
+            for (const auto &candidate : detected) {
+                if (candidate.value("installed", false)) { chosen = candidate; break; }
+            }
+        }
+        if (chosen.is_null() && !default_candidate.is_null()) chosen = default_candidate;
+        if (chosen.is_null() && !detected.empty()) chosen = detected.front();
+        const std::string folder = platform_folder(*platform, layout_.naming);
+        const fs::path path = layout_.roms_root / folder;
+        json fields = bios_fields(id, chosen.is_null() ? "" : chosen.value("id", ""));
+        json result = {
+            {"platform", id}, {"slug", id}, {"name", get_string(*platform, "name", id)},
+            {"dir", folder}, {"path", path_string(path)}, {"exists", fs::is_directory(path)},
+            {"launcher", chosen.is_null() ? "" : chosen.value("id", "")},
+            {"launcher_name", chosen.is_null() ? "" : chosen.value("name", "")},
+            {"launcher_path", ""},
+            {"launcher_ready", !chosen.is_null() && chosen.value("installed", false)},
+            {"launcher_url", chosen.is_null() ? "" : chosen.value("homepage", "")},
+            {"core", ""}, {"source", "emulibrary"}, {"bios_folder", path_string(layout_.bios_root)},
+            {"storage_status", json::array()}, {"storage_missing", json::array()},
+            {"storage_folder", ""}, {"emulator", chosen}, {"emulators", detected},
+            {"installed_count", 0}, {"layout", layout_json()},
+        };
+        int installed_count = 0;
+        for (const auto &candidate : detected) if (candidate.value("installed", false)) installed_count++;
+        result["installed_count"] = installed_count;
+        for (auto it = fields.begin(); it != fields.end(); ++it) result[it.key()] = it.value();
+        return result;
+    }
+
+    json launch_plan(const json &payload) {
+        const std::string platform_id = get_string(payload, "platform");
+        const std::string rom_path = get_string(payload, "rom_path");
+        const std::string requested_emulator = get_string(payload, "emulator");
+        if (platform_id.empty() || rom_path.empty()) {
+            throw DomainError("LAUNCH_ARGUMENT_MISSING", "platform and rom_path are required");
+        }
+        const json *platform = catalog_.platform(platform_id);
+        if (!platform) throw DomainError("PLATFORM_NOT_FOUND", "unknown platform " + platform_id);
+        const std::string id = get_string(*platform, "id");
+        json candidates = catalog_.emulators_for_platform(id);
+        if (!requested_emulator.empty()) {
+            const json *emulator = catalog_.emulator(requested_emulator);
+            if (!emulator) throw DomainError("EMULATOR_NOT_FOUND", "unknown emulator " + requested_emulator);
+            bool supports = false;
+            for (const auto &candidate : (*emulator).value("platforms", json::array())) {
+                if (candidate.is_string() && candidate.get<std::string>() == id) supports = true;
+            }
+            if (!supports) throw DomainError("EMULATOR_PLATFORM_MISMATCH", get_string(*emulator, "name", requested_emulator) + " does not emulate " + get_string(*platform, "name", id));
+            candidates = json::array({*emulator});
+        }
+        const std::vector<std::string> apps = flatpak_apps();
+        const std::string default_id = get_string(*platform, "default_emulator");
+        json chosen;
+        json chosen_status;
+        json default_status;
+        json first_installed;
+        json first_installed_status;
+        for (const auto &emulator : candidates) {
+            json detected = detect_emulator(catalog_, emulator, path_context(), apps);
+            if (detected.value("id", "") == default_id) {
+                default_status = detected;
+                if (detected.value("installed", false)) {
+                    chosen = emulator;
+                    chosen_status = detected;
+                }
+            }
+            if (detected.value("installed", false) && first_installed.is_null()) {
+                first_installed = emulator;
+                first_installed_status = detected;
+            }
+        }
+        if (chosen.is_null() && !first_installed.is_null()) {
+            chosen = first_installed;
+            chosen_status = first_installed_status;
+        }
+        if (chosen.is_null() && !default_status.is_null()) {
+            chosen = candidates.front();
+            for (const auto &emulator : candidates) {
+                if (get_string(emulator, "id") == default_id) chosen = emulator;
+            }
+            chosen_status = default_status;
+        }
+        if (chosen.is_null() && !candidates.empty()) {
+            chosen = candidates.front();
+            chosen_status = detect_emulator(catalog_, chosen, path_context(), apps);
+        }
+        if (chosen.is_null()) return json{{"platform", id}, {"available", false}, {"reason", "NO_EMULATOR"},
+                                          {"message", "no emulator is registered for this platform"}};
+        const std::string emulator_id = get_string(chosen, "id");
+        const json spec = launch_spec(emulator_id);
+        if (spec.is_null()) return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
+                                        {"reason", "LAUNCH_NOT_SUPPORTED"},
+                                        {"message", "no launch contract for " + get_string(chosen, "name", emulator_id)}};
+        const json installs = chosen_status.value("installs", json::array());
+        json variant;
+        for (const auto &kind : {"flatpak", "appimage", "native"}) {
+            for (const auto &item : installs) {
+                if (item.value("kind", "") == kind) { variant = item; break; }
+            }
+            if (!variant.is_null()) break;
+        }
+        if (variant.is_null()) {
+            return json{{"platform", id}, {"emulator", emulator_id}, {"emulator_name", get_string(chosen, "name", emulator_id)},
+                        {"available", false}, {"reason", "EMULATOR_NOT_INSTALLED"},
+                        {"message", get_string(chosen, "name", emulator_id) + " is not installed for launch"},
+                        {"install_state", chosen_status.value("install_state", "not_installed")}};
+        }
+        std::vector<std::string> base;
+        if (variant.value("kind", "") == "flatpak") {
+            base = {"flatpak", "run", variant.value("app_id", "")};
+        } else {
+            base = {variant.value("path", "")};
+        }
+        fs::path source_rom = expand_user(rom_path, config_.home);
+        if (!source_rom.is_absolute()) return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
+                                                   {"reason", "ROM_PATH_NOT_ABSOLUTE"}, {"message", "rom_path must be an absolute local path"}};
+        if (!fs::exists(source_rom)) return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
+                                                 {"reason", "ROM_SELECTION_FAILED"}, {"message", "ROM path does not exist: " + path_string(source_rom)}};
+        const std::string select = get_string(spec, "select");
+        fs::path selected_rom = source_rom;
+        if (select == "iso") {
+            const std::string ext = lower(source_rom.extension().string());
+            if (!(fs::is_regular_file(source_rom) && (ext == ".iso" || ext == ".xiso"))) {
+                std::vector<fs::path> candidates_iso;
+                if (fs::is_directory(source_rom)) {
+                    for (const auto &entry : fs::directory_iterator(source_rom)) {
+                        const std::string candidate_ext = lower(entry.path().extension().string());
+                        if (entry.is_regular_file() && (candidate_ext == ".iso" || candidate_ext == ".xiso")) candidates_iso.push_back(entry.path());
+                    }
+                }
+                const fs::path sibling = source_rom.parent_path() / (source_rom.stem().string() + ".iso");
+                if (fs::is_regular_file(sibling)) candidates_iso.push_back(sibling);
+                if (candidates_iso.empty()) return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
+                                                        {"reason", "ROM_SELECTION_FAILED"},
+                                                        {"message", "xemu needs an XISO (.iso) image; this install has no ISO"}};
+                std::sort(candidates_iso.begin(), candidates_iso.end());
+                selected_rom = candidates_iso.front();
+            }
+        } else if (select == "game_file") {
+            std::set<std::string> extensions;
+            for (const auto &item : spec.value("select_extensions", json::array())) {
+                if (item.is_string()) extensions.insert(lower(item.get<std::string>()));
+            }
+            if (extensions.empty()) extensions = {".nsp", ".xci", ".nca", ".nro", ".kip", ".kipx"};
+            bool found = fs::is_regular_file(source_rom) && extensions.count(lower(source_rom.extension().string()));
+            if (!found && fs::is_directory(source_rom)) {
+                uintmax_t largest = 0;
+                for (const auto &entry : fs::recursive_directory_iterator(source_rom,
+                         fs::directory_options::skip_permission_denied)) {
+                    if (!entry.is_regular_file()) continue;
+                    if (!extensions.count(lower(entry.path().extension().string()))) continue;
+                    const uintmax_t size = fs::file_size(entry.path());
+                    if (size > largest) { largest = size; selected_rom = entry.path(); found = true; }
+                }
+            }
+            if (!found) return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
+                                    {"reason", "ROM_SELECTION_FAILED"},
+                                    {"message", "this emulator needs a game file, but the install contains only loose files"}};
+        }
+        fs::path core_path;
+        std::vector<std::string> available_cores;
+        const json core = spec.value("core", json::object());
+        if (core.value("required", false)) {
+            std::vector<fs::path> core_dirs;
+            for (const auto &pattern : core.value("dirs", json::array())) {
+                if (!pattern.is_string()) continue;
+                const auto expanded = path_context().expand(pattern.get<std::string>(), variant.value("app_id", ""));
+                if (expanded) core_dirs.push_back(*expanded);
+            }
+            std::map<std::string, fs::path> found;
+            for (const auto &dir : core_dirs) {
+                if (!fs::is_directory(dir)) continue;
+                for (const auto &entry : fs::directory_iterator(dir)) {
+                    const std::string name = entry.path().filename().string();
+                    const std::string suffix = "_libretro.so";
+                    if (ends_with(name, suffix) || ends_with(name, "_libretro.dylib") || ends_with(name, "_libretro.dll")) {
+                        std::string stem = name;
+                        const auto dot = stem.find("_libretro.");
+                        if (dot != std::string::npos) stem = stem.substr(0, dot);
+                        available_cores.push_back(stem);
+                        found[stem] = entry.path();
+                    }
+                }
+            }
+            std::sort(available_cores.begin(), available_cores.end());
+            available_cores.erase(std::unique(available_cores.begin(), available_cores.end()), available_cores.end());
+            const std::string requested_core = get_string(payload, "core");
+            if (!requested_core.empty()) {
+                const auto it = found.find(requested_core);
+                if (it == found.end()) return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
+                                                   {"reason", "CORE_REQUIRED"}, {"message", "libretro core '" + requested_core + "' is not installed"},
+                                                   {"available_cores", available_cores}};
+                core_path = it->second;
+            } else {
+                std::vector<std::string> preferred;
+                const json preferred_json = core.value("platform_cores", json::object()).value(id, json::array());
+                for (const auto &item : preferred_json) if (item.is_string()) preferred.push_back(item.get<std::string>());
+                for (const auto &name : preferred) {
+                    const auto it = found.find(name);
+                    if (it != found.end()) { core_path = it->second; break; }
+                }
+                if (core_path.empty() && !found.empty()) core_path = found.begin()->second;
+            }
+            if (core_path.empty()) return json{{"platform", id}, {"emulator", emulator_id}, {"emulator_name", get_string(chosen, "name", emulator_id)},
+                                               {"available", false}, {"reason", "CORE_REQUIRED"},
+                                               {"message", "no libretro core is installed for this platform"},
+                                               {"available_cores", available_cores}};
+        }
+        auto substitute = [&](const std::string &input) {
+            std::string text = input;
+            const std::map<std::string, std::string> values = {
+                {"rom_path", path_string(selected_rom)}, {"source_rom", path_string(source_rom)},
+                {"core_path", path_string(core_path)}, {"app_id", variant.value("app_id", "")},
+                {"binary", variant.value("path", "")}, {"home", path_string(config_.home)}};
+            for (const auto &[key, value] : values) {
+                size_t at = 0;
+                while ((at = text.find("{" + key + "}", at)) != std::string::npos) {
+                    text.replace(at, key.size() + 2, value);
+                    at += value.size();
+                }
+            }
+            return text;
+        };
+        std::vector<std::string> command = base;
+        if (!core_path.empty()) {
+            for (const auto &arg : core.value("args", json::array({"-L", "{core_path}"}))) {
+                if (arg.is_string()) command.push_back(substitute(arg.get<std::string>()));
+            }
+        }
+        for (const auto &arg : spec.value("args", json::array({"{rom_path}"}))) {
+            if (arg.is_string()) command.push_back(substitute(arg.get<std::string>()));
+        }
+        json command_json = command;
+        json argv_json = json::array();
+        for (size_t i = 1; i < command.size(); ++i) argv_json.push_back(command[i]);
+        return json{{"platform", id}, {"platform_name", get_string(*platform, "name", id)},
+                    {"emulator", emulator_id}, {"emulator_name", get_string(chosen, "name", emulator_id)},
+                    {"available", true}, {"variant", variant.value("variant", "")},
+                    {"variant_kind", variant.value("kind", "")}, {"base", base},
+                    {"command", command_json}, {"argv", argv_json},
+                    {"env", spec.value("env", json::object())},
+                    {"cwd", path_string(fs::is_regular_file(selected_rom) ? selected_rom.parent_path() : selected_rom)},
+                    {"rom_path", path_string(selected_rom)}, {"source_rom", path_string(source_rom)},
+                    {"core", core_path.empty() ? json(nullptr) : json(path_string(core_path))},
+                    {"available_cores", available_cores}, {"bios", nullptr}, {"bios_ready", nullptr},
+                    {"warnings", json::array()}, {"notes", spec.value("notes", json::array())},
+                    {"install_state", chosen_status.value("install_state", "")},
+                    {"requested_os", os_.canonical()}, {"host_os", os_.canonical()}};
+    }
+
+    json configs(const json &payload) {
+        const std::string emulator = get_string(payload, "emulator");
+        const std::string platform = get_string(payload, "platform");
+        json items = json::array();
+        for (const auto &config : configs_data_.value("configs", json::array())) {
+            if (!emulator.empty() && get_string(config, "emulator") != emulator) continue;
+            if (!platform.empty()) {
+                bool found = false;
+                for (const auto &item : config.value("platforms", json::array())) if (item.is_string() && item.get<std::string>() == platform) found = true;
+                if (!found) continue;
+            }
+            json copy = config;
+            copy["applicable_on_this_host"] = os_matches(config.value("os", json::object()));
+            items.push_back(copy);
+        }
+        return json{{"configs", items}, {"items", items}, {"total", items.size()}, {"limit", 50}, {"offset", 0}};
+    }
+
+    json config_by_slug(const std::string &slug) {
+        for (const auto &config : configs_data_.value("configs", json::array())) {
+            if (get_string(config, "slug") == slug || get_string(config, "id") == slug) return config;
+        }
+        throw DomainError("CONFIG_NOT_FOUND", "unknown config " + slug);
+    }
+
+    json bios(const json &payload) {
+        const std::string platform = get_string(payload, "platform");
+        const std::string emulator = get_string(payload, "emulator");
+        if (!catalog_.platform(platform)) throw DomainError("PLATFORM_NOT_FOUND", "unknown platform " + platform);
+        return bios_scan(platform, emulator);
+    }
+
+    json saves(const json &payload) {
+        // The save scanner is intentionally bounded and exact-stem based; this
+        // first native release reports locations even when no artifacts exist.
+        const std::string platform = get_string(payload, "platform");
+        const std::string emulator = get_string(payload, "emulator");
+        if (!catalog_.platform(platform)) throw DomainError("PLATFORM_NOT_FOUND", "unknown platform " + platform);
+        return saves_scan(platform, emulator);
+    }
+
+    json call(const std::string &method, const json &payload) {
+        if (method == "status" || method == "system") return status();
+        if (method == "layout" || method == "layout.get") return layout_json();
+        if (method == "layout.set" || method == "set_layout") return set_layout(payload);
+        if (method == "emulators") return emulators(get_string(payload, "platform"));
+        if (method == "platform_mapping") {
+            json mapping = platform_mapping(get_string(payload, "platform"));
+            if (mapping.is_null()) throw DomainError("PLATFORM_NOT_FOUND", "unknown platform " + get_string(payload, "platform"));
+            return mapping;
+        }
+        if (method == "launch_plan" || method == "launch") return launch_plan(payload);
+        if (method == "configs") return configs(payload);
+        if (method == "config") return config_by_slug(get_string(payload, "slug"));
+        if (method == "bios") return bios(payload);
+        if (method == "saves") return saves(payload);
+        if (method == "catalog") return catalog_.raw;
+        if (method == "catalog.summary") return catalog_.summary();
+        throw DomainError("METHOD_NOT_FOUND", "unknown method " + method);
+    }
+
+private:
+    Config config_;
+    json file_config_;
+    Catalog catalog_;
+    OsInfo os_;
+    EmuDeckInfo emudeck_;
+    Layout layout_;
+    json bios_data_;
+    json configs_data_;
+    json launch_data_;
+    json os_data_;
+    json devices_data_;
+    mutable std::optional<std::vector<std::string>> flatpak_cache_;
+
+    PathContext path_context() const {
+        PathContext ctx;
+        ctx.home = config_.home;
+        ctx.config_home = env_value("XDG_CONFIG_HOME").empty() ? config_.home / ".config" : fs::path(env_value("XDG_CONFIG_HOME"));
+        ctx.data_home = env_value("XDG_DATA_HOME").empty() ? config_.home / ".local/share" : fs::path(env_value("XDG_DATA_HOME"));
+        ctx.state_home = env_value("XDG_STATE_HOME").empty() ? config_.home / ".local/state" : fs::path(env_value("XDG_STATE_HOME"));
+        ctx.cache_home = env_value("XDG_CACHE_HOME").empty() ? config_.home / ".cache" : fs::path(env_value("XDG_CACHE_HOME"));
+        ctx.layout = layout_;
+        ctx.emudeck = emudeck_;
+        return ctx;
+    }
+
+    std::vector<std::string> flatpak_apps() const {
+        if (flatpak_cache_) return *flatpak_cache_;
+        std::vector<std::string> apps;
+#if !defined(_WIN32)
+        if (command_exists("flatpak")) {
+            const std::string output = run_command("flatpak list --app --columns=application 2>/dev/null");
+            std::istringstream stream(output);
+            std::string line;
+            while (std::getline(stream, line)) {
+                line = trim(line);
+                if (!line.empty()) apps.push_back(line);
+            }
+        }
+#endif
+        flatpak_cache_ = apps;
+        return apps;
+    }
+
+    json device_json() const {
+        std::string product = "Linux desktop";
+        std::string vendor;
+        std::string board;
+        const fs::path dmi = "/sys/class/dmi/id";
+        if (fs::is_regular_file(dmi / "product_name")) product = trim(read_file(dmi / "product_name"));
+        if (fs::is_regular_file(dmi / "sys_vendor")) vendor = trim(read_file(dmi / "sys_vendor"));
+        if (fs::is_regular_file(dmi / "board_name")) board = trim(read_file(dmi / "board_name"));
+        return json{{"id", "linux-desktop"}, {"label", "Linux desktop"}, {"os_family", os_.family},
+                    {"detected", false}, {"confidence", "low"},
+                    {"evidence", {{"product_name", product}, {"sys_vendor", vendor}, {"board_name", board}}},
+                    {"display", json::object()},
+                    {"notes", json::array({"Generic Linux desktop or laptop. Distro and version are still reported separately."})}};
+    }
+
+    bool os_matches(const json &os) const {
+        if (!os.is_object()) return true;
+        for (const auto &family : os.value("families", json::array())) {
+            if (family.is_string() && lower(family.get<std::string>()) != os_.family) return false;
+        }
+        for (const auto &distro : os.value("distros", json::array())) {
+            if (distro.is_string() && lower(distro.get<std::string>()) != os_.distro) return false;
+        }
+        return true;
+    }
+
+    json launch_spec(const std::string &emulator_id) const {
+        const json emulators = launch_data_.value("emulators", json::object());
+        if (!emulators.contains(emulator_id)) return nullptr;
+        const json item = emulators[emulator_id];
+        if (get_string(item, "runtime_support", "supported") != "supported") return nullptr;
+        json linux = item.value("linux", json::object());
+        json spec = {
+            {"args", linux.value("args", json::array({"{rom_path}"}))},
+            {"select", get_string(linux, "select")},
+            {"select_extensions", linux.value("select_extensions", json::array())},
+            {"env", linux.value("env", json::object())},
+            {"notes", linux.value("notes", json::array())},
+            {"core", linux.value("core", json::object())},
+            {"runtime_support", item.value("runtime_support", "supported")},
+        };
+        return spec;
+    }
+
+    json bios_fields(const std::string &platform, const std::string &emulator) const {
+        const json result = bios_scan(platform, emulator);
+        json required = json::array();
+        json missing = json::array();
+        json statuses = json::array();
+        for (const auto &group : result.value("groups", json::array())) {
+            for (const auto &entry : group.value("files", json::array())) {
+                const std::string name = get_string(entry, "name");
+                const std::string state = get_string(entry, "status", "missing");
+                const bool present = state == "valid" || state == "present_unverified";
+                if (get_bool(entry, "required", false)) {
+                    required.push_back(name);
+                    if (!present) missing.push_back(name);
+                }
+                statuses.push_back({{"name", name}, {"status", present ? "present" : state},
+                                    {"path", get_string(entry, "path")}, {"hash_status", state}});
+            }
+        }
+        return json{{"bios_required", required}, {"bios_missing", missing}, {"bios_status", statuses}};
+    }
+
+    json bios_scan(const std::string &platform, const std::string &emulator) const {
+        json groups = json::array();
+        const std::vector<fs::path> search_dirs = bios_search_dirs(platform);
+        int satisfied_groups = 0;
+        int required_groups = 0;
+        for (const auto &group : bios_data_.value("groups", json::array())) {
+            if (get_string(group, "platform") != platform) continue;
+            const std::string required_for = get_string(group, "required_for", "");
+            if (!emulator.empty() && !required_for.empty() && required_for != emulator) continue;
+            const bool required = get_bool(group, "required", false);
+            if (required) required_groups++;
+            json files = json::array();
+            bool all = true;
+            bool any = false;
+            for (const auto &file : group.value("files", json::array())) {
+                const std::string name = get_string(file, "name");
+                fs::path found;
+                for (const auto &dir : search_dirs) {
+                    const fs::path candidate = dir / name;
+                    if (fs::is_regular_file(candidate)) { found = candidate; break; }
+                    if (fs::is_directory(dir)) {
+                        for (const auto &entry : fs::directory_iterator(dir)) {
+                            if (entry.is_regular_file() && lower(entry.path().filename().string()) == lower(name)) {
+                                found = entry.path(); break;
+                            }
+                        }
+                    }
+                    if (!found.empty()) break;
+                }
+                const std::string state = found.empty() ? "missing" : "present_unverified";
+                if (!found.empty()) any = true;
+                if (found.empty()) all = false;
+                files.push_back({{"name", name}, {"required", required}, {"status", state},
+                                 {"path", found.empty() ? "" : path_string(found)}});
+            }
+            const bool satisfied = get_string(group, "mode", "all_of") == "any_of" ? any : all;
+            if (satisfied) satisfied_groups++;
+            groups.push_back({{"id", get_string(group, "id")}, {"label", get_string(group, "label")},
+                              {"mode", get_string(group, "mode", "all_of")}, {"required", required},
+                              {"satisfied", satisfied}, {"files", files}});
+        }
+        return json{{"platform", platform}, {"platform_known", true},
+                    {"ready", required_groups == 0 || satisfied_groups >= required_groups},
+                    {"summary", {{"groups", groups.size()}, {"satisfied", satisfied_groups}}},
+                    {"groups", groups}};
+    }
+
+    std::vector<fs::path> bios_search_dirs(const std::string &platform) const {
+        std::vector<fs::path> dirs;
+        const json *platform_value = catalog_.platform(platform);
+        const std::string folder = platform_value ? platform_folder(*platform_value, layout_.naming) : platform;
+        dirs.push_back(layout_.bios_root);
+        dirs.push_back(layout_.bios_root / folder);
+        if (!emudeck_.bios.empty()) {
+            dirs.push_back(emudeck_.bios);
+            dirs.push_back(emudeck_.bios / folder);
+        }
+        std::sort(dirs.begin(), dirs.end());
+        dirs.erase(std::unique(dirs.begin(), dirs.end()), dirs.end());
+        return dirs;
+    }
+
+    json saves_scan(const std::string &platform, const std::string &emulator) const {
+        json by_emulator = json::array();
+        json saves = json::array();
+        std::set<std::string> seen;
+        const json *platform_value = catalog_.platform(platform);
+        if (!platform_value) return json{{"platform", platform}, {"count", 0}, {"saves", saves}, {"by_emulator", by_emulator}};
+        const PathContext ctx = path_context();
+        int total_locations = 0;
+        int existing_locations = 0;
+        for (const auto &candidate : catalog_.emulators_for_platform(platform)) {
+            const std::string emulator_id = get_string(candidate, "id");
+            if (!emulator.empty() && emulator_id != emulator) continue;
+            json emulator_saves = json::array();
+            for (const auto &location : candidate.value("locations", json::array())) {
+                const std::string kind = get_string(location, "kind");
+                if (!save_kind(kind)) continue;
+                const json location_platforms = location.value("platforms", json::array());
+                if (!location_platforms.empty()) {
+                    bool match = false;
+                    for (const auto &item : location_platforms) if (item.is_string() && item.get<std::string>() == platform) match = true;
+                    if (!match) continue;
+                }
+                std::string app_id = get_string(candidate, "flatpak_app_id");
+                for (const auto &variant : location.value("variants", json::array())) {
+                    if (variant.is_string() && starts_with(variant.get<std::string>(), "flatpak:")) {
+                        app_id = variant.get<std::string>().substr(8);
+                        break;
+                    }
+                }
+                const auto expanded = ctx.expand(get_string(location, "path"), app_id);
+                if (!expanded) continue;
+                total_locations++;
+                if (!fs::exists(*expanded)) continue;
+                existing_locations++;
+                const int depth = location.value("depth", 3);
+                const std::vector<std::string> globs = [&]() {
+                    std::vector<std::string> out;
+                    for (const auto &item : location.value("globs", json::array())) if (item.is_string()) out.push_back(item.get<std::string>());
+                    return out;
+                }();
+                auto add_artifact = [&](const fs::path &path, const std::string &relative, bool is_dir) {
+                    const std::string absolute = path_string(path);
+                    if (seen.count(absolute)) return;
+                    seen.insert(absolute);
+                    const std::string filename = path.filename().string();
+                    const std::string key = save_stem(filename);
+                    json artifact = {
+                        {"id", save_id(emulator_id, platform, get_string(location, "id"), relative)},
+                        {"emulator", emulator_id}, {"emulator_name", get_string(candidate, "name")},
+                        {"platform", platform}, {"kind", kind},
+                        {"format", get_string(location, "format", format_for_extension(path))},
+                        {"scope", get_string(location, "scope", "")},
+                        {"rom_key", key}, {"filename", filename}, {"path", absolute},
+                        {"size_bytes", is_dir ? 0 : static_cast<long long>(fs::file_size(path))},
+                        {"modified_at", ""}, {"is_dir", is_dir},
+                        {"file_count", is_dir ? 1 : 1}, {"checksum", false},
+                        {"sha256", nullptr}, {"orphan", nullptr}, {"matching_rom", nullptr},
+                        {"duplicate_of", nullptr}, {"confidence", get_string(location, "confidence", "")},
+                        {"note", get_string(location, "note", "")},
+                    };
+                    emulator_saves.push_back(artifact);
+                };
+                if (get_string(location, "mode", "file") == "dir") {
+                    if (!fs::is_directory(*expanded)) continue;
+                    const fs::path root = *expanded;
+                    for (const auto &entry : fs::recursive_directory_iterator(root, fs::directory_options::skip_permission_denied)) {
+                        const auto relative_path = fs::relative(entry.path(), root);
+                        if (static_cast<int>(std::distance(relative_path.begin(), relative_path.end())) > depth) continue;
+                        if (!entry.is_directory()) continue;
+                        const std::string relative = relative_path.generic_string();
+                        bool accepted = globs.empty();
+                        for (const auto &pattern : globs) if (glob_match(relative, pattern)) accepted = true;
+                        if (!accepted) continue;
+                        add_artifact(entry.path(), relative, true);
+                    }
+                } else {
+                    const fs::path root = *expanded;
+                    if (!fs::is_directory(root)) continue;
+                    for (const auto &entry : fs::recursive_directory_iterator(root, fs::directory_options::skip_permission_denied)) {
+                        if (!entry.is_regular_file()) continue;
+                        const auto relative_path = fs::relative(entry.path(), root);
+                        if (static_cast<int>(std::distance(relative_path.begin(), relative_path.end())) > depth) continue;
+                        const std::string relative = relative_path.generic_string();
+                        bool accepted = globs.empty();
+                        for (const auto &pattern : globs) if (glob_match(relative, pattern)) accepted = true;
+                        if (!accepted) continue;
+                        add_artifact(entry.path(), relative, false);
+                    }
+                }
+            }
+            for (const auto &item : emulator_saves) saves.push_back(item);
+            by_emulator.push_back({{"emulator", emulator_id}, {"emulator_name", get_string(candidate, "name")},
+                                   {"count", emulator_saves.size()}, {"saves", emulator_saves}});
+        }
+        return json{{"platform", platform}, {"platform_name", get_string(*platform_value, "name")},
+                    {"count", saves.size()}, {"saves", saves}, {"by_emulator", by_emulator},
+                    {"kinds", json::array({"memory_card", "save"})},
+                    {"location_summary", {{"total", total_locations}, {"existing", existing_locations}}},
+                    {"generated_at", now_iso()}};
+    }
+};
+
+}  // namespace
+
+
+namespace {
+
+std::string base64_url(const std::string &input) {
+    static const char *alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    std::string output;
+    int value = 0;
+    int bits = -6;
+    for (unsigned char c : input) {
+        value = (value << 8) + c;
+        bits += 8;
+        while (bits >= 0) {
+            output.push_back(alphabet[(value >> bits) & 0x3F]);
+            bits -= 6;
+        }
+    }
+    if (bits > -6) output.push_back(alphabet[((value << 8) >> (bits + 8)) & 0x3F]);
+    return output;
+}
+
+std::string save_id(const std::string &emulator, const std::string &platform,
+                    const std::string &location, const std::string &relative) {
+    const json payload = json::array({emulator, platform, location, relative});
+    return "sv1_" + base64_url(payload.dump());
+}
+
+bool glob_match(const std::string &relative, const std::string &pattern) {
+    const std::string rel = lower(relative);
+    const std::string pat = lower(pattern);
+    auto match = [&](auto &&self, size_t r, size_t p) -> bool {
+        while (p < pat.size()) {
+            if (pat[p] == '*') {
+                while (p < pat.size() && pat[p] == '*') ++p;
+                if (p == pat.size()) return true;
+                for (size_t i = r; i <= rel.size(); ++i) if (self(self, i, p)) return true;
+                return false;
+            }
+            if (pat[p] == '?') {
+                if (r >= rel.size() || rel[r] == '/') return false;
+                ++r; ++p; continue;
+            }
+            if (rel[r] != pat[p]) return false;
+            ++r; ++p;
+        }
+        return r == rel.size();
+    };
+    if (pat.find('/') == std::string::npos) {
+        const auto slash = rel.find_last_of('/');
+        return match(match, slash == std::string::npos ? 0 : slash + 1, 0);
+    }
+    return match(match, 0, 0);
+}
+
+std::string format_for_extension(const fs::path &path) {
+    const std::string ext = lower(path.extension().string());
+    static const std::map<std::string, std::string> formats = {
+        {".srm", "sram"}, {".sav", "sram"}, {".dsv", "desmume-sav"},
+        {".mcd", "psx-memcard"}, {".mcr", "psx-memcard"}, {".vmu", "vmu"},
+        {".eep", "n64-save"}, {".sra", "n64-save"}, {".fla", "n64-save"},
+        {".mpk", "n64-mempak"}, {".raw", "gcmemcard"}, {".gci", "gci"},
+        {".ps2", "ps2-memcard"}, {".p2s", "pcsx2-state"}, {".ppst", "ppsspp-state"},
+        {".mln", "melonds-state"}, {".frz", "snes9x-state"}, {".nv", "mame-nvram"},
+    };
+    const auto it = formats.find(ext);
+    if (it != formats.end()) return it->second;
+    if (starts_with(ext, ".state")) return "savestate";
+    return "unknown";
+}
+
+bool save_kind(const std::string &kind) {
+    return kind == "save" || kind == "memory_card";
+}
+
+std::string save_stem(const std::string &name) {
+    std::string value = name;
+    static const std::regex suffix(R"(\.(state\.auto|state[0-9]?|srm|sav|mcd|mcr|vmu|vmi|dsv|eep|sra|fla|mpk|gci|raw|ps2|p2s|ppst|mln|frz|ss[1-9]|nv)$)",
+                                    std::regex::icase);
+    for (int i = 0; i < 3; ++i) {
+        const std::string next = std::regex_replace(value, suffix, "");
+        if (next == value) break;
+        value = next;
+    }
+    return value;
+}
+
+}  // namespace
+
+// ------------------------------------------------------------------- C ABI --
+struct EmuLibraryHandle {
+    std::mutex mutex;
+    std::unique_ptr<Library> library;
+};
+
+extern "C" {
+
+EMULIB_EXPORT int emulibrary_abi_version(void) { return kAbiVersion; }
+
+EMULIB_EXPORT const char *emulibrary_version(void) { return EMULIBRARY_VERSION; }
+
+EMULIB_EXPORT EmuLibraryHandle *emulibrary_create(const char *config_json) {
+    try {
+        json config = config_json ? json::parse(config_json) : json::object();
+        auto handle = std::make_unique<EmuLibraryHandle>();
+        handle->library = std::make_unique<Library>(config_from_json(config));
+        g_last_error.clear();
+        return handle.release();
+    } catch (const std::exception &error) {
+        g_last_error = error.what();
+        return nullptr;
+    }
+}
+
+EMULIB_EXPORT void emulibrary_destroy(EmuLibraryHandle *handle) {
+    delete handle;
+}
+
+EMULIB_EXPORT char *emulibrary_call(EmuLibraryHandle *handle, const char *method, const char *payload_json) {
+    auto result_json = json{{"ok", false}, {"error", {{"code", "INTERNAL_ERROR"}, {"message", "invalid handle"}}}};
+    if (handle && handle->library && method) {
+        try {
+            const json payload = payload_json && *payload_json ? json::parse(payload_json) : json::object();
+            json data;
+            {
+                std::lock_guard<std::mutex> lock(handle->mutex);
+                data = handle->library->call(method, payload);
+            }
+            result_json = json{{"ok", true}, {"data", data}};
+            g_last_error.clear();
+        } catch (const DomainError &error) {
+            g_last_error = error.what();
+            result_json = json{{"ok", false}, {"error", {{"code", error.code()}, {"message", error.what()}}}};
+        } catch (const std::exception &error) {
+            g_last_error = error.what();
+            result_json = json{{"ok", false}, {"error", {{"code", "INTERNAL_ERROR"}, {"message", error.what()}}}};
+        }
+    }
+    const std::string text = result_json.dump();
+    auto *buffer = static_cast<char *>(std::malloc(text.size() + 1));
+    if (!buffer) return nullptr;
+    std::memcpy(buffer, text.c_str(), text.size() + 1);
+    return buffer;
+}
+
+EMULIB_EXPORT void emulibrary_free_string(char *value) { std::free(value); }
+
+EMULIB_EXPORT const char *emulibrary_last_error(void) { return g_last_error.c_str(); }
+
+}  // extern "C"

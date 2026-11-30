@@ -2,7 +2,7 @@
 
 ## Goals
 
-EmuLibrary is a library and HTTP API, not an emulator process manager or a front-end. It answers
+EmuLibrary is a native C++ library with a C ABI, not an emulator process manager or a front-end. It answers
 six questions for a caller:
 
 1. Which emulators support this platform on this OS/distro/version?
@@ -21,14 +21,13 @@ are natural clients of this API.
 ## Layers
 
 ```text
-FastAPI routes          thin HTTP contract, auth, envelope, query parsing
+C ABI                   emulibrary_call(method, JSON) -> JSON
       │
-Application services    serializers, save import, BIOS scan, config render/apply, jobs
+Domain services         status, layout, platform mapping, launch plans, BIOS/save inventory
       │
-Domain + catalogue      catalog.json/bios.json/os.json/devices.json/configs.json
+Domain + catalogue      catalog.json, bios.json, launch.json, os.json, devices.json, configs.json
       │
-Adapters                OS detection, path templates, Flatpak/native/EmuDeck discovery,
-                        subprocess streaming, SQLite (configs/jobs)
+Platform adapters       Linux/macOS/Windows OS detection, path templates, Flatpak/native/EmuDeck
 ```
 
 The core has no FastAPI dependency. `emulibrary.core.context.AppContext` wires the same services

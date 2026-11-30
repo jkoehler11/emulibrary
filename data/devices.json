@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "devices": [
+    {
+      "id": "steamdeck",
+      "label": "Steam Deck (LCD or OLED)",
+      "os_family": "linux",
+      "match": {
+        "dmi_product": [
+          "Jupiter",
+          "Galileo"
+        ],
+        "dmi_vendor": "Valve"
+      },
+      "display": {
+        "width": 1280,
+        "height": 800,
+        "panel": "LCD or OLED",
+        "refresh_hz": [
+          40,
+          60
+        ]
+      },
+      "default_for": [],
+      "notes": [
+        "SteamOS is Arch-based and normally uses Flatpak. The device profile is selected by DMI, not by hostname."
+      ]
+    },
+    {
+      "id": "linux-desktop",
+      "label": "Linux desktop",
+      "os_family": "linux",
+      "match": {},
+      "display": {},
+      "default_for": [
+        "linux"
+      ],
+      "notes": [
+        "Generic Linux desktop or laptop. Distro and version are still reported separately."
+      ]
+    },
+    {
+      "id": "windows-desktop",
+      "label": "Windows desktop",
+      "os_family": "windows",
+      "match": {},
+      "display": {},
+      "default_for": [
+        "windows"
+      ],
+      "notes": [
+        "Generic Windows 10 or 11 desktop. Named configs may target a specific Windows version."
+      ]
+    },
+    {
+      "id": "macos-desktop",
+      "label": "macOS desktop",
+      "os_family": "macos",
+      "match": {},
+      "display": {},
+      "default_for": [
+        "macos"
+      ],
+      "notes": [
+        "Runtime support is planned; named configs can still be inspected."
+      ]
+    }
+  ]
+}

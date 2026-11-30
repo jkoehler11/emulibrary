@@ -1,0 +1,44 @@
+name: native
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: EmuLibrary-linux-x86_64
+            library: build/libemulibrary.so
+          - os: macos-14
+            artifact: EmuLibrary-macos-arm64
+            library: build/libemulibrary.dylib
+          - os: windows-2022
+            artifact: EmuLibrary-windows-x64
+            library: build/Release/emulibrary.dll
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEMULIBRARY_BUILD_TESTS=ON
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Stage package
+        shell: bash
+        run: |
+          mkdir -p package/include/emulibrary package/bindings/python package/data
+          cp include/emulibrary/emulibrary.h package/include/emulibrary/
+          cp bindings/python/emulibrary_native.py package/bindings/python/
+          cp data/*.json package/data/
+          cp "${{ matrix.library }}" package/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: package
+          if-no-files-found: error

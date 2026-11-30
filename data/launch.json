@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "emulators": {
+    "retroarch": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ],
+        "core": {
+          "required": true,
+          "arg": "-L",
+          "dirs": [
+            "{flatpak_config}/retroarch/cores",
+            "{config_home}/retroarch/cores",
+            "{layout_tools}/retroarch/cores"
+          ],
+          "platform_cores": {
+            "nes": [
+              "mesen",
+              "nestopia",
+              "fceumm"
+            ],
+            "snes": [
+              "snes9x",
+              "bsnes",
+              "mesen-s"
+            ],
+            "gb": [
+              "gambatte",
+              "sameboy",
+              "mgba"
+            ],
+            "gbc": [
+              "gambatte",
+              "sameboy",
+              "mgba"
+            ],
+            "gba": [
+              "mgba",
+              "gambatte",
+              "vbam"
+            ],
+            "genesis": [
+              "genesis_plus_gx",
+              "picodrive"
+            ],
+            "n64": [
+              "mupen64plus_next"
+            ],
+            "nds": [
+              "melondsds",
+              "melonds",
+              "desmume"
+            ],
+            "psx": [
+              "swanstation",
+              "mednafen_psx_hw",
+              "pcsx_rearmed"
+            ],
+            "psp": [
+              "ppsspp"
+            ],
+            "saturn": [
+              "kronos",
+              "mednafen_saturn"
+            ],
+            "dreamcast": [
+              "flycast"
+            ],
+            "arcade": [
+              "fbneo",
+              "mame",
+              "mame2003_plus"
+            ],
+            "atari2600": [
+              "stella"
+            ]
+          }
+        },
+        "notes": [
+          "RetroArch needs an installed libretro core on this system."
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "dolphin": {
+      "linux": {
+        "args": [
+          "-e",
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "pcsx2": {
+      "linux": {
+        "args": [
+          "-batch",
+          "{rom_path}"
+        ],
+        "notes": [
+          "PCSX2 2.x batch launch."
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "duckstation": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "ppsspp": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "mgba": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "melonds": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "azahar": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "rpcs3": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "cemu": {
+      "linux": {
+        "args": [
+          "-g",
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "flycast": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "mame": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "snes9x": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "xemu": {
+      "linux": {
+        "args": [
+          "-dvd_path",
+          "{rom_path}"
+        ],
+        "select": "iso",
+        "notes": [
+          "xemu needs an XISO image, not a loose game folder."
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "ares": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "desmume": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "lime3ds": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "ryujinx": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ],
+        "select": "game_file",
+        "select_extensions": [
+          ".nsp",
+          ".xci",
+          ".nca",
+          ".nro",
+          ".kip",
+          ".kipx"
+        ]
+      },
+      "runtime_support": "supported"
+    }
+  }
+}

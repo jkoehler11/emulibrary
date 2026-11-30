@@ -5,25 +5,21 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "emulibrary"
 version = "0.2.3"
-description = "API-first emulator, BIOS, save, and per-OS configuration manager"
+description = "Cross-platform emulator, BIOS, save, and per-OS configuration manager"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "James Koehler" }]
-dependencies = [
-  "fastapi>=0.110",
-  "uvicorn>=0.27",
-  "python-multipart>=0.0.9",
-]
+dependencies = []
 
 [project.optional-dependencies]
-dev = ["httpx>=0.27"]
+dev = []
 
 [project.scripts]
 emulibrary = "emulibrary.cli:main"
 
 [tool.setuptools]
-packages = ["emulibrary", "emulibrary.core", "emulibrary.api"]
+packages = ["emulibrary", "emulibrary.core"]
 
 [tool.setuptools.package-data]
 emulibrary = ["data/*.json"]

@@ -1,0 +1,572 @@
+{
+  "schema": 1,
+  "groups": [
+    {
+      "id": "psx-bios",
+      "platform": "psx",
+      "label": "PlayStation BIOS",
+      "mode": "any_of",
+      "kind": "bios",
+      "required": true,
+      "required_for": [
+        "duckstation"
+      ],
+      "recommended_for": [
+        "retroarch"
+      ],
+      "allow_unknown": false,
+      "files": [
+        {
+          "name": "scph5501.bin",
+          "region": "US",
+          "md5": [
+            "490f666e1afb15b7362b406ed1cea246"
+          ],
+          "size_bytes": 524288
+        },
+        {
+          "name": "scph5500.bin",
+          "region": "JP",
+          "md5": [
+            "8dd7d5296a650fac7319bce665a6a53c"
+          ],
+          "size_bytes": 524288
+        },
+        {
+          "name": "scph5502.bin",
+          "region": "EU",
+          "md5": [
+            "32736f17079d0b2b7024407c39bd3050"
+          ],
+          "size_bytes": 524288
+        },
+        {
+          "name": "scph1001.bin",
+          "region": "US",
+          "md5": [
+            "924e392ed05558ffdb115408c263dccf"
+          ],
+          "size_bytes": 524288,
+          "note": "Older US BIOS accepted by PCSX ReARMed and most PlayStation emulators."
+        },
+        {
+          "name": "psxonpsp660.bin",
+          "region": "region-free",
+          "md5": [
+            "c53ca5908936d412331790f4426c6c33"
+          ],
+          "size_bytes": 524288,
+          "aliases": [
+            "PSXONPSP660.bin"
+          ]
+        },
+        {
+          "name": "ps1_rom.bin",
+          "region": "region-free",
+          "md5": [
+            "81bbe60ba7a3d1cea1d48c14cbcc647b"
+          ],
+          "size_bytes": 524288
+        }
+      ],
+      "notes": [
+        "DuckStation needs a real PlayStation BIOS. Some RetroArch cores can use OpenBIOS, but it is not accepted by DuckStation and is not counted as satisfying this requirement.",
+        "A file that matches a known hash is valid; a correctly named file with an unknown hash is present-unverified."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/beetle_psx/",
+          "checked": "2026-11-30",
+          "note": "BIOS filenames and MD5 values"
+        },
+        {
+          "url": "https://docs.libretro.com/library/pcsx_rearmed/",
+          "checked": "2026-11-30",
+          "note": "Additional PS1 BIOS hashes"
+        }
+      ]
+    },
+    {
+      "id": "ps2-bios",
+      "platform": "ps2",
+      "label": "PlayStation 2 BIOS",
+      "mode": "any_of",
+      "kind": "bios",
+      "required": true,
+      "required_for": [
+        "pcsx2"
+      ],
+      "recommended_for": [],
+      "allow_unknown": true,
+      "filename_patterns": [
+        "scph*.bin"
+      ],
+      "files": [
+        {
+          "name": "scph39001.bin",
+          "region": "US",
+          "size_bytes": 4194304
+        },
+        {
+          "name": "scph70012.bin",
+          "region": "US",
+          "size_bytes": 4194304
+        },
+        {
+          "name": "scph10000.bin",
+          "region": "JP",
+          "size_bytes": 4194304
+        },
+        {
+          "name": "scph70004.bin",
+          "region": "EU",
+          "size_bytes": 4194304
+        },
+        {
+          "name": "scph79001.bin",
+          "region": "US",
+          "size_bytes": 4194304
+        }
+      ],
+      "notes": [
+        "PCSX2 scans every .bin in its BIOS directory. This catalogue lists common retail filenames and regions, but does not ship a complete PS2 hash database, so unknown dumps are reported as present-unverified rather than valid."
+      ],
+      "sources": [
+        {
+          "url": "https://pcsx2.net/docs/setup/bios/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "saturn-bios",
+      "platform": "saturn",
+      "label": "Sega Saturn BIOS",
+      "mode": "any_of",
+      "kind": "bios",
+      "required": true,
+      "required_for": [
+        "ares"
+      ],
+      "recommended_for": [
+        "retroarch"
+      ],
+      "files": [
+        {
+          "name": "sega_101.bin",
+          "region": "JP",
+          "md5": [
+            "85ec9ca47d8f6807718151cbcca8b964"
+          ],
+          "size_bytes": 524288
+        },
+        {
+          "name": "mpr-17933.bin",
+          "region": "US/EU",
+          "md5": [
+            "3240872c70984b6cbfda1586cab68dbe"
+          ],
+          "size_bytes": 524288
+        }
+      ],
+      "notes": [
+        "At least one BIOS matching the game's region is required by Beetle Saturn and ares. Both files may be kept side by side."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/beetle_saturn/",
+          "checked": "2026-11-30",
+          "note": "BIOS filenames and MD5 values"
+        }
+      ]
+    },
+    {
+      "id": "dreamcast-bios",
+      "platform": "dreamcast",
+      "label": "Dreamcast BIOS and flash",
+      "mode": "all_of",
+      "kind": "bios",
+      "required": false,
+      "required_for": [],
+      "recommended_for": [
+        "flycast",
+        "retroarch"
+      ],
+      "files": [
+        {
+          "name": "dc_boot.bin",
+          "region": "region-free",
+          "md5": [
+            "e10c53c2f8b90bab96ead2d368858623"
+          ],
+          "size_bytes": 2097152,
+          "expected_subdirs": [
+            "dc",
+            "dreamcast"
+          ]
+        },
+        {
+          "name": "dc_flash.bin",
+          "region": "region-free",
+          "size_bytes": 131072,
+          "expected_subdirs": [
+            "dc",
+            "dreamcast"
+          ]
+        }
+      ],
+      "notes": [
+        "Flycast can boot with HLE BIOS, but real dc_boot.bin and dc_flash.bin improve accuracy. RetroArch expects a dc/ subdirectory; EmuDeck expects bios/dreamcast/."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/flycast/",
+          "checked": "2026-11-30",
+          "note": "BIOS filename and MD5"
+        }
+      ]
+    },
+    {
+      "id": "nds-bios",
+      "platform": "nds",
+      "label": "Nintendo DS BIOS and firmware",
+      "mode": "all_of",
+      "kind": "bios",
+      "required": false,
+      "required_for": [],
+      "recommended_for": [
+        "melonds",
+        "desmume",
+        "retroarch"
+      ],
+      "files": [
+        {
+          "name": "bios7.bin",
+          "region": "region-free",
+          "md5": [
+            "df692a80a5b1bc90728bc3dfc76cd948"
+          ],
+          "size_bytes": 16384
+        },
+        {
+          "name": "bios9.bin",
+          "region": "region-free",
+          "md5": [
+            "a392174eb3e572fed6447e956bde4b25"
+          ],
+          "size_bytes": 4096
+        },
+        {
+          "name": "firmware.bin",
+          "region": "region-free",
+          "size_bytes": 262144,
+          "note": "Firmware is user-specific; hashes vary."
+        }
+      ],
+      "notes": [
+        "Recent melonDS builds can use free BIOS replacements, but firmware is recommended. DS firmware contains user settings and is not interchangeable between users without care."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/melonds_ds/",
+          "checked": "2026-11-30",
+          "note": "BIOS filenames and MD5 values"
+        }
+      ]
+    },
+    {
+      "id": "gb-bios",
+      "platform": "gb",
+      "label": "Game Boy boot ROM",
+      "mode": "any_of",
+      "kind": "bios",
+      "required": false,
+      "required_for": [],
+      "recommended_for": [
+        "mgba",
+        "retroarch"
+      ],
+      "files": [
+        {
+          "name": "gb_bios.bin",
+          "region": "region-free",
+          "md5": [
+            "32fbbd84168d3482956eb3c5051637f5"
+          ],
+          "size_bytes": 256,
+          "aliases": [
+            "dmg_bios.bin"
+          ]
+        }
+      ],
+      "notes": [
+        "Optional; emulators can boot without the original boot ROM. The boot animation is the visible difference."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/mgba/",
+          "checked": "2026-11-30",
+          "note": "BIOS filename and MD5"
+        }
+      ]
+    },
+    {
+      "id": "gbc-bios",
+      "platform": "gbc",
+      "label": "Game Boy Color boot ROM",
+      "mode": "any_of",
+      "kind": "bios",
+      "required": false,
+      "required_for": [],
+      "recommended_for": [
+        "mgba",
+        "retroarch"
+      ],
+      "files": [
+        {
+          "name": "gbc_bios.bin",
+          "region": "region-free",
+          "md5": [
+            "dbfce9db9deaa2567f6a84fde55f9680"
+          ],
+          "size_bytes": 2304
+        }
+      ],
+      "notes": [
+        "Optional."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/mgba/",
+          "checked": "2026-11-30",
+          "note": "BIOS filename and MD5"
+        }
+      ]
+    },
+    {
+      "id": "gba-bios",
+      "platform": "gba",
+      "label": "Game Boy Advance BIOS",
+      "mode": "any_of",
+      "kind": "bios",
+      "required": false,
+      "required_for": [],
+      "recommended_for": [
+        "mgba",
+        "retroarch"
+      ],
+      "files": [
+        {
+          "name": "gba_bios.bin",
+          "region": "region-free",
+          "md5": [
+            "a860e8c0b6d573d191e4ec7db1b1e4f6"
+          ],
+          "size_bytes": 16384
+        }
+      ],
+      "notes": [
+        "Optional for mGBA; some games and cores rely on the real BIOS for timing or boot behaviour."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/mgba/",
+          "checked": "2026-11-30",
+          "note": "BIOS filename and MD5"
+        }
+      ]
+    },
+    {
+      "id": "sega-cd-bios",
+      "platform": "genesis",
+      "label": "Sega CD / Mega-CD BIOS",
+      "mode": "any_of",
+      "kind": "bios",
+      "required": false,
+      "required_for": [],
+      "recommended_for": [
+        "retroarch",
+        "ares"
+      ],
+      "files": [
+        {
+          "name": "bios_CD_U.bin",
+          "region": "US",
+          "md5": [
+            "854b9150240a198070150e4566ae1290"
+          ],
+          "size_bytes": 131072
+        },
+        {
+          "name": "bios_CD_E.bin",
+          "region": "EU",
+          "md5": [
+            "e66fa1dc5820d254611fdcdba0662372"
+          ],
+          "size_bytes": 131072
+        },
+        {
+          "name": "bios_CD_J.bin",
+          "region": "JP",
+          "md5": [
+            "278a9397d192149e84e820ac621a8edd"
+          ],
+          "size_bytes": 131072
+        },
+        {
+          "name": "bios_MD.bin",
+          "region": "region-free",
+          "md5": [
+            "45e298905a08f9cfb38fd504cd6dbc84"
+          ],
+          "size_bytes": 2048,
+          "note": "Optional Mega Drive startup ROM."
+        }
+      ],
+      "notes": [
+        "Required only for Sega CD / Mega-CD titles. Cartridge Genesis games do not need a BIOS."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/genesis_plus_gx/",
+          "checked": "2026-11-30",
+          "note": "BIOS filenames and MD5 values"
+        }
+      ]
+    },
+    {
+      "id": "switch-keys",
+      "platform": "switch",
+      "label": "Switch prod.keys and title.keys",
+      "mode": "all_of",
+      "kind": "keys",
+      "required": true,
+      "required_for": [
+        "ryujinx"
+      ],
+      "recommended_for": [],
+      "files": [
+        {
+          "name": "prod.keys",
+          "region": "region-free",
+          "size_bytes": null,
+          "note": "Required for commercial titles."
+        },
+        {
+          "name": "title.keys",
+          "region": "region-free",
+          "size_bytes": null,
+          "required": false,
+          "note": "Optional per-title keys."
+        }
+      ],
+      "notes": [
+        "These are cryptographic keys, not BIOS. They are reported by the system-file endpoint but are never bundled or fetched by emulibrary."
+      ],
+      "sources": [
+        {
+          "url": "https://ryujinx.app/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "wiiu-keys",
+      "platform": "wiiu",
+      "label": "Wii U keys.txt",
+      "mode": "any_of",
+      "kind": "keys",
+      "required": false,
+      "required_for": [],
+      "recommended_for": [
+        "cemu"
+      ],
+      "files": [
+        {
+          "name": "keys.txt",
+          "region": "region-free",
+          "size_bytes": null
+        }
+      ],
+      "notes": [
+        "Needed for encrypted Wii U content; Cemu can run unencrypted titles without it."
+      ],
+      "sources": [
+        {
+          "url": "https://cemu.info/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "xbox-bios",
+      "platform": "xbox",
+      "label": "Xbox boot ROM and flash",
+      "mode": "all_of",
+      "kind": "bios",
+      "required": true,
+      "required_for": [
+        "xemu"
+      ],
+      "recommended_for": [],
+      "files": [
+        {
+          "name": "mcpx_1.0.bin",
+          "region": "region-free",
+          "size_bytes": 512,
+          "note": "MCPX boot ROM; 512 bytes, not 512 KiB."
+        },
+        {
+          "name": "Complex_4627v1.03.bin",
+          "region": "region-free",
+          "size_bytes": 1048576,
+          "aliases": [
+            "Complex_4627.bin",
+            "Complex_4627v1.00.bin",
+            "Complex_4627v1.02.bin",
+            "Complex_4627v1.04.bin"
+          ]
+        }
+      ],
+      "notes": [
+        "xemu also needs a shared 8 GiB qcow2 hard-drive image (about 4.5 MB on disk). The hard-drive image is not a per-game save file; it is managed separately."
+      ],
+      "sources": [
+        {
+          "url": "https://xemu.app/docs/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "ps3-firmware",
+      "platform": "ps3",
+      "label": "PlayStation 3 firmware",
+      "mode": "all_of",
+      "kind": "firmware",
+      "required": true,
+      "required_for": [
+        "rpcs3"
+      ],
+      "recommended_for": [],
+      "files": [
+        {
+          "name": "dev_flash",
+          "region": "region-free",
+          "match": "dir",
+          "size_bytes": null,
+          "note": "Installed by RPCS3's firmware installer from a PS3UPDAT.PUP file."
+        }
+      ],
+      "notes": [
+        "Firmware is installed through RPCS3, not copied as a BIOS file. The report checks for the dev_flash directory."
+      ],
+      "sources": [
+        {
+          "url": "https://rpcs3.net/quickstart",
+          "checked": "2026-11-30"
+        }
+      ]
+    }
+  ]
+}
