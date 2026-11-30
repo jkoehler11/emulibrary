@@ -46,7 +46,8 @@ def load_specs(catalog: Catalog) -> dict[str, LaunchSpec]:
         linux = item.get("linux") or {}
         if not isinstance(linux, dict):
             continue
-        core = linux.get("core") if isinstance(linux.get("core"), dict) else {}
+        core_raw = linux.get("core")
+        core: dict[str, Any] = core_raw if isinstance(core_raw, dict) else {}
         out[emulator_id] = LaunchSpec(
             args=[str(value) for value in (linux.get("args") or ["{rom_path}"])],
             core_required=bool(core.get("required", False)),
@@ -54,7 +55,7 @@ def load_specs(catalog: Catalog) -> dict[str, LaunchSpec]:
             core_dirs=[str(value) for value in (core.get("dirs") or [])],
             platform_cores={
                 str(key): [str(value) for value in values]
-                for key, values in (linux.get("platform_cores") or {}).items()
+                for key, values in (core.get("platform_cores") or linux.get("platform_cores") or {}).items()
             },
             select=str(linux.get("select") or ""),
             select_extensions=[str(value).lower() for value in (linux.get("select_extensions") or [])],

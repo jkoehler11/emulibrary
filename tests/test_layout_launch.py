@@ -126,6 +126,7 @@ class LaunchTests(unittest.TestCase):
         env, bindir = self._env(ctx)
         cores = self.home / ".config/retroarch/cores"
         cores.mkdir(parents=True)
+        (cores / "81_libretro.so").write_bytes(b"wrong")
         core = cores / "mesen_libretro.so"
         core.write_bytes(b"core")
         rom = self.home / "game.nes"
