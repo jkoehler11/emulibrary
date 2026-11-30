@@ -43,7 +43,7 @@ Outputs:
 | --- | --- | --- |
 | Linux | `build/libemulibrary.so` | `EmuLibrary-linux-x86_64` |
 | macOS | `build/libemulibrary.dylib` | `EmuLibrary-macos-arm64` |
-| Windows | `build/Release/emulibrary.dll` | `EmuLibrary-windows-x64` |
+| Windows | `build/Release/emulibrary.dll` + `.lib` | `EmuLibrary-windows-x64` |
 
 The GitHub Actions workflow `.github/workflows/native.yml` builds and tests all
 three platforms and uploads one package per platform. Each package contains the
