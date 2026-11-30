@@ -1,0 +1,3901 @@
+{
+  "schema": 1,
+  "updated": "2026-11-30",
+  "platforms": [
+    {
+      "id": "nes",
+      "name": "Nintendo Entertainment System",
+      "short_name": "NES",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "famicom"
+      ],
+      "emudeck_dir": "nes",
+      "rom_extensions": [
+        ".nes",
+        ".fds",
+        ".unf",
+        ".unif"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "snes",
+      "name": "Super Nintendo Entertainment System",
+      "short_name": "SNES",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "supernintendo",
+        "sfc"
+      ],
+      "emudeck_dir": "snes",
+      "rom_extensions": [
+        ".sfc",
+        ".smc",
+        ".fig",
+        ".swc"
+      ],
+      "default_emulator": "snes9x",
+      "emulator_ids": [
+        "ares",
+        "retroarch",
+        "snes9x"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "n64",
+      "name": "Nintendo 64",
+      "short_name": "N64",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "nintendo64"
+      ],
+      "emudeck_dir": "n64",
+      "rom_extensions": [
+        ".z64",
+        ".n64",
+        ".v64",
+        ".rom"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "ares",
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "gb",
+      "name": "Game Boy",
+      "short_name": "GB",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "gameboy"
+      ],
+      "emudeck_dir": "gb",
+      "rom_extensions": [
+        ".gb"
+      ],
+      "default_emulator": "mgba",
+      "emulator_ids": [
+        "ares",
+        "mgba",
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "gb-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "gbc",
+      "name": "Game Boy Color",
+      "short_name": "GBC",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "gameboycolor"
+      ],
+      "emudeck_dir": "gbc",
+      "rom_extensions": [
+        ".gbc"
+      ],
+      "default_emulator": "mgba",
+      "emulator_ids": [
+        "ares",
+        "mgba",
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "gbc-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "gba",
+      "name": "Game Boy Advance",
+      "short_name": "GBA",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "gameboyadvance"
+      ],
+      "emudeck_dir": "gba",
+      "rom_extensions": [
+        ".gba"
+      ],
+      "default_emulator": "mgba",
+      "emulator_ids": [
+        "ares",
+        "mgba",
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "gba-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "nds",
+      "name": "Nintendo DS",
+      "short_name": "NDS",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "ds"
+      ],
+      "emudeck_dir": "nds",
+      "rom_extensions": [
+        ".nds",
+        ".srl"
+      ],
+      "default_emulator": "melonds",
+      "emulator_ids": [
+        "desmume",
+        "melonds",
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "nds-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "3ds",
+      "name": "Nintendo 3DS",
+      "short_name": "3DS",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "n3ds",
+        "citra"
+      ],
+      "emudeck_dir": "n3ds",
+      "rom_extensions": [
+        ".3ds",
+        ".cci",
+        ".cxi",
+        ".cia",
+        ".app"
+      ],
+      "default_emulator": "azahar",
+      "emulator_ids": [
+        "azahar",
+        "lime3ds"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "gc",
+      "name": "Nintendo GameCube",
+      "short_name": "GCN",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "ngc",
+        "gamecube"
+      ],
+      "emudeck_dir": "gc",
+      "rom_extensions": [
+        ".iso",
+        ".gcm",
+        ".rvz",
+        ".dol",
+        ".elf"
+      ],
+      "default_emulator": "dolphin",
+      "emulator_ids": [
+        "dolphin"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "wii",
+      "name": "Nintendo Wii",
+      "short_name": "Wii",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "revolution"
+      ],
+      "emudeck_dir": "wii",
+      "rom_extensions": [
+        ".iso",
+        ".wbfs",
+        ".rvz",
+        ".wad"
+      ],
+      "default_emulator": "dolphin",
+      "emulator_ids": [
+        "dolphin"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "wiiu",
+      "name": "Nintendo Wii U",
+      "short_name": "Wii U",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "wii-u"
+      ],
+      "emudeck_dir": "wiiu",
+      "rom_extensions": [
+        ".wud",
+        ".wux",
+        ".rpx",
+        ".wua"
+      ],
+      "default_emulator": "cemu",
+      "emulator_ids": [
+        "cemu"
+      ],
+      "bios_group_ids": [
+        "wiiu-keys"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "switch",
+      "name": "Nintendo Switch",
+      "short_name": "Switch",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "nsw"
+      ],
+      "emudeck_dir": "switch",
+      "rom_extensions": [
+        ".nsp",
+        ".xci",
+        ".nsz",
+        ".xcz"
+      ],
+      "default_emulator": "ryujinx",
+      "emulator_ids": [
+        "ryujinx"
+      ],
+      "bios_group_ids": [
+        "switch-keys"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "psx",
+      "name": "Sony PlayStation",
+      "short_name": "PS1",
+      "manufacturer": "Sony",
+      "aliases": [
+        "ps1",
+        "playstation"
+      ],
+      "emudeck_dir": "psx",
+      "rom_extensions": [
+        ".bin",
+        ".cue",
+        ".chd",
+        ".pbp",
+        ".iso"
+      ],
+      "default_emulator": "duckstation",
+      "emulator_ids": [
+        "duckstation",
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "psx-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "ps2",
+      "name": "Sony PlayStation 2",
+      "short_name": "PS2",
+      "manufacturer": "Sony",
+      "aliases": [
+        "playstation2"
+      ],
+      "emudeck_dir": "ps2",
+      "rom_extensions": [
+        ".iso",
+        ".chd",
+        ".bin",
+        ".cue",
+        ".gz"
+      ],
+      "default_emulator": "pcsx2",
+      "emulator_ids": [
+        "pcsx2"
+      ],
+      "bios_group_ids": [
+        "ps2-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "ps3",
+      "name": "Sony PlayStation 3",
+      "short_name": "PS3",
+      "manufacturer": "Sony",
+      "aliases": [
+        "playstation3"
+      ],
+      "emudeck_dir": "ps3",
+      "rom_extensions": [
+        ".iso",
+        ".pkg",
+        ".sel"
+      ],
+      "default_emulator": "rpcs3",
+      "emulator_ids": [
+        "rpcs3"
+      ],
+      "bios_group_ids": [
+        "ps3-firmware"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "psp",
+      "name": "Sony PSP",
+      "short_name": "PSP",
+      "manufacturer": "Sony",
+      "aliases": [
+        "playstationportable"
+      ],
+      "emudeck_dir": "psp",
+      "rom_extensions": [
+        ".iso",
+        ".cso",
+        ".chd",
+        ".pbp"
+      ],
+      "default_emulator": "ppsspp",
+      "emulator_ids": [
+        "ppsspp",
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "genesis",
+      "name": "Sega Genesis / Mega Drive",
+      "short_name": "Genesis",
+      "manufacturer": "Sega",
+      "aliases": [
+        "megadrive",
+        "sega32x",
+        "sega-cd"
+      ],
+      "emudeck_dir": "genesis",
+      "rom_extensions": [
+        ".bin",
+        ".gen",
+        ".md",
+        ".smd",
+        ".32x",
+        ".cue",
+        ".chd"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "ares",
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "sega-cd-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "saturn",
+      "name": "Sega Saturn",
+      "short_name": "Saturn",
+      "manufacturer": "Sega",
+      "aliases": [
+        "sega-saturn"
+      ],
+      "emudeck_dir": "saturn",
+      "rom_extensions": [
+        ".cue",
+        ".bin",
+        ".chd",
+        ".iso"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "ares",
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "saturn-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "dreamcast",
+      "name": "Sega Dreamcast",
+      "short_name": "Dreamcast",
+      "manufacturer": "Sega",
+      "aliases": [
+        "dc"
+      ],
+      "emudeck_dir": "dreamcast",
+      "rom_extensions": [
+        ".gdi",
+        ".cdi",
+        ".chd",
+        ".cue",
+        ".bin"
+      ],
+      "default_emulator": "flycast",
+      "emulator_ids": [
+        "flycast",
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "dreamcast-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "arcade",
+      "name": "Arcade",
+      "short_name": "Arcade",
+      "manufacturer": "Various",
+      "aliases": [
+        "mame",
+        "fbneo"
+      ],
+      "emudeck_dir": "arcade",
+      "rom_extensions": [
+        ".zip",
+        ".7z"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "flycast",
+        "mame",
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "xbox",
+      "name": "Microsoft Xbox",
+      "short_name": "Xbox",
+      "manufacturer": "Microsoft",
+      "aliases": [
+        "xbox-classic"
+      ],
+      "emudeck_dir": "xbox",
+      "rom_extensions": [
+        ".iso",
+        ".xiso"
+      ],
+      "default_emulator": "xemu",
+      "emulator_ids": [
+        "xemu"
+      ],
+      "bios_group_ids": [
+        "xbox-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-11-30"
+        }
+      ]
+    }
+  ],
+  "emulators": [
+    {
+      "id": "retroarch",
+      "name": "RetroArch",
+      "kind": "frontend",
+      "homepage": "https://www.retroarch.com/",
+      "platforms": [
+        "nes",
+        "snes",
+        "n64",
+        "gb",
+        "gbc",
+        "gba",
+        "nds",
+        "psp",
+        "psx",
+        "genesis",
+        "saturn",
+        "dreamcast",
+        "arcade"
+      ],
+      "binaries": [
+        "retroarch"
+      ],
+      "launcher_ids": [
+        "retroarch"
+      ],
+      "aliases": [
+        "ra"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "org.libretro.RetroArch",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/org.libretro.RetroArch"
+        },
+        {
+          "id": "system",
+          "type": "system",
+          "packages": {
+            "arch": "retroarch",
+            "debian": "retroarch",
+            "ubuntu": "retroarch",
+            "fedora": "retroarch"
+          },
+          "requires_root": true,
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "community",
+          "source": "https://docs.libretro.com/guides/install-linux/"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "retroarch-saves-flatpak",
+          "kind": "save",
+          "format": "auto",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_config}/retroarch/saves",
+          "globs": [
+            "*.srm",
+            "*.sav",
+            "*.eep",
+            "*.sra",
+            "*.fla",
+            "*.dsv"
+          ],
+          "depth": 3,
+          "variants": [
+            "flatpak:org.libretro.RetroArch"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "RetroArch may sort saves into per-core subdirectories; the parent folder is reported as core."
+        },
+        {
+          "id": "retroarch-saves-native",
+          "kind": "save",
+          "format": "auto",
+          "scope": "game",
+          "mode": "file",
+          "path": "{config_home}/retroarch/saves",
+          "globs": [
+            "*.srm",
+            "*.sav",
+            "*.eep",
+            "*.sra",
+            "*.fla",
+            "*.dsv"
+          ],
+          "depth": 3,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "RetroArch may sort saves into per-core subdirectories; the parent folder is reported as core."
+        },
+        {
+          "id": "retroarch-saves-legacy",
+          "kind": "save",
+          "format": "auto",
+          "scope": "game",
+          "mode": "file",
+          "path": "{home}/.retroarch/saves",
+          "globs": [
+            "*.srm",
+            "*.sav",
+            "*.eep",
+            "*.sra",
+            "*.fla",
+            "*.dsv"
+          ],
+          "depth": 3,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "RetroArch may sort saves into per-core subdirectories; the parent folder is reported as core."
+        },
+        {
+          "id": "retroarch-saves-emudeck",
+          "kind": "save",
+          "format": "auto",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/retroarch/saves",
+          "globs": [
+            "*.srm",
+            "*.sav",
+            "*.eep",
+            "*.sra",
+            "*.fla",
+            "*.dsv"
+          ],
+          "depth": 3,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "RetroArch may sort saves into per-core subdirectories; the parent folder is reported as core."
+        },
+        {
+          "id": "retroarch-memcards-flatpak",
+          "kind": "memory_card",
+          "format": "auto",
+          "scope": "card",
+          "mode": "file",
+          "path": "{flatpak_config}/retroarch/saves",
+          "globs": [
+            "*.mcd",
+            "*.mcr",
+            "*.vmu",
+            "*.mpk"
+          ],
+          "depth": 2,
+          "variants": [
+            "flatpak:org.libretro.RetroArch"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Shared or per-game memory cards and VMU files."
+        },
+        {
+          "id": "retroarch-memcards-native",
+          "kind": "memory_card",
+          "format": "auto",
+          "scope": "card",
+          "mode": "file",
+          "path": "{config_home}/retroarch/saves",
+          "globs": [
+            "*.mcd",
+            "*.mcr",
+            "*.vmu",
+            "*.mpk"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Shared or per-game memory cards and VMU files."
+        },
+        {
+          "id": "retroarch-memcards-legacy",
+          "kind": "memory_card",
+          "format": "auto",
+          "scope": "card",
+          "mode": "file",
+          "path": "{home}/.retroarch/saves",
+          "globs": [
+            "*.mcd",
+            "*.mcr",
+            "*.vmu",
+            "*.mpk"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Shared or per-game memory cards and VMU files."
+        },
+        {
+          "id": "retroarch-memcards-emudeck",
+          "kind": "memory_card",
+          "format": "auto",
+          "scope": "card",
+          "mode": "file",
+          "path": "{emudeck_saves}/retroarch/saves",
+          "globs": [
+            "*.mcd",
+            "*.mcr",
+            "*.vmu",
+            "*.mpk"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Shared or per-game memory cards and VMU files."
+        },
+        {
+          "id": "retroarch-states-flatpak",
+          "kind": "state",
+          "format": "retroarch-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_config}/retroarch/states",
+          "globs": [
+            "*.state",
+            "*.state[0-9]",
+            "*.state.auto"
+          ],
+          "depth": 3,
+          "variants": [
+            "flatpak:org.libretro.RetroArch"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Save states are listed separately from battery saves."
+        },
+        {
+          "id": "retroarch-states-native",
+          "kind": "state",
+          "format": "retroarch-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{config_home}/retroarch/states",
+          "globs": [
+            "*.state",
+            "*.state[0-9]",
+            "*.state.auto"
+          ],
+          "depth": 3,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Save states are listed separately from battery saves."
+        },
+        {
+          "id": "retroarch-states-legacy",
+          "kind": "state",
+          "format": "retroarch-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{home}/.retroarch/states",
+          "globs": [
+            "*.state",
+            "*.state[0-9]",
+            "*.state.auto"
+          ],
+          "depth": 3,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Save states are listed separately from battery saves."
+        },
+        {
+          "id": "retroarch-states-emudeck",
+          "kind": "state",
+          "format": "retroarch-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/retroarch/states",
+          "globs": [
+            "*.state",
+            "*.state[0-9]",
+            "*.state.auto"
+          ],
+          "depth": 3,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Save states are listed separately from battery saves."
+        }
+      ],
+      "bios_dirs": [
+        {
+          "path": "{flatpak_config}/retroarch/system",
+          "variants": [
+            "flatpak:org.libretro.RetroArch"
+          ],
+          "confidence": "documented",
+          "source": "https://docs.libretro.com/library/bios/"
+        },
+        {
+          "path": "{config_home}/retroarch/system",
+          "variants": [
+            "native"
+          ],
+          "confidence": "documented"
+        },
+        {
+          "path": "{home}/.retroarch/system",
+          "variants": [
+            "native"
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community",
+          "source": "https://emudeck.github.io/"
+        }
+      ],
+      "config_targets": [
+        {
+          "id": "retroarch-cfg",
+          "name": "retroarch.cfg",
+          "format": "cfg",
+          "strategy": "merge",
+          "paths": {
+            "linux-flatpak": "{flatpak_config}/retroarch/retroarch.cfg",
+            "linux-native": "{config_home}/retroarch/retroarch.cfg",
+            "windows": "{win_appdata}/RetroArch/retroarch.cfg",
+            "macos": "{mac_appsupport}/RetroArch/retroarch.cfg"
+          },
+          "note": "Only keys in the selected named config are changed; all other keys and comments are preserved."
+        }
+      ],
+      "capabilities": {
+        "bios": true,
+        "saves": true,
+        "save_import": true,
+        "configs": true,
+        "install": true,
+        "cores": true
+      },
+      "notes": [
+        "BIOS requirements are core-specific. The BIOS report scans RetroArch's system directory and reports what is present; it does not assume every listed file is required by every core."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/bios/",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://flathub.org/apps/org.libretro.RetroArch",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "dolphin",
+      "name": "Dolphin",
+      "kind": "standalone",
+      "homepage": "https://dolphin-emu.org/",
+      "platforms": [
+        "gc",
+        "wii"
+      ],
+      "binaries": [
+        "dolphin-emu",
+        "dolphin-emu-nogui"
+      ],
+      "launcher_ids": [
+        "dolphin-emu"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "org.DolphinEmu.dolphin-emu",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/org.DolphinEmu.dolphin-emu"
+        },
+        {
+          "id": "system",
+          "type": "system",
+          "packages": {
+            "arch": "dolphin-emu",
+            "debian": "dolphin-emu",
+            "ubuntu": "dolphin-emu",
+            "fedora": "dolphin-emu"
+          },
+          "requires_root": true,
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "community",
+          "source": "https://dolphin-emu.org/download/"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "dolphin-gc-memcards-flatpak",
+          "kind": "memory_card",
+          "format": "gcmemcard",
+          "scope": "card",
+          "mode": "file",
+          "path": "{flatpak_data}/dolphin-emu",
+          "globs": [
+            "GC/*.raw"
+          ],
+          "depth": 2,
+          "variants": [
+            "flatpak:org.DolphinEmu.dolphin-emu"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "GameCube raw memory cards such as MemoryCardA.USA.raw."
+        },
+        {
+          "id": "dolphin-gc-memcards-native",
+          "kind": "memory_card",
+          "format": "gcmemcard",
+          "scope": "card",
+          "mode": "file",
+          "path": "{data_home}/dolphin-emu",
+          "globs": [
+            "GC/*.raw"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "GameCube raw memory cards such as MemoryCardA.USA.raw."
+        },
+        {
+          "id": "dolphin-gc-memcards-emudeck",
+          "kind": "memory_card",
+          "format": "gcmemcard",
+          "scope": "card",
+          "mode": "file",
+          "path": "{emudeck_saves}/dolphin",
+          "globs": [
+            "GC/*.raw"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "GameCube raw memory cards such as MemoryCardA.USA.raw."
+        },
+        {
+          "id": "dolphin-gc-gci-flatpak",
+          "kind": "save",
+          "format": "gci",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_data}/dolphin-emu",
+          "globs": [
+            "GC/**/*.gci"
+          ],
+          "depth": 3,
+          "variants": [
+            "flatpak:org.DolphinEmu.dolphin-emu"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Per-game GCI folder saves."
+        },
+        {
+          "id": "dolphin-gc-gci-native",
+          "kind": "save",
+          "format": "gci",
+          "scope": "game",
+          "mode": "file",
+          "path": "{data_home}/dolphin-emu",
+          "globs": [
+            "GC/**/*.gci"
+          ],
+          "depth": 3,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Per-game GCI folder saves."
+        },
+        {
+          "id": "dolphin-gc-gci-emudeck",
+          "kind": "save",
+          "format": "gci",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/dolphin",
+          "globs": [
+            "GC/**/*.gci"
+          ],
+          "depth": 3,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Per-game GCI folder saves."
+        },
+        {
+          "id": "dolphin-states-flatpak",
+          "kind": "state",
+          "format": "dolphin-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_data}/dolphin-emu",
+          "globs": [
+            "StateSaves/**/*.sav"
+          ],
+          "depth": 2,
+          "variants": [
+            "flatpak:org.DolphinEmu.dolphin-emu"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "dolphin-states-native",
+          "kind": "state",
+          "format": "dolphin-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{data_home}/dolphin-emu",
+          "globs": [
+            "StateSaves/**/*.sav"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "dolphin-states-emudeck",
+          "kind": "state",
+          "format": "dolphin-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/dolphin",
+          "globs": [
+            "StateSaves/**/*.sav"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "dolphin-wii-saves-flatpak",
+          "kind": "save",
+          "format": "wii-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_data}/dolphin-emu",
+          "globs": [
+            "Wii/title/**/*.bin"
+          ],
+          "depth": 6,
+          "variants": [
+            "flatpak:org.DolphinEmu.dolphin-emu"
+          ],
+          "rom_key": "none",
+          "confidence": "documented",
+          "note": "Wii save data is stored as title directories; matching is by title path, not ROM filename."
+        },
+        {
+          "id": "dolphin-wii-saves-native",
+          "kind": "save",
+          "format": "wii-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{data_home}/dolphin-emu",
+          "globs": [
+            "Wii/title/**/*.bin"
+          ],
+          "depth": 6,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "none",
+          "confidence": "documented",
+          "note": "Wii save data is stored as title directories; matching is by title path, not ROM filename."
+        },
+        {
+          "id": "dolphin-wii-saves-emudeck",
+          "kind": "save",
+          "format": "wii-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/dolphin",
+          "globs": [
+            "Wii/title/**/*.bin"
+          ],
+          "depth": 6,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "none",
+          "confidence": "documented",
+          "note": "Wii save data is stored as title directories; matching is by title path, not ROM filename."
+        }
+      ],
+      "bios_dirs": [],
+      "config_targets": [
+        {
+          "id": "dolphin-gfx",
+          "name": "GFX.ini",
+          "format": "ini",
+          "strategy": "merge",
+          "paths": {
+            "linux-flatpak": "{flatpak_config}/dolphin-emu/Config/GFX.ini",
+            "linux-native": "{config_home}/dolphin-emu/Config/GFX.ini",
+            "windows": "{win_documents}/Dolphin Emulator/Config/GFX.ini",
+            "macos": "{mac_appsupport}/Dolphin/Config/GFX.ini"
+          }
+        },
+        {
+          "id": "dolphin-main",
+          "name": "Dolphin.ini",
+          "format": "ini",
+          "strategy": "merge",
+          "paths": {
+            "linux-flatpak": "{flatpak_config}/dolphin-emu/Config/Dolphin.ini",
+            "linux-native": "{config_home}/dolphin-emu/Config/Dolphin.ini",
+            "windows": "{win_documents}/Dolphin Emulator/Config/Dolphin.ini",
+            "macos": "{mac_appsupport}/Dolphin/Config/Dolphin.ini"
+          }
+        }
+      ],
+      "capabilities": {
+        "bios": false,
+        "saves": true,
+        "save_import": true,
+        "configs": true,
+        "install": true
+      },
+      "notes": [
+        "Dolphin keeps config in XDG_CONFIG_HOME and user data in XDG_DATA_HOME; the resolver handles both native and Flatpak layouts."
+      ],
+      "sources": [
+        {
+          "url": "https://flathub.org/apps/org.DolphinEmu.dolphin-emu",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://dolphin-emu.org/docs/faq/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "pcsx2",
+      "name": "PCSX2",
+      "kind": "standalone",
+      "homepage": "https://pcsx2.net/",
+      "platforms": [
+        "ps2"
+      ],
+      "binaries": [
+        "pcsx2-qt",
+        "pcsx2"
+      ],
+      "launcher_ids": [
+        "pcsx2-qt"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "net.pcsx2.PCSX2",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/net.pcsx2.PCSX2"
+        },
+        {
+          "id": "system",
+          "type": "system",
+          "packages": {
+            "arch": "pcsx2"
+          },
+          "requires_root": true,
+          "os": {
+            "families": [
+              "linux"
+            ],
+            "distros": [
+              "arch"
+            ]
+          },
+          "confidence": "community",
+          "source": "https://pcsx2.net/downloads/"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "pcsx2-memcards-flatpak",
+          "kind": "memory_card",
+          "format": "ps2-memcard",
+          "scope": "card",
+          "mode": "file",
+          "path": "{flatpak_config}/PCSX2",
+          "globs": [
+            "memcards/*.ps2",
+            "memcards/*.mcd"
+          ],
+          "depth": 2,
+          "variants": [
+            "flatpak:net.pcsx2.PCSX2"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "PS2 memory cards contain saves for multiple games and are treated as card-scoped artifacts."
+        },
+        {
+          "id": "pcsx2-memcards-native",
+          "kind": "memory_card",
+          "format": "ps2-memcard",
+          "scope": "card",
+          "mode": "file",
+          "path": "{config_home}/PCSX2",
+          "globs": [
+            "memcards/*.ps2",
+            "memcards/*.mcd"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "PS2 memory cards contain saves for multiple games and are treated as card-scoped artifacts."
+        },
+        {
+          "id": "pcsx2-memcards-emudeck",
+          "kind": "memory_card",
+          "format": "ps2-memcard",
+          "scope": "card",
+          "mode": "file",
+          "path": "{emudeck_saves}/pcsx2",
+          "globs": [
+            "memcards/*.ps2",
+            "memcards/*.mcd"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "PS2 memory cards contain saves for multiple games and are treated as card-scoped artifacts."
+        },
+        {
+          "id": "pcsx2-states-flatpak",
+          "kind": "state",
+          "format": "pcsx2-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_config}/PCSX2",
+          "globs": [
+            "sstates/**/*.p2s"
+          ],
+          "depth": 3,
+          "variants": [
+            "flatpak:net.pcsx2.PCSX2"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "pcsx2-states-native",
+          "kind": "state",
+          "format": "pcsx2-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{config_home}/PCSX2",
+          "globs": [
+            "sstates/**/*.p2s"
+          ],
+          "depth": 3,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "pcsx2-states-emudeck",
+          "kind": "state",
+          "format": "pcsx2-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/pcsx2",
+          "globs": [
+            "sstates/**/*.p2s"
+          ],
+          "depth": 3,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        }
+      ],
+      "bios_dirs": [
+        {
+          "path": "{flatpak_config}/PCSX2/bios",
+          "variants": [
+            "flatpak:net.pcsx2.PCSX2"
+          ],
+          "confidence": "documented",
+          "source": "https://pcsx2.net/docs/setup/bios/"
+        },
+        {
+          "path": "{config_home}/PCSX2/bios",
+          "variants": [
+            "native"
+          ],
+          "confidence": "documented"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community",
+          "subdir": "ps2"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community"
+        }
+      ],
+      "config_targets": [
+        {
+          "id": "pcsx2-ini",
+          "name": "PCSX2.ini",
+          "format": "ini",
+          "strategy": "merge",
+          "paths": {
+            "linux-flatpak": "{flatpak_config}/PCSX2/inis/PCSX2.ini",
+            "linux-native": "{config_home}/PCSX2/inis/PCSX2.ini",
+            "windows": "{win_documents}/PCSX2/inis/PCSX2.ini"
+          }
+        }
+      ],
+      "capabilities": {
+        "bios": true,
+        "saves": true,
+        "save_import": true,
+        "configs": true,
+        "install": true
+      },
+      "notes": [
+        "PCSX2 scans every .bin in its BIOS directory; the shipped catalogue has filenames and regions but not a complete hash database yet, so unknown dumps are reported as present-unverified rather than valid."
+      ],
+      "sources": [
+        {
+          "url": "https://flathub.org/apps/net.pcsx2.PCSX2",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://pcsx2.net/docs/setup/bios/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "duckstation",
+      "name": "DuckStation",
+      "kind": "standalone",
+      "homepage": "https://www.duckstation.org/",
+      "platforms": [
+        "psx"
+      ],
+      "binaries": [
+        "duckstation-qt",
+        "duckstation"
+      ],
+      "launcher_ids": [
+        "duckstation"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "org.duckstation.DuckStation",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/org.duckstation.DuckStation"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "duckstation-memcards-flatpak",
+          "kind": "memory_card",
+          "format": "psx-memcard",
+          "scope": "card",
+          "mode": "file",
+          "path": "{flatpak_config}/duckstation",
+          "globs": [
+            "memcards/*.mcd",
+            "memcards/*.mcr"
+          ],
+          "depth": 2,
+          "variants": [
+            "flatpak:org.duckstation.DuckStation"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "duckstation-memcards-native",
+          "kind": "memory_card",
+          "format": "psx-memcard",
+          "scope": "card",
+          "mode": "file",
+          "path": "{data_home}/duckstation",
+          "globs": [
+            "memcards/*.mcd",
+            "memcards/*.mcr"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "duckstation-memcards-emudeck",
+          "kind": "memory_card",
+          "format": "psx-memcard",
+          "scope": "card",
+          "mode": "file",
+          "path": "{emudeck_saves}/duckstation",
+          "globs": [
+            "memcards/*.mcd",
+            "memcards/*.mcr"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "duckstation-states-flatpak",
+          "kind": "state",
+          "format": "duckstation-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_config}/duckstation",
+          "globs": [
+            "savestates/*.sav"
+          ],
+          "depth": 2,
+          "variants": [
+            "flatpak:org.duckstation.DuckStation"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "duckstation-states-native",
+          "kind": "state",
+          "format": "duckstation-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{data_home}/duckstation",
+          "globs": [
+            "savestates/*.sav"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "duckstation-states-emudeck",
+          "kind": "state",
+          "format": "duckstation-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/duckstation",
+          "globs": [
+            "savestates/*.sav"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        }
+      ],
+      "bios_dirs": [
+        {
+          "path": "{flatpak_config}/duckstation/bios",
+          "variants": [
+            "flatpak:org.duckstation.DuckStation"
+          ],
+          "confidence": "documented",
+          "source": "https://github.com/stenzek/duckstation"
+        },
+        {
+          "path": "{data_home}/duckstation/bios",
+          "variants": [
+            "native"
+          ],
+          "confidence": "documented",
+          "source": "https://github.com/stenzek/duckstation"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community",
+          "subdir": "psx"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community"
+        }
+      ],
+      "config_targets": [
+        {
+          "id": "duckstation-settings",
+          "name": "settings.ini",
+          "format": "ini",
+          "strategy": "merge",
+          "paths": {
+            "linux-flatpak": "{flatpak_config}/duckstation/settings.ini",
+            "linux-native": "{data_home}/duckstation/settings.ini",
+            "windows": "{win_localappdata}/DuckStation/settings.ini"
+          }
+        }
+      ],
+      "capabilities": {
+        "bios": true,
+        "saves": true,
+        "save_import": true,
+        "configs": true,
+        "install": true
+      },
+      "notes": [
+        "DuckStation's Flatpak user directory lives under config/duckstation; native builds use XDG_DATA_HOME/duckstation. The resolver scans both."
+      ],
+      "sources": [
+        {
+          "url": "https://github.com/stenzek/duckstation",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://flathub.org/apps/org.duckstation.DuckStation",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "ppsspp",
+      "name": "PPSSPP",
+      "kind": "standalone",
+      "homepage": "https://www.ppsspp.org/",
+      "platforms": [
+        "psp"
+      ],
+      "binaries": [
+        "ppsspp-qt",
+        "ppsspp"
+      ],
+      "launcher_ids": [
+        "ppsspp"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "org.ppsspp.PPSSPP",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/org.ppsspp.PPSSPP"
+        },
+        {
+          "id": "system",
+          "type": "system",
+          "packages": {
+            "arch": "ppsspp",
+            "debian": "ppsspp",
+            "ubuntu": "ppsspp"
+          },
+          "requires_root": true,
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "community",
+          "source": "https://www.ppsspp.org/download/"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "ppsspp-savedata-flatpak",
+          "kind": "save",
+          "format": "psp-savedata",
+          "scope": "game",
+          "mode": "dir",
+          "path": "{flatpak_config}/ppsspp",
+          "globs": [
+            "PSP/SAVEDATA/*"
+          ],
+          "depth": 4,
+          "variants": [
+            "flatpak:org.ppsspp.PPSSPP"
+          ],
+          "rom_key": "dirname",
+          "confidence": "documented",
+          "note": "Each PSP savedata folder is one game save and contains several files."
+        },
+        {
+          "id": "ppsspp-savedata-native",
+          "kind": "save",
+          "format": "psp-savedata",
+          "scope": "game",
+          "mode": "dir",
+          "path": "{config_home}/ppsspp",
+          "globs": [
+            "PSP/SAVEDATA/*"
+          ],
+          "depth": 4,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "dirname",
+          "confidence": "documented",
+          "note": "Each PSP savedata folder is one game save and contains several files."
+        },
+        {
+          "id": "ppsspp-savedata-emudeck",
+          "kind": "save",
+          "format": "psp-savedata",
+          "scope": "game",
+          "mode": "dir",
+          "path": "{emudeck_saves}/ppsspp/saves",
+          "globs": [
+            "*"
+          ],
+          "depth": 1,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "dirname",
+          "confidence": "community"
+        },
+        {
+          "id": "ppsspp-states-flatpak",
+          "kind": "state",
+          "format": "ppsspp-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_config}/ppsspp",
+          "globs": [
+            "PPSSPP_STATE/*.ppst"
+          ],
+          "depth": 2,
+          "variants": [
+            "flatpak:org.ppsspp.PPSSPP"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "ppsspp-states-native",
+          "kind": "state",
+          "format": "ppsspp-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{config_home}/ppsspp",
+          "globs": [
+            "PPSSPP_STATE/*.ppst"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "ppsspp-states-emudeck",
+          "kind": "state",
+          "format": "ppsspp-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/ppsspp/states",
+          "globs": [
+            "*.ppst"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "community"
+        }
+      ],
+      "bios_dirs": [],
+      "config_targets": [
+        {
+          "id": "ppsspp-ini",
+          "name": "ppsspp.ini",
+          "format": "ini",
+          "strategy": "merge",
+          "paths": {
+            "linux-flatpak": "{flatpak_config}/ppsspp/PSP/SYSTEM/ppsspp.ini",
+            "linux-native": "{config_home}/ppsspp/PSP/SYSTEM/ppsspp.ini",
+            "windows": "{win_documents}/PPSSPP/PSP/SYSTEM/ppsspp.ini"
+          }
+        }
+      ],
+      "capabilities": {
+        "bios": false,
+        "saves": true,
+        "save_import": false,
+        "configs": true,
+        "install": true
+      },
+      "notes": [
+        "PSP savedata is directory-shaped. Listing returns one artifact per savedata folder; importing a whole folder is planned."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ppsspp.org/docs/settings/graphics/",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://flathub.org/apps/org.ppsspp.PPSSPP",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "mgba",
+      "name": "mGBA",
+      "kind": "standalone",
+      "homepage": "https://mgba.io/",
+      "platforms": [
+        "gb",
+        "gbc",
+        "gba"
+      ],
+      "binaries": [
+        "mgba-qt",
+        "mgba"
+      ],
+      "launcher_ids": [
+        "mgba"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "io.mgba.mGBA",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/io.mgba.mGBA"
+        },
+        {
+          "id": "system",
+          "type": "system",
+          "packages": {
+            "arch": "mgba-qt",
+            "debian": "mgba-qt",
+            "ubuntu": "mgba-qt"
+          },
+          "requires_root": true,
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "community",
+          "source": "https://mgba.io/downloads.html"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "mgba-rom-adjacent-saves",
+          "kind": "save",
+          "format": "auto",
+          "scope": "game",
+          "mode": "rom_adjacent",
+          "path": "",
+          "globs": [
+            "*.sav",
+            "*.srm"
+          ],
+          "depth": 0,
+          "variants": [
+            "native",
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "mGBA writes battery saves next to the ROM by default. Configure ROM directories for this location to resolve."
+        },
+        {
+          "id": "mgba-emudeck-saves",
+          "kind": "save",
+          "format": "auto",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/mgba/saves",
+          "globs": [
+            "*.sav",
+            "*.srm"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "community"
+        },
+        {
+          "id": "mgba-states-emudeck",
+          "kind": "state",
+          "format": "mgba-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/mgba/states",
+          "globs": [
+            "*.ss[0-9]"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "community"
+        }
+      ],
+      "bios_dirs": [
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community"
+        },
+        {
+          "path": "{config_home}/mgba",
+          "variants": [
+            "native"
+          ],
+          "confidence": "inferred"
+        }
+      ],
+      "config_targets": [
+        {
+          "id": "mgba-ini",
+          "name": "config.ini",
+          "format": "ini",
+          "strategy": "merge",
+          "paths": {
+            "linux-flatpak": "{flatpak_config}/mgba/config.ini",
+            "linux-native": "{config_home}/mgba/config.ini",
+            "windows": "{win_appdata}/mGBA/config.ini"
+          }
+        }
+      ],
+      "capabilities": {
+        "bios": true,
+        "saves": true,
+        "save_import": true,
+        "configs": true,
+        "install": true
+      },
+      "notes": [
+        "BIOS files are optional in mGBA; the emulator can boot without them. Save files are ROM-adjacent unless the EmuDeck layout is active."
+      ],
+      "sources": [
+        {
+          "url": "https://mgba.io/faq.html",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://flathub.org/apps/io.mgba.mGBA",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "melonds",
+      "name": "melonDS",
+      "kind": "standalone",
+      "homepage": "https://melonds.kuribo64.net/",
+      "platforms": [
+        "nds"
+      ],
+      "binaries": [
+        "melonDS",
+        "melonds"
+      ],
+      "launcher_ids": [
+        "melonds"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "net.kuribo64.melonDS",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/net.kuribo64.melonDS"
+        },
+        {
+          "id": "system",
+          "type": "system",
+          "packages": {
+            "arch": "melonds"
+          },
+          "requires_root": true,
+          "os": {
+            "families": [
+              "linux"
+            ],
+            "distros": [
+              "arch"
+            ]
+          },
+          "confidence": "community",
+          "source": "https://melonds.kuribo64.net/downloads.php"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "melonDS-saves-flatpak",
+          "kind": "save",
+          "format": "nds-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_config}/melonDS",
+          "globs": [
+            "saves/*.sav",
+            "saves/*.srm"
+          ],
+          "depth": 2,
+          "variants": [
+            "flatpak:net.kuribo64.melonDS"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "melonDS-saves-native",
+          "kind": "save",
+          "format": "nds-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{config_home}/melonDS",
+          "globs": [
+            "saves/*.sav",
+            "saves/*.srm"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "melonDS-saves-data",
+          "kind": "save",
+          "format": "nds-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{data_home}/melonDS",
+          "globs": [
+            "saves/*.sav",
+            "saves/*.srm"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "melonDS-saves-emudeck",
+          "kind": "save",
+          "format": "nds-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/melonds",
+          "globs": [
+            "saves/*.sav",
+            "saves/*.srm"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "melonDS-states-flatpak",
+          "kind": "state",
+          "format": "melonDS-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_config}/melonDS",
+          "globs": [
+            "states/*.mln",
+            "states/*.state"
+          ],
+          "depth": 2,
+          "variants": [
+            "flatpak:net.kuribo64.melonDS"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "melonDS-states-native",
+          "kind": "state",
+          "format": "melonDS-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{config_home}/melonDS",
+          "globs": [
+            "states/*.mln",
+            "states/*.state"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "melonDS-states-data",
+          "kind": "state",
+          "format": "melonDS-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{data_home}/melonDS",
+          "globs": [
+            "states/*.mln",
+            "states/*.state"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        },
+        {
+          "id": "melonDS-states-emudeck",
+          "kind": "state",
+          "format": "melonDS-state",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/melonds",
+          "globs": [
+            "states/*.mln",
+            "states/*.state"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented"
+        }
+      ],
+      "bios_dirs": [
+        {
+          "path": "{flatpak_config}/melonDS",
+          "variants": [
+            "flatpak:net.kuribo64.melonDS"
+          ],
+          "confidence": "documented",
+          "source": "https://docs.libretro.com/library/melonds_ds/"
+        },
+        {
+          "path": "{config_home}/melonDS",
+          "variants": [
+            "native"
+          ],
+          "confidence": "documented"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community",
+          "subdir": "nds"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community"
+        }
+      ],
+      "config_targets": [
+        {
+          "id": "melonds-ini",
+          "name": "melonDS.ini",
+          "format": "ini",
+          "strategy": "merge",
+          "paths": {
+            "linux-flatpak": "{flatpak_config}/melonDS/melonDS.ini",
+            "linux-native": "{config_home}/melonDS/melonDS.ini",
+            "windows": "{win_appdata}/melonDS/melonDS.ini"
+          }
+        }
+      ],
+      "capabilities": {
+        "bios": true,
+        "saves": true,
+        "save_import": true,
+        "configs": true,
+        "install": true
+      },
+      "notes": [
+        "Recent melonDS builds can use free BIOS replacements, but firmware files are recommended for accuracy and DSi features."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/melonds_ds/",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://flathub.org/apps/net.kuribo64.melonDS",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "azahar",
+      "name": "Azahar",
+      "kind": "standalone",
+      "homepage": "https://azahar-emu.org/",
+      "platforms": [
+        "3ds"
+      ],
+      "binaries": [
+        "azahar",
+        "azahar-qt"
+      ],
+      "launcher_ids": [
+        "azahar"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "org.azahar_emu.Azahar",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/org.azahar_emu.Azahar"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "azahar-title-saves-flatpak",
+          "kind": "save",
+          "format": "3ds-title-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_data}/azahar-emu/sdmc",
+          "globs": [
+            "**/title/**/data/00000001.sav"
+          ],
+          "depth": 9,
+          "variants": [
+            "flatpak:org.azahar_emu.Azahar"
+          ],
+          "rom_key": "none",
+          "confidence": "documented",
+          "note": "3DS saves are title-ID directory trees inside the emulated SD card; matching is by title ID, not ROM filename.",
+          "game_id_regex": "/title/([0-9a-fA-F]{16})/"
+        },
+        {
+          "id": "azahar-title-saves-native",
+          "kind": "save",
+          "format": "3ds-title-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{data_home}/azahar-emu/sdmc",
+          "globs": [
+            "**/title/**/data/00000001.sav"
+          ],
+          "depth": 9,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "none",
+          "confidence": "documented",
+          "note": "3DS saves are title-ID directory trees inside the emulated SD card; matching is by title ID, not ROM filename.",
+          "game_id_regex": "/title/([0-9a-fA-F]{16})/"
+        },
+        {
+          "id": "azahar-title-saves-citra",
+          "kind": "save",
+          "format": "3ds-title-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{data_home}/citra-emu/sdmc",
+          "globs": [
+            "**/title/**/data/00000001.sav"
+          ],
+          "depth": 9,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "none",
+          "confidence": "documented",
+          "note": "3DS saves are title-ID directory trees inside the emulated SD card; matching is by title ID, not ROM filename.",
+          "game_id_regex": "/title/([0-9a-fA-F]{16})/"
+        },
+        {
+          "id": "azahar-title-saves-emudeck",
+          "kind": "save",
+          "format": "3ds-title-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/azahar/sdmc",
+          "globs": [
+            "**/title/**/data/00000001.sav"
+          ],
+          "depth": 9,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "none",
+          "confidence": "documented",
+          "note": "3DS saves are title-ID directory trees inside the emulated SD card; matching is by title ID, not ROM filename.",
+          "game_id_regex": "/title/([0-9a-fA-F]{16})/"
+        }
+      ],
+      "bios_dirs": [],
+      "config_targets": [
+        {
+          "id": "azahar-qt-config",
+          "name": "qt-config.ini",
+          "format": "ini",
+          "strategy": "merge",
+          "paths": {
+            "linux-flatpak": "{flatpak_config}/azahar-emu/qt-config.ini",
+            "linux-native": "{config_home}/azahar-emu/qt-config.ini",
+            "windows": "{win_appdata}/Azahar/qt-config.ini"
+          }
+        }
+      ],
+      "capabilities": {
+        "bios": false,
+        "saves": true,
+        "save_import": false,
+        "configs": true,
+        "install": true
+      },
+      "notes": [
+        "System files are generated by Azahar's first-run setup; this catalogue tracks title saves but not the generated 3DS system image."
+      ],
+      "sources": [
+        {
+          "url": "https://flathub.org/apps/org.azahar_emu.Azahar",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://azahar-emu.org/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "rpcs3",
+      "name": "RPCS3",
+      "kind": "standalone",
+      "homepage": "https://rpcs3.net/",
+      "platforms": [
+        "ps3"
+      ],
+      "binaries": [
+        "rpcs3",
+        "rpcs3-qt"
+      ],
+      "launcher_ids": [
+        "rpcs3"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "net.rpcs3.RPCS3",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/net.rpcs3.RPCS3"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "rpcs3-savedata-flatpak",
+          "kind": "save",
+          "format": "ps3-savedata",
+          "scope": "game",
+          "mode": "dir",
+          "path": "{flatpak_config}/rpcs3",
+          "globs": [
+            "dev_hdd0/home/*/savedata/*"
+          ],
+          "depth": 5,
+          "variants": [
+            "flatpak:net.rpcs3.RPCS3"
+          ],
+          "rom_key": "dirname",
+          "confidence": "documented",
+          "note": "Each PS3 savedata directory is one title's save set."
+        },
+        {
+          "id": "rpcs3-savedata-native",
+          "kind": "save",
+          "format": "ps3-savedata",
+          "scope": "game",
+          "mode": "dir",
+          "path": "{config_home}/rpcs3",
+          "globs": [
+            "dev_hdd0/home/*/savedata/*"
+          ],
+          "depth": 5,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "dirname",
+          "confidence": "documented",
+          "note": "Each PS3 savedata directory is one title's save set."
+        },
+        {
+          "id": "rpcs3-savedata-emudeck",
+          "kind": "save",
+          "format": "ps3-savedata",
+          "scope": "game",
+          "mode": "dir",
+          "path": "{emudeck_saves}/rpcs3",
+          "globs": [
+            "dev_hdd0/home/*/savedata/*"
+          ],
+          "depth": 5,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "dirname",
+          "confidence": "documented",
+          "note": "Each PS3 savedata directory is one title's save set."
+        }
+      ],
+      "bios_dirs": [
+        {
+          "path": "{flatpak_config}/rpcs3/dev_flash",
+          "variants": [
+            "flatpak:net.rpcs3.RPCS3"
+          ],
+          "confidence": "documented"
+        },
+        {
+          "path": "{config_home}/rpcs3/dev_flash",
+          "variants": [
+            "native"
+          ],
+          "confidence": "documented"
+        },
+        {
+          "path": "{emudeck_saves}/rpcs3/dev_flash",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "inferred"
+        }
+      ],
+      "config_targets": [],
+      "capabilities": {
+        "bios": true,
+        "saves": true,
+        "save_import": false,
+        "configs": false,
+        "install": true
+      },
+      "notes": [
+        "PS3 firmware is installed through RPCS3's firmware installer, not copied as a BIOS file. The firmware report checks for dev_flash."
+      ],
+      "sources": [
+        {
+          "url": "https://flathub.org/apps/net.rpcs3.RPCS3",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://rpcs3.net/quickstart",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "cemu",
+      "name": "Cemu",
+      "kind": "standalone",
+      "homepage": "https://cemu.info/",
+      "platforms": [
+        "wiiu"
+      ],
+      "binaries": [
+        "Cemu",
+        "cemu"
+      ],
+      "launcher_ids": [
+        "cemu"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "info.cemu.Cemu",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/info.cemu.Cemu"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [],
+      "bios_dirs": [
+        {
+          "path": "{flatpak_data}/Cemu",
+          "variants": [
+            "flatpak:info.cemu.Cemu"
+          ],
+          "confidence": "community"
+        },
+        {
+          "path": "{data_home}/Cemu",
+          "variants": [
+            "native"
+          ],
+          "confidence": "community"
+        },
+        {
+          "path": "{emudeck_saves}/cemu",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "inferred"
+        }
+      ],
+      "config_targets": [],
+      "capabilities": {
+        "bios": true,
+        "saves": false,
+        "save_import": false,
+        "configs": false,
+        "install": true
+      },
+      "notes": [
+        "Cemu saves live under a title-ID MLC tree. Listing and import are planned; emuledger reports the capability as unsupported rather than guessing."
+      ],
+      "sources": [
+        {
+          "url": "https://flathub.org/apps/info.cemu.Cemu",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://cemu.info/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "flycast",
+      "name": "Flycast",
+      "kind": "standalone",
+      "homepage": "https://github.com/flyinghead/flycast",
+      "platforms": [
+        "dreamcast",
+        "arcade"
+      ],
+      "binaries": [
+        "flycast",
+        "flycast-qt"
+      ],
+      "launcher_ids": [
+        "flycast"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "org.flycast.Flycast",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/org.flycast.Flycast"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "flycast-vmu-flatpak",
+          "kind": "memory_card",
+          "format": "vmu",
+          "scope": "card",
+          "mode": "file",
+          "path": "{flatpak_data}/flycast",
+          "globs": [
+            "*.vmu",
+            "*.vmi"
+          ],
+          "depth": 2,
+          "variants": [
+            "flatpak:org.flycast.Flycast"
+          ],
+          "rom_key": "basename",
+          "confidence": "community",
+          "note": "VMU files can sit beside the ROM or in Flycast's data directory."
+        },
+        {
+          "id": "flycast-vmu-native",
+          "kind": "memory_card",
+          "format": "vmu",
+          "scope": "card",
+          "mode": "file",
+          "path": "{data_home}/flycast",
+          "globs": [
+            "*.vmu",
+            "*.vmi"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "community",
+          "note": "VMU files can sit beside the ROM or in Flycast's data directory."
+        },
+        {
+          "id": "flycast-vmu-config",
+          "kind": "memory_card",
+          "format": "vmu",
+          "scope": "card",
+          "mode": "file",
+          "path": "{config_home}/flycast",
+          "globs": [
+            "*.vmu",
+            "*.vmi"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "community",
+          "note": "VMU files can sit beside the ROM or in Flycast's data directory."
+        },
+        {
+          "id": "flycast-vmu-emudeck",
+          "kind": "memory_card",
+          "format": "vmu",
+          "scope": "card",
+          "mode": "file",
+          "path": "{emudeck_saves}/flycast",
+          "globs": [
+            "*.vmu",
+            "*.vmi"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "community",
+          "note": "VMU files can sit beside the ROM or in Flycast's data directory."
+        }
+      ],
+      "bios_dirs": [
+        {
+          "path": "{flatpak_data}/flycast",
+          "variants": [
+            "flatpak:org.flycast.Flycast"
+          ],
+          "confidence": "community"
+        },
+        {
+          "path": "{data_home}/flycast",
+          "variants": [
+            "native"
+          ],
+          "confidence": "community"
+        },
+        {
+          "path": "{config_home}/flycast",
+          "variants": [
+            "native"
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community",
+          "subdir": "dreamcast"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community",
+          "subdir": "dc"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community"
+        }
+      ],
+      "config_targets": [],
+      "capabilities": {
+        "bios": true,
+        "saves": true,
+        "save_import": true,
+        "configs": false,
+        "install": true
+      },
+      "notes": [
+        "Flycast can boot with HLE BIOS, but real dc_boot.bin and dc_flash.bin improve accuracy. EmuDeck expects Dreamcast files under bios/dreamcast; RetroArch expects them under system/dc."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/flycast/",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://flathub.org/apps/org.flycast.Flycast",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "mame",
+      "name": "MAME",
+      "kind": "standalone",
+      "homepage": "https://www.mamedev.org/",
+      "platforms": [
+        "arcade"
+      ],
+      "binaries": [
+        "mame",
+        "mame64"
+      ],
+      "launcher_ids": [
+        "mame"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "org.mamedev.MAME",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/org.mamedev.MAME"
+        },
+        {
+          "id": "system",
+          "type": "system",
+          "packages": {
+            "arch": "mame",
+            "debian": "mame",
+            "ubuntu": "mame"
+          },
+          "requires_root": true,
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "community",
+          "source": "https://www.mamedev.org/release.html"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "mame-nvram-flatpak",
+          "kind": "save",
+          "format": "mame-nvram",
+          "scope": "console",
+          "mode": "file",
+          "path": "{flatpak_data}/mame",
+          "globs": [
+            "nvram/**/*.nv"
+          ],
+          "depth": 4,
+          "variants": [
+            "flatpak:org.mamedev.MAME"
+          ],
+          "rom_key": "none",
+          "confidence": "community",
+          "note": "Arcade NVRAM is per-machine, not per-ROM-file."
+        },
+        {
+          "id": "mame-nvram-native",
+          "kind": "save",
+          "format": "mame-nvram",
+          "scope": "console",
+          "mode": "file",
+          "path": "{home}/.mame",
+          "globs": [
+            "nvram/**/*.nv"
+          ],
+          "depth": 4,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "none",
+          "confidence": "community",
+          "note": "Arcade NVRAM is per-machine, not per-ROM-file."
+        },
+        {
+          "id": "mame-nvram-emudeck",
+          "kind": "save",
+          "format": "mame-nvram",
+          "scope": "console",
+          "mode": "file",
+          "path": "{emulation_root}/mame",
+          "globs": [
+            "nvram/**/*.nv"
+          ],
+          "depth": 4,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "none",
+          "confidence": "community",
+          "note": "Arcade NVRAM is per-machine, not per-ROM-file."
+        }
+      ],
+      "bios_dirs": [],
+      "config_targets": [],
+      "capabilities": {
+        "bios": false,
+        "saves": true,
+        "save_import": false,
+        "configs": false,
+        "install": true
+      },
+      "notes": [
+        "MAME ROM sets and BIOS zips are part of the ROM set, not console BIOS. This catalogue does not manage arcade ROM sets yet."
+      ],
+      "sources": [
+        {
+          "url": "https://flathub.org/apps/org.mamedev.MAME",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://www.mamedev.org/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "snes9x",
+      "name": "Snes9x",
+      "kind": "standalone",
+      "homepage": "https://www.snes9x.com/",
+      "platforms": [
+        "snes"
+      ],
+      "binaries": [
+        "snes9x-gtk",
+        "snes9x"
+      ],
+      "launcher_ids": [
+        "snes9x"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "com.snes9x.Snes9x",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/com.snes9x.Snes9x"
+        },
+        {
+          "id": "system",
+          "type": "system",
+          "packages": {
+            "arch": "snes9x-gtk",
+            "debian": "snes9x-gtk",
+            "ubuntu": "snes9x-gtk"
+          },
+          "requires_root": true,
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "community",
+          "source": "https://www.snes9x.com/"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "snes9x-rom-adjacent-saves",
+          "kind": "save",
+          "format": "sram",
+          "scope": "game",
+          "mode": "rom_adjacent",
+          "path": "",
+          "globs": [
+            "*.srm",
+            "*.sav"
+          ],
+          "depth": 0,
+          "variants": [
+            "native",
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "documented",
+          "note": "Snes9x writes SRAM next to the ROM by default."
+        },
+        {
+          "id": "snes9x-emudeck-saves",
+          "kind": "save",
+          "format": "sram",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/snes9x",
+          "globs": [
+            "*.srm",
+            "*.sav"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "community"
+        }
+      ],
+      "bios_dirs": [],
+      "config_targets": [],
+      "capabilities": {
+        "bios": false,
+        "saves": true,
+        "save_import": true,
+        "configs": false,
+        "install": true
+      },
+      "notes": [
+        "Save discovery depends on configured ROM directories because Snes9x defaults to ROM-adjacent saves."
+      ],
+      "sources": [
+        {
+          "url": "https://flathub.org/apps/com.snes9x.Snes9x",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "xemu",
+      "name": "xemu",
+      "kind": "standalone",
+      "homepage": "https://xemu.app/",
+      "platforms": [
+        "xbox"
+      ],
+      "binaries": [
+        "xemu"
+      ],
+      "launcher_ids": [
+        "xemu"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "app.xemu.xemu",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/app.xemu.xemu"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [],
+      "bios_dirs": [
+        {
+          "path": "{flatpak_data}/xemu",
+          "variants": [
+            "flatpak:app.xemu.xemu"
+          ],
+          "confidence": "community"
+        },
+        {
+          "path": "{data_home}/xemu",
+          "variants": [
+            "native"
+          ],
+          "confidence": "documented"
+        },
+        {
+          "path": "{win_documents}/xemu",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "inferred"
+        }
+      ],
+      "config_targets": [],
+      "capabilities": {
+        "bios": true,
+        "saves": false,
+        "save_import": false,
+        "configs": false,
+        "install": true
+      },
+      "notes": [
+        "Xbox saves live inside the shared 8 GiB qcow2 hard-drive image. emuledger reports the system files but does not attempt to read saves out of the disk image."
+      ],
+      "sources": [
+        {
+          "url": "https://xemu.app/docs/",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://flathub.org/apps/app.xemu.xemu",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "ares",
+      "name": "ares",
+      "kind": "standalone",
+      "homepage": "https://ares-emu.net/",
+      "platforms": [
+        "snes",
+        "n64",
+        "gb",
+        "gbc",
+        "gba",
+        "genesis",
+        "saturn"
+      ],
+      "binaries": [
+        "ares"
+      ],
+      "launcher_ids": [
+        "ares"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "dev.ares.ares",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/dev.ares.ares"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "ares-saves-flatpak",
+          "kind": "save",
+          "format": "auto",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_data}/ares",
+          "globs": [
+            "**/*.srm",
+            "**/*.sav"
+          ],
+          "depth": 4,
+          "variants": [
+            "flatpak:dev.ares.ares"
+          ],
+          "rom_key": "basename",
+          "confidence": "community",
+          "note": "ares groups saves by system folder under its data directory."
+        },
+        {
+          "id": "ares-saves-native",
+          "kind": "save",
+          "format": "auto",
+          "scope": "game",
+          "mode": "file",
+          "path": "{data_home}/ares",
+          "globs": [
+            "**/*.srm",
+            "**/*.sav"
+          ],
+          "depth": 4,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "community",
+          "note": "ares groups saves by system folder under its data directory."
+        }
+      ],
+      "bios_dirs": [
+        {
+          "path": "{flatpak_data}/ares",
+          "variants": [
+            "flatpak:dev.ares.ares"
+          ],
+          "confidence": "community"
+        },
+        {
+          "path": "{data_home}/ares",
+          "variants": [
+            "native"
+          ],
+          "confidence": "community"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community"
+        }
+      ],
+      "config_targets": [],
+      "capabilities": {
+        "bios": true,
+        "saves": true,
+        "save_import": true,
+        "configs": false,
+        "install": true
+      },
+      "notes": [
+        "ares accepts several BIOS layouts; the scanner searches its data directory and the EmuDeck BIOS tree."
+      ],
+      "sources": [
+        {
+          "url": "https://flathub.org/apps/dev.ares.ares",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://ares-emu.net/",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "desmume",
+      "name": "DeSmuME",
+      "kind": "standalone",
+      "homepage": "https://desmume.org/",
+      "platforms": [
+        "nds"
+      ],
+      "binaries": [
+        "desmume",
+        "desmume-cli"
+      ],
+      "launcher_ids": [
+        "desmume"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "org.desmume.DeSmuME",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/org.desmume.DeSmuME"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "desmume-saves-flatpak",
+          "kind": "save",
+          "format": "desmume-sav",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_config}/desmume",
+          "globs": [
+            "*.dsv"
+          ],
+          "depth": 2,
+          "variants": [
+            "flatpak:org.desmume.DeSmuME"
+          ],
+          "rom_key": "basename",
+          "confidence": "community"
+        },
+        {
+          "id": "desmume-saves-native",
+          "kind": "save",
+          "format": "desmume-sav",
+          "scope": "game",
+          "mode": "file",
+          "path": "{config_home}/desmume",
+          "globs": [
+            "*.dsv"
+          ],
+          "depth": 2,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "basename",
+          "confidence": "community"
+        },
+        {
+          "id": "desmume-saves-emudeck",
+          "kind": "save",
+          "format": "desmume-sav",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/desmume",
+          "globs": [
+            "*.dsv"
+          ],
+          "depth": 2,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "basename",
+          "confidence": "community"
+        }
+      ],
+      "bios_dirs": [
+        {
+          "path": "{flatpak_config}/desmume",
+          "variants": [
+            "flatpak:org.desmume.DeSmuME"
+          ],
+          "confidence": "community"
+        },
+        {
+          "path": "{config_home}/desmume",
+          "variants": [
+            "native"
+          ],
+          "confidence": "community"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community",
+          "subdir": "nds"
+        }
+      ],
+      "config_targets": [],
+      "capabilities": {
+        "bios": true,
+        "saves": true,
+        "save_import": true,
+        "configs": false,
+        "install": true
+      },
+      "sources": [
+        {
+          "url": "https://flathub.org/apps/org.desmume.DeSmuME",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "lime3ds",
+      "name": "Lime3DS",
+      "kind": "standalone",
+      "homepage": "https://github.com/Lime3DS/Lime3DS",
+      "platforms": [
+        "3ds"
+      ],
+      "binaries": [
+        "lime3ds",
+        "lime3ds-qt"
+      ],
+      "launcher_ids": [
+        "lime3ds"
+      ],
+      "install_methods": [
+        {
+          "id": "flatpak",
+          "type": "flatpak",
+          "app_id": "io.github.lime3ds.Lime3DS",
+          "remote": "flathub",
+          "scope": "user",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "confidence": "documented",
+          "source": "https://flathub.org/apps/io.github.lime3ds.Lime3DS"
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "planned",
+          "confidence": "inferred",
+          "notes": [
+            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "lime3ds-title-saves-flatpak",
+          "kind": "save",
+          "format": "3ds-title-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{flatpak_data}/lime3ds/sdmc",
+          "globs": [
+            "**/title/**/data/00000001.sav"
+          ],
+          "depth": 9,
+          "variants": [
+            "flatpak:io.github.lime3ds.Lime3DS"
+          ],
+          "rom_key": "none",
+          "confidence": "documented",
+          "note": "3DS saves are title-ID directory trees inside the emulated SD card.",
+          "game_id_regex": "/title/([0-9a-fA-F]{16})/"
+        },
+        {
+          "id": "lime3ds-title-saves-native",
+          "kind": "save",
+          "format": "3ds-title-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{data_home}/lime3ds/sdmc",
+          "globs": [
+            "**/title/**/data/00000001.sav"
+          ],
+          "depth": 9,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "none",
+          "confidence": "documented",
+          "note": "3DS saves are title-ID directory trees inside the emulated SD card.",
+          "game_id_regex": "/title/([0-9a-fA-F]{16})/"
+        },
+        {
+          "id": "lime3ds-title-saves-emudeck",
+          "kind": "save",
+          "format": "3ds-title-save",
+          "scope": "game",
+          "mode": "file",
+          "path": "{emudeck_saves}/lime3ds/sdmc",
+          "globs": [
+            "**/title/**/data/00000001.sav"
+          ],
+          "depth": 9,
+          "variants": [
+            "emudeck"
+          ],
+          "rom_key": "none",
+          "confidence": "documented",
+          "note": "3DS saves are title-ID directory trees inside the emulated SD card.",
+          "game_id_regex": "/title/([0-9a-fA-F]{16})/"
+        }
+      ],
+      "bios_dirs": [],
+      "config_targets": [],
+      "capabilities": {
+        "bios": false,
+        "saves": true,
+        "save_import": false,
+        "configs": false,
+        "install": true
+      },
+      "sources": [
+        {
+          "url": "https://flathub.org/apps/io.github.lime3ds.Lime3DS",
+          "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "ryujinx",
+      "name": "Ryujinx",
+      "kind": "standalone",
+      "homepage": "https://ryujinx.app/",
+      "platforms": [
+        "switch"
+      ],
+      "binaries": [
+        "Ryujinx",
+        "ryujinx"
+      ],
+      "launcher_ids": [
+        "ryujinx"
+      ],
+      "install_methods": [
+        {
+          "id": "manual-linux",
+          "type": "manual",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "runtime_support": "manual",
+          "confidence": "community",
+          "notes": [
+            "Ryujinx is not distributed on Flathub. Install it manually; emuledger detects the binary and manages its saves and keys."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "ryujinx-title-saves",
+          "kind": "save",
+          "format": "switch-title-save",
+          "scope": "game",
+          "mode": "dir",
+          "path": "{config_home}/Ryujinx/bis/user/save/0000000000000000",
+          "globs": [
+            "*"
+          ],
+          "depth": 1,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "dirname",
+          "confidence": "community",
+          "note": "Ryujinx saves are title directories under the emulated user partition."
+        }
+      ],
+      "bios_dirs": [
+        {
+          "path": "{config_home}/Ryujinx/system",
+          "variants": [
+            "native"
+          ],
+          "confidence": "documented"
+        },
+        {
+          "path": "{home}/.switch",
+          "variants": [
+            "native"
+          ],
+          "confidence": "community"
+        },
+        {
+          "path": "{emudeck_bios}",
+          "variants": [
+            "emudeck"
+          ],
+          "confidence": "community"
+        }
+      ],
+      "config_targets": [],
+      "capabilities": {
+        "bios": true,
+        "saves": true,
+        "save_import": false,
+        "configs": false,
+        "install": false
+      },
+      "notes": [
+        "Ryujinx needs prod.keys for commercial titles; title.keys is optional. Keys are reported by the BIOS/system-file endpoint but are never bundled or downloaded."
+      ],
+      "sources": [
+        {
+          "url": "https://ryujinx.app/",
+          "checked": "2026-11-30"
+        },
+        {
+          "url": "https://github.com/Ryujinx/Ryujinx",
+          "checked": "2026-11-30"
+        }
+      ]
+    }
+  ]
+}

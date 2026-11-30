@@ -1,0 +1,130 @@
+# Catalogue data and provenance
+
+`emuledger/data/` is plain JSON and is deliberately reviewable:
+
+| File | Contents |
+| --- | --- |
+| `catalog.json` | platforms and emulators, install methods, save/BIOS locations, config targets |
+| `bios.json` | BIOS/system-file groups, filenames, regions, sizes, hashes, requirements |
+| `devices.json` | Steam Deck / Linux desktop / Windows / macOS profiles |
+| `os.json` | supported OS families, distros, versions |
+| `configs.json` | named built-in configurations |
+
+Run `GET /v1/catalog/health` (or `emuledger catalog check`) after edits. Startup fails on
+integrity errors.
+
+## Emulator entry
+
+```json
+{
+  "id": "duckstation",
+  "name": "DuckStation",
+  "kind": "standalone",
+  "homepage": "https://www.duckstation.org/",
+  "platforms": ["psx"],
+  "binaries": ["duckstation-qt", "duckstation"],
+  "launcher_ids": ["duckstation"],
+  "install_methods": [
+    {
+      "id": "flatpak", "type": "flatpak", "app_id": "org.duckstation.DuckStation",
+      "remote": "flathub", "scope": "user", "os": {"families": ["linux"]},
+      "confidence": "documented", "source": "https://flathub.org/apps/org.duckstation.DuckStation"
+    }
+  ],
+  "locations": [
+    {
+      "id": "duckstation-memcards-flatpak", "kind": "memory_card",
+      "format": "psx-memcard", "scope": "card", "mode": "file",
+      "path": "{flatpak_config}/duckstation", "globs": ["memcards/*.mcd", "memcards/*.mcr"],
+      "depth": 2, "variants": ["flatpak:org.duckstation.DuckStation"],
+      "rom_key": "basename", "confidence": "documented"
+    }
+  ],
+  "bios_dirs": [{"path": "{flatpak_config}/duckstation/bios", "variants": ["flatpak:org.duckstation.DuckStation"]}],
+  "config_targets": [{"id": "duckstation-settings", "name": "settings.ini", "format": "ini",
+    "strategy": "merge", "paths": {"linux-flatpak": "...", "linux-native": "...", "windows": "..."}}],
+  "capabilities": {"bios": true, "saves": true, "save_import": true, "configs": true, "install": true},
+  "sources": [{"url": "...", "checked": "2026-11-30"}]
+}
+```
+
+### Location fields
+
+- `kind`: `save`, `memory_card`, `state`, `bios`, `keys`, `firmware`, `storage`.
+- `mode`: `file`, `dir`, or `rom_adjacent`. `rom_adjacent` has an empty path and scans
+  `rom_dirs`.
+- `path`: template. Only known variables are legal; unresolved values are reported.
+- `globs`: relative to `path`; simple prefixes become import directories
+  (`memcards/*.mcd` → `memcards/`).
+- `depth`: bounded walk depth.
+- `variants`: `native`, `emudeck`, or `flatpak:<app_id>`.
+- `rom_key`: `basename` (strip save extension), `dirname` (title dirs), `none`.
+- `game_id_regex`: optional capture group for title-ID paths.
+- `confidence`: `documented`, `community`, or `inferred`.
+
+## BIOS entry
+
+```json
+{
+  "id": "saturn-bios", "platform": "saturn", "label": "Sega Saturn BIOS",
+  "mode": "any_of", "kind": "bios", "required": true,
+  "required_for": ["ares"], "recommended_for": ["retroarch"],
+  "files": [
+    {"name": "sega_101.bin", "region": "JP", "size_bytes": 524288,
+     "md5": ["85ec9ca47d8f6807718151cbcca8b964"], "expected_subdirs": ["saturn"]}
+  ],
+  "sources": [{"url": "https://docs.libretro.com/library/beetle_saturn/", "checked": "2026-11-30"}]
+}
+```
+
+Rules:
+
+- `mode: any_of` is satisfied by one file; `all_of` requires all `required: true` files.
+- `required_for` controls the group level for an emulator; `recommended_for` produces warnings.
+- `allow_unknown` + `filename_patterns` handles systems without a complete hash list (PS2).
+- `expected_subdirs` drives the `misplaced` flag (Dreamcast `dc/` or `dreamcast/`).
+- Hashes are only included when a source displayed them. Never invent an MD5/SHA-1.
+- `match: "dir"` is used for installed firmware (`dev_flash`).
+
+### Known hash sources
+
+The current PS1, Saturn, Dreamcast, NDS, GB/GBC/GBA, Genesis/Sega CD hashes come from the
+Libretro docs tables:
+
+- <https://docs.libretro.com/library/beetle_psx/>
+- <https://docs.libretro.com/library/pcsx_rearmed/>
+- <https://docs.libretro.com/library/beetle_saturn/>
+- <https://docs.libretro.com/library/flycast/>
+- <https://docs.libretro.com/library/melonds_ds/>
+- <https://docs.libretro.com/library/mgba/>
+- <https://docs.libretro.com/library/gambatte/>
+- <https://docs.libretro.com/library/genesis_plus_gx/>
+
+PS2 filenames are sourced from PCSX2's setup docs but deliberately lack a hash database; the
+report says `present_unverified`. Xbox sizes/aliases come from xemu documentation and the
+EmuDeck BIOS reference.
+
+## OS catalogue
+
+`os.json` is a support matrix, not a hard allowlist. Detected versions outside it still parse;
+config submissions warn rather than reject. `distros[].versions` drives `known_os` and config
+matching. Add new versions as they ship.
+
+## Config entries
+
+Built-ins are seeded into SQLite. `slug` must be globally unique and is the public name. `os` uses
+the same `families/distros/versions` shape. `settings.files[].target` must reference the
+emulator's `config_targets`. See `docs/DESIGN.md` for validation and merge rules.
+
+User submissions are not written to `configs.json`; they live in SQLite and can be exported via
+`GET /v1/configs/{id}/export`.
+
+## Adding data safely
+
+1. Add the emulator/platform/location with `confidence` and `sources`.
+2. Use `{variables}` rather than absolute home paths.
+3. Prefer `community` over `documented` when a path came from a forum/observation.
+4. Add BIOS hashes only with a source; otherwise omit the hash and let the scanner say
+   `present_unverified`.
+5. Run `python3 -m unittest tests.test_catalog -v` and `GET /v1/catalog/health`.
+6. Exercise the location with a fake home fixture; do not point tests at a real library.

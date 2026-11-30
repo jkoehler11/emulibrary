@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from emuledger.core.osinfo import detect_os, parse_os_string, version_matches
+from tests.helpers import cleanup, tempdir, write
+
+
+class FakePlatform:
+    def __init__(self, system: str, version: str = "", release: str = "", machine: str = "AMD64",
+                 mac: tuple[str, ...] = ("", "", "")):
+        self._system = system
+        self._version = version
+        self._release = release
+        self._machine = machine
+        self._mac = mac
+
+    def system(self) -> str:
+        return self._system
+
+    def version(self) -> str:
+        return self._version
+
+    def release(self) -> str:
+        return self._release
+
+    def machine(self) -> str:
+        return self._machine
+
+    def mac_ver(self) -> tuple[str, ...]:
+        return self._mac
+
+
+class OsParsingTests(unittest.TestCase):
+    def test_parse_short_forms(self):
+        self.assertEqual(parse_os_string("linux").canonical, "linux")
+        self.assertEqual(parse_os_string("arch").canonical, "linux/arch/rolling")
+        self.assertEqual(parse_os_string("linux/steamos/3.6").canonical, "linux/steamos/3.6")
+        self.assertEqual(parse_os_string("debian/13").canonical, "linux/debian/13")
+        self.assertEqual(parse_os_string("windows/11").canonical, "windows/windows/11")
+        self.assertEqual(parse_os_string("windows/windows/11").canonical, "windows/windows/11")
+        self.assertEqual(parse_os_string("macos/15").canonical, "macos/macos/15")
+
+    def test_version_matching(self):
+        self.assertTrue(version_matches("3.6", "3.6.20"))
+        self.assertTrue(version_matches("13", "13.1"))
+        self.assertTrue(version_matches("rolling", "anything"))
+        self.assertTrue(version_matches(None, "13"))
+        self.assertFalse(version_matches("12", "13"))
+
+    def test_linux_detection(self):
+        root = tempdir("os-release-")
+        try:
+            write(root / "etc/os-release", 'ID=steamos\nVERSION_ID="3.6.20"\nPRETTY_NAME="SteamOS"\nID_LIKE="arch"\n')
+            target = detect_os(root, platform_module=FakePlatform("Linux", machine="x86_64"))
+            self.assertEqual(target.canonical, "linux/steamos/3.6")
+            self.assertEqual(target.version_full, "3.6.20")
+            self.assertEqual(target.arch, "x86_64")
+            self.assertTrue(target.matches(parse_os_string("linux")))
+            self.assertTrue(target.matches(parse_os_string("linux/steamos/3.6")))
+            self.assertFalse(target.matches(parse_os_string("linux/debian/13")))
+        finally:
+            cleanup(root)
+
+    def test_arch_is_rolling(self):
+        root = tempdir("os-release-")
+        try:
+            write(root / "etc/os-release", "ID=arch\n")
+            target = detect_os(root, platform_module=FakePlatform("Linux", machine="x86_64"))
+            self.assertEqual(target.canonical, "linux/arch/rolling")
+        finally:
+            cleanup(root)
+
+    def test_windows_detection(self):
+        target = detect_os(platform_module=FakePlatform("Windows", version="10.0.22631", machine="AMD64"))
+        self.assertEqual(target.canonical, "windows/windows/11")
+        self.assertEqual(target.build, "22631")
+        target10 = detect_os(platform_module=FakePlatform("Windows", version="10.0.19045", machine="AMD64"))
+        self.assertEqual(target10.canonical, "windows/windows/10")
+
+    def test_macos_detection(self):
+        target = detect_os(platform_module=FakePlatform("Darwin", machine="arm64", mac=("15.1.0", "", "")))
+        self.assertEqual(target.canonical, "macos/macos/15")
+        self.assertEqual(target.arch, "aarch64")
+
+
+if __name__ == "__main__":
+    unittest.main()

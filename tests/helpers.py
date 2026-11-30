@@ -1,0 +1,143 @@
+from __future__ import annotations
+
+import os
+import shutil
+import tempfile
+import textwrap
+import time
+from pathlib import Path
+
+from emuledger.core.context import AppContext
+from emuledger.core.detect import Environment, snapshot
+from emuledger.core.settings import Settings
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "emuledger" / "data"
+SCRATCH = Path(os.environ.get("EMULEX_TEST_TMP", "/opt/data/cache/scratch"))
+SCRATCH.mkdir(parents=True, exist_ok=True)
+
+
+def tempdir(prefix: str = "emuledger-test-") -> Path:
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=str(SCRATCH)))
+
+
+def cleanup(path: Path) -> None:
+    shutil.rmtree(path, ignore_errors=True)
+
+
+def write(path: Path, data: bytes | str = b"") -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(data, str):
+        path.write_text(data, encoding="utf-8")
+    else:
+        path.write_bytes(data)
+    return path
+
+
+def make_context(home: Path, *, rom_dirs: list[Path] | None = None,
+                 state_dir: Path | None = None, read_only: bool = False,
+                 data_dir: Path | None = None) -> AppContext:
+    settings = Settings(
+        home=home,
+        data_dir=data_dir or DATA_DIR,
+        state_dir=state_dir or (home / ".emuledger-state"),
+        config_file=home / "config.json",
+        rom_dirs=rom_dirs or [],
+        read_only=read_only,
+    )
+    return AppContext(settings)
+
+
+def make_env(context: AppContext, *, path_env: str | None = None) -> Environment:
+    return snapshot(context.path_ctx, context.os, context.catalog,
+                    path_env=path_env or os.environ.get("PATH", ""))
+
+
+def make_flatpak(bin_dir: Path, state_file: Path) -> Path:
+    script = bin_dir / "flatpak"
+    script.write_text(
+        textwrap.dedent(
+            """\
+            #!/usr/bin/env python3
+            import json, sys, time
+            STATE = %r
+            def load():
+                try:
+                    return json.load(open(STATE))
+                except Exception:
+                    return []
+            def save(value):
+                json.dump(value, open(STATE, "w"))
+            args = sys.argv[1:]
+            if not args:
+                sys.exit(0)
+            command = args[0]
+            if command == "--version":
+                print("Flatpak 1.15.99")
+                sys.exit(0)
+            if command == "list":
+                for app in load():
+                    print("%%s\\t2409\\tstable\\tsystem" %% app)
+                sys.exit(0)
+            if command == "remotes":
+                print("flathub\\thttps://flathub.org/repo/flathub.flatpakrepo")
+                sys.exit(0)
+            if command == "remote-add":
+                print("remote ready")
+                sys.exit(0)
+            if command == "install":
+                app = args[-1]
+                print("Looking for matches...")
+                print("Installing %%s..." %% app)
+                time.sleep(0.15)
+                apps = load()
+                if app not in apps:
+                    apps.append(app)
+                    save(apps)
+                print("Installed %%s" %% app)
+                sys.exit(0)
+            if command == "info":
+                app = args[-1]
+                if app in load():
+                    print("2409")
+                    sys.exit(0)
+                print("not installed", file=sys.stderr)
+                sys.exit(1)
+            sys.exit(2)
+            """
+        ) % str(state_file),
+        encoding="utf-8",
+    )
+    script.chmod(0o755)
+    return script
+
+
+def wait_job(manager, job_id: str, timeout: float = 10.0) -> dict:
+    started = time.monotonic()
+    while time.monotonic() - started < timeout:
+        job = manager.get(job_id).to_dict()
+        if job["state"] in {"succeeded", "failed", "cancelled", "planned"}:
+            return job
+        time.sleep(0.05)
+    raise AssertionError(f"job {job_id} did not finish in {timeout}s: {manager.get(job_id).to_dict()}")
+
+
+def emudeck_layout(home: Path, *, nested: bool = True) -> Path:
+    if nested:
+        root = home / "Emulation" / "Emulation"
+        storage = home / "Emulation"
+    else:
+        root = home / "Emulation"
+        storage = root
+    for name in ("roms", "bios", "saves", "tools"):
+        (root / name).mkdir(parents=True, exist_ok=True)
+    (home / ".config/EmuDeck").mkdir(parents=True, exist_ok=True)
+    (home / ".config/EmuDeck/settings.sh").write_text(
+        f'storagePath="{storage}"\n'
+        f'romsPath="{root}/roms"\n'
+        f'biosPath="{root}/bios"\n'
+        f'savesPath="{root}/saves"\n'
+        f'toolsPath="{root}/tools"\n',
+        encoding="utf-8",
+    )
+    return root

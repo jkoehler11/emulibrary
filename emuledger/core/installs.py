@@ -1,0 +1,892 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import queue
+import re
+import shlex
+import signal
+import sqlite3
+import subprocess
+import threading
+import time
+import urllib.parse
+import urllib.request
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from emuledger.core.catalog import Catalog, EmulatorSpec, InstallMethodSpec
+from emuledger.core.detect import Environment
+from emuledger.core.errors import EmuError
+from emuledger.core.util import (
+    atomic_write_bytes,
+    safe_component,
+    sha256_bytes,
+    utc_now,
+    which,
+)
+
+INSTALL_SCHEMA = """
+CREATE TABLE IF NOT EXISTS install_jobs (
+    id TEXT PRIMARY KEY,
+    emulator TEXT NOT NULL,
+    method_id TEXT,
+    method_type TEXT,
+    scope TEXT,
+    dry_run INTEGER NOT NULL DEFAULT 0,
+    state TEXT NOT NULL,
+    phase TEXT,
+    progress INTEGER NOT NULL DEFAULT 0,
+    plan TEXT,
+    messages TEXT NOT NULL DEFAULT '[]',
+    result TEXT,
+    error TEXT,
+    cancel_requested INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    started_at TEXT,
+    finished_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_jobs_state ON install_jobs(state);
+CREATE INDEX IF NOT EXISTS idx_jobs_emulator ON install_jobs(emulator);
+"""
+
+TERMINAL_STATES = {"succeeded", "failed", "cancelled", "planned"}
+
+
+@dataclass
+class InstallStep:
+    id: str
+    phase: str
+    description: str
+    command: list[str] | None = None
+    requires_root: bool = False
+    timeout: int = 1800
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "phase": self.phase,
+            "description": self.description,
+            "command": list(self.command) if self.command else None,
+            "command_display": shlex.join(self.command) if self.command else None,
+            "requires_root": self.requires_root,
+            "timeout": self.timeout,
+        }
+
+
+@dataclass
+class InstallPlan:
+    emulator: str
+    method_id: str
+    method_type: str
+    scope: str
+    applicable: bool
+    reason: str | None
+    already_installed: bool
+    steps: list[InstallStep]
+    warnings: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    remediation: str | None = None
+    provider_data: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "emulator": self.emulator,
+            "method": self.method_id,
+            "method_type": self.method_type,
+            "scope": self.scope,
+            "applicable": self.applicable,
+            "reason": self.reason,
+            "already_installed": self.already_installed,
+            "steps": [step.to_dict() for step in self.steps],
+            "warnings": self.warnings,
+            "notes": self.notes,
+            "remediation": self.remediation,
+        }
+
+
+def _run_env(env: Environment) -> dict[str, str]:
+    out = dict(os.environ)
+    out.update({
+        "HOME": str(env.path_ctx.home),
+        "XDG_CONFIG_HOME": str(env.path_ctx.config_home),
+        "XDG_DATA_HOME": str(env.path_ctx.data_home),
+        "XDG_STATE_HOME": str(env.path_ctx.state_home),
+        "XDG_CACHE_HOME": str(env.path_ctx.cache_home),
+        "PATH": env.path_env,
+    })
+    return out
+
+
+def _manager_command(manager: str, package: str) -> tuple[list[str], list[str]]:
+    if manager == "pacman":
+        return ["pacman", "-S", "--noconfirm", package], ["pacman", "-Q", package]
+    if manager == "apt-get":
+        return ["apt-get", "install", "-y", package], ["dpkg", "-s", package]
+    if manager == "apt":
+        return ["apt", "install", "-y", package], ["dpkg", "-s", package]
+    if manager == "dnf":
+        return ["dnf", "install", "-y", package], ["rpm", "-q", package]
+    if manager == "zypper":
+        return ["zypper", "--non-interactive", "install", package], ["rpm", "-q", package]
+    if manager == "brew":
+        return ["brew", "install", "--cask", package], ["brew", "list", "--cask", package]
+    raise EmuError("PACKAGE_MANAGER_UNSUPPORTED", f"unsupported package manager {manager}", http_status=501)
+
+
+def _package_available(manager: str, package: str, env: Environment) -> bool:
+    checks = {
+        "pacman": ["pacman", "-Si", package],
+        "apt-cache": ["apt-cache", "show", package],
+        "dnf": ["dnf", "info", "-q", package],
+        "zypper": ["zypper", "--non-interactive", "info", package],
+        "brew": ["brew", "info", "--cask", package],
+    }
+    if manager in {"apt-get", "apt"}:
+        checker = "apt-cache"
+    else:
+        checker = manager
+    command = checks.get(checker)
+    if not command or not which(checker, env.path_env):
+        return False
+    from emuledger.core.util import run
+    result = run(command, timeout=12, env=_run_env(env))
+    return result.ok
+
+
+def _root_prefix(env: Environment, allow_sudo: bool) -> tuple[list[str], str | None]:
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        return [], None
+    if allow_sudo:
+        from emuledger.core.util import run
+        probe = run(["sudo", "-n", "true"], timeout=4, env=_run_env(env))
+        if probe.ok:
+            return ["sudo", "-n"], None
+    return [], "root privileges are required; emuledger does not prompt for a password"
+
+
+def build_flatpak_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: Environment,
+                       *, scope: str | None, allow_sudo: bool) -> InstallPlan:
+    app_id = method.app_id
+    if not app_id:
+        return InstallPlan(emulator.id, method.id, method.type, scope or "user", False,
+                           "FLATPAK_APP_ID_MISSING", False, [], remediation="Fix the catalogue entry.")
+    if not env.tool("flatpak")["available"]:
+        return InstallPlan(
+            emulator.id, method.id, "flatpak", scope or method.scope or "user", False,
+            "FLATPAK_NOT_AVAILABLE", False, [],
+            remediation="Install Flatpak first, then retry.",
+            notes=["Flatpak is the recommended Linux install path because it is distro-independent."],
+        )
+    chosen_scope = scope or method.scope or "user"
+    if chosen_scope not in {"user", "system"}:
+        chosen_scope = "user"
+    installed = app_id in env.flatpak_apps
+    remote_present = any(r.get("name") == (method.remote or "flathub") for r in env.flatpak_remotes)
+    steps: list[InstallStep] = []
+    warnings: list[str] = []
+    if not installed:
+        if not remote_present:
+            remote = method.remote or "flathub"
+            steps.append(InstallStep(
+                "ensure-remote", "preflight",
+                f"Add the {remote} remote for the {chosen_scope} installation",
+                ["flatpak", "remote-add", f"--{chosen_scope}", "--if-not-exists", remote,
+                 "https://flathub.org/repo/flathub.flatpakrepo"],
+                timeout=300,
+            ))
+            warnings.append(f"flathub is not configured for {chosen_scope} installs; the plan adds it first")
+        steps.append(InstallStep(
+            "install", "installing",
+            f"Install {app_id} from Flathub",
+            ["flatpak", "install", f"--{chosen_scope}", "--noninteractive", method.remote or "flathub", app_id],
+            requires_root=chosen_scope == "system",
+            timeout=1800,
+        ))
+        if chosen_scope == "system":
+            warnings.append("system-scope Flatpak may require polkit authorization; the API will report AUTHORIZATION_REQUIRED instead of prompting")
+    steps.append(InstallStep(
+        "verify", "verifying",
+        f"Verify that {app_id} is installed",
+        ["flatpak", "info", "--show-version", app_id],
+        timeout=60,
+    ))
+    return InstallPlan(
+        emulator.id, method.id, "flatpak", chosen_scope, True, None, installed, steps,
+        warnings=warnings,
+        notes=["User-scope Flatpak installs require no sudo and are the default."],
+        provider_data={"app_id": app_id, "remote": method.remote or "flathub"},
+    )
+
+
+def build_system_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: Environment,
+                      *, scope: str | None, allow_sudo: bool) -> InstallPlan:
+    package = method.package_for(env.os)
+    if not package:
+        return InstallPlan(emulator.id, method.id, "system", "system", False,
+                           "PACKAGE_NAME_MISSING", False, [],
+                           remediation=f"No package name is registered for {env.os.distro}.")
+    manager = method.manager
+    if not manager:
+        for candidate in ("pacman", "apt-get", "dnf", "zypper", "brew"):
+            if env.tool(candidate)["available"]:
+                manager = candidate
+                break
+    if not manager:
+        return InstallPlan(emulator.id, method.id, "system", "system", False,
+                           "PACKAGE_MANAGER_NOT_AVAILABLE", False, [])
+    if not _package_available(manager, package, env):
+        return InstallPlan(
+            emulator.id, method.id, "system", "system", False,
+            "PACKAGE_NOT_FOUND", False, [],
+            remediation=f"`{package}` is not available from {manager} on this distro/version. Use the Flatpak method instead.",
+        )
+    prefix, root_error = _root_prefix(env, allow_sudo)
+    if root_error:
+        return InstallPlan(
+            emulator.id, method.id, "system", "system", False,
+            "NEEDS_SUDO", False, [],
+            remediation=f"Run `sudo {manager} install {package}` manually, or use the Flatpak method.",
+        )
+    install_command, verify_command = _manager_command(manager, package)
+    steps = [
+        InstallStep("install", "installing", f"Install {package} using {manager}",
+                    prefix + install_command, requires_root=True, timeout=1800),
+        InstallStep("verify", "verifying", f"Verify {package} is installed",
+                    verify_command, timeout=60),
+    ]
+    return InstallPlan(
+        emulator.id, method.id, "system", "system", True, None, False, steps,
+        notes=["Native distro packages are distro/version-specific; Flatpak is preferred for portability."],
+        provider_data={"manager": manager, "package": package},
+    )
+
+
+def build_appimage_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: Environment,
+                        *, scope: str | None, allow_sudo: bool) -> InstallPlan:
+    if not method.url:
+        return InstallPlan(emulator.id, method.id, "appimage", "user", False, "APPIMAGE_URL_MISSING", False, [])
+    if not method.sha256:
+        return InstallPlan(
+            emulator.id, method.id, "appimage", "user", False,
+            "UNVERIFIED_DOWNLOAD_REFUSED", False, [],
+            remediation="Add a SHA-256 checksum to the catalogue entry; emuledger refuses unverified downloads.",
+        )
+    filename = safe_component(method.binary_name or Path(urllib.parse.urlparse(method.url).path).name or f"{emulator.id}.AppImage")
+    destination = env.path_ctx.data_home / "emuledger" / "appimages" / emulator.id / filename
+    steps = [
+        InstallStep("download", "downloading", f"Download {method.url}", None, timeout=1800),
+        InstallStep("verify", "verifying", "Verify the SHA-256 checksum", None, timeout=60),
+        InstallStep("install", "installing", f"Install the AppImage at {destination}", None, timeout=60),
+    ]
+    return InstallPlan(
+        emulator.id, method.id, "appimage", "user", True, None, False, steps,
+        provider_data={"url": method.url, "sha256": method.sha256.lower(), "destination": str(destination)},
+    )
+
+
+def build_plan(catalog: Catalog, emulator: EmulatorSpec, method: InstallMethodSpec,
+               env: Environment, *, scope: str | None = None,
+               allow_sudo: bool = False) -> InstallPlan:
+    if not method.applies_to(env.os):
+        return InstallPlan(
+            emulator.id, method.id, method.type, scope or "user", False,
+            "OS_NOT_SUPPORTED", False, [],
+            remediation=f"This method does not apply to {env.os.canonical}.",
+        )
+    if method.runtime_support == "planned":
+        return InstallPlan(
+            emulator.id, method.id, method.type, scope or "user", False,
+            "OS_NOT_SUPPORTED_YET", False, [],
+            remediation="Runtime installation support for this OS is planned; emuledger will not run unverified installers.",
+        )
+    if method.runtime_support == "manual" or method.type == "manual":
+        return InstallPlan(
+            emulator.id, method.id, "manual", scope or "user", False,
+            "MANUAL_INSTALL_REQUIRED", False, [],
+            remediation="Install this emulator manually; emuledger detects it afterwards.",
+            notes=method.notes,
+        )
+    if method.type == "flatpak":
+        return build_flatpak_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)
+    if method.type == "system":
+        return build_system_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)
+    if method.type == "appimage":
+        return build_appimage_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)
+    if method.type in {"winget", "brew"}:
+        return InstallPlan(
+            emulator.id, method.id, method.type, scope or "user", False,
+            "PROVIDER_NOT_IMPLEMENTED", False, [],
+            remediation=f"The {method.type} provider is planned; use a manual install for now.",
+        )
+    return InstallPlan(emulator.id, method.id, method.type, scope or "user", False,
+                       "PROVIDER_NOT_IMPLEMENTED", False, [], remediation="No provider is registered for this method.")
+
+
+def resolve_plan(catalog: Catalog, emulator: EmulatorSpec, env: Environment,
+                 *, method_id: str | None = None, scope: str | None = None,
+                 allow_sudo: bool = False) -> InstallPlan:
+    methods = [m for m in emulator.install_methods if m.applies_to(env.os)]
+    if method_id:
+        method = next((m for m in emulator.install_methods if m.id == method_id), None)
+        if not method:
+            raise EmuError("INSTALL_METHOD_NOT_FOUND", f"{emulator.name} has no install method '{method_id}'", http_status=404)
+        return build_plan(catalog, emulator, method, env, scope=scope, allow_sudo=allow_sudo)
+    if not methods:
+        raise EmuError(
+            "NO_INSTALL_METHOD", f"no install method is registered for {emulator.name} on {env.os.canonical}",
+            http_status=409,
+        )
+    order = {"flatpak": 0, "system": 1, "appimage": 2, "manual": 3, "winget": 4, "brew": 5}
+    methods.sort(key=lambda m: (order.get(m.type, 9), m.id))
+    first_plan = None
+    for method in methods:
+        plan = build_plan(catalog, emulator, method, env, scope=scope, allow_sudo=allow_sudo)
+        if first_plan is None:
+            first_plan = plan
+        if plan.applicable:
+            return plan
+    assert first_plan is not None
+    return first_plan
+
+
+class Job:
+    def __init__(self, manager: "JobManager", row: sqlite3.Row):
+        self.manager = manager
+        self.id = row["id"]
+        self.emulator = row["emulator"]
+        self.method_id = row["method_id"]
+        self.method_type = row["method_type"]
+        self.scope = row["scope"]
+        self.dry_run = bool(row["dry_run"])
+        self.state = row["state"]
+        self.phase = row["phase"]
+        self.progress = row["progress"]
+        self.plan = json.loads(row["plan"]) if row["plan"] else None
+        self.messages = json.loads(row["messages"] or "[]")
+        self.result = json.loads(row["result"]) if row["result"] else None
+        self.error = json.loads(row["error"]) if row["error"] else None
+        self.cancel_requested = bool(row["cancel_requested"])
+        self.created_at = row["created_at"]
+        self.started_at = row["started_at"]
+        self.finished_at = row["finished_at"]
+        self._cancel_event = threading.Event()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "emulator": self.emulator,
+            "method": self.method_id,
+            "method_type": self.method_type,
+            "scope": self.scope,
+            "dry_run": self.dry_run,
+            "state": self.state,
+            "phase": self.phase,
+            "progress": self.progress,
+            "plan": self.plan,
+            "messages": self.messages,
+            "result": self.result,
+            "error": self.error,
+            "cancel_requested": self.cancel_requested,
+            "created_at": self.created_at,
+            "started_at": self.started_at,
+            "finished_at": self.finished_at,
+        }
+
+    def add_message(self, level: str, code: str, message: str,
+                    remediation: str | None = None, *, persist: bool = True) -> None:
+        item = {"at": utc_now(), "level": level, "code": code, "message": message}
+        if remediation:
+            item["remediation"] = remediation
+        self.messages.append(item)
+        if len(self.messages) > 500:
+            self.messages = self.messages[-500:]
+        self.manager._append_log(self.id, item)
+        if persist:
+            self.manager._persist(self)
+
+    def set_phase(self, phase: str, progress: int | None = None) -> None:
+        self.phase = phase
+        if progress is not None:
+            self.progress = max(0, min(100, progress))
+        self.manager._persist(self)
+
+    def set_progress(self, progress: int) -> None:
+        self.progress = max(0, min(100, progress))
+        self.manager._persist(self)
+
+    def request_cancel(self) -> None:
+        self.cancel_requested = True
+        self._cancel_event.set()
+        self.manager._persist(self)
+
+
+class JobManager:
+    def __init__(self, db_path: Path | str, state_dir: Path | str, *, max_workers: int = 2):
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.state_dir = Path(state_dir)
+        (self.state_dir / "jobs").mkdir(parents=True, exist_ok=True)
+        self._lock = threading.RLock()
+        self._conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
+        with self._lock:
+            self._conn.execute("PRAGMA journal_mode=WAL")
+            self._conn.executescript(INSTALL_SCHEMA)
+            self._conn.commit()
+        self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="emuledger-install")
+        self._active: dict[str, Job] = {}
+        self._recover_interrupted()
+
+    def close(self) -> None:
+        self._executor.shutdown(wait=False, cancel_futures=True)
+        with self._lock:
+            self._conn.close()
+
+    def _recover_interrupted(self) -> None:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT id FROM install_jobs WHERE state IN ('queued','running','cancelling')"
+            ).fetchall()
+            for row in rows:
+                self._conn.execute(
+                    "UPDATE install_jobs SET state='failed', phase='interrupted', finished_at=?, error=? WHERE id=?",
+                    (utc_now(), json.dumps({"code": "JOB_INTERRUPTED", "message": "emuledger stopped while this job was running"}), row["id"]),
+                )
+            self._conn.commit()
+
+    def _append_log(self, job_id: str, item: dict[str, Any]) -> None:
+        path = self.state_dir / "jobs" / f"{job_id}.log"
+        try:
+            with path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(item, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
+
+    def _persist(self, job: Job) -> None:
+        with self._lock:
+            self._conn.execute(
+                """UPDATE install_jobs SET state=?, phase=?, progress=?, messages=?, result=?,
+                   error=?, cancel_requested=?, started_at=?, finished_at=? WHERE id=?""",
+                (
+                    job.state, job.phase, job.progress, json.dumps(job.messages),
+                    json.dumps(job.result) if job.result is not None else None,
+                    json.dumps(job.error) if job.error is not None else None,
+                    1 if job.cancel_requested else 0, job.started_at, job.finished_at, job.id,
+                ),
+            )
+            self._conn.commit()
+
+    def _insert(self, job: Job) -> None:
+        with self._lock:
+            self._conn.execute(
+                """INSERT INTO install_jobs
+                   (id, emulator, method_id, method_type, scope, dry_run, state, phase, progress,
+                    plan, messages, result, error, cancel_requested, created_at, started_at, finished_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    job.id, job.emulator, job.method_id, job.method_type, job.scope,
+                    1 if job.dry_run else 0, job.state, job.phase, job.progress,
+                    json.dumps(job.plan), json.dumps(job.messages),
+                    json.dumps(job.result) if job.result is not None else None,
+                    json.dumps(job.error) if job.error is not None else None,
+                    1 if job.cancel_requested else 0, job.created_at, job.started_at, job.finished_at,
+                ),
+            )
+            self._conn.commit()
+
+    def create(self, emulator: EmulatorSpec, plan: InstallPlan, env: Environment, *,
+               dry_run: bool = False, on_success=None) -> dict[str, Any]:
+        job_id = "job_" + uuid.uuid4().hex[:12]
+        now = utc_now()
+        if plan.already_installed:
+            state = "succeeded"
+            phase = "done"
+            progress = 100
+            result = {"installed": True, "already_installed": True, "method": plan.method_id}
+            error = None
+        elif dry_run:
+            state = "planned"
+            phase = "done"
+            progress = 0
+            result = {"dry_run": True, "plan": plan.to_dict()}
+            error = None
+        elif not plan.applicable:
+            state = "failed"
+            phase = "preflight"
+            progress = 0
+            result = None
+            error = {"code": plan.reason or "INSTALL_NOT_APPLICABLE", "message": "installation is not applicable", "remediation": plan.remediation}
+        else:
+            state = "queued"
+            phase = "queued"
+            progress = 0
+            result = None
+            error = None
+        row = {
+            "id": job_id, "emulator": emulator.id, "method_id": plan.method_id,
+            "method_type": plan.method_type, "scope": plan.scope, "dry_run": 1 if dry_run else 0,
+            "state": state, "phase": phase, "progress": progress, "plan": json.dumps(plan.to_dict()),
+            "messages": "[]", "result": json.dumps(result) if result is not None else None,
+            "error": json.dumps(error) if error is not None else None, "cancel_requested": 0,
+            "created_at": now, "started_at": now if state != "queued" else None,
+            "finished_at": now if state in TERMINAL_STATES else None,
+        }
+        # sqlite3.Row is read-only; build the initial row, then read it back.
+        with self._lock:
+            self._conn.execute(
+                """INSERT INTO install_jobs
+                   (id, emulator, method_id, method_type, scope, dry_run, state, phase, progress,
+                    plan, messages, result, error, cancel_requested, created_at, started_at, finished_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                tuple(row[key] for key in (
+                    "id", "emulator", "method_id", "method_type", "scope", "dry_run", "state",
+                    "phase", "progress", "plan", "messages", "result", "error",
+                    "cancel_requested", "created_at", "started_at", "finished_at",
+                )),
+            )
+            self._conn.commit()
+            db_row = self._conn.execute("SELECT * FROM install_jobs WHERE id=?", (job_id,)).fetchone()
+        job = Job(self, db_row)
+        if state == "succeeded":
+            job.add_message("info", "ALREADY_INSTALLED", f"{emulator.name} is already installed via {plan.method_id}.")
+        elif state == "planned":
+            job.add_message("info", "PLAN_READY", "Dry run: no changes were made.")
+        elif state == "failed":
+            job.add_message("error", plan.reason or "INSTALL_NOT_APPLICABLE",
+                            "Installation is not applicable.", plan.remediation)
+        else:
+            job.add_message("info", "QUEUED", f"Installation of {emulator.name} is queued.")
+            # Register before submitting so a cancel between submit and _run
+            # mutates the same object the worker will use.
+            self._active[job_id] = job
+            self._executor.submit(self._run, job_id, emulator, plan, job, env, on_success)
+        return job.to_dict()
+
+    def _get_row(self, job_id: str) -> sqlite3.Row | None:
+        with self._lock:
+            return self._conn.execute("SELECT * FROM install_jobs WHERE id=?", (job_id,)).fetchone()
+
+    def get(self, job_id: str) -> Job:
+        row = self._get_row(job_id)
+        if not row:
+            raise EmuError("JOB_NOT_FOUND", f"install job {job_id} was not found", http_status=404)
+        job = self._active.get(job_id)
+        return job if job else Job(self, row)
+
+    def list(self, *, emulator: str | None = None, state: str | None = None,
+             limit: int = 50) -> dict[str, Any]:
+        query = "SELECT * FROM install_jobs"
+        conditions = []
+        params: list[Any] = []
+        if emulator:
+            conditions.append("emulator=?")
+            params.append(emulator)
+        if state:
+            conditions.append("state=?")
+            params.append(state)
+        if conditions:
+            query += " WHERE " + " AND ".join(conditions)
+        query += " ORDER BY created_at DESC LIMIT ?"
+        params.append(limit)
+        with self._lock:
+            rows = self._conn.execute(query, params).fetchall()
+        return {"jobs": [Job(self, row).to_dict() for row in rows], "count": len(rows)}
+
+    def cancel(self, job_id: str) -> dict[str, Any]:
+        job = self.get(job_id)
+        if job.state in TERMINAL_STATES:
+            raise EmuError("JOB_TERMINAL", f"job is already {job.state}", http_status=409)
+        job.state = "cancelling"
+        job.request_cancel()
+        job.add_message("warning", "CANCEL_REQUESTED", "Cancellation requested.")
+        if job.state == "cancelling" and job.id not in self._active:
+            job.state = "cancelled"
+            job.phase = "done"
+            job.progress = 100
+            job.finished_at = utc_now()
+            job.add_message("warning", "CANCELLED", "Job was cancelled before it started.")
+            self._persist(job)
+        return job.to_dict()
+
+    def _run(self, job_id: str, emulator: EmulatorSpec, plan: InstallPlan,
+             job: Job, env: Environment, on_success) -> None:
+        self._active[job_id] = job
+        job.state = "running"
+        job.phase = "preflight"
+        job.started_at = utc_now()
+        job.set_progress(5)
+        job.add_message("info", "STARTING", f"Starting {plan.method_type} installation of {emulator.name}.")
+        if job.cancel_requested or job._cancel_event.is_set():
+            job.state = "cancelled"
+            job.phase = "done"
+            job.progress = 100
+            job.finished_at = utc_now()
+            job.add_message("warning", "INSTALL_CANCELLED", "Installation was cancelled before it started.")
+            self._persist(job)
+            self._active.pop(job_id, None)
+            return
+        try:
+            if plan.method_type == "flatpak":
+                result = _execute_flatpak(job, plan, env)
+            elif plan.method_type == "system":
+                result = _execute_system(job, plan, env)
+            elif plan.method_type == "appimage":
+                result = _execute_appimage(job, plan, env)
+            else:
+                raise EmuError("PROVIDER_NOT_IMPLEMENTED", f"no executor for {plan.method_type}", http_status=501)
+            job.result = result
+            job.state = "succeeded"
+            job.phase = "done"
+            job.progress = 100
+            job.finished_at = utc_now()
+            job.add_message("info", "INSTALL_SUCCEEDED", f"{emulator.name} installed successfully.")
+            if on_success:
+                try:
+                    on_success(job)
+                except Exception:  # noqa: BLE001
+                    pass
+        except EmuError as exc:
+            if exc.code == "INSTALL_CANCELLED" or job.cancel_requested or job._cancel_event.is_set():
+                job.state = "cancelled"
+                job.phase = "done"
+                job.progress = 100
+                job.error = None
+                job.finished_at = utc_now()
+                job.add_message("warning", "INSTALL_CANCELLED", "Installation was cancelled.")
+            else:
+                job.state = "failed"
+                job.phase = "error"
+                job.error = {"code": exc.code, "message": exc.message, "remediation": exc.remediation}
+                job.finished_at = utc_now()
+                job.add_message("error", exc.code, exc.message, exc.remediation)
+        except Exception as exc:  # noqa: BLE001
+            job.state = "failed"
+            job.phase = "error"
+            job.error = {"code": "INSTALL_FAILED", "message": str(exc)[:500]}
+            job.finished_at = utc_now()
+            job.add_message("error", "INSTALL_FAILED", str(exc)[:500])
+        finally:
+            self._persist(job)
+            self._active.pop(job_id, None)
+
+
+class _StreamOutcome:
+    def __init__(self, state: str, returncode: int, lines: list[str]):
+        self.state = state
+        self.returncode = returncode
+        self.lines = lines
+
+
+def _close_stdout(proc: subprocess.Popen[str]) -> None:
+    if proc.stdout is not None:
+        try:
+            proc.stdout.close()
+        except OSError:
+            pass
+
+
+def _terminate(proc: subprocess.Popen[str]) -> None:
+    if proc.poll() is not None:
+        return
+    try:
+        os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        try:
+            proc.terminate()
+        except ProcessLookupError:
+            pass
+    try:
+        proc.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            proc.kill()
+
+
+def _stream_command(job: Job, argv: list[str], phase: str, env: Environment,
+                    *, timeout: int = 1800, progress_start: int = 0,
+                    progress_end: int = 100) -> _StreamOutcome:
+    job.set_phase(phase, progress_start)
+    job.add_message("info", "COMMAND", shlex.join(argv))
+    try:
+        proc = subprocess.Popen(
+            argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+            text=True, bufsize=1, start_new_session=True, env=_run_env(env),
+        )
+    except FileNotFoundError:
+        return _StreamOutcome("error", 127, ["command not found"])
+    except OSError as exc:
+        return _StreamOutcome("error", 126, [str(exc)])
+    assert proc.stdout is not None
+    q: queue.Queue[tuple[bool, str | None]] = queue.Queue()
+
+    def reader() -> None:
+        try:
+            for line in iter(proc.stdout.readline, ""):
+                q.put((True, line.rstrip("\n")))
+        finally:
+            q.put((False, None))
+
+    thread = threading.Thread(target=reader, daemon=True)
+    thread.start()
+    lines: list[str] = []
+    started = time.monotonic()
+    while True:
+        if job.cancel_requested or job._cancel_event.is_set():
+            _terminate(proc)
+            _close_stdout(proc)
+            job.add_message("warning", "CANCELLED", f"Stopped {argv[0]} after cancellation.")
+            return _StreamOutcome("cancelled", proc.returncode or 130, lines)
+        if time.monotonic() - started > timeout:
+            _terminate(proc)
+            _close_stdout(proc)
+            job.add_message("error", "INSTALL_TIMEOUT", f"{argv[0]} exceeded the {timeout}s timeout.")
+            return _StreamOutcome("timeout", 124, lines)
+        try:
+            has_line, line = q.get(timeout=0.25)
+        except queue.Empty:
+            continue
+        if not has_line:
+            break
+        if line is None:
+            continue
+        lines.append(line)
+        job.add_message("info", "OUTPUT", line[:2000])
+        lower = line.lower()
+        if "installing" in lower or "downloading" in lower:
+            job.set_progress(min(progress_end - 1, max(progress_start + 5, job.progress + 2)))
+        elif "installed" in lower or "complete" in lower:
+            job.set_progress(progress_end)
+    rc = proc.wait()
+    _close_stdout(proc)
+    if job.cancel_requested or job._cancel_event.is_set():
+        return _StreamOutcome("cancelled", rc, lines)
+    return _StreamOutcome("ok" if rc == 0 else "error", rc, lines)
+
+
+def _execute_flatpak(job: Job, plan: InstallPlan, env: Environment) -> dict[str, Any]:
+    version = None
+    for index, step in enumerate(plan.steps):
+        if not step.command:
+            continue
+        outcome = _stream_command(
+            job, step.command, step.phase, env,
+            timeout=step.timeout,
+            progress_start=10 + index * 20,
+            progress_end=min(95, 35 + index * 20),
+        )
+        if outcome.state == "cancelled":
+            raise EmuError("INSTALL_CANCELLED", "installation was cancelled", http_status=409)
+        if outcome.state == "timeout":
+            raise EmuError("INSTALL_TIMEOUT", f"{step.description} timed out", http_status=504)
+        if outcome.state != "ok":
+            raise EmuError(
+                "INSTALL_COMMAND_FAILED",
+                f"{step.description} failed with exit code {outcome.returncode}",
+                http_status=500,
+                remediation="Check the job log; a system-scope Flatpak may need authorization.",
+                details={"tail": outcome.lines[-10:]},
+            )
+        if step.id == "verify" and outcome.lines:
+            version = outcome.lines[-1].strip() or None
+    job.set_progress(100)
+    return {
+        "installed": True,
+        "method": "flatpak",
+        "app_id": plan.provider_data.get("app_id"),
+        "scope": plan.scope,
+        "version": version,
+    }
+
+
+def _execute_system(job: Job, plan: InstallPlan, env: Environment) -> dict[str, Any]:
+    for index, step in enumerate(plan.steps):
+        if not step.command:
+            continue
+        if step.requires_root and step.command and step.command[0] != "sudo":
+            if hasattr(os, "geteuid") and os.geteuid() != 0:
+                raise EmuError(
+                    "NEEDS_SUDO", "root privileges are required for this install",
+                    http_status=409,
+                    remediation=plan.remediation,
+                )
+        outcome = _stream_command(
+            job, step.command, step.phase, env,
+            timeout=step.timeout,
+            progress_start=10 + index * 30,
+            progress_end=min(95, 40 + index * 30),
+        )
+        if outcome.state == "cancelled":
+            raise EmuError("INSTALL_CANCELLED", "installation was cancelled", http_status=409)
+        if outcome.state == "timeout":
+            raise EmuError("INSTALL_TIMEOUT", f"{step.description} timed out", http_status=504)
+        if outcome.state != "ok":
+            raise EmuError(
+                "INSTALL_COMMAND_FAILED", f"{step.description} failed with exit code {outcome.returncode}",
+                http_status=500, details={"tail": outcome.lines[-10:]},
+            )
+    job.set_progress(100)
+    return {"installed": True, "method": "system", "package": plan.provider_data.get("package"),
+            "manager": plan.provider_data.get("manager")}
+
+
+def _execute_appimage(job: Job, plan: InstallPlan, env: Environment) -> dict[str, Any]:
+    url = plan.provider_data["url"]
+    expected = plan.provider_data["sha256"]
+    destination = Path(plan.provider_data["destination"])
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    part = destination.with_name(destination.name + ".part")
+    job.set_phase("downloading", 10)
+    job.add_message("info", "DOWNLOADING", f"Downloading {url}")
+    digest = hashlib.sha256()
+    total = 0
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": "emuledger/0.1"})
+        with urllib.request.urlopen(request, timeout=60) as response, part.open("wb") as fh:
+            length = response.headers.get("Content-Length")
+            content_length = int(length) if length and length.isdigit() else None
+            while True:
+                if job.cancel_requested or job._cancel_event.is_set():
+                    raise EmuError("INSTALL_CANCELLED", "download was cancelled", http_status=409)
+                chunk = response.read(256 * 1024)
+                if not chunk:
+                    break
+                fh.write(chunk)
+                digest.update(chunk)
+                total += len(chunk)
+                if total > 1024 * 1024 * 1024:
+                    raise EmuError("DOWNLOAD_TOO_LARGE", "download exceeded the 1 GiB limit", http_status=413)
+                if content_length:
+                    job.set_progress(10 + int(70 * total / content_length))
+        job.set_phase("verifying", 85)
+        if digest.hexdigest().lower() != expected:
+            raise EmuError(
+                "CHECKSUM_MISMATCH", "downloaded AppImage did not match the expected SHA-256",
+                http_status=500, remediation="The download was discarded; do not run it.",
+            )
+    except EmuError:
+        try:
+            part.unlink()
+        except OSError:
+            pass
+        raise
+    except Exception as exc:  # noqa: BLE001
+        try:
+            part.unlink()
+        except OSError:
+            pass
+        raise EmuError("DOWNLOAD_FAILED", str(exc)[:500], http_status=502) from exc
+    os.chmod(part, 0o755)
+    os.replace(part, destination)
+    job.set_phase("installing", 95)
+    job.add_message("info", "INSTALLED", f"AppImage installed at {destination}")
+    job.set_progress(100)
+    return {"installed": True, "method": "appimage", "path": str(destination)}
+
+

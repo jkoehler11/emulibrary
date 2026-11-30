@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "families": {
+    "linux": {
+      "label": "Linux",
+      "distros": [
+        {
+          "id": "arch",
+          "label": "Arch Linux",
+          "versions": [
+            "rolling"
+          ],
+          "package_managers": [
+            "pacman"
+          ],
+          "notes": "Rolling release; version is reported as rolling."
+        },
+        {
+          "id": "steamos",
+          "label": "SteamOS",
+          "versions": [
+            "3.5",
+            "3.6",
+            "3.7"
+          ],
+          "package_managers": [
+            "pacman",
+            "flatpak"
+          ],
+          "notes": "Valve's Arch-based Steam Deck OS."
+        },
+        {
+          "id": "manjaro",
+          "label": "Manjaro",
+          "versions": [
+            "rolling"
+          ],
+          "package_managers": [
+            "pacman"
+          ],
+          "notes": "Arch-based rolling release."
+        },
+        {
+          "id": "endeavouros",
+          "label": "EndeavourOS",
+          "versions": [
+            "rolling"
+          ],
+          "package_managers": [
+            "pacman"
+          ],
+          "notes": "Arch-based rolling release."
+        },
+        {
+          "id": "debian",
+          "label": "Debian",
+          "versions": [
+            "12",
+            "13"
+          ],
+          "package_managers": [
+            "apt"
+          ],
+          "notes": "Stable releases are identified by major version."
+        },
+        {
+          "id": "ubuntu",
+          "label": "Ubuntu",
+          "versions": [
+            "22.04",
+            "24.04",
+            "24.10"
+          ],
+          "package_managers": [
+            "apt"
+          ],
+          "notes": "LTS and interim releases."
+        },
+        {
+          "id": "pop",
+          "label": "Pop!_OS",
+          "versions": [
+            "22.04",
+            "24.04"
+          ],
+          "package_managers": [
+            "apt"
+          ],
+          "notes": "Ubuntu-based."
+        },
+        {
+          "id": "mint",
+          "label": "Linux Mint",
+          "versions": [
+            "21",
+            "22"
+          ],
+          "package_managers": [
+            "apt"
+          ],
+          "notes": "Ubuntu-based."
+        },
+        {
+          "id": "fedora",
+          "label": "Fedora",
+          "versions": [
+            "40",
+            "41",
+            "42"
+          ],
+          "package_managers": [
+            "dnf"
+          ],
+          "notes": "Fast-moving RPM distribution."
+        },
+        {
+          "id": "opensuse",
+          "label": "openSUSE Tumbleweed",
+          "versions": [
+            "rolling"
+          ],
+          "package_managers": [
+            "zypper"
+          ],
+          "notes": "Rolling release."
+        },
+        {
+          "id": "nixos",
+          "label": "NixOS",
+          "versions": [
+            "24.11",
+            "25.05"
+          ],
+          "package_managers": [
+            "nix"
+          ],
+          "notes": "Declarative distribution; package-manager installs are not automated."
+        }
+      ]
+    },
+    "windows": {
+      "label": "Windows",
+      "distros": [
+        {
+          "id": "windows",
+          "label": "Windows",
+          "versions": [
+            "10",
+            "11"
+          ],
+          "package_managers": [
+            "winget"
+          ],
+          "notes": "Version is derived from the NT build number: build 22000 and later is Windows 11."
+        }
+      ]
+    },
+    "macos": {
+      "label": "macOS",
+      "distros": [
+        {
+          "id": "macos",
+          "label": "macOS",
+          "versions": [
+            "13",
+            "14",
+            "15",
+            "26"
+          ],
+          "package_managers": [
+            "brew"
+          ],
+          "notes": "Version is the major Darwin/macOS release."
+        }
+      ]
+    }
+  }
+}

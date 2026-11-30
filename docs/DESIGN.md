@@ -1,0 +1,231 @@
+# Design
+
+## Goals
+
+`emuledger` is a library and HTTP API, not a launcher or a front-end. It answers five questions
+for a caller:
+
+1. Which emulators support this platform on this OS/distro/version?
+2. Are they installed, where, and how?
+3. Which BIOS/system files are required and what is wrong with the local copies?
+4. Which saves exist, what shape are they, and how do I safely add one?
+5. Which named configuration should be used for this emulator/OS/device, and what exactly will
+   change if I apply it?
+
+Non-goals for v0.1: launching games, downloading ROMs, downloading copyrighted BIOS/firmware,
+managing a ROM library, and GUI. Those are natural clients of this API.
+
+## Layers
+
+```text
+FastAPI routes          thin HTTP contract, auth, envelope, query parsing
+      │
+Application services    serializers, save import, BIOS scan, config render/apply, jobs
+      │
+Domain + catalogue      catalog.json/bios.json/os.json/devices.json/configs.json
+      │
+Adapters                OS detection, path templates, Flatpak/native/EmuDeck discovery,
+                        subprocess streaming, SQLite (configs/jobs)
+```
+
+The core has no FastAPI dependency. `emuledger.core.context.AppContext` wires the same services
+used by the CLI and tests. This keeps the library embeddable and makes the HTTP surface a
+replaceable adapter.
+
+## OS targeting
+
+An `OsTarget` is `(family, distro, version, arch, version_full, build)`. Canonical strings are
+`family/distro/version`; missing pieces are wildcards. The parser accepts `linux`,
+`linux/steamos/3.6`, `arch`, `debian/13`, `windows/11`, `windows/windows/11`, and
+`macos/15`.
+
+Matching has three distinct uses:
+
+- **Catalogue/config matching**: a config with `families: ["linux"]` matches every Linux distro;
+  one with `distros: ["steamos"], versions: ["3.6"]` is exact. Listings return `os_match` so a
+  client can prefer exact over family fallback.
+- **Local scan**: `/v1/saves` and `/v1/bios` bind to the host. A different distro/version is
+  rejected with `OS_MISMATCH` rather than silently reading the host's files under another OS's
+  label.
+- **Install preflight**: plans are host-only. `install-options` for another OS reports catalogue
+  applicability and `runtime_support`, with `FOREIGN_OS` / `OS_NOT_SUPPORTED_YET`, but does not
+  pretend it can install it here.
+
+Detection reads `/etc/os-release` (SteamOS `3.6.20` normalises to `3.6`; Arch is `rolling`), the
+Windows NT build (`>= 22000` is Windows 11), or the macOS major release. Device detection reads
+DMI product/vendor (`Jupiter`/`Galileo` + `Valve` → Steam Deck) and falls back to the family's
+default device.
+
+## Paths and variants
+
+Emulators can be installed several ways at once. Every catalogue location is a template plus a
+variant filter:
+
+```json
+{
+  "id": "duckstation-memcards-flatpak",
+  "kind": "memory_card",
+  "format": "psx-memcard",
+  "mode": "file",
+  "path": "{flatpak_config}/duckstation",
+  "globs": ["memcards/*.mcd"],
+  "variants": ["flatpak:org.duckstation.DuckStation"],
+  "depth": 2,
+  "rom_key": "basename"
+}
+```
+
+`PathContext` expands only known variables: `home`, `config_home`, `data_home`, `state_home`,
+`cache_home`, `flatpak_config`, `flatpak_data`, `flatpak_cache`, `emulation_root`,
+`emudeck_roms`, `emudeck_bios`, `emudeck_saves`, `emudeck_tools`. An unresolved variable is
+reported, not replaced with a guess. Windows/macOS placeholders (`{win_appdata}`,
+`{win_documents}`, `{mac_appsupport}`) render to `%APPDATA%` / `~/Library/...` with
+`resolved: false` on Linux.
+
+`detect_emudeck()` reads `~/.config/EmuDeck/settings.sh` and `settings.json`, prefers the active
+tree containing `roms`, `bios`, `saves`, and `tools`, handles the nested
+`Emulation/Emulation/roms` layout, and emits a warning when `storagePath` points at the outer
+tree. EmuDeck is a path source, not an install variant; the launcher readiness is reported
+separately.
+
+Glob matching is bounded: a depth limit, an entry cap, no directory symlink following, and
+relative-path matching (`GC/*.raw`, `memcards/*.mcd`, `**/title/**/data/00000001.sav`).
+
+## BIOS/system files
+
+`data/bios.json` groups requirements per platform. A group is `any_of` or `all_of`; files can be
+required or optional, have aliases, regions, sizes, MD5/SHA-1 lists, and expected subdirectories.
+
+The scanner indexes each search directory once (files, dirs, zip members), then evaluates:
+
+| Status | Meaning |
+| --- | --- |
+| `valid` | hash matches a known dump |
+| `present_unverified` | name/size present, no known hash to verify |
+| `invalid_hash` | file present but hash does not match |
+| `invalid_size` | file present but size is wrong |
+| `packed` | only found inside a `.zip`; extraction required |
+| `missing` | not found |
+
+Orthogonal flags are `misplaced` (wrong subdirectory, e.g. `dc_boot.bin` outside `dc/` or
+`dreamcast/`) and `case_mismatch` (FAT/SD-card filename case on a case-sensitive Linux
+filesystem). Each issue carries a remediation. The group is satisfied only by valid/unverified
+files; a required group that is not satisfied makes `ready: false`.
+
+Unknown-name patterns (`scph*.bin` for PS2) can satisfy an `allow_unknown` group, with a
+`present_unverified` entry and `unknown_matches`. This avoids claiming a complete PS2 hash
+database that the project does not have.
+
+No BIOS/firmware/keys are downloaded. PS3 firmware is detected by `dev_flash`; Switch keys are
+reported but never bundled.
+
+## Saves
+
+A save is an **artifact**, not an abstract game slot. This is deliberate: a PS1 memory card can
+hold many games; a PS2 card is card-scoped; a PSP save is a directory; a 3DS save is a title-ID
+tree.
+
+Fields: `kind` (`save`, `memory_card`, `state`), `format`, `scope` (`game`, `card`, `console`),
+`is_dir`, `file_count`, `size_bytes`, `rom_key`, `game_id`, `title_id`, `path`, `variant`,
+`confidence`.
+
+- **Exact stem matching.** `Game (USA).srm` and `Game (USA) (En,Fr).srm` are different keys.
+  Only known save extension suffixes are stripped. There is no shared-prefix or "stem + space"
+  matching.
+- **ROM-adjacent saves.** mGBA and Snes9x default to saving beside the ROM. Those locations have
+  `mode: "rom_adjacent"` and scan only configured `EMULEX_ROM_DIRS`; import requires `rom_dir` or
+  exactly one configured root. `orphan` is computed against a bounded ROM index.
+- **ROM index.** When ROM dirs are configured, artifacts get `orphan` and `matching_rom` fields.
+  For title-ID saves the key is a title id, not a filename.
+- **Stable ids.** `id` is base64url JSON of emulator, platform, location, relative path, and an
+  optional ROM-root index. The server validates the emulator/location/path and re-scans on read,
+  so a crafted id cannot read arbitrary files.
+- **Import.** File-based locations only in v0.1. `kind: "auto"` selects `memory_card` for
+  `.mcd/.mcr/.vmu/.vmi/.ps2/.raw/.gci/.mpk`. The target directory is the fixed prefix of the
+  location glob (`memcards/*.mcd` → `memcards/`). The filename is sanitized; the extension must
+  be allowed unless `force`; the write is atomic. `conflict` is `backup` (default), `fail`, or
+  `overwrite`; backups include a manifest and SHA-256.
+- **Directory saves.** PSP SAVEDATA, RPCS3 savedata, Ryujinx title dirs, and 3DS title saves are
+  listed as directory/file artifacts with game/title ids. Importing a whole directory is
+  intentionally rejected (`SAVE_TARGET_MISSING` / not implemented) rather than zip-slipping a
+  half-written tree.
+
+## Named configurations
+
+`ConfigStore` is SQLite (`configs`, `config_revisions`). Built-ins are seeded from
+`data/configs.json` and updated by slug; user rows are never overwritten. Fields include name,
+slug, emulator, platforms, OS constraint, device, settings, author, license, tested, tags,
+status, source, provenance, version, review metadata.
+
+Status flow: `builtin` (trusted), `pending` (submitted), `approved` (public), `rejected`.
+Public listing returns builtin + approved only. Review requires localhost or
+`EMULEX_ADMIN_TOKEN`.
+
+Submission validation:
+
+- emulator exists; platforms are a non-empty subset of its platforms;
+- OS spec parses and names a known family; unknown distro/version is a warning, not a rejection;
+- device exists and belongs to that OS family;
+- every settings target exists for the emulator;
+- INI settings are section → key → scalar; cfg settings are flat key → scalar; JSON is recursive;
+- no newlines/control characters, ≤ 64 KiB settings, ≤ 8 files;
+- slug is 3–64 lowercase letters/numbers/hyphens; license is from the allowed set.
+
+Rendering:
+
+- INI: line-based merge preserving comments/unknown sections; replaces keys, appends missing ones.
+- CFG: line-based `key = value` merge, quoting strings.
+- JSON: deep merge.
+- Paths are chosen from the catalogue target for the **config's OS** (`windows` →
+  `%USERPROFILE%...`), not the host OS. `matches_host`/`device_match` describe whether applying
+  here is appropriate.
+- Applying defaults to `dry_run: true`; an actual apply backs up existing files and uses
+  temp-file + `os.replace`.
+
+## Installation
+
+`InstallPlan` is deterministic: method, scope, steps, commands, warnings, already-installed
+flag, and remediation. Providers:
+
+- **Flatpak** (default on Linux): user scope, `flatpak install --user --noninteractive flathub
+  <app>`, optional `remote-add`, then `flatpak info --show-version`. No sudo; system scope reports
+  possible polkit authorization instead of prompting.
+- **System**: distro/version-gated package names; preflight checks the manager and package;
+  refuses unless root or explicitly allowed passwordless `sudo -n`.
+- **AppImage**: requires SHA-256, downloads to a managed data directory, verifies before
+  `chmod`/rename; unverified downloads are refused.
+- **Manual/planned**: returns a structured reason and remediation; never runs an unverified
+  installer.
+
+Jobs are persisted in SQLite (`install_jobs`) and as NDJSON logs. States: `queued`, `running`,
+`succeeded`, `failed`, `cancelled`, `planned`. Messages have level/code/text/remediation.
+Subprocess output is streamed; cancellation sends SIGTERM to the process group and then SIGKILL.
+On restart, unfinished jobs become `failed` with `JOB_INTERRUPTED` rather than staying forever
+"running". Successful installs verify with the provider and invalidate the detection cache.
+
+## Error/status contract
+
+HTTP errors use the same envelope with `ok: false` and a `status` object containing `code`,
+`message`, `level`, optional `remediation`, and optional `details`. Important codes:
+`PLATFORM_NOT_FOUND`, `EMULATOR_NOT_FOUND`, `EMULATOR_PLATFORM_MISMATCH`, `OS_MISMATCH`,
+`OS_NOT_SUPPORTED_YET`, `READ_ONLY`, `SAVE_TARGET_MISSING`, `SAVE_FORMAT_MISMATCH`,
+`SAVE_EXISTS`, `BIOS_*`, `CONFIG_INVALID`, `CONFIG_OS_MISMATCH`, `FLATPAK_NOT_AVAILABLE`,
+`NEEDS_SUDO`, `UNVERIFIED_DOWNLOAD_REFUSED`, `CHECKSUM_MISMATCH`, `INSTALL_CANCELLED`.
+
+## Testing
+
+The suite uses only stdlib `unittest` plus the HTTP deps. Fixtures create fake homes with
+Flatpak/XDG/EmuDeck trees, fake `flatpak` executables, synthetic BIOS hashes, and a local HTTP
+server for AppImage tests. Tests assert failure states, not just happy paths: hash mismatch,
+case mismatch, packed BIOS, traversal rejection, wrong ROM dir, read-only, auth, OS mismatch,
+already-installed idempotency.
+
+## Deliberate tradeoffs
+
+- **Catalogue confidence over completeness.** Missing a platform entry is better than inventing
+  hashes or paths. `confidence` and `sources` are part of each record.
+- **No automatic BIOS repair.** Moving/renaming BIOS is reported with remediation but not done
+  silently; BIOS files are user data and legal context varies.
+- **No directory-save import yet.** Refusing is safer than a half-supported zip extraction.
+- **Local-only v0.1 scanning.** A remote/multi-host deployment needs a host agent; the API shape
+  is ready for it, but pretending a Linux process can scan Windows is not.

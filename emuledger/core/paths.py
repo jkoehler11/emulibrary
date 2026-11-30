@@ -1,0 +1,265 @@
+from __future__ import annotations
+
+import os
+import re
+import string
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Mapping
+
+from emuledger.core.util import read_json
+
+
+@dataclass
+class EmuDeckLayout:
+    detected: bool = False
+    active_root: Path | None = None
+    roms: Path | None = None
+    bios: Path | None = None
+    saves: Path | None = None
+    tools: Path | None = None
+    settings_sh: Path | None = None
+    settings_json: Path | None = None
+    warnings: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        def s(path: Path | None) -> str | None:
+            return str(path) if path else None
+        return {
+            "detected": self.detected,
+            "active_root": s(self.active_root),
+            "roms": s(self.roms),
+            "bios": s(self.bios),
+            "saves": s(self.saves),
+            "tools": s(self.tools),
+            "settings_sh": s(self.settings_sh),
+            "settings_json": s(self.settings_json),
+            "warnings": self.warnings,
+        }
+
+
+def _expand_value(value: str, home: Path, env: Mapping[str, str]) -> str:
+    text = value.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in {"'", '"'}:
+        text = text[1:-1]
+    replacements = {
+        "$HOME": str(home), "${HOME}": str(home),
+        "$XDG_CONFIG_HOME": env.get("XDG_CONFIG_HOME", str(home / ".config")),
+        "$XDG_DATA_HOME": env.get("XDG_DATA_HOME", str(home / ".local/share")),
+    }
+    for key, replacement in replacements.items():
+        text = text.replace(key, replacement)
+    if text.startswith("~"):
+        text = str(home) + text[1:]
+    text = os.path.expandvars(text)
+    return text
+
+
+def parse_shell_assignments(path: Path) -> dict[str, str]:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {}
+    out: dict[str, str] = {}
+    pattern = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.+?)\s*$")
+    for line in text.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        match = pattern.match(line)
+        if not match:
+            continue
+        key, value = match.groups()
+        if " #" in value and not value.lstrip().startswith(("'", '"')):
+            value = value.split(" #", 1)[0]
+        out[key] = value.strip().strip("'\"")
+    return out
+
+
+def detect_emudeck(home: Path | None = None, env: Mapping[str, str] | None = None,
+                   override: str | Path | None = None) -> EmuDeckLayout:
+    home = Path(home or Path.home())
+    env = dict(os.environ if env is None else env)
+    settings_sh = home / ".config/EmuDeck/settings.sh"
+    settings_json = home / ".config/EmuDeck/settings.json"
+    values_raw = parse_shell_assignments(settings_sh)
+    values = {k: _expand_value(v, home, env) for k, v in values_raw.items()}
+    json_data = read_json(settings_json, default={}) or {}
+    if isinstance(json_data, dict) and json_data.get("storagePath"):
+        values.setdefault("storagePath", str(json_data["storagePath"]))
+
+    layout = EmuDeckLayout(settings_sh=settings_sh if settings_sh.exists() else None,
+                           settings_json=settings_json if settings_json.exists() else None)
+
+    configured_roms = Path(values["romsPath"]) if values.get("romsPath") else None
+    configured_bios = Path(values["biosPath"]) if values.get("biosPath") else None
+    configured_saves = Path(values["savesPath"]) if values.get("savesPath") else None
+    configured_tools = Path(values["toolsPath"]) if values.get("toolsPath") else None
+    storage = Path(values["storagePath"]) if values.get("storagePath") else None
+    emulation_path = Path(values["emulationPath"]) if values.get("emulationPath") else None
+
+    candidates: list[Path] = []
+    if override:
+        candidates.append(Path(override).expanduser())
+    if configured_roms and configured_roms.name == "roms":
+        candidates.append(configured_roms.parent)
+    if configured_bios and configured_bios.name == "bios":
+        candidates.append(configured_bios.parent)
+    if configured_saves and configured_saves.name == "saves":
+        candidates.append(configured_saves.parent)
+    if configured_tools and configured_tools.name == "tools":
+        candidates.append(configured_tools.parent)
+    if emulation_path:
+        candidates.append(emulation_path)
+    if storage:
+        candidates.append(storage)
+        candidates.append(storage / "Emulation")
+    candidates.append(home / "Emulation")
+    candidates.append(home / "Emulation" / "Emulation")
+
+    def score(candidate: Path) -> tuple[int, int]:
+        if not candidate.exists():
+            return (-100, 0)
+        points = 0
+        if (candidate / "roms").is_dir():
+            points += 4
+        if (candidate / "bios").is_dir():
+            points += 2
+        if (candidate / "saves").is_dir():
+            points += 2
+        if (candidate / "tools").is_dir():
+            points += 1
+        if candidate.name == "Emulation":
+            points += 1
+        return (points, len(candidate.parts))
+
+    usable = sorted({c.resolve(strict=False) for c in candidates}, key=score, reverse=True)
+    active = usable[0] if usable and score(usable[0])[0] > 0 else None
+    if active is None:
+        return layout
+
+    layout.active_root = active
+    layout.roms = configured_roms if configured_roms and configured_roms.exists() else active / "roms"
+    layout.bios = configured_bios if configured_bios and configured_bios.exists() else active / "bios"
+    layout.saves = configured_saves if configured_saves and configured_saves.exists() else active / "saves"
+    layout.tools = configured_tools if configured_tools and configured_tools.exists() else active / "tools"
+    layout.detected = any(p and p.exists() for p in (layout.roms, layout.bios, layout.saves))
+    if storage and active != storage and str(active).startswith(str(storage) + os.sep):
+        layout.warnings.append(
+            f"EmuDeck storagePath points at {storage} but the active tree is nested at {active}"
+        )
+    return layout
+
+
+class PathContext:
+    """Expands catalogue path templates without guessing unresolved roots."""
+
+    def __init__(self, home: Path, env: Mapping[str, str] | None = None,
+                 emudeck: EmuDeckLayout | None = None,
+                 rom_dirs: list[Path] | None = None):
+        env = dict(os.environ if env is None else env)
+        self.home = Path(home)
+        self.env = env
+        self.emudeck = emudeck or EmuDeckLayout()
+        self.rom_dirs = [Path(p).expanduser().resolve(strict=False) for p in (rom_dirs or [])]
+        self.config_home = Path(env.get("XDG_CONFIG_HOME", self.home / ".config"))
+        self.data_home = Path(env.get("XDG_DATA_HOME", self.home / ".local/share"))
+        self.state_home = Path(env.get("XDG_STATE_HOME", self.home / ".local/state"))
+        self.cache_home = Path(env.get("XDG_CACHE_HOME", self.home / ".cache"))
+
+    @classmethod
+    def create(cls, home: Path | None = None, env: Mapping[str, str] | None = None,
+               emulation_root: str | Path | None = None,
+               rom_dirs: list[Path] | None = None) -> "PathContext":
+        home_path = Path(home or Path.home())
+        env_map = dict(os.environ if env is None else env)
+        emudeck = detect_emudeck(home_path, env_map, override=emulation_root)
+        return cls(home_path, env_map, emudeck, rom_dirs=rom_dirs)
+
+    def _base_vars(self) -> dict[str, str]:
+        data = {
+            "home": str(self.home),
+            "config_home": str(self.config_home),
+            "xdg_config": str(self.config_home),
+            "data_home": str(self.data_home),
+            "xdg_data": str(self.data_home),
+            "state_home": str(self.state_home),
+            "cache_home": str(self.cache_home),
+        }
+        if self.emudeck.active_root:
+            data["emulation_root"] = str(self.emudeck.active_root)
+        for key in ("roms", "bios", "saves", "tools"):
+            value = getattr(self.emudeck, key)
+            if value:
+                data[f"emudeck_{key}"] = str(value)
+        return data
+
+    def variables(self, app_id: str | None = None) -> dict[str, str]:
+        data = self._base_vars()
+        if app_id:
+            base = self.home / ".var/app" / app_id
+            data.update({
+                "flatpak_config": str(base / "config"),
+                "flatpak_data": str(base / "data"),
+                "flatpak_cache": str(base / "cache"),
+            })
+        return data
+
+    def expand(self, template: str, app_id: str | None = None) -> tuple[Path | None, list[str]]:
+        values = self.variables(app_id)
+        missing: list[str] = []
+        try:
+            parsed = list(string.Formatter().parse(template))
+        except ValueError:
+            return None, ["<invalid template>"]
+        for _, field_name, _, _ in parsed:
+            if field_name is None:
+                continue
+            root_name = field_name.split(".", 1)[0].split("[", 1)[0]
+            if root_name not in values:
+                missing.append(root_name)
+        if missing:
+            return None, sorted(set(missing))
+        try:
+            rendered = template.format(**values)
+        except (KeyError, ValueError, IndexError):
+            return None, ["<invalid template>"]
+        return Path(os.path.expanduser(rendered)).resolve(strict=False), []
+
+    def all_variables(self) -> list[str]:
+        names = set(self.variables("app.example.App"))
+        names.update({"win_appdata", "win_localappdata", "win_documents", "win_userprofile", "mac_appsupport"})
+        return sorted(names)
+
+    def foreign_path(self, template: str, family: str) -> tuple[str | None, list[str]]:
+        replacements = {
+            "windows": {
+                "{win_appdata}": "%APPDATA%",
+                "{win_localappdata}": "%LOCALAPPDATA%",
+                "{win_documents}": "%USERPROFILE%\\Documents",
+                "{win_userprofile}": "%USERPROFILE%",
+                "{home}": "%USERPROFILE%",
+            },
+            "macos": {
+                "{mac_appsupport}": "~/Library/Application Support",
+                "{home}": "~",
+                "{config_home}": "~/Library/Application Support",
+                "{data_home}": "~/Library/Application Support",
+            },
+        }.get(family, {})
+        text = template
+        for key, value in replacements.items():
+            text = text.replace(key, value)
+        remaining = re.findall(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}", text)
+        if family == "windows":
+            text = text.replace("/", "\\")
+        return text, sorted(set(remaining))
+
+    def describe(self) -> dict[str, Any]:
+        return {
+            "home": str(self.home),
+            "config_home": str(self.config_home),
+            "data_home": str(self.data_home),
+            "state_home": str(self.state_home),
+            "rom_dirs": [str(p) for p in self.rom_dirs],
+            "emudeck": self.emudeck.to_dict(),
+        }
