@@ -113,7 +113,7 @@ def make_flatpak(bin_dir: Path, state_file: Path) -> Path:
             if command == "info":
                 app = args[-1]
                 if app in load():
-                    print("2409")
+                    print("Version: 2409")
                     sys.exit(0)
                 print("not installed", file=sys.stderr)
                 sys.exit(1)
