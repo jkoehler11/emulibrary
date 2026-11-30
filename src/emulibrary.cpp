@@ -67,12 +67,6 @@ std::string lower(std::string value) {
     return value;
 }
 
-std::string upper(std::string value) {
-    std::transform(value.begin(), value.end(), value.begin(),
-                   [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
-    return value;
-}
-
 std::string trim(std::string value) {
     const auto first = value.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) return {};
@@ -136,10 +130,6 @@ json read_json(const fs::path &path, json fallback = json::object()) {
     } catch (...) {
         return fallback;
     }
-}
-
-std::string json_text(const json &value) {
-    return value.dump();
 }
 
 std::string get_string(const json &value, const std::string &key, const std::string &fallback = {}) {
@@ -330,7 +320,8 @@ OsInfo detect_os() {
     os.family = "macos";
     os.distro = "macos";
     os.source = "sysctl";
-    os.arch = sizeof(void *) == 8 ? "x86_64" : "arm64";
+    utsname mac_info{};
+    os.arch = uname(&mac_info) == 0 ? mac_info.machine : (sizeof(void *) == 8 ? "x86_64" : "arm64");
     char value[256]{};
     size_t size = sizeof(value);
     if (sysctlbyname("kern.osproductversion", value, &size, nullptr, 0) == 0) {
@@ -601,6 +592,7 @@ Config config_from_json(const json &value) {
         !value["emulation_root"].get<std::string>().empty()) {
         config.emulation_root = expand_user(value["emulation_root"].get<std::string>(), config.home);
     }
+    config.create_layout = get_bool(value, "create_layout", false);
     return config;
 }
 
@@ -830,15 +822,14 @@ bool command_exists(const std::string &name, std::string *path_out = nullptr) {
 
 json detect_emulator(const Catalog &catalog, const json &emulator, const PathContext &ctx,
                      const std::vector<std::string> &flatpak_apps) {
+    (void)catalog;
     const std::string id = get_string(emulator, "id");
     json installs = json::array();
-    bool flatpak_installed = false;
     for (const auto &method : emulator.value("install_methods", json::array())) {
         if (lower(get_string(method, "type")) != "flatpak") continue;
         const std::string app_id = get_string(method, "app_id");
         if (app_id.empty()) continue;
         if (std::find(flatpak_apps.begin(), flatpak_apps.end(), app_id) != flatpak_apps.end()) {
-            flatpak_installed = true;
             installs.push_back({{"kind", "flatpak"}, {"variant", "flatpak:" + app_id},
                                 {"app_id", app_id}, {"path", ""}, {"scope", get_string(method, "scope", "user")}});
         }
@@ -884,7 +875,7 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
                 {"installs", installs}, {"install_methods", emulator.value("install_methods", json::array())}};
 }
 
-json emudeck_launchers(const EmuDeckInfo &info) {
+[[maybe_unused]] json emudeck_launchers(const EmuDeckInfo &info) {
     json launchers = json::array();
     if (!info.detected || info.tools.empty()) return launchers;
     const fs::path root = info.tools / "launchers";
@@ -897,7 +888,7 @@ json emudeck_launchers(const EmuDeckInfo &info) {
     return launchers;
 }
 
-json emudeck_cores(const EmuDeckInfo &info) {
+[[maybe_unused]] json emudeck_cores(const EmuDeckInfo &info) {
     json cores = json::array();
     if (!info.detected || info.tools.empty()) return cores;
     const fs::path root = info.tools / "retroarch/cores";
@@ -943,9 +934,13 @@ public:
         launch_data_ = read_json(config_.data_dir / "launch.json");
         os_data_ = read_json(config_.data_dir / "os.json");
         devices_data_ = read_json(config_.data_dir / "devices.json");
-        if (file_config_.contains("layout") && file_config_["layout"].is_object()) {
-            const bool create = get_bool(config_.create_layout ? json{{"create", true}} : json::object(), "create");
-            (void)create;
+        if (config_.create_layout) {
+            try {
+                create_layout_dirs(layout_);
+            } catch (const DomainError &) {
+                // A read-only install may not be able to create the tree; status
+                // still reports the resolved paths and warnings.
+            }
         }
     }
 
