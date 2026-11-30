@@ -41,5 +41,10 @@ if (EMULIBRARY_BUILD_TESTS)
     target_compile_definitions(emulibrary_tests PRIVATE
         EMULIBRARY_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data"
         EMULIBRARY_TEST_HOME="${CMAKE_CURRENT_BINARY_DIR}/test-home")
+    if (MSVC)
+        target_compile_options(emulibrary_tests PRIVATE /UNDEBUG)
+    else ()
+        target_compile_options(emulibrary_tests PRIVATE -UNDEBUG)
+    endif ()
     add_test(NAME emulibrary_tests COMMAND emulibrary_tests)
 endif ()

@@ -1450,8 +1450,18 @@ private:
         int required_groups = 0;
         for (const auto &group : bios_data_.value("groups", json::array())) {
             if (get_string(group, "platform") != platform) continue;
-            const std::string required_for = get_string(group, "required_for", "");
-            if (!emulator.empty() && !required_for.empty() && required_for != emulator) continue;
+            const json required_for = group.value("required_for", json::array());
+            if (!emulator.empty() && required_for.is_array() && !required_for.empty()) {
+                bool matches = false;
+                for (const auto &item : required_for) {
+                    if (item.is_string() && (item.get<std::string>() == emulator ||
+                                             lower(item.get<std::string>()) == lower(emulator))) {
+                        matches = true;
+                        break;
+                    }
+                }
+                if (!matches) continue;
+            }
             const bool required = get_bool(group, "required", false);
             if (required) required_groups++;
             json files = json::array();

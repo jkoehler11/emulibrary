@@ -13,3 +13,9 @@ build/
 *.db-shm
 state/
 .coverage
+
+# Native build/package output
+*.so
+*.dylib
+*.dll
+package/
