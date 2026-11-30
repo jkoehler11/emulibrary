@@ -1,5 +1,14 @@
 # EmuLibrary
 
+<p align="center">
+  <a href="https://github.com/jkoehler11/emulibrary/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/jkoehler11/emulibrary?style=flat-square&amp;color=55f2a4"></a>
+  <a href="https://github.com/jkoehler11/emulibrary/actions/workflows/native.yml"><img alt="Native build" src="https://img.shields.io/github/actions/workflow/status/jkoehler11/emulibrary/native.yml?branch=main&amp;label=native&amp;style=flat-square"></a>
+  <img alt="Linux, macOS and Windows" src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-39e6ff?style=flat-square">
+  <img alt="C++17 core with a stable C ABI" src="https://img.shields.io/badge/core-C%2B%2B17%20%2B%20C%20ABI-00599C?logo=cplusplus&amp;logoColor=white&amp;style=flat-square">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
+  <a href="https://chat.koehlerkilleen.org/signup_user_complete/?id=1yx14gk13t8ktjocjauyfrfbqa"><img alt="Join the Mattermost team" src="https://img.shields.io/badge/Mattermost-Join%20the%20team-0058CC?logo=mattermost&amp;logoColor=white&amp;style=flat-square"></a>
+</p>
+
 EmuLibrary is a cross-platform emulator, BIOS, save, configuration, layout and
 launch manager for Linux, macOS and Windows. The core is a C++17 shared library
 with a small, stable C ABI and JSON messages; C, C++, C#, Python, Rust and other
@@ -152,6 +161,11 @@ docs/                   API and design notes
   the filesystem root.
 - The native library is side-effect-free for launch: it returns a plan and lets
   the front-end decide whether and how to spawn it.
+
+## Community
+
+Questions, bug reports, catalogue corrections and named-config contributions happen in the
+**EmuLibrary** team on Mattermost — [join the team](https://chat.koehlerkilleen.org/signup_user_complete/?id=1yx14gk13t8ktjocjauyfrfbqa).
 
 ## License
 
