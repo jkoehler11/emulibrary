@@ -730,6 +730,9 @@ struct PathContext {
     fs::path data_home;
     fs::path state_home;
     fs::path cache_home;
+    fs::path win_appdata;
+    fs::path win_documents;
+    fs::path mac_appsupport;
     Layout layout;
     EmuDeckInfo emudeck;
 
@@ -1355,6 +1358,12 @@ private:
         ctx.data_home = env_value("XDG_DATA_HOME").empty() ? config_.home / ".local/share" : fs::path(env_value("XDG_DATA_HOME"));
         ctx.state_home = env_value("XDG_STATE_HOME").empty() ? config_.home / ".local/state" : fs::path(env_value("XDG_STATE_HOME"));
         ctx.cache_home = env_value("XDG_CACHE_HOME").empty() ? config_.home / ".cache" : fs::path(env_value("XDG_CACHE_HOME"));
+        if (os_.family == "windows") {
+            ctx.win_appdata = env_value("APPDATA").empty() ? config_.home / "AppData" / "Roaming" : fs::path(env_value("APPDATA"));
+            ctx.win_documents = config_.home / "Documents";
+        } else if (os_.family == "darwin") {
+            ctx.mac_appsupport = config_.home / "Library" / "Application Support";
+        }
         ctx.layout = layout_;
         ctx.emudeck = emudeck_;
         return ctx;
@@ -1409,14 +1418,26 @@ private:
         if (!emulators.contains(emulator_id)) return nullptr;
         const json item = emulators[emulator_id];
         if (get_string(item, "runtime_support", "supported") != "supported") return nullptr;
-        json linux = item.value("linux", json::object());
+        const std::string host_key = os_.family == "darwin" ? "darwin"
+                                   : os_.family == "windows" ? "windows" : "linux";
+        json host = item.value(host_key, json::object());
+        if (host.empty() && host_key != "linux") {
+            // Installed native emulators take a ROM argument on every platform.
+            // The Linux contract remains the best source for select/extensions,
+            // but do not leak Linux-only core or env assumptions to the host.
+            const json linux = item.value("linux", json::object());
+            host = {{"args", linux.value("args", json::array({"{rom_path}"}))},
+                    {"select", get_string(linux, "select")},
+                    {"select_extensions", linux.value("select_extensions", json::array())},
+                    {"notes", linux.value("notes", json::array())}};
+        }
         json spec = {
-            {"args", linux.value("args", json::array({"{rom_path}"}))},
-            {"select", get_string(linux, "select")},
-            {"select_extensions", linux.value("select_extensions", json::array())},
-            {"env", linux.value("env", json::object())},
-            {"notes", linux.value("notes", json::array())},
-            {"core", linux.value("core", json::object())},
+            {"args", host.value("args", json::array({"{rom_path}"}))},
+            {"select", get_string(host, "select")},
+            {"select_extensions", host.value("select_extensions", json::array())},
+            {"env", host.value("env", json::object())},
+            {"notes", host.value("notes", json::array())},
+            {"core", host.value("core", json::object())},
             {"runtime_support", item.value("runtime_support", "supported")},
         };
         return spec;
