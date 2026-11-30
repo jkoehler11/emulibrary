@@ -1,0 +1,164 @@
+from __future__ import annotations
+
+import os
+import unittest
+from pathlib import Path
+
+from emulibrary.core.detect import snapshot
+from emulibrary.core.launch import build_launch_plan
+from emulibrary.core.layout import normalize_payload, platform_folder
+from emulibrary.core.paths import PathContext
+from tests.helpers import cleanup, make_context, tempdir, write
+
+
+class LayoutTests(unittest.TestCase):
+    def setUp(self):
+        self.home = tempdir("layout-test-")
+
+    def tearDown(self):
+        if getattr(self, "_ctx", None) is not None:
+            self._ctx.close()
+        cleanup(self.home)
+
+    def _context(self):
+        self._ctx = make_context(self.home)
+        return self._ctx
+
+    def test_auto_portable_and_explicit_romm(self):
+        ctx = PathContext.create(home=self.home, env={"PATH": ""})
+        self.assertEqual(ctx.layout.preset, "portable")
+        self.assertEqual(ctx.layout.naming, "romm")
+        self.assertEqual(ctx.layout.roms_root, self.home / "EmuLibrary/roms")
+
+        romm = PathContext.create(home=self.home, env={"PATH": ""},
+                                  layout_config={"preset": "romm", "root": str(self.home / "RomM")})
+        self.assertEqual(romm.layout.preset, "romm")
+        self.assertEqual(romm.layout.roms_root, self.home / "RomM/roms")
+        self.assertEqual(romm.layout.states_root, self.home / "RomM/states")
+
+    def test_emudeck_naming_and_custom_roots(self):
+        root = self.home / "Emulation"
+        (root / "roms").mkdir(parents=True)
+        custom = PathContext.create(
+            home=self.home, env={"PATH": ""},
+            layout_config={"preset": "emudeck", "root": str(root)},
+        )
+        self.assertEqual(custom.layout.preset, "emudeck")
+        self.assertEqual(custom.layout.naming, "emudeck")
+        self.assertEqual(custom.layout.bios_root, root / "bios")
+
+        separate = PathContext.create(
+            home=self.home, env={"PATH": ""},
+            layout_config={
+                "preset": "custom",
+                "roms_root": str(self.home / "roms-a"),
+                "bios_root": str(self.home / "bios-a"),
+                "saves_root": str(self.home / "saves-a"),
+            },
+        )
+        self.assertEqual(separate.layout.roms_root, self.home / "roms-a")
+        self.assertEqual(separate.layout.bios_root, self.home / "bios-a")
+
+    def test_romm_folder_names_use_server_slugs(self):
+        ctx = self._context()
+        gamecube = ctx.catalog.platforms["gc"]
+        self.assertEqual(platform_folder(gamecube, "romm"), "ngc")
+        self.assertEqual(platform_folder(gamecube, "emudeck"), "gc")
+
+    def test_custom_requires_a_root(self):
+        with self.assertRaises(Exception):
+            normalize_payload({"preset": "custom"}, self.home)
+        with self.assertRaises(Exception):
+            normalize_payload({"preset": "nope"}, self.home)
+
+    def test_set_layout_persists_and_creates(self):
+        ctx = self._context()
+        result = ctx.set_layout({"preset": "romm", "root": str(self.home / "RomM")}, create=True)
+        self.assertEqual(result["preset"], "romm")
+        self.assertTrue((self.home / "RomM/roms").is_dir())
+        self.assertTrue((self.home / "RomM/bios").is_dir())
+        self.assertEqual(ctx.settings.layout["preset"], "romm")
+        self.assertTrue(ctx.settings.config_file.exists())
+
+
+class LaunchTests(unittest.TestCase):
+    def setUp(self):
+        self.home = tempdir("launch-test-")
+
+    def tearDown(self):
+        if getattr(self, "_ctx", None) is not None:
+            self._ctx.close()
+        cleanup(self.home)
+
+    def _context(self):
+        self._ctx = make_context(self.home)
+        return self._ctx
+
+    def _env(self, ctx, names=("dolphin-emu", "retroarch", "xemu")):
+        bindir = self.home / "bin"
+        bindir.mkdir(exist_ok=True)
+        for name in names:
+            path = bindir / name
+            path.write_text("#!/bin/sh\n", encoding="utf-8")
+            path.chmod(0o755)
+        return snapshot(ctx.path_ctx, ctx.os, ctx.catalog, path_env=str(bindir)), bindir
+
+    def test_native_dolphin(self):
+        ctx = self._context()
+        env, bindir = self._env(ctx)
+        rom = self.home / "game.gcm"
+        write(rom, b"rom")
+        plan = build_launch_plan(ctx.catalog, env, "gc", "dolphin", rom)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["command"], [str(bindir / "dolphin-emu"), "-e", str(rom)])
+
+    def test_missing_emulator(self):
+        ctx = self._context()
+        env, _ = self._env(ctx, names=())
+        rom = self.home / "game.gcm"
+        write(rom, b"rom")
+        plan = build_launch_plan(ctx.catalog, env, "gc", "dolphin", rom)
+        self.assertFalse(plan["available"])
+        self.assertEqual(plan["reason"], "EMULATOR_NOT_INSTALLED")
+
+    def test_retroarch_core(self):
+        ctx = self._context()
+        env, bindir = self._env(ctx)
+        cores = self.home / ".config/retroarch/cores"
+        cores.mkdir(parents=True)
+        core = cores / "mesen_libretro.so"
+        core.write_bytes(b"core")
+        rom = self.home / "game.nes"
+        write(rom, b"rom")
+        plan = build_launch_plan(ctx.catalog, env, "nes", "retroarch", rom)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["core"], str(core))
+        self.assertEqual(plan["command"][1:3], ["-L", str(core)])
+        self.assertEqual(plan["command"][-1], str(rom))
+
+    def test_xemu_selects_iso_from_folder(self):
+        ctx = self._context()
+        env, bindir = self._env(ctx)
+        folder = self.home / "game"
+        folder.mkdir()
+        iso = folder / "default.iso"
+        iso.write_bytes(b"iso")
+        plan = build_launch_plan(ctx.catalog, env, "xbox", "xemu", folder)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["command"], [str(bindir / "xemu"), "-dvd_path", str(iso)])
+
+    def test_foreign_os_has_no_command(self):
+        ctx = make_context(self.home)
+        env, _ = self._env(ctx)
+        from emulibrary.core.osinfo import parse_os_string
+
+        plan = build_launch_plan(
+            ctx.catalog, env, "gc", "dolphin", self.home / "game.gcm",
+            target=parse_os_string("windows/11"),
+        )
+        self.assertFalse(plan["available"])
+        self.assertEqual(plan["reason"], "FOREIGN_OS")
+
+
+if __name__ == "__main__":
+    unittest.main()

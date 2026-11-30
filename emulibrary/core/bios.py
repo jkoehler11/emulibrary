@@ -116,6 +116,16 @@ def _collect_indexes(catalog: Catalog, platform_id: str, env: Environment,
         folder = catalog.platform_folder(platform_id)
         if folder:
             add(env.path_ctx.emudeck.bios / folder, "emudeck", None, "emudeck", folder)
+    add(env.path_ctx.layout.bios_root, "layout", None, f"layout:{env.path_ctx.layout.preset}", None)
+    folder = None
+    platform = catalog.platforms.get(platform_id)
+    if platform:
+        from emulibrary.core.layout import platform_folder
+
+        folder = platform_folder(platform, env.path_ctx.layout.naming)
+    if folder:
+        add(env.path_ctx.layout.bios_root / folder, "layout", None,
+            f"layout:{env.path_ctx.layout.preset}", folder)
     return list(indexes.values())
 
 

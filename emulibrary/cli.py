@@ -13,6 +13,7 @@ from emulibrary.core.context import AppContext
 from emulibrary.core.detect import detect_emulator
 from emulibrary.core.errors import EmuError
 from emulibrary.core.installs import resolve_plan
+from emulibrary.core.launch import build_launch_plan
 from emulibrary.core.settings import Settings
 
 
@@ -254,6 +255,36 @@ def cmd_jobs(args) -> int:
         context.close()
 
 
+def cmd_layout(args) -> int:
+    context = _context(args)
+    try:
+        if args.action == "show":
+            _print(context.layout())
+            return 0
+        payload: dict[str, Any] = {"preset": args.preset}
+        for key in ("root", "roms_root", "bios_root", "saves_root", "states_root", "tools_root"):
+            value = getattr(args, key, None)
+            if value:
+                payload[key] = value
+        _print(context.set_layout(payload, create=args.create))
+        return 0
+    finally:
+        context.close()
+
+
+def cmd_launch(args) -> int:
+    context = _context(args)
+    try:
+        result = build_launch_plan(
+            context.catalog, context.env(), args.platform, args.emulator,
+            args.rom, core=args.core,
+        )
+        _print(result)
+        return 0 if result.get("available") else 1
+    finally:
+        context.close()
+
+
 def cmd_catalog(args) -> int:
     context = _context(args)
     try:
@@ -346,6 +377,25 @@ def build_parser() -> argparse.ArgumentParser:
     jobs.add_argument("--state")
     jobs.add_argument("--limit", type=int, default=20)
     jobs.set_defaults(func=cmd_jobs)
+
+    layout = sub.add_parser("layout", help="show or set the directory structure")
+    layout.add_argument("action", nargs="?", default="show", choices=["show", "set"])
+    layout.add_argument("--preset", default="auto", choices=["auto", "emudeck", "romm", "portable", "custom"])
+    layout.add_argument("--root")
+    layout.add_argument("--roms-root", dest="roms_root")
+    layout.add_argument("--bios-root", dest="bios_root")
+    layout.add_argument("--saves-root", dest="saves_root")
+    layout.add_argument("--states-root", dest="states_root")
+    layout.add_argument("--tools-root", dest="tools_root")
+    layout.add_argument("--create", action="store_true")
+    layout.set_defaults(func=cmd_layout)
+
+    launch = sub.add_parser("launch", help="build a launch plan")
+    launch.add_argument("--platform", required=True)
+    launch.add_argument("--rom", required=True)
+    launch.add_argument("--emulator")
+    launch.add_argument("--core")
+    launch.set_defaults(func=cmd_launch)
 
     catalog = sub.add_parser("catalog", help="dump or validate the catalogue")
     catalog.add_argument("action", nargs="?", default="dump", choices=["dump", "check"])

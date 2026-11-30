@@ -1,0 +1,308 @@
+"""Launch-plan construction for installed emulators.
+
+The library does not spawn processes; it returns an argv, environment and
+working directory a front-end can execute.  This keeps launcher policy in the
+library while leaving process ownership and display handoff to the client.
+"""
+
+from __future__ import annotations
+
+import shlex
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from emulibrary.core.catalog import Catalog, EmulatorSpec
+from emulibrary.core.detect import Environment, detect_emulator
+from emulibrary.core.errors import EmuError
+from emulibrary.core.osinfo import OsTarget
+from emulibrary.core.util import read_json
+
+CORE_SUFFIXES = {
+    "linux": ("_libretro.so", "_libretro.so"),
+    "windows": ("_libretro.dll", "_libretro.dll"),
+    "macos": ("_libretro.dylib", "_libretro.dylib"),
+}
+
+
+@dataclass
+class LaunchSpec:
+    args: list[str] = field(default_factory=lambda: ["{rom_path}"])
+    core_required: bool = False
+    core_args: list[str] = field(default_factory=list)
+    core_dirs: list[str] = field(default_factory=list)
+    platform_cores: dict[str, list[str]] = field(default_factory=dict)
+    select: str = ""
+    select_extensions: list[str] = field(default_factory=list)
+    env: dict[str, str] = field(default_factory=dict)
+    runtime_support: str = "supported"
+    notes: list[str] = field(default_factory=list)
+
+
+def load_specs(catalog: Catalog) -> dict[str, LaunchSpec]:
+    raw = read_json(Path(catalog.data_dir) / "launch.json", default={}) or {}
+    out: dict[str, LaunchSpec] = {}
+    for emulator_id, item in (raw.get("emulators") or {}).items():
+        linux = item.get("linux") or {}
+        if not isinstance(linux, dict):
+            continue
+        core = linux.get("core") if isinstance(linux.get("core"), dict) else {}
+        out[emulator_id] = LaunchSpec(
+            args=[str(value) for value in (linux.get("args") or ["{rom_path}"])],
+            core_required=bool(core.get("required", False)),
+            core_args=[str(value) for value in (core.get("args") or ["-L", "{core_path}"])],
+            core_dirs=[str(value) for value in (core.get("dirs") or [])],
+            platform_cores={
+                str(key): [str(value) for value in values]
+                for key, values in (linux.get("platform_cores") or {}).items()
+            },
+            select=str(linux.get("select") or ""),
+            select_extensions=[str(value).lower() for value in (linux.get("select_extensions") or [])],
+            env={str(key): str(value) for key, value in (linux.get("env") or {}).items()},
+            runtime_support=str(item.get("runtime_support") or "supported"),
+            notes=[str(value) for value in (linux.get("notes") or [])],
+        )
+    return out
+
+
+def _expand(env: Environment, template: str, app_id: str | None) -> Path | None:
+    path, missing = env.path_ctx.expand(template, app_id=app_id)
+    return path if not missing else None
+
+
+def _installed_variant(status: Any, env: Environment) -> dict[str, Any] | None:
+    installs = list(status.installs or [])
+    order = {"flatpak": 0, "appimage": 1, "native": 2}
+    installs.sort(key=lambda item: order.get(item.get("kind"), 9))
+    for item in installs:
+        if item.get("kind") == "flatpak" and item.get("app_id"):
+            return item
+        if item.get("kind") in ("appimage", "native") and item.get("path"):
+            if Path(item["path"]).exists():
+                return item
+    return None
+
+
+def _select_rom(rom_path: Path, spec: LaunchSpec) -> tuple[Path | None, str | None]:
+    if not rom_path.exists():
+        return None, f"ROM path does not exist: {rom_path}"
+    if spec.select == "iso":
+        if rom_path.is_file() and rom_path.suffix.lower() in {".iso", ".xiso"}:
+            return rom_path, None
+        candidates = []
+        if rom_path.is_dir():
+            candidates = [
+                path for path in rom_path.iterdir()
+                if path.is_file() and path.suffix.lower() in {".iso", ".xiso"}
+            ]
+        sibling = rom_path.with_suffix(".iso")
+        if sibling.is_file():
+            candidates.append(sibling)
+        if not candidates:
+            return None, "xemu needs an XISO (.iso) image; this install has no ISO"
+        return sorted(candidates)[0], None
+    if spec.select == "game_file":
+        extensions = set(spec.select_extensions or [".nsp", ".xci", ".nca", ".nro"])
+        if rom_path.is_file() and rom_path.suffix.lower() in extensions:
+            return rom_path, None
+        candidates = []
+        if rom_path.is_dir():
+            for path in rom_path.rglob("*"):
+                if path.is_file() and path.suffix.lower() in extensions:
+                    candidates.append(path)
+        if not candidates:
+            return None, "this emulator needs a game file, but the install contains only loose files"
+        return max(candidates, key=lambda path: path.stat().st_size), None
+    return rom_path, None
+
+
+def _available_cores(env: Environment, spec: LaunchSpec, app_id: str | None) -> list[tuple[str, Path]]:
+    suffixes = CORE_SUFFIXES.get(env.os.family, CORE_SUFFIXES["linux"])
+    found: dict[str, Path] = {}
+    for template in spec.core_dirs:
+        root = _expand(env, template, app_id)
+        if root is None or not root.is_dir():
+            continue
+        for path in sorted(root.iterdir()):
+            name = path.name
+            for suffix in suffixes:
+                if name.endswith(suffix):
+                    core = name[: -len(suffix)]
+                    found.setdefault(core, path)
+    return sorted(found.items())
+
+
+def _resolve_core(env: Environment, spec: LaunchSpec, platform_id: str, core: str | None,
+                  app_id: str | None) -> tuple[Path | None, str | None, list[str]]:
+    available = _available_cores(env, spec, app_id)
+    if core:
+        match = next((path for name, path in available if name == core), None)
+        if match is None:
+            return None, f"libretro core '{core}' is not installed", [name for name, _ in available]
+        return match, None, [name for name, _ in available]
+    preferred = spec.platform_cores.get(platform_id, [])
+    for name in preferred:
+        match = next((path for core_name, path in available if core_name == name), None)
+        if match is not None:
+            return match, None, [item for item, _ in available]
+    if available:
+        return available[0][1], None, [name for name, _ in available]
+    return None, "no libretro core is installed for this platform", []
+
+
+def _substitute(values: list[str], mapping: dict[str, str]) -> list[str]:
+    out = []
+    for item in values:
+        text = item
+        for key, value in mapping.items():
+            text = text.replace("{" + key + "}", value)
+        out.append(text)
+    return out
+
+
+def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
+                      emulator_id: str | None, rom_path: str | Path,
+                      *, core: str | None = None, target: OsTarget | None = None,
+                      check_bios: bool = False) -> dict[str, Any]:
+    target = target or env.os
+    platform = catalog.platforms.get(platform_id)
+    if not platform:
+        raise EmuError("PLATFORM_NOT_FOUND", f"unknown platform {platform_id}", http_status=404)
+    if target.family != env.os.family:
+        return {
+            "platform": platform_id,
+            "available": False,
+            "reason": "FOREIGN_OS",
+            "message": f"launch plans are local; this host is {env.os.canonical}",
+            "requested_os": target.canonical,
+        }
+    if target.family == env.os.family and not target.matches(env.os):
+        return {
+            "platform": platform_id,
+            "available": False,
+            "reason": "OS_MISMATCH",
+            "message": f"launch plans are local; this host is {env.os.canonical}",
+            "requested_os": target.canonical,
+        }
+
+    candidates: list[EmulatorSpec] = []
+    if emulator_id:
+        emulator = catalog.emulators.get(emulator_id) or catalog.find_emulator(emulator_id)
+        if emulator is None:
+            raise EmuError("EMULATOR_NOT_FOUND", f"unknown emulator {emulator_id}", http_status=404)
+        if platform_id not in emulator.platforms:
+            raise EmuError("EMULATOR_PLATFORM_MISMATCH",
+                           f"{emulator.name} does not emulate {platform.name}", http_status=400)
+        candidates = [emulator]
+    else:
+        candidates = catalog.emulators_for_platform(platform_id)
+    specs = load_specs(catalog)
+    chosen = None
+    status = None
+    for candidate in candidates:
+        candidate_status = detect_emulator(catalog, candidate, env)
+        if candidate_status.installed:
+            chosen, status = candidate, candidate_status
+            break
+    if chosen is None and candidates:
+        chosen = candidates[0]
+        status = detect_emulator(catalog, chosen, env)
+    if chosen is None or status is None:
+        return {"platform": platform_id, "available": False, "reason": "NO_EMULATOR",
+                "message": "no emulator is registered for this platform"}
+    spec = specs.get(chosen.id)
+    if spec is None:
+        return {"platform": platform_id, "emulator": chosen.id, "available": False,
+                "reason": "LAUNCH_NOT_SUPPORTED", "message": f"no launch contract for {chosen.name}"}
+    if spec.runtime_support != "supported":
+        return {"platform": platform_id, "emulator": chosen.id, "available": False,
+                "reason": "OS_NOT_SUPPORTED_YET", "message": spec.runtime_support}
+    variant = _installed_variant(status, env)
+    if variant is None:
+        return {
+            "platform": platform_id, "emulator": chosen.id, "emulator_name": chosen.name,
+            "available": False, "reason": "EMULATOR_NOT_INSTALLED",
+            "message": f"{chosen.name} is not installed for launch",
+            "install_state": status.install_state,
+        }
+    if variant["kind"] == "flatpak":
+        base = ["flatpak", "run", variant["app_id"]]
+    elif variant["kind"] in ("native", "appimage"):
+        base = [str(variant["path"])]
+    else:
+        return {"platform": platform_id, "emulator": chosen.id, "available": False,
+                "reason": "LAUNCH_NOT_SUPPORTED", "message": f"unsupported variant {variant['kind']}"}
+
+    app_id = variant.get("app_id")
+    source_rom = Path(rom_path).expanduser()
+    if not source_rom.is_absolute():
+        return {
+            "platform": platform_id, "emulator": chosen.id, "emulator_name": chosen.name,
+            "available": False, "reason": "ROM_PATH_NOT_ABSOLUTE",
+            "message": "rom_path must be an absolute local path",
+        }
+    selected_rom, rom_error = _select_rom(source_rom, spec)
+    if selected_rom is None:
+        return {
+            "platform": platform_id, "emulator": chosen.id, "emulator_name": chosen.name,
+            "available": False, "reason": "ROM_SELECTION_FAILED", "message": rom_error,
+            "source_rom": str(source_rom),
+        }
+    core_path = None
+    available_cores: list[str] = []
+    if spec.core_required:
+        core_path, core_error, available_cores = _resolve_core(env, spec, platform_id, core, app_id)
+        if core_path is None:
+            return {
+                "platform": platform_id, "emulator": chosen.id, "emulator_name": chosen.name,
+                "available": False, "reason": "CORE_REQUIRED", "message": core_error,
+                "available_cores": available_cores, "install_state": status.install_state,
+            }
+
+    mapping = {
+        "rom_path": str(selected_rom),
+        "source_rom": str(source_rom),
+        "core_path": str(core_path) if core_path else "",
+        "app_id": app_id or "",
+        "binary": str(variant.get("path") or ""),
+        "home": str(env.path_ctx.home),
+    }
+    args = _substitute(spec.args, mapping)
+    command = list(base)
+    if core_path is not None:
+        command.extend(_substitute(spec.core_args, mapping))
+    command.extend(args)
+    warnings: list[str] = []
+    bios = None
+    if check_bios:
+        from emulibrary.core.bios import scan_bios
+
+        bios = scan_bios(catalog, platform_id, env, emulator_id=chosen.id)
+        if not bios.get("ready"):
+            warnings.append("required BIOS/system files are missing")
+    return {
+        "platform": platform_id,
+        "platform_name": platform.name,
+        "emulator": chosen.id,
+        "emulator_name": chosen.name,
+        "available": True,
+        "variant": variant.get("variant"),
+        "variant_kind": variant.get("kind"),
+        "base": base,
+        "command": command,
+        "argv": command[1:],
+        "command_display": shlex.join(command),
+        "env": dict(spec.env),
+        "cwd": str(selected_rom.parent if selected_rom.is_file() else selected_rom),
+        "rom_path": str(selected_rom),
+        "source_rom": str(source_rom),
+        "core": str(core_path) if core_path else None,
+        "available_cores": available_cores,
+        "bios": bios,
+        "bios_ready": bios.get("ready") if bios else None,
+        "warnings": warnings,
+        "notes": list(spec.notes),
+        "install_state": status.install_state,
+        "requested_os": target.canonical,
+        "host_os": env.os.canonical,
+    }

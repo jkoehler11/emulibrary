@@ -56,6 +56,33 @@ Device profiles and DMI evidence. `/devices/detect` returns:
 `health` returns `healthy`, `errors`, `warnings`, and counts. Catalogue integrity errors are
 startup failures; this endpoint is for diagnostics.
 
+## Layout
+
+### `GET /v1/layout`
+
+Resolved directory structure: `preset`, `requested_preset`, `root`, `roms_root`, `bios_root`,
+`saves_root`, `states_root`, `tools_root`, `naming`, `configured`, `exists`, `presets[]`,
+`platforms[]`, `warnings[]`. `presets[]` includes label, description and default root; `platforms[]`
+contains the actual ROM/save folder for each catalogue platform.
+
+### `PUT /v1/layout`
+
+Body: `{preset, root, create, roms_root?, bios_root?, saves_root?, states_root?, tools_root?}`.
+`preset` is `auto`, `emudeck`, `romm`, `portable` or `custom`. `custom` requires at least one
+explicit root. `create: true` makes the selected directories; the default is a preview. The layout
+is persisted to the EmuLibrary config file. ROM/BIOS roots drive installs and scans; save/state/
+tool roots are exposed for callers that stage files, while emulator save discovery remains native.
+
+## Launch
+
+### `GET /v1/launch-plan?platform=gc&emulator=dolphin&rom_path=/path/game.rvz`
+
+Side-effect-free plan: `{available, platform, emulator, method, command[], argv[], env, cwd, core,
+reason, warnings[]}`. `command` is the executable plus arguments. `available: false` carries a
+typed `reason` such as `EMULATOR_NOT_INSTALLED`, `FOREIGN_OS`, `EMULATOR_NOT_FOUND` or
+`EMULATOR_PLATFORM_MISMATCH`; no command is guessed. `emulator` is optional and defaults to the
+platform's chosen emulator. The caller spawns the process.
+
 ## Platforms
 
 ### `GET /v1/platforms?os=&include_emulators=&q=`

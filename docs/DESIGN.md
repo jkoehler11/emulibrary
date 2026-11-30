@@ -2,8 +2,8 @@
 
 ## Goals
 
-EmuLibrary is a library and HTTP API, not a launcher or a front-end. It answers five questions
-for a caller:
+EmuLibrary is a library and HTTP API, not an emulator process manager or a front-end. It answers
+six questions for a caller:
 
 1. Which emulators support this platform on this OS/distro/version?
 2. Are they installed, where, and how?
@@ -11,9 +11,12 @@ for a caller:
 4. Which saves exist, what shape are they, and how do I safely add one?
 5. Which named configuration should be used for this emulator/OS/device, and what exactly will
    change if I apply it?
+6. Given a platform, emulator and ROM path, what exact argv/env/cwd starts it?
 
-Non-goals for v0.1: launching games, downloading ROMs, downloading copyrighted BIOS/firmware,
-managing a ROM library, and GUI. Those are natural clients of this API.
+Launch plans stop at the process boundary: EmuLibrary resolves variants, cores and
+emulator-specific arguments, but the caller spawns and supervises the process. Non-goals:
+downloading ROMs, downloading copyrighted BIOS/firmware, managing a ROM library, and GUI. Those
+are natural clients of this API.
 
 ## Layers
 
@@ -56,6 +59,18 @@ Windows NT build (`>= 22000` is Windows 11), or the macOS major release. Device 
 DMI product/vendor (`Jupiter`/`Galileo` + `Valve` → Steam Deck) and falls back to the family's
 default device.
 
+## Directory layouts
+
+`PathContext` owns a resolved `Layout`: `preset`, `root`, `naming`, `roms_root`, `bios_root`,
+`saves_root`, `states_root`, and `tools_root`. `auto` uses a detected EmuDeck tree, otherwise a
+portable `~/EmuLibrary`; `emudeck`, `romm`, `portable` and `custom` are explicit presets. The layout
+is persisted in the EmuLibrary config file, so game installs, BIOS scans and launch plans agree on
+one tree. `romm` naming maps RomM `fs_slug` values to folders (`ngc` → `gc`, `psx` → `ps`), while
+`emudeck` keeps EmuDeck's folder names.
+
+Emulator binaries are deliberately outside the layout: Flatpak, distro packages and AppImages keep
+their normal locations.
+
 ## Paths and variants
 
 Emulators can be installed several ways at once. Every catalogue location is a template plus a
@@ -90,6 +105,16 @@ separately.
 
 Glob matching is bounded: a depth limit, an entry cap, no directory symlink following, and
 relative-path matching (`GC/*.raw`, `memcards/*.mcd`, `**/title/**/data/00000001.sav`).
+
+## Launch plans
+
+`build_launch_plan()` is deterministic and side-effect free. It reads the launch catalogue, checks
+the target OS is the host OS, resolves the requested or default emulator, and returns
+`{available, emulator, method, command, argv, env, cwd, core, reason, warnings}`. The command uses
+the detected Flatpak/native/AppImage variant. RetroArch gets `-L <core>` when the core exists;
+Dolphin gets `-e`; xemu requires an XISO and picks a file from a folder; Ryujinx gets `--path`.
+Missing emulators and unsupported systems are typed refusals (`EMULATOR_NOT_INSTALLED`,
+`FOREIGN_OS`, `EMULATOR_PLATFORM_MISMATCH`), never a guessed command.
 
 ## BIOS/system files
 

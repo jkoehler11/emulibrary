@@ -19,7 +19,7 @@ from emulibrary.core.errors import EmuError
 from emulibrary.core.settings import Settings
 from emulibrary.core.util import utc_now
 
-from emulibrary.api import routes_catalog, routes_configs, routes_installs, routes_saves, routes_system
+from emulibrary.api import routes_catalog, routes_configs, routes_installs, routes_launch, routes_layout, routes_saves, routes_system
 
 logger = logging.getLogger("emulibrary.api")
 
@@ -128,6 +128,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(routes_system.health_router)
     app.include_router(routes_system.router)
     app.include_router(routes_catalog.router)
+    app.include_router(routes_layout.router)
+    app.include_router(routes_launch.router)
     app.include_router(routes_saves.router)
     app.include_router(routes_configs.router)
     app.include_router(routes_installs.router)

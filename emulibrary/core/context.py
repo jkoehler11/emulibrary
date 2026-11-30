@@ -25,7 +25,9 @@ class AppContext:
             env=None,
             emulation_root=settings.emulation_root,
             rom_dirs=settings.rom_dirs,
+            layout_config=settings.layout,
         )
+        settings._emudeck_layout = self.path_ctx.emudeck
         self.env_cache = EnvironmentCache(
             self.path_ctx, self.os, self.catalog,
             ttl=settings.detection_ttl, os_data=self.os_data,
@@ -39,6 +41,28 @@ class AppContext:
 
     def refresh(self) -> Environment:
         return self.env_cache.get(refresh=True)
+
+    def layout(self) -> dict[str, Any]:
+        from emulibrary.core.layout import layout_summary
+
+        return layout_summary(self.path_ctx.layout, list(self.catalog.platforms.values()))
+
+    def set_layout(self, payload: dict[str, Any], *, create: bool = False) -> dict[str, Any]:
+        from emulibrary.core.layout import layout_summary, write_config
+
+        layout = write_config(self.settings, payload, create=create)
+        self.path_ctx = PathContext.create(
+            home=self.settings.home,
+            env=None,
+            emulation_root=self.settings.emulation_root,
+            rom_dirs=self.settings.rom_dirs,
+            layout_config=self.settings.layout,
+        )
+        self.settings._emudeck_layout = self.path_ctx.emudeck
+        self.env_cache.path_ctx = self.path_ctx
+        self.env_cache._value = None
+        self.env_cache._at = 0.0
+        return layout_summary(layout, list(self.catalog.platforms.values()))
 
     def close(self) -> None:
         self.jobs.close()
@@ -67,6 +91,7 @@ class AppContext:
                 "remotes": env.flatpak_remotes,
             },
             "emudeck": self.path_ctx.emudeck.to_dict(),
+            "layout": self.layout(),
             "paths": self.path_ctx.describe(),
             "settings": self.settings.to_dict(),
             "catalog": self.catalog.summary(),

@@ -1,6 +1,7 @@
 # EmuLibrary
 
-**API-first management of emulators, BIOS/system files, saves, and named per-OS configurations.**
+**API-first management of emulators, BIOS/system files, saves, named per-OS configurations,
+directory layouts, and launch argv.**
 
 EmuDeck is excellent at turning a Steam Deck into a curated appliance. EmuLibrary is the
 opposite shape: a small library and HTTP API that another app, script, or front-end can call on
@@ -23,6 +24,8 @@ Platform + OS + Emulator
 - **Linux local operations are implemented**: OS/distro/version detection, Flatpak/native/EmuDeck
   path resolution, BIOS scanning, save listing/import, config rendering/apply, Flatpak/system/
   AppImage install jobs.
+- **Layout and launching are implemented**: named directory structures, ROM/BIOS/save/state/tool
+  roots, and side-effect-free launch plans for Flatpak/native/AppImage emulators.
 - **Windows and macOS are first-class targets in the metadata model**: named configs, OS
   matching, install-method support, and path placeholders. Runtime installers and local scans for
   those OSes are intentionally marked `planned` / `OS_NOT_SUPPORTED_YET` rather than guessed.
@@ -131,6 +134,8 @@ All query endpoints are `GET`. Mutations are explicit `POST`s.
 | `POST /v1/config-submissions` | submit a named config for review |
 | `GET /v1/config-submissions` | review queue (admin) |
 | `POST /v1/config-submissions/{id}/approve` · `/reject` | moderation |
+| `GET /v1/layout` · `PUT /v1/layout` | resolved directory structure and presets; set/create |
+| `GET /v1/launch-plan?platform=&emulator=&rom_path=` | argv/env/cwd for an installed emulator |
 | `GET /v1/installs` · `POST /v1/installs` | list/create install jobs |
 | `GET /v1/installs/{id}` · `/cancel` · `/log` | status, cancellation, NDJSON log |
 | `GET /v1/catalog` · `/v1/catalog/health` | full catalogue and data integrity report |
@@ -143,6 +148,13 @@ curl -s 'http://127.0.0.1:8765/v1/emulators?platform=ps2&os=linux/arch/rolling' 
 
 # What does DuckStation need for a US PlayStation BIOS?
 curl -s 'http://127.0.0.1:8765/v1/bios?platform=psx&emulator=duckstation' | jq '.data | {ready, summary, groups: [.groups[].files[] | {name, status, misplaced, case_mismatch}]}'
+
+# Choose a RomM-shaped tree (dry run by default)
+curl -s -X PUT 'http://127.0.0.1:8765/v1/layout' -H 'Content-Type: application/json' \
+  -d '{"preset":"romm","root":"/home/james/RomM","create":true}' | jq '.data | {preset, roms_root, bios_root}'
+
+# Build a launch plan; the caller owns the process
+curl -s 'http://127.0.0.1:8765/v1/launch-plan?platform=gc&emulator=dolphin&rom_path=/home/james/RomM/roms/ngc/game.rvz' | jq '.data | {available, command, cwd, reason}'
 
 # List PS1 saves and how they are shaped
 curl -s 'http://127.0.0.1:8765/v1/saves?platform=psx&emulator=duckstation' | jq '.data.saves[] | {rom_key, kind, format, scope, size_bytes, path}'
@@ -239,6 +251,7 @@ Example `~/.config/emulibrary/config.json`:
 {
   "emulation_root": "/home/james/Emulation/Emulation",
   "rom_dirs": ["/home/james/Emulation/Emulation/roms"],
+  "layout": {"preset": "emudeck", "root": "/home/james/Emulation/Emulation"},
   "install": {"scope": "user", "allow_sudo": false}
 }
 ```
@@ -270,9 +283,10 @@ picking a stale outer tree.
 PYTHONPATH=. python3 -m unittest discover -v
 ```
 
-77 tests cover OS parsing/detection, EmuDeck nesting, path expansion, catalogue integrity, exact
-save matching, directory/title-ID saves, BIOS hash/folder/case/zip states, config merge/apply,
-user submissions, Flatpak/AppImage install jobs, API auth/read-only behavior, and save uploads.
+89 tests cover OS parsing/detection, EmuDeck nesting, layout presets and persistence, path
+expansion, catalogue integrity, exact save matching, directory/title-ID saves, BIOS
+hash/folder/case/zip states, config merge/apply, user submissions, Flatpak/AppImage install jobs,
+launch plans, API auth/read-only behavior, and save uploads.
 
 ## Project layout
 
@@ -280,7 +294,7 @@ user submissions, Flatpak/AppImage install jobs, API auth/read-only behavior, an
 emulibrary/
 ├── emulibrary/
 │   ├── api/                 FastAPI app, routes, serializers
-│   ├── core/                OS/path/catalog/detection/saves/BIOS/config/install logic
+│   ├── core/                OS/path/layout/catalog/detection/saves/BIOS/config/launch/install logic
 │   └── data/                catalogue JSON (platforms, emulators, BIOS, OS, configs)
 ├── docs/                    design, API reference, data provenance
 ├── tests/                   stdlib unittest suite

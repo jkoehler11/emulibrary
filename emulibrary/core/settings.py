@@ -28,7 +28,9 @@ class Settings:
     detection_ttl: float = 10.0
     http_host: str = "127.0.0.1"
     http_port: int = 8765
+    layout: dict[str, Any] = field(default_factory=dict)
     extra: dict[str, Any] = field(default_factory=dict)
+    _emudeck_layout: Any = field(default=None, init=False, repr=False, compare=False)
 
     @property
     def db_path(self) -> Path:
@@ -91,6 +93,7 @@ class Settings:
             detection_ttl=ttl,
             http_host=env.get("EMULIB_HTTP_HOST", "127.0.0.1"),
             http_port=int(env.get("EMULIB_HTTP_PORT", "8765")),
+            layout=file_data.get("layout") if isinstance(file_data.get("layout"), dict) else {},
             extra=file_data,
         )
 
@@ -102,6 +105,7 @@ class Settings:
             "config_file": str(self.config_file),
             "emulation_root": str(self.emulation_root) if self.emulation_root else None,
             "rom_dirs": [str(p) for p in self.rom_dirs],
+            "layout": dict(self.layout),
             "read_only": self.read_only,
             "auto_approve_configs": self.auto_approve_configs,
             "install_scope": self.install_scope,

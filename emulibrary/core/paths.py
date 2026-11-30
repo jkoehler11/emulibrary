@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping
 
+from emulibrary.core.layout import Layout, resolve_layout
 from emulibrary.core.util import read_json
 
 
@@ -155,11 +156,13 @@ class PathContext:
 
     def __init__(self, home: Path, env: Mapping[str, str] | None = None,
                  emudeck: EmuDeckLayout | None = None,
-                 rom_dirs: list[Path] | None = None):
+                 rom_dirs: list[Path] | None = None,
+                 layout: Layout | None = None):
         env = dict(os.environ if env is None else env)
         self.home = Path(home)
         self.env = env
         self.emudeck = emudeck or EmuDeckLayout()
+        self.layout = layout or resolve_layout(self.home, None, self.emudeck)
         self.rom_dirs = [Path(p).expanduser().resolve(strict=False) for p in (rom_dirs or [])]
         self.config_home = Path(env.get("XDG_CONFIG_HOME", self.home / ".config"))
         self.data_home = Path(env.get("XDG_DATA_HOME", self.home / ".local/share"))
@@ -169,11 +172,13 @@ class PathContext:
     @classmethod
     def create(cls, home: Path | None = None, env: Mapping[str, str] | None = None,
                emulation_root: str | Path | None = None,
-               rom_dirs: list[Path] | None = None) -> "PathContext":
+               rom_dirs: list[Path] | None = None,
+               layout_config: Mapping[str, Any] | None = None) -> "PathContext":
         home_path = Path(home or Path.home())
         env_map = dict(os.environ if env is None else env)
         emudeck = detect_emudeck(home_path, env_map, override=emulation_root)
-        return cls(home_path, env_map, emudeck, rom_dirs=rom_dirs)
+        layout = resolve_layout(home_path, layout_config, emudeck)
+        return cls(home_path, env_map, emudeck, rom_dirs=rom_dirs, layout=layout)
 
     def _base_vars(self) -> dict[str, str]:
         data = {
@@ -184,9 +189,17 @@ class PathContext:
             "xdg_data": str(self.data_home),
             "state_home": str(self.state_home),
             "cache_home": str(self.cache_home),
+            "layout_root": str(self.layout.root),
+            "layout_roms": str(self.layout.roms_root),
+            "layout_bios": str(self.layout.bios_root),
+            "layout_saves": str(self.layout.saves_root),
+            "layout_states": str(self.layout.states_root),
+            "layout_tools": str(self.layout.tools_root),
         }
         if self.emudeck.active_root:
             data["emulation_root"] = str(self.emudeck.active_root)
+        else:
+            data["emulation_root"] = str(self.layout.root)
         for key in ("roms", "bios", "saves", "tools"):
             value = getattr(self.emudeck, key)
             if value:
@@ -262,4 +275,5 @@ class PathContext:
             "state_home": str(self.state_home),
             "rom_dirs": [str(p) for p in self.rom_dirs],
             "emudeck": self.emudeck.to_dict(),
+            "layout": self.layout.to_dict(),
         }

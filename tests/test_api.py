@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import base64
+import os
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from fastapi.testclient import TestClient
 
@@ -59,6 +61,44 @@ class ApiTests(unittest.TestCase):
             configs = client.get("/v1/configs?emulator=dolphin")
             self.assertEqual(configs.status_code, 200)
             self.assertEqual(configs.json()["data"]["total"], 4)
+
+    def test_layout_endpoints(self):
+        with self._client() as client:
+            current = client.get("/v1/layout")
+            self.assertEqual(current.status_code, 200)
+            self.assertIn("presets", current.json()["data"])
+            root = self.home / "RomM"
+            updated = client.put("/v1/layout", json={
+                "preset": "romm", "root": str(root), "create": True,
+            })
+            self.assertEqual(updated.status_code, 200, updated.text)
+            data = updated.json()["data"]
+            self.assertEqual(data["preset"], "romm")
+            self.assertEqual(data["roms_root"], str(root / "roms"))
+            self.assertTrue((root / "bios").is_dir())
+            invalid = client.put("/v1/layout", json={"preset": "custom"})
+            self.assertEqual(invalid.status_code, 400)
+            self.assertEqual(invalid.json()["status"]["code"], "LAYOUT_CUSTOM_ROOTS_REQUIRED")
+
+    def test_launch_plan_endpoint(self):
+        bindir = self.home / "bin"
+        bindir.mkdir()
+        emulator = bindir / "dolphin-emu"
+        write(emulator, b"#!/bin/sh\nexit 0\n")
+        emulator.chmod(0o755)
+        rom = self.home / "game.gcm"
+        write(rom, b"game")
+        with mock.patch.dict(os.environ, {"PATH": str(bindir) + os.pathsep + os.environ.get("PATH", "")}):
+            with self._client() as client:
+                response = client.get("/v1/launch-plan", params={
+                    "platform": "gc", "emulator": "dolphin", "rom_path": str(rom),
+                })
+                self.assertEqual(response.status_code, 200, response.text)
+                data = response.json()["data"]
+                self.assertTrue(data["available"], data)
+                self.assertEqual(data["command"][0], str(emulator))
+                self.assertEqual(data["rom_path"], str(rom))
+                self.assertEqual(data["argv"][0], "-e")
 
     def test_unknown_platform_envelope(self):
         with self._client() as client:
