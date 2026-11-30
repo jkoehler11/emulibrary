@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from emulibrary.api.app import create_app
 from emulibrary.core.settings import Settings
-from tests.helpers import DATA_DIR, cleanup, tempdir, write
+from tests.helpers import DATA_DIR, cleanup, tempdir, test_env, write
 
 
 class ApiTests(unittest.TestCase):
@@ -25,6 +25,7 @@ class ApiTests(unittest.TestCase):
             data_dir=DATA_DIR,
             state_dir=self.home / "state",
             config_file=self.home / "config.json",
+            env=test_env(self.home),
         )
 
     def tearDown(self):
@@ -36,6 +37,7 @@ class ApiTests(unittest.TestCase):
             data_dir=self.settings.data_dir,
             state_dir=self.settings.state_dir,
             config_file=self.settings.config_file,
+            env=self.settings.env,
             **overrides,
         )
         return TestClient(create_app(settings))

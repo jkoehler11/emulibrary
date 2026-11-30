@@ -22,7 +22,7 @@ class AppContext:
         self.os_data = load_os_catalog(settings.data_dir)
         self.path_ctx = PathContext.create(
             home=settings.home,
-            env=None,
+            env=settings.env,
             emulation_root=settings.emulation_root,
             rom_dirs=settings.rom_dirs,
             layout_config=settings.layout,
@@ -53,7 +53,7 @@ class AppContext:
         layout = write_config(self.settings, payload, create=create)
         self.path_ctx = PathContext.create(
             home=self.settings.home,
-            env=None,
+            env=self.settings.env,
             emulation_root=self.settings.emulation_root,
             rom_dirs=self.settings.rom_dirs,
             layout_config=self.settings.layout,

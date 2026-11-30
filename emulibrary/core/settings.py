@@ -29,6 +29,7 @@ class Settings:
     http_host: str = "127.0.0.1"
     http_port: int = 8765
     layout: dict[str, Any] = field(default_factory=dict)
+    env: dict[str, str] | None = field(default=None, repr=False, compare=False)
     extra: dict[str, Any] = field(default_factory=dict)
     _emudeck_layout: Any = field(default=None, init=False, repr=False, compare=False)
 

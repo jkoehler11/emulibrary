@@ -25,6 +25,19 @@ def cleanup(path: Path) -> None:
     shutil.rmtree(path, ignore_errors=True)
 
 
+def test_env(home: Path) -> dict[str, str]:
+    """A clean environment for tests: XDG roots follow the fake home."""
+    env = dict(os.environ)
+    env.update({
+        "HOME": str(home),
+        "XDG_CONFIG_HOME": str(home / ".config"),
+        "XDG_DATA_HOME": str(home / ".local/share"),
+        "XDG_STATE_HOME": str(home / ".local/state"),
+        "XDG_CACHE_HOME": str(home / ".cache"),
+    })
+    return env
+
+
 def write(path: Path, data: bytes | str = b"") -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(data, str):
@@ -44,6 +57,7 @@ def make_context(home: Path, *, rom_dirs: list[Path] | None = None,
         config_file=home / "config.json",
         rom_dirs=rom_dirs or [],
         read_only=read_only,
+        env=test_env(home),
     )
     return AppContext(settings)
 
