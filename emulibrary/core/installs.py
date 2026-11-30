@@ -786,11 +786,17 @@ def _execute_flatpak(job: Job, plan: InstallPlan, env: Environment) -> dict[str,
         if outcome.state == "timeout":
             raise EmuError("INSTALL_TIMEOUT", f"{step.description} timed out", http_status=504)
         if outcome.state != "ok":
+            remediation = (
+                "Check the network and Flathub availability, then retry. "
+                "User-scoped Flatpak installs do not need sudo."
+                if plan.scope == "user"
+                else "Check the job log; a system-scope Flatpak may need authorization."
+            )
             raise EmuError(
                 "INSTALL_COMMAND_FAILED",
                 f"{step.description} failed with exit code {outcome.returncode}",
                 http_status=500,
-                remediation="Check the job log; a system-scope Flatpak may need authorization.",
+                remediation=remediation,
                 details={"tail": outcome.lines[-10:]},
             )
         if step.id == "verify":
