@@ -27,7 +27,7 @@ Platform + OS + Emulator
   matching, install-method support, and path placeholders. Runtime installers and local scans for
   those OSes are intentionally marked `planned` / `OS_NOT_SUPPORTED_YET` rather than guessed.
 - **Catalogue now carries** 21 platforms, 18 emulators, 13 BIOS/system-file groups, 20 named
-  built-in configs, and 79 save/BIOS path locations. Every BIOS hash is sourced; unknown hashes
+  built-in configs, and 78 save/BIOS path locations. Every BIOS hash is sourced; unknown hashes
   are represented as unknown.
 
 ## What it solves that is normally painful

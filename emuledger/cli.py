@@ -45,6 +45,8 @@ def cmd_serve(args) -> int:
     import uvicorn
     from emuledger.api.app import create_app
     settings = Settings.from_env()
+    if getattr(args, "read_only", False):
+        settings.read_only = True
     app = create_app(settings)
     uvicorn.run(app, host=args.host or settings.http_host, port=args.port or settings.http_port,
                 log_level=args.log_level)
