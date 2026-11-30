@@ -52,10 +52,13 @@ def _bearer(request: Request) -> str | None:
 
 def require_api(request: Request) -> None:
     context = ctx(request)
+    provided = _bearer(request)
+    admin = context.settings.admin_token
+    if provided and admin and hmac.compare_digest(provided, admin):
+        return
     expected = context.settings.api_token
     if not expected:
         return
-    provided = _bearer(request)
     if not provided or not hmac.compare_digest(provided, expected):
         raise EmuError(
             "UNAUTHORIZED",

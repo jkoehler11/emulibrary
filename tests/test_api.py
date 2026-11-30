@@ -82,6 +82,20 @@ class ApiTests(unittest.TestCase):
                 200,
             )
 
+    def test_admin_token_can_authenticate_api(self):
+        with self._client(api_token="api-secret", admin_token="admin-secret") as client:
+            self.assertEqual(client.get("/v1/system").status_code, 401)
+            self.assertEqual(client.get("/v1/system", headers={"Authorization": "Bearer api-secret"}).status_code, 200)
+            self.assertEqual(client.get("/v1/system", headers={"Authorization": "Bearer admin-secret"}).status_code, 200)
+            self.assertEqual(
+                client.get("/v1/config-submissions", headers={"Authorization": "Bearer api-secret"}).status_code,
+                403,
+            )
+            self.assertEqual(
+                client.get("/v1/config-submissions", headers={"Authorization": "Bearer admin-secret"}).status_code,
+                200,
+            )
+
     def test_read_only_blocks_mutations(self):
         with self._client(read_only=True) as client:
             response = client.post("/v1/saves", json={

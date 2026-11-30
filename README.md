@@ -270,7 +270,7 @@ picking a stale outer tree.
 PYTHONPATH=. python3 -m unittest discover -v
 ```
 
-76 tests cover OS parsing/detection, EmuDeck nesting, path expansion, catalogue integrity, exact
+77 tests cover OS parsing/detection, EmuDeck nesting, path expansion, catalogue integrity, exact
 save matching, directory/title-ID saves, BIOS hash/folder/case/zip states, config merge/apply,
 user submissions, Flatpak/AppImage install jobs, API auth/read-only behavior, and save uploads.
 
