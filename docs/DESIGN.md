@@ -30,9 +30,9 @@ Domain + catalogue      catalog.json, bios.json, launch.json, os.json, devices.j
 Platform adapters       Linux/macOS/Windows OS detection, path templates, Flatpak/native/EmuDeck
 ```
 
-The core has no FastAPI dependency. `emulibrary.core.context.AppContext` wires the same services
-used by the CLI and tests. This keeps the library embeddable and makes the HTTP surface a
-replaceable adapter.
+The C++ library is the runtime. The Python compatibility core mirrors the older domain layer for
+callers mid-migration; it has no web server. The C ABI is the only network-free boundary a
+front-end needs.
 
 ## OS targeting
 
@@ -46,9 +46,8 @@ Matching has three distinct uses:
 - **Catalogue/config matching**: a config with `families: ["linux"]` matches every Linux distro;
   one with `distros: ["steamos"], versions: ["3.6"]` is exact. Listings return `os_match` so a
   client can prefer exact over family fallback.
-- **Local scan**: `/v1/saves` and `/v1/bios` bind to the host. A different distro/version is
-  rejected with `OS_MISMATCH` rather than silently reading the host's files under another OS's
-  label.
+- **Local scan**: `saves` and `bios` bind to the host. A different distro/version is rejected
+  with `OS_MISMATCH` rather than silently reading the host's files under another OS's label.
 - **Install preflight**: plans are host-only. `install-options` for another OS reports catalogue
   applicability and `runtime_support`, with `FOREIGN_OS` / `OS_NOT_SUPPORTED_YET`, but does not
   pretend it can install it here.
@@ -238,9 +237,10 @@ HTTP errors use the same envelope with `ok: false` and a `status` object contain
 
 ## Testing
 
-The suite uses only stdlib `unittest` plus the HTTP deps. Fixtures create fake homes with
-Flatpak/XDG/EmuDeck trees, fake `flatpak` executables, synthetic BIOS hashes, and a local HTTP
-server for AppImage tests. Tests assert failure states, not just happy paths: hash mismatch,
+The Python compatibility suite uses only stdlib `unittest`. Fixtures create fake homes with
+Flatpak/XDG/EmuDeck trees, fake `flatpak` executables, and synthetic BIOS hashes. The native suite
+is `ctest` and covers the C ABI, catalogue loading, layout persistence, detection and launch
+planning. Tests assert failure states, not just happy paths: hash mismatch,
 case mismatch, packed BIOS, traversal rejection, wrong ROM dir, read-only, auth, OS mismatch,
 already-installed idempotency.
 
