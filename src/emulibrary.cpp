@@ -581,12 +581,22 @@ Config config_from_json(const json &value) {
     } else {
         config.data_dir = locate_data_dir("");
     }
+#if defined(_WIN32)
+    const fs::path default_state = config.home / "AppData" / "Local" / "emulibrary";
+    const fs::path default_config = config.home / "AppData" / "Roaming" / "emulibrary" / "config.json";
+#elif defined(__APPLE__)
+    const fs::path default_state = config.home / "Library" / "Application Support" / "emulibrary" / "state";
+    const fs::path default_config = config.home / "Library" / "Application Support" / "emulibrary" / "config.json";
+#else
+    const fs::path default_state = config.home / ".local/state/emulibrary";
+    const fs::path default_config = config.home / ".config/emulibrary/config.json";
+#endif
     config.state_dir = value.contains("state_dir") && value["state_dir"].is_string()
                            ? expand_user(value["state_dir"].get<std::string>(), config.home)
-                           : config.home / ".local/state/emulibrary";
+                           : default_state;
     config.config_file = value.contains("config_file") && value["config_file"].is_string()
                              ? expand_user(value["config_file"].get<std::string>(), config.home)
-                             : config.home / ".config/emulibrary/config.json";
+                             : default_config;
     if (value.contains("emulation_root") && value["emulation_root"].is_string() &&
         !value["emulation_root"].get<std::string>().empty()) {
         config.emulation_root = expand_user(value["emulation_root"].get<std::string>(), config.home);
@@ -1354,15 +1364,24 @@ private:
     PathContext path_context() const {
         PathContext ctx;
         ctx.home = config_.home;
-        ctx.config_home = env_value("XDG_CONFIG_HOME").empty() ? config_.home / ".config" : fs::path(env_value("XDG_CONFIG_HOME"));
-        ctx.data_home = env_value("XDG_DATA_HOME").empty() ? config_.home / ".local/share" : fs::path(env_value("XDG_DATA_HOME"));
-        ctx.state_home = env_value("XDG_STATE_HOME").empty() ? config_.home / ".local/state" : fs::path(env_value("XDG_STATE_HOME"));
-        ctx.cache_home = env_value("XDG_CACHE_HOME").empty() ? config_.home / ".cache" : fs::path(env_value("XDG_CACHE_HOME"));
         if (os_.family == "windows") {
             ctx.win_appdata = env_value("APPDATA").empty() ? config_.home / "AppData" / "Roaming" : fs::path(env_value("APPDATA"));
             ctx.win_documents = config_.home / "Documents";
+            ctx.config_home = ctx.win_appdata;
+            ctx.data_home = env_value("LOCALAPPDATA").empty() ? config_.home / "AppData" / "Local" : fs::path(env_value("LOCALAPPDATA"));
+            ctx.state_home = ctx.data_home / "emulibrary";
+            ctx.cache_home = ctx.data_home / "emulibrary" / "cache";
         } else if (os_.family == "darwin") {
             ctx.mac_appsupport = config_.home / "Library" / "Application Support";
+            ctx.config_home = ctx.mac_appsupport;
+            ctx.data_home = ctx.mac_appsupport;
+            ctx.state_home = ctx.mac_appsupport / "emulibrary" / "state";
+            ctx.cache_home = config_.home / "Library" / "Caches" / "emulibrary";
+        } else {
+            ctx.config_home = env_value("XDG_CONFIG_HOME").empty() ? config_.home / ".config" : fs::path(env_value("XDG_CONFIG_HOME"));
+            ctx.data_home = env_value("XDG_DATA_HOME").empty() ? config_.home / ".local/share" : fs::path(env_value("XDG_DATA_HOME"));
+            ctx.state_home = env_value("XDG_STATE_HOME").empty() ? config_.home / ".local/state" : fs::path(env_value("XDG_STATE_HOME"));
+            ctx.cache_home = env_value("XDG_CACHE_HOME").empty() ? config_.home / ".cache" : fs::path(env_value("XDG_CACHE_HOME"));
         }
         ctx.layout = layout_;
         ctx.emudeck = emudeck_;
