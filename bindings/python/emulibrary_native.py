@@ -26,12 +26,12 @@ def library_filename() -> str:
 
 
 def find_library(start: str | os.PathLike[str] | None = None) -> Path:
-    override = os.environ.get("EMULIBRARY_NATIVE_PATH")
+    override = os.environ.get("EMULIBRARY_NATIVE_LIB") or os.environ.get("EMULIBRARY_NATIVE_PATH")
     if override:
-        return Path(override).expanduser()
+        return Path(override).expanduser().resolve()
     root = Path(start or __file__).resolve()
     names = [library_filename(), "emulibrary"]
-    bases = [root.parent, Path.cwd(), Path("/usr/local/lib"), Path("/usr/lib")]
+    bases = [root.parent, root.parent / "native", Path.cwd(), Path("/usr/local/lib"), Path("/usr/lib")]
     try:
         bases.insert(0, Path(__file__).resolve().parents[2] / "build")
     except IndexError:
@@ -41,13 +41,13 @@ def find_library(start: str | os.PathLike[str] | None = None) -> Path:
             candidate = base / name
             if candidate.is_file():
                 return candidate
-    raise NativeError("native EmuLibrary library not found; set EMULIBRARY_NATIVE_PATH")
+    raise NativeError("native EmuLibrary library not found; set EMULIBRARY_NATIVE_LIB")
 
 
 class NativeLibrary:
     def __init__(self, path: str | os.PathLike[str] | None = None,
                  config: dict[str, Any] | None = None):
-        self.path = Path(path) if path else find_library()
+        self.path = Path(path).expanduser().resolve() if path else find_library()
         self._lib = ctypes.CDLL(str(self.path))
         self._lib.emulibrary_abi_version.restype = ctypes.c_int
         self._lib.emulibrary_version.restype = ctypes.c_char_p
@@ -58,7 +58,11 @@ class NativeLibrary:
         self._lib.emulibrary_call.restype = ctypes.c_void_p
         self._lib.emulibrary_free_string.argtypes = [ctypes.c_void_p]
         self._lib.emulibrary_last_error.restype = ctypes.c_char_p
-        raw = json.dumps(config or {}, separators=(",", ":")).encode("utf-8")
+        payload = dict(config or {})
+        data_dir = os.environ.get("EMULIBRARY_DATA_DIR")
+        if data_dir and "data_dir" not in payload:
+            payload["data_dir"] = str(Path(data_dir).expanduser().resolve())
+        raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
         self._handle = self._lib.emulibrary_create(raw)
         if not self._handle:
             raise NativeError(self._lib.emulibrary_last_error().decode("utf-8", "replace"))
