@@ -4,13 +4,13 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 
-from emuledger.api.common import ctx, ok, parse_os_param, require_api
-from emuledger.api.serializers import emulator_summary, installed_emulator_ids, platform_summary
-from emuledger.core import bios as bios_core
-from emuledger.core.catalog import EmulatorSpec, PlatformSpec
-from emuledger.core.detect import method_applicability_for_target
-from emuledger.core.errors import EmuError
-from emuledger.core.installs import build_plan, resolve_plan
+from emulibrary.api.common import ctx, ok, parse_os_param, require_api
+from emulibrary.api.serializers import emulator_summary, installed_emulator_ids, platform_summary
+from emulibrary.core import bios as bios_core
+from emulibrary.core.catalog import EmulatorSpec, PlatformSpec
+from emulibrary.core.detect import method_applicability_for_target
+from emulibrary.core.errors import EmuError
+from emulibrary.core.installs import build_plan, resolve_plan
 
 router = APIRouter(prefix="/v1", tags=["catalog"], dependencies=[Depends(require_api)])
 

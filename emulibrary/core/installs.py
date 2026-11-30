@@ -19,10 +19,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from emuledger.core.catalog import Catalog, EmulatorSpec, InstallMethodSpec
-from emuledger.core.detect import Environment
-from emuledger.core.errors import EmuError
-from emuledger.core.util import (
+from emulibrary.core.catalog import Catalog, EmulatorSpec, InstallMethodSpec
+from emulibrary.core.detect import Environment
+from emulibrary.core.errors import EmuError
+from emulibrary.core.util import (
     atomic_write_bytes,
     safe_component,
     sha256_bytes,
@@ -153,7 +153,7 @@ def _package_available(manager: str, package: str, env: Environment) -> bool:
     command = checks.get(checker)
     if not command or not which(checker, env.path_env):
         return False
-    from emuledger.core.util import run
+    from emulibrary.core.util import run
     result = run(command, timeout=12, env=_run_env(env))
     return result.ok
 
@@ -162,11 +162,11 @@ def _root_prefix(env: Environment, allow_sudo: bool) -> tuple[list[str], str | N
     if hasattr(os, "geteuid") and os.geteuid() == 0:
         return [], None
     if allow_sudo:
-        from emuledger.core.util import run
+        from emulibrary.core.util import run
         probe = run(["sudo", "-n", "true"], timeout=4, env=_run_env(env))
         if probe.ok:
             return ["sudo", "-n"], None
-    return [], "root privileges are required; emuledger does not prompt for a password"
+    return [], "root privileges are required; emulibrary does not prompt for a password"
 
 
 def build_flatpak_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: Environment,
@@ -274,10 +274,10 @@ def build_appimage_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: 
         return InstallPlan(
             emulator.id, method.id, "appimage", "user", False,
             "UNVERIFIED_DOWNLOAD_REFUSED", False, [],
-            remediation="Add a SHA-256 checksum to the catalogue entry; emuledger refuses unverified downloads.",
+            remediation="Add a SHA-256 checksum to the catalogue entry; emulibrary refuses unverified downloads.",
         )
     filename = safe_component(method.binary_name or Path(urllib.parse.urlparse(method.url).path).name or f"{emulator.id}.AppImage")
-    destination = env.path_ctx.data_home / "emuledger" / "appimages" / emulator.id / filename
+    destination = env.path_ctx.data_home / "emulibrary" / "appimages" / emulator.id / filename
     steps = [
         InstallStep("download", "downloading", f"Download {method.url}", None, timeout=1800),
         InstallStep("verify", "verifying", "Verify the SHA-256 checksum", None, timeout=60),
@@ -302,13 +302,13 @@ def build_plan(catalog: Catalog, emulator: EmulatorSpec, method: InstallMethodSp
         return InstallPlan(
             emulator.id, method.id, method.type, scope or "user", False,
             "OS_NOT_SUPPORTED_YET", False, [],
-            remediation="Runtime installation support for this OS is planned; emuledger will not run unverified installers.",
+            remediation="Runtime installation support for this OS is planned; emulibrary will not run unverified installers.",
         )
     if method.runtime_support == "manual" or method.type == "manual":
         return InstallPlan(
             emulator.id, method.id, "manual", scope or "user", False,
             "MANUAL_INSTALL_REQUIRED", False, [],
-            remediation="Install this emulator manually; emuledger detects it afterwards.",
+            remediation="Install this emulator manually; emulibrary detects it afterwards.",
             notes=method.notes,
         )
     if method.type == "flatpak":
@@ -438,7 +438,7 @@ class JobManager:
             self._conn.execute("PRAGMA journal_mode=WAL")
             self._conn.executescript(INSTALL_SCHEMA)
             self._conn.commit()
-        self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="emuledger-install")
+        self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="emulibrary-install")
         self._active: dict[str, Job] = {}
         self._recover_interrupted()
 
@@ -455,7 +455,7 @@ class JobManager:
             for row in rows:
                 self._conn.execute(
                     "UPDATE install_jobs SET state='failed', phase='interrupted', finished_at=?, error=? WHERE id=?",
-                    (utc_now(), json.dumps({"code": "JOB_INTERRUPTED", "message": "emuledger stopped while this job was running"}), row["id"]),
+                    (utc_now(), json.dumps({"code": "JOB_INTERRUPTED", "message": "emulibrary stopped while this job was running"}), row["id"]),
                 )
             self._conn.commit()
 
@@ -847,7 +847,7 @@ def _execute_appimage(job: Job, plan: InstallPlan, env: Environment) -> dict[str
     digest = hashlib.sha256()
     total = 0
     try:
-        request = urllib.request.Request(url, headers={"User-Agent": "emuledger/0.1"})
+        request = urllib.request.Request(url, headers={"User-Agent": "emulibrary/0.1"})
         with urllib.request.urlopen(request, timeout=60) as response, part.open("wb") as fh:
             length = response.headers.get("Content-Length")
             content_length = int(length) if length and length.isdigit() else None

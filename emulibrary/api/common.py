@@ -5,11 +5,11 @@ from typing import Any
 
 from fastapi import Request
 
-from emuledger.core.context import AppContext
-from emuledger.core.detect import Environment
-from emuledger.core.errors import EmuError, ok_status
-from emuledger.core.osinfo import OsTarget, parse_os_string
-from emuledger.core.util import utc_now
+from emulibrary.core.context import AppContext
+from emulibrary.core.detect import Environment
+from emulibrary.core.errors import EmuError, ok_status
+from emulibrary.core.osinfo import OsTarget, parse_os_string
+from emulibrary.core.util import utc_now
 
 LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient"}
 
@@ -64,7 +64,7 @@ def require_api(request: Request) -> None:
             "UNAUTHORIZED",
             "a valid API bearer token is required",
             http_status=401,
-            remediation="Send Authorization: Bearer <EMULEX_API_TOKEN>.",
+            remediation="Send Authorization: Bearer <EMULIB_API_TOKEN>.",
         )
 
 
@@ -81,7 +81,7 @@ def require_admin(request: Request) -> str:
         return "local"
     raise EmuError(
         "FORBIDDEN",
-        "config review is only available from localhost or with EMULEX_ADMIN_TOKEN",
+        "config review is only available from localhost or with EMULIB_ADMIN_TOKEN",
         http_status=403,
     )
 
@@ -104,7 +104,7 @@ def parse_os_param(value: str | None, context: AppContext, *, local_only: bool =
             "OS_MISMATCH",
             f"this endpoint scans the local host ({context.os.canonical}) and cannot inspect {target.canonical}",
             http_status=501,
-            remediation="Run emuledger on that OS, or omit os to scan this host.",
+            remediation="Run emulibrary on that OS, or omit os to scan this host.",
         )
     return target
 

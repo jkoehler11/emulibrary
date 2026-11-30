@@ -20,10 +20,10 @@ Failure:
 
 ## Auth
 
-- If `EMULEX_API_TOKEN` is set, every `/v1` route except `/v1/health` requires
+- If `EMULIB_API_TOKEN` is set, every `/v1` route except `/v1/health` requires
   `Authorization: Bearer <token>`.
 - Config review (`GET /v1/config-submissions`, approve/reject) additionally requires localhost or
-  `EMULEX_ADMIN_TOKEN`.
+  `EMULIB_ADMIN_TOKEN`.
 - If no tokens are set, the default localhost bind is the security boundary.
 
 ## Common query parameters

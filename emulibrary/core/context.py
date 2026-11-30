@@ -3,14 +3,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from emuledger.core.catalog import Catalog
-from emuledger.core.configdb import ConfigStore
-from emuledger.core.detect import Environment, EnvironmentCache
-from emuledger.core.errors import EmuError
-from emuledger.core.installs import JobManager
-from emuledger.core.osinfo import detect_os, load_os_catalog
-from emuledger.core.paths import PathContext
-from emuledger.core.settings import Settings
+from emulibrary.core.catalog import Catalog
+from emulibrary.core.configdb import ConfigStore
+from emulibrary.core.detect import Environment, EnvironmentCache
+from emulibrary.core.errors import EmuError
+from emulibrary.core.installs import JobManager
+from emulibrary.core.osinfo import detect_os, load_os_catalog
+from emulibrary.core.paths import PathContext
+from emulibrary.core.settings import Settings
 
 
 class AppContext:
@@ -48,15 +48,15 @@ class AppContext:
         if self.settings.read_only:
             raise EmuError(
                 "READ_ONLY",
-                "emuledger is running in read-only mode",
+                "emulibrary is running in read-only mode",
                 http_status=403,
-                remediation="Unset EMULEX_READ_ONLY to allow imports, config applies, and installs.",
+                remediation="Unset EMULIB_READ_ONLY to allow imports, config applies, and installs.",
             )
 
     def system_summary(self, refresh: bool = False) -> dict[str, Any]:
         env = self.env(refresh=refresh)
         return {
-            "version": __import__("emuledger").__version__,
+            "version": __import__("emulibrary").__version__,
             "os": env.os.to_dict(),
             "os_known": env.os_known,
             "device": env.device.to_dict(),

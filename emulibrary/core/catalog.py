@@ -6,9 +6,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable
 
-from emuledger.core.errors import EmuError
-from emuledger.core.osinfo import OsTarget, parse_os_string, version_matches
-from emuledger.core.util import read_json
+from emulibrary.core.errors import EmuError
+from emulibrary.core.osinfo import OsTarget, parse_os_string, version_matches
+from emulibrary.core.util import read_json
 
 CATALOG_SCHEMA = 1
 LOCATION_KINDS = {"save", "state", "memory_card", "bios", "keys", "firmware", "storage"}

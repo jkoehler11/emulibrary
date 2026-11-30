@@ -3,8 +3,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from emuledger.core.paths import PathContext, detect_emudeck
-from emuledger.core.util import safe_join
+from emulibrary.core.paths import PathContext, detect_emudeck
+from emulibrary.core.util import safe_join
 from tests.helpers import cleanup, emudeck_layout, tempdir, write
 
 

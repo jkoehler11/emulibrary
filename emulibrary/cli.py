@@ -6,14 +6,14 @@ import sys
 import time
 from typing import Any
 
-from emuledger.core import bios as bios_core
-from emuledger.core import saves as saves_core
-from emuledger.core.configrender import apply_config, render_config
-from emuledger.core.context import AppContext
-from emuledger.core.detect import detect_emulator
-from emuledger.core.errors import EmuError
-from emuledger.core.installs import resolve_plan
-from emuledger.core.settings import Settings
+from emulibrary.core import bios as bios_core
+from emulibrary.core import saves as saves_core
+from emulibrary.core.configrender import apply_config, render_config
+from emulibrary.core.context import AppContext
+from emulibrary.core.detect import detect_emulator
+from emulibrary.core.errors import EmuError
+from emulibrary.core.installs import resolve_plan
+from emulibrary.core.settings import Settings
 
 
 def _print(data: Any) -> None:
@@ -43,7 +43,7 @@ def _emulator(context: AppContext, value: str):
 
 def cmd_serve(args) -> int:
     import uvicorn
-    from emuledger.api.app import create_app
+    from emulibrary.api.app import create_app
     settings = Settings.from_env()
     if getattr(args, "read_only", False):
         settings.read_only = True
@@ -108,7 +108,7 @@ def cmd_platforms(args) -> int:
 
 
 def cmd_emulators(args) -> int:
-    from emuledger.core.detect import detect_emulator
+    from emulibrary.core.detect import detect_emulator
     context = _context(args)
     try:
         env = context.env()
@@ -273,7 +273,7 @@ def cmd_catalog(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="emuledger", description="API-first emulator library manager")
+    parser = argparse.ArgumentParser(prog="emulibrary", description="API-first emulator library manager")
     parser.add_argument("--read-only", action="store_true", help="refuse mutations")
     sub = parser.add_subparsers(dest="command", required=True)
 

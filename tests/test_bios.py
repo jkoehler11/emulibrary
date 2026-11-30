@@ -7,7 +7,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from emuledger.core import bios
+from emulibrary.core import bios
 from tests.helpers import DATA_DIR, cleanup, make_context, make_env, tempdir, write
 
 

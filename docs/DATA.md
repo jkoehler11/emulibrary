@@ -1,6 +1,6 @@
 # Catalogue data and provenance
 
-`emuledger/data/` is plain JSON and is deliberately reviewable:
+`emulibrary/data/` is plain JSON and is deliberately reviewable:
 
 | File | Contents |
 | --- | --- |
@@ -10,7 +10,7 @@
 | `os.json` | supported OS families, distros, versions |
 | `configs.json` | named built-in configurations |
 
-Run `GET /v1/catalog/health` (or `emuledger catalog check`) after edits. Startup fails on
+Run `GET /v1/catalog/health` (or `emulibrary catalog check`) after edits. Startup fails on
 integrity errors.
 
 ## Emulator entry

@@ -1,4 +1,4 @@
-from emuledger.cli import main
+from emulibrary.cli import main
 
 if __name__ == "__main__":
     raise SystemExit(main())

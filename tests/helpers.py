@@ -7,17 +7,17 @@ import textwrap
 import time
 from pathlib import Path
 
-from emuledger.core.context import AppContext
-from emuledger.core.detect import Environment, snapshot
-from emuledger.core.settings import Settings
+from emulibrary.core.context import AppContext
+from emulibrary.core.detect import Environment, snapshot
+from emulibrary.core.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "emuledger" / "data"
-SCRATCH = Path(os.environ.get("EMULEX_TEST_TMP", "/opt/data/cache/scratch"))
+DATA_DIR = ROOT / "emulibrary" / "data"
+SCRATCH = Path(os.environ.get("EMULIB_TEST_TMP", "/opt/data/cache/scratch"))
 SCRATCH.mkdir(parents=True, exist_ok=True)
 
 
-def tempdir(prefix: str = "emuledger-test-") -> Path:
+def tempdir(prefix: str = "emulibrary-test-") -> Path:
     return Path(tempfile.mkdtemp(prefix=prefix, dir=str(SCRATCH)))
 
 
@@ -40,7 +40,7 @@ def make_context(home: Path, *, rom_dirs: list[Path] | None = None,
     settings = Settings(
         home=home,
         data_dir=data_dir or DATA_DIR,
-        state_dir=state_dir or (home / ".emuledger-state"),
+        state_dir=state_dir or (home / ".emulibrary-state"),
         config_file=home / "config.json",
         rom_dirs=rom_dirs or [],
         read_only=read_only,

@@ -9,10 +9,10 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from emuledger.core.catalog import Catalog, os_spec_matches
-from emuledger.core.errors import EmuError
-from emuledger.core.osinfo import DISTRO_FAMILY, OsTarget, parse_os_string, version_matches
-from emuledger.core.util import utc_now
+from emulibrary.core.catalog import Catalog, os_spec_matches
+from emulibrary.core.errors import EmuError
+from emulibrary.core.osinfo import DISTRO_FAMILY, OsTarget, parse_os_string, version_matches
+from emulibrary.core.util import utc_now
 
 STATUSES = {"builtin", "pending", "approved", "rejected"}
 LICENSES = {"CC0-1.0", "CC-BY-4.0", "MIT", "Apache-2.0", "GPL-3.0", "unspecified"}
@@ -340,7 +340,7 @@ class ConfigStore:
                     config_id, slug, config.get("name") or slug, config.get("emulator") or "",
                     json.dumps(config.get("platforms") or []), json.dumps(config.get("os") or {}),
                     config.get("device"), json.dumps(config.get("settings") or {}),
-                    config.get("description") or "", config.get("author") or "emuledger",
+                    config.get("description") or "", config.get("author") or "emulibrary",
                     config.get("license") or "CC0-1.0", 1 if config.get("tested") else 0,
                     config.get("emulator_version"), json.dumps(config.get("tags") or []),
                     "builtin", "builtin", json.dumps(config.get("provenance") or {}),

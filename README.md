@@ -1,8 +1,8 @@
-# emuledger
+# EmuLibrary
 
 **API-first management of emulators, BIOS/system files, saves, and named per-OS configurations.**
 
-EmuDeck is excellent at turning a Steam Deck into a curated appliance. `emuledger` is the
+EmuDeck is excellent at turning a Steam Deck into a curated appliance. EmuLibrary is the
 opposite shape: a small library and HTTP API that another app, script, or front-end can call on
 Linux, macOS, or Windows. It deliberately has no UI. The first implementation target is Linux;
 Windows and macOS are modelled in the catalogue so clients can ask "what would this look like on
@@ -33,7 +33,7 @@ Platform + OS + Emulator
 ## What it solves that is normally painful
 
 1. **One emulator, several install topologies.** Flatpak sandboxes (`~/.var/app`), native XDG
-   paths, AppImages, EmuDeck trees, and ROM-adjacent saves all have different roots. `emuledger`
+   paths, AppImages, EmuDeck trees, and ROM-adjacent saves all have different roots. EmuLibrary
    resolves them per emulator and reports which variant a file came from.
 2. **BIOS files lie.** A correct filename can contain the wrong region, a truncated dump, a
    zipped file, or the right file in the wrong subdirectory. The BIOS report separates
@@ -61,10 +61,10 @@ Platform + OS + Emulator
 Requires Python 3.11+.
 
 ```bash
-cd emuledger
+cd emulibrary
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e .
-emuledger serve --host 127.0.0.1 --port 8765
+emulibrary serve --host 127.0.0.1 --port 8765
 ```
 
 Open <http://127.0.0.1:8765/docs> for the generated OpenAPI UI. Every endpoint is under `/v1`
@@ -188,17 +188,17 @@ curl -s -X POST 'http://127.0.0.1:8765/v1/config-submissions' \
 
 `state` is one of `queued`, `running`, `succeeded`, `failed`, `cancelled`, `planned`. `error`
 carries a code, message, and remediation. The job log is persisted
-as NDJSON under `$EMULEX_STATE_DIR/jobs/<id>.log` and is available at `/v1/installs/{id}/log`.
+as NDJSON under `$EMULIB_STATE_DIR/jobs/<id>.log` and is available at `/v1/installs/{id}/log`.
 
 ## Named config database
 
-Configs are stored in SQLite at `$EMULEX_STATE_DIR/emuledger.db`.
+Configs are stored in SQLite at `$EMULIB_STATE_DIR/emulibrary.db`.
 
 - **Built-ins** have `status: "builtin"`, stable slugs (for example
   `dolphin-steamdeck-balanced`), and are re-seeded at startup without overwriting user rows.
 - **Submissions** get a generated `cfg_…` id and a slug derived from their name. They are
   `pending` until approved, `approved` when public, or `rejected`. The review queue requires
-  localhost or `EMULEX_ADMIN_TOKEN`.
+  localhost or `EMULIB_ADMIN_TOKEN`.
 - **Names are the interface.** `GET /v1/configs/{id_or_slug}` accepts either. Search is
   `?q=`. Tags and authors are filterable.
 - **Submissions are validated** against the catalogue: emulator and platforms must exist, every
@@ -207,7 +207,7 @@ Configs are stored in SQLite at `$EMULEX_STATE_DIR/emuledger.db`.
 - **Applying is merge-first.** INI/cfg keys are replaced in place; comments and unknown keys are
   preserved. Existing files are backed up before writes, and every write is atomic.
 
-Set `EMULEX_CONFIG_AUTO_APPROVE=1` only on a trusted single-user instance. Otherwise leave
+Set `EMULIB_CONFIG_AUTO_APPROVE=1` only on a trusted single-user instance. Otherwise leave
 submissions pending and approve them via the API.
 
 ## Configuration
@@ -216,24 +216,24 @@ Environment variables (all optional):
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `EMULEX_HOME` | current home | home used for derived paths; useful for tests |
-| `EMULEX_DATA_DIR` | packaged `emuledger/data` | catalogue directory |
-| `EMULEX_STATE_DIR` | `$XDG_STATE_HOME/emuledger` | DB, backups, job logs |
-| `EMULEX_CONFIG_FILE` | `~/.config/emuledger/config.json` | roots/install policy |
-| `EMULEX_EMULATION_ROOT` | auto-detected EmuDeck tree | override the active Emulation root |
-| `EMULEX_ROM_DIRS` | from config file | `os.pathsep`-separated ROM roots, needed for ROM-adjacent saves |
-| `EMULEX_READ_ONLY` | `0` | refuse all mutations with `403 READ_ONLY` |
-| `EMULEX_API_TOKEN` | unset | require `Authorization: Bearer …` on `/v1` (health stays open) |
-| `EMULEX_ADMIN_TOKEN` | unset | separate token for config review |
-| `EMULEX_CONFIG_AUTO_APPROVE` | `0` | auto-approve submissions |
-| `EMULEX_INSTALL_SCOPE` | `user` | default Flatpak scope |
-| `EMULEX_ALLOW_SUDO` | `0` | allow `sudo -n` for system packages; never prompts |
-| `EMULEX_MAX_SAVE_BYTES` | 64 MiB | import/upload cap |
-| `EMULEX_DETECTION_TTL` | `10` | seconds to cache tool/Flatpak detection |
-| `EMULEX_HTTP_HOST` / `EMULEX_HTTP_PORT` | `127.0.0.1` / `8765` | bind address |
-| `EMULEX_CORS_ORIGINS` | unset | comma-separated browser origins |
+| `EMULIB_HOME` | current home | home used for derived paths; useful for tests |
+| `EMULIB_DATA_DIR` | packaged `emulibrary/data` | catalogue directory |
+| `EMULIB_STATE_DIR` | `$XDG_STATE_HOME/emulibrary` | DB, backups, job logs |
+| `EMULIB_CONFIG_FILE` | `~/.config/emulibrary/config.json` | roots/install policy |
+| `EMULIB_EMULATION_ROOT` | auto-detected EmuDeck tree | override the active Emulation root |
+| `EMULIB_ROM_DIRS` | from config file | `os.pathsep`-separated ROM roots, needed for ROM-adjacent saves |
+| `EMULIB_READ_ONLY` | `0` | refuse all mutations with `403 READ_ONLY` |
+| `EMULIB_API_TOKEN` | unset | require `Authorization: Bearer …` on `/v1` (health stays open) |
+| `EMULIB_ADMIN_TOKEN` | unset | separate token for config review |
+| `EMULIB_CONFIG_AUTO_APPROVE` | `0` | auto-approve submissions |
+| `EMULIB_INSTALL_SCOPE` | `user` | default Flatpak scope |
+| `EMULIB_ALLOW_SUDO` | `0` | allow `sudo -n` for system packages; never prompts |
+| `EMULIB_MAX_SAVE_BYTES` | 64 MiB | import/upload cap |
+| `EMULIB_DETECTION_TTL` | `10` | seconds to cache tool/Flatpak detection |
+| `EMULIB_HTTP_HOST` / `EMULIB_HTTP_PORT` | `127.0.0.1` / `8765` | bind address |
+| `EMULIB_CORS_ORIGINS` | unset | comma-separated browser origins |
 
-Example `~/.config/emuledger/config.json`:
+Example `~/.config/emulibrary/config.json`:
 
 ```json
 {
@@ -277,8 +277,8 @@ user submissions, Flatpak/AppImage install jobs, API auth/read-only behavior, an
 ## Project layout
 
 ```
-emuledger/
-├── emuledger/
+emulibrary/
+├── emulibrary/
 │   ├── api/                 FastAPI app, routes, serializers
 │   ├── core/                OS/path/catalog/detection/saves/BIOS/config/install logic
 │   └── data/                catalogue JSON (platforms, emulators, BIOS, OS, configs)
@@ -299,5 +299,5 @@ emuledger/
 
 ## License
 
-MIT. See [LICENSE](LICENSE). `emuledger` is an independent project; emulator names and BIOS
+MIT. See [LICENSE](LICENSE). EmuLibrary is an independent project; emulator names and BIOS
 files belong to their respective owners.

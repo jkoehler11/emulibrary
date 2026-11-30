@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from emuledger.core.util import read_json
+from emulibrary.core.util import read_json
 
 FAMILY_ALIASES = {
     "linux": "linux",

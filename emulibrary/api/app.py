@@ -14,14 +14,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from emuledger.core.context import AppContext
-from emuledger.core.errors import EmuError
-from emuledger.core.settings import Settings
-from emuledger.core.util import utc_now
+from emulibrary.core.context import AppContext
+from emulibrary.core.errors import EmuError
+from emulibrary.core.settings import Settings
+from emulibrary.core.util import utc_now
 
-from emuledger.api import routes_catalog, routes_configs, routes_installs, routes_saves, routes_system
+from emulibrary.api import routes_catalog, routes_configs, routes_installs, routes_saves, routes_system
 
-logger = logging.getLogger("emuledger.api")
+logger = logging.getLogger("emulibrary.api")
 
 
 def _error_meta(request: Request) -> dict[str, Any] | None:
@@ -41,15 +41,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         context = AppContext(settings or Settings.from_env())
         app.state.ctx = context
-        logger.info("emuledger started: %s, catalog %s", context.os.canonical, context.catalog.updated)
+        logger.info("emulibrary started: %s, catalog %s", context.os.canonical, context.catalog.updated)
         try:
             yield
         finally:
             context.close()
 
     app = FastAPI(
-        title="emuledger",
-        version=__import__("emuledger").__version__,
+        title="emulibrary",
+        version=__import__("emulibrary").__version__,
         description=(
             "API-first management of emulators, BIOS/system files, saves, and named per-OS "
             "configurations. Local filesystem operations are Linux-first; macOS and Windows "
@@ -61,7 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json",
     )
 
-    origins = [item.strip() for item in os.environ.get("EMULEX_CORS_ORIGINS", "").split(",") if item.strip()]
+    origins = [item.strip() for item in os.environ.get("EMULIB_CORS_ORIGINS", "").split(",") if item.strip()]
     if origins:
         app.add_middleware(
             CORSMiddleware,

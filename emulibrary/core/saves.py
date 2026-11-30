@@ -9,10 +9,10 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
 
-from emuledger.core.catalog import Catalog, EmulatorSpec, LocationSpec
-from emuledger.core.detect import Environment
-from emuledger.core.errors import EmuError
-from emuledger.core.util import (
+from emulibrary.core.catalog import Catalog, EmulatorSpec, LocationSpec
+from emulibrary.core.detect import Environment
+from emulibrary.core.errors import EmuError
+from emulibrary.core.util import (
     atomic_write_bytes,
     backup_path,
     dir_size,
@@ -269,7 +269,7 @@ def _scan_location(catalog: Catalog, emulator: EmulatorSpec, platform_id: str,
         if not ctx.rom_dirs:
             return artifacts, _location_status(
                 emulator.id, location, None, False, False,
-                reason="ROM dirs are not configured; set EMULEX_ROM_DIRS or the config file's rom_dirs",
+                reason="ROM dirs are not configured; set EMULIB_ROM_DIRS or the config file's rom_dirs",
             )
         scanned_any = False
         for root_index, rom_dir in enumerate(ctx.rom_dirs):
@@ -615,7 +615,7 @@ def import_save(catalog: Catalog, platform_id: str, emulator_id: str, env: Envir
                 raise EmuError(
                     "ROM_DIR_NOT_ALLOWED", "rom_dir is not inside a configured ROM directory",
                     http_status=403,
-                    remediation="Set EMULEX_ROM_DIRS to include this library root.",
+                    remediation="Set EMULIB_ROM_DIRS to include this library root.",
                 )
         elif len(env.path_ctx.rom_dirs) == 1:
             root = env.path_ctx.rom_dirs[0]
@@ -624,7 +624,7 @@ def import_save(catalog: Catalog, platform_id: str, emulator_id: str, env: Envir
                 "ROM_DIR_REQUIRED",
                 "this emulator writes saves next to the ROM; pass rom_dir to choose a library root",
                 http_status=400,
-                remediation="Configure EMULEX_ROM_DIRS or pass rom_dir explicitly.",
+                remediation="Configure EMULIB_ROM_DIRS or pass rom_dir explicitly.",
             )
         if not root.is_dir():
             raise EmuError("ROM_DIR_MISSING", f"ROM directory does not exist: {root}", http_status=409)
@@ -654,7 +654,7 @@ def import_save(catalog: Catalog, platform_id: str, emulator_id: str, env: Envir
             "ROM_DIR_REQUIRED",
             "this emulator writes saves next to the ROM; pass rom_dir to choose a library root",
             http_status=400,
-            remediation="Configure EMULEX_ROM_DIRS or pass rom_dir explicitly.",
+            remediation="Configure EMULIB_ROM_DIRS or pass rom_dir explicitly.",
         )
     else:
         raise EmuError(
@@ -697,7 +697,7 @@ def import_save(catalog: Catalog, platform_id: str, emulator_id: str, env: Envir
                        remediation="Use conflict=backup or conflict=overwrite.")
     backup = None
     if exists and conflict == "backup" and not dry_run:
-        backup = backup_path(target, env.path_ctx.state_home / "emuledger" / "backups", reason="save import")
+        backup = backup_path(target, env.path_ctx.state_home / "emulibrary" / "backups", reason="save import")
     digest = sha256_bytes(data)
     result = {
         "dry_run": dry_run,

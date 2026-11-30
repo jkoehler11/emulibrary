@@ -9,11 +9,11 @@ from typing import Any
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 
-from emuledger.api.common import ctx, kinds_from_query, ok, parse_os_param, require_api
-from emuledger.api.models import SaveImportBody
-from emuledger.core import saves as saves_core
-from emuledger.core.errors import EmuError
-from emuledger.core.util import format_bytes, is_relative_to, safe_component
+from emulibrary.api.common import ctx, kinds_from_query, ok, parse_os_param, require_api
+from emulibrary.api.models import SaveImportBody
+from emulibrary.core import saves as saves_core
+from emulibrary.core.errors import EmuError
+from emulibrary.core.util import format_bytes, is_relative_to, safe_component
 
 router = APIRouter(prefix="/v1", tags=["saves"], dependencies=[Depends(require_api)])
 
@@ -91,7 +91,7 @@ def save_content(request: Request, save_id: str):
         path=str(path),
         media_type="application/octet-stream",
         filename=safe_component(path.name, fallback="save"),
-        headers={"X-Emuledger-Save-Id": save_id},
+        headers={"X-EmuLibrary-Save-Id": save_id},
     )
 
 

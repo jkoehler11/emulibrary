@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from emuledger.core.catalog import Catalog
-from emuledger.core.osinfo import parse_os_string
+from emulibrary.core.catalog import Catalog
+from emulibrary.core.osinfo import parse_os_string
 from tests.helpers import DATA_DIR
 
 

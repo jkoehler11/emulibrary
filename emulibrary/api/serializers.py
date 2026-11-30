@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from emuledger.core.catalog import Catalog, EmulatorSpec, PlatformSpec
-from emuledger.core.context import AppContext
-from emuledger.core.detect import Environment, detect_emulator, method_applicability_for_target
-from emuledger.core.osinfo import OsTarget
+from emulibrary.core.catalog import Catalog, EmulatorSpec, PlatformSpec
+from emulibrary.core.context import AppContext
+from emulibrary.core.detect import Environment, detect_emulator, method_applicability_for_target
+from emulibrary.core.osinfo import OsTarget
 
 
 def platform_summary(catalog: Catalog, platform: PlatformSpec, *,

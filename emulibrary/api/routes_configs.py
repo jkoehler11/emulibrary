@@ -5,12 +5,12 @@ from typing import Any
 from fastapi import APIRouter, Body, Depends, Request
 from fastapi.responses import JSONResponse
 
-from emuledger.api.common import ctx, is_admin, ok, pagination, parse_os_param, require_admin, require_api
-from emuledger.api.models import ConfigApplyBody, ConfigNoteBody
-from emuledger.core.catalog import os_spec_matches
-from emuledger.core.configrender import apply_config, render_config
-from emuledger.core.errors import EmuError
-from emuledger.core.osinfo import version_matches
+from emulibrary.api.common import ctx, is_admin, ok, pagination, parse_os_param, require_admin, require_api
+from emulibrary.api.models import ConfigApplyBody, ConfigNoteBody
+from emulibrary.core.catalog import os_spec_matches
+from emulibrary.core.configrender import apply_config, render_config
+from emulibrary.core.errors import EmuError
+from emulibrary.core.osinfo import version_matches
 
 router = APIRouter(prefix="/v1", tags=["configs"], dependencies=[Depends(require_api)])
 

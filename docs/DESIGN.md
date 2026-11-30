@@ -2,7 +2,7 @@
 
 ## Goals
 
-`emuledger` is a library and HTTP API, not a launcher or a front-end. It answers five questions
+EmuLibrary is a library and HTTP API, not a launcher or a front-end. It answers five questions
 for a caller:
 
 1. Which emulators support this platform on this OS/distro/version?
@@ -28,7 +28,7 @@ Adapters                OS detection, path templates, Flatpak/native/EmuDeck dis
                         subprocess streaming, SQLite (configs/jobs)
 ```
 
-The core has no FastAPI dependency. `emuledger.core.context.AppContext` wires the same services
+The core has no FastAPI dependency. `emulibrary.core.context.AppContext` wires the same services
 used by the CLI and tests. This keeps the library embeddable and makes the HTTP surface a
 replaceable adapter.
 
@@ -133,7 +133,7 @@ Fields: `kind` (`save`, `memory_card`, `state`), `format`, `scope` (`game`, `car
   Only known save extension suffixes are stripped. There is no shared-prefix or "stem + space"
   matching.
 - **ROM-adjacent saves.** mGBA and Snes9x default to saving beside the ROM. Those locations have
-  `mode: "rom_adjacent"` and scan only configured `EMULEX_ROM_DIRS`; import requires `rom_dir` or
+  `mode: "rom_adjacent"` and scan only configured `EMULIB_ROM_DIRS`; import requires `rom_dir` or
   exactly one configured root. `orphan` is computed against a bounded ROM index.
 - **ROM index.** When ROM dirs are configured, artifacts get `orphan` and `matching_rom` fields.
   For title-ID saves the key is a title id, not a filename.
@@ -159,7 +159,7 @@ status, source, provenance, version, review metadata.
 
 Status flow: `builtin` (trusted), `pending` (submitted), `approved` (public), `rejected`.
 Public listing returns builtin + approved only. Review requires localhost or
-`EMULEX_ADMIN_TOKEN`.
+`EMULIB_ADMIN_TOKEN`.
 
 Submission validation:
 

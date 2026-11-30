@@ -8,10 +8,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from emuledger.core.catalog import Catalog, EmulatorSpec, InstallMethodSpec
-from emuledger.core.osinfo import OsTarget, host_os_known, load_os_catalog
-from emuledger.core.paths import PathContext
-from emuledger.core.util import CmdResult, run, utc_now, which
+from emulibrary.core.catalog import Catalog, EmulatorSpec, InstallMethodSpec
+from emulibrary.core.osinfo import OsTarget, host_os_known, load_os_catalog
+from emulibrary.core.paths import PathContext
+from emulibrary.core.util import CmdResult, run, utc_now, which
 
 TOOL_COMMANDS = ["flatpak", "pacman", "apt-get", "apt", "dnf", "zypper", "nix", "brew", "winget", "sudo"]
 DMI_ROOT = Path("/sys/devices/virtual/dmi/id")

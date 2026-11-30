@@ -5,10 +5,10 @@ from typing import Any
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from emuledger.api.common import ctx, ok, require_api
-from emuledger.api.models import InstallBody
-from emuledger.core.errors import EmuError
-from emuledger.core.installs import resolve_plan
+from emulibrary.api.common import ctx, ok, require_api
+from emulibrary.api.models import InstallBody
+from emulibrary.core.errors import EmuError
+from emulibrary.core.installs import resolve_plan
 
 router = APIRouter(prefix="/v1", tags=["installs"], dependencies=[Depends(require_api)])
 

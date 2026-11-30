@@ -6,10 +6,10 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from emuledger.core.catalog import BiosFileSpec, BiosGroupSpec, Catalog, EmulatorSpec
-from emuledger.core.detect import Environment
-from emuledger.core.errors import EmuError
-from emuledger.core.util import md5_file, sha1_file, utc_now
+from emulibrary.core.catalog import BiosFileSpec, BiosGroupSpec, Catalog, EmulatorSpec
+from emulibrary.core.detect import Environment
+from emulibrary.core.errors import EmuError
+from emulibrary.core.util import md5_file, sha1_file, utc_now
 
 MAX_HASH_BYTES = 64 * 1024 * 1024
 
@@ -499,6 +499,6 @@ def bios_registry_summary(catalog: Catalog, env: Environment) -> dict[str, Any]:
     return {
         "platforms": platforms,
         "groups": len(catalog.bios_groups),
-        "note": "Pass ?platform=<id> to scan a platform. BIOS files are validated by name, size, and known hashes; emuledger never downloads or bundles them.",
+        "note": "Pass ?platform=<id> to scan a platform. BIOS files are validated by name, size, and known hashes; emulibrary never downloads or bundles them.",
         "generated_at": utc_now(),
     }

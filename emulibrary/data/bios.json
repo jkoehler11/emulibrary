@@ -461,7 +461,7 @@
         }
       ],
       "notes": [
-        "These are cryptographic keys, not BIOS. They are reported by the system-file endpoint but are never bundled or fetched by emuledger."
+        "These are cryptographic keys, not BIOS. They are reported by the system-file endpoint but are never bundled or fetched by emulibrary."
       ],
       "sources": [
         {

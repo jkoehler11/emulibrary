@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from emuledger.core.osinfo import detect_os, parse_os_string, version_matches
+from emulibrary.core.osinfo import detect_os, parse_os_string, version_matches
 from tests.helpers import cleanup, tempdir, write
 
 

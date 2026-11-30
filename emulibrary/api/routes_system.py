@@ -4,8 +4,8 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 
-from emuledger.api.common import ctx, ok, require_api
-from emuledger.core.osinfo import os_catalog_flat
+from emulibrary.api.common import ctx, ok, require_api
+from emulibrary.core.osinfo import os_catalog_flat
 
 health_router = APIRouter(tags=["system"])
 router = APIRouter(prefix="/v1", tags=["system"], dependencies=[Depends(require_api)])
@@ -16,10 +16,10 @@ def health(request: Request) -> dict[str, Any]:
     context = ctx(request)
     return {
         "ok": True,
-        "status": {"code": "OK", "message": "emuledger is running", "level": "info"},
+        "status": {"code": "OK", "message": "emulibrary is running", "level": "info"},
         "data": {
             "status": "ok",
-            "version": __import__("emuledger").__version__,
+            "version": __import__("emulibrary").__version__,
             "read_only": context.settings.read_only,
         },
     }

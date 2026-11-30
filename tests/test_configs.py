@@ -3,8 +3,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from emuledger.core.configrender import apply_config, render_config
-from emuledger.core.errors import EmuError
+from emulibrary.core.configrender import apply_config, render_config
+from emulibrary.core.errors import EmuError
 from tests.helpers import cleanup, make_context, make_env, tempdir, write
 
 
@@ -36,8 +36,8 @@ class ConfigTests(unittest.TestCase):
 
     def test_render_steamdeck_flatpak_path_and_values(self):
         import copy
-        from emuledger.core.detect import DeviceInfo
-        from emuledger.core.osinfo import parse_os_string
+        from emulibrary.core.detect import DeviceInfo
+        from emulibrary.core.osinfo import parse_os_string
         env = copy.copy(self.env)
         env.os = parse_os_string("linux/steamos/3.6")
         env.device = DeviceInfo(

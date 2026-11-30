@@ -7,11 +7,11 @@ import re
 from pathlib import Path
 from typing import Any
 
-from emuledger.core.catalog import Catalog, ConfigTargetSpec, EmulatorSpec, os_spec_matches
-from emuledger.core.detect import Environment
-from emuledger.core.errors import EmuError
-from emuledger.core.osinfo import OsTarget
-from emuledger.core.util import atomic_write_text, backup_path, sha256_bytes, utc_now
+from emulibrary.core.catalog import Catalog, ConfigTargetSpec, EmulatorSpec, os_spec_matches
+from emulibrary.core.detect import Environment
+from emulibrary.core.errors import EmuError
+from emulibrary.core.osinfo import OsTarget
+from emulibrary.core.util import atomic_write_text, backup_path, sha256_bytes, utc_now
 
 
 def _format_ini(value: Any) -> str | None:
@@ -413,7 +413,7 @@ def apply_config(config: dict[str, Any], catalog: Catalog, env: Environment,
             target_path.parent.mkdir(parents=True, exist_ok=True)
         backup_info = None
         if target_path.exists() and backup:
-            backup_info = backup_path(target_path, env.path_ctx.state_home / "emuledger" / "backups", reason="config apply")
+            backup_info = backup_path(target_path, env.path_ctx.state_home / "emulibrary" / "backups", reason="config apply")
         mode = 0o644
         if target_path.exists():
             try:

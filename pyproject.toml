@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "emuledger"
+name = "emulibrary"
 version = "0.1.0"
 description = "API-first emulator, BIOS, save, and per-OS configuration manager"
 readme = "README.md"
@@ -20,10 +20,10 @@ dependencies = [
 dev = ["httpx>=0.27"]
 
 [project.scripts]
-emuledger = "emuledger.cli:main"
+emulibrary = "emulibrary.cli:main"
 
 [tool.setuptools]
-packages = ["emuledger", "emuledger.core", "emuledger.api"]
+packages = ["emulibrary", "emulibrary.core", "emulibrary.api"]
 
 [tool.setuptools.package-data]
-emuledger = ["data/*.json"]
+emulibrary = ["data/*.json"]

@@ -52,7 +52,7 @@
         ]
       },
       "description": "Fullscreen vulkan output with automatic save states for RetroArch on steamdeck.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -64,7 +64,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -114,7 +114,7 @@
         ]
       },
       "description": "Fullscreen vulkan output with automatic save states for RetroArch on linux-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -126,7 +126,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -182,7 +182,7 @@
         ]
       },
       "description": "Fullscreen d3d11 output with automatic save states for RetroArch on windows-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -194,7 +194,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -250,7 +250,7 @@
         ]
       },
       "description": "Fullscreen vulkan output with automatic save states for RetroArch on windows-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -262,7 +262,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -329,7 +329,7 @@
         ]
       },
       "description": "Vulkan backend, hybrid ubershaders, and 4 internal-resolution step for Dolphin on steamdeck.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -341,7 +341,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -400,7 +400,7 @@
         ]
       },
       "description": "Vulkan backend, hybrid ubershaders, and 6 internal-resolution step for Dolphin on linux-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -412,7 +412,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -477,7 +477,7 @@
         ]
       },
       "description": "Vulkan backend, hybrid ubershaders, and 4 internal-resolution step for Dolphin on windows-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -489,7 +489,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -554,7 +554,7 @@
         ]
       },
       "description": "Vulkan backend, hybrid ubershaders, and 6 internal-resolution step for Dolphin on windows-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -566,7 +566,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -616,7 +616,7 @@
         ]
       },
       "description": "Vulkan renderer at 2x internal resolution, vsync off, for PCSX2 on steamdeck.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -628,7 +628,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -670,7 +670,7 @@
         ]
       },
       "description": "Vulkan renderer at 3x internal resolution, vsync off, for PCSX2 on linux-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -682,7 +682,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -730,7 +730,7 @@
         ]
       },
       "description": "Vulkan renderer at 2x internal resolution, vsync off, for PCSX2 on windows-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -742,7 +742,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -790,7 +790,7 @@
         ]
       },
       "description": "Vulkan renderer at 3x internal resolution, vsync off, for PCSX2 on windows-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -802,7 +802,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -857,7 +857,7 @@
         ]
       },
       "description": "Vulkan renderer at 2x with per-game memory cards for DuckStation on steamdeck.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -869,7 +869,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -916,7 +916,7 @@
         ]
       },
       "description": "Vulkan renderer at 4x with per-game memory cards for DuckStation on linux-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -928,7 +928,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -981,7 +981,7 @@
         ]
       },
       "description": "Vulkan renderer at 2x with per-game memory cards for DuckStation on windows-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -993,7 +993,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -1046,7 +1046,7 @@
         ]
       },
       "description": "Vulkan renderer at 4x with per-game memory cards for DuckStation on windows-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -1058,7 +1058,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -1106,7 +1106,7 @@
         ]
       },
       "description": "VULKAN backend at 2x internal resolution for PPSSPP on steamdeck.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -1118,7 +1118,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -1158,7 +1158,7 @@
         ]
       },
       "description": "VULKAN backend at 3x internal resolution for PPSSPP on linux-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -1170,7 +1170,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -1216,7 +1216,7 @@
         ]
       },
       "description": "DIRECT3D11 backend at 2x internal resolution for PPSSPP on windows-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -1228,7 +1228,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },
@@ -1274,7 +1274,7 @@
         ]
       },
       "description": "VULKAN backend at 3x internal resolution for PPSSPP on windows-desktop.",
-      "author": "emuledger",
+      "author": "emulibrary",
       "license": "CC0-1.0",
       "tested": false,
       "emulator_version": null,
@@ -1286,7 +1286,7 @@
       ],
       "status": "builtin",
       "provenance": {
-        "source": "emuledger curated catalogue",
+        "source": "emulibrary curated catalogue",
         "method": "curated from documented configuration keys",
         "checked": "2026-11-30"
       },

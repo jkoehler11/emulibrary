@@ -9,9 +9,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
-from emuledger.core.catalog import InstallMethodSpec
-from emuledger.core.detect import detect_emulator, snapshot
-from emuledger.core.installs import build_plan, resolve_plan
+from emulibrary.core.catalog import InstallMethodSpec
+from emulibrary.core.detect import detect_emulator, snapshot
+from emulibrary.core.installs import build_plan, resolve_plan
 from tests.helpers import (
     cleanup, make_context, make_env, make_flatpak, tempdir, wait_job, write,
 )
@@ -91,7 +91,7 @@ class InstallTests(unittest.TestCase):
         emulator = self.ctx.catalog.emulators["dolphin"]
         plan = resolve_plan(self.ctx.catalog, emulator, env)
         job = self.ctx.jobs.create(emulator, plan, env, dry_run=True)
-        from emuledger.core.installs import JobManager
+        from emulibrary.core.installs import JobManager
         reopened = JobManager(self.ctx.settings.db_path, self.ctx.settings.state_dir)
         try:
             loaded = reopened.get(job["id"])
@@ -153,8 +153,8 @@ class InstallTests(unittest.TestCase):
             id="system", type="system", os_spec={"families": ["linux"]},
             manager="pacman", package="dolphin-emu", requires_root=True,
         )
-        with mock.patch("emuledger.core.installs._package_available", return_value=True), \
-             mock.patch("emuledger.core.installs._root_prefix", return_value=([], "root required")):
+        with mock.patch("emulibrary.core.installs._package_available", return_value=True), \
+             mock.patch("emulibrary.core.installs._root_prefix", return_value=([], "root required")):
             plan = build_plan(self.ctx.catalog, emulator, method, env, allow_sudo=False)
         self.assertFalse(plan.applicable)
         self.assertEqual(plan.reason, "NEEDS_SUDO")

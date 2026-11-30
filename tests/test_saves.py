@@ -3,8 +3,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from emuledger.core import saves
-from emuledger.core.errors import EmuError
+from emulibrary.core import saves
+from emulibrary.core.errors import EmuError
 from tests.helpers import cleanup, emudeck_layout, make_context, make_env, tempdir, write
 
 

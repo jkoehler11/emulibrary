@@ -6,8 +6,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from emuledger.api.app import create_app
-from emuledger.core.settings import Settings
+from emulibrary.api.app import create_app
+from emulibrary.core.settings import Settings
 from tests.helpers import DATA_DIR, cleanup, tempdir, write
 
 

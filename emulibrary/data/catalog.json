@@ -689,7 +689,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -1081,7 +1081,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -1408,7 +1408,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -1630,7 +1630,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -1867,7 +1867,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -2073,7 +2073,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -2244,7 +2244,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -2502,7 +2502,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -2661,7 +2661,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -2808,7 +2808,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -2845,7 +2845,7 @@
         "install": true
       },
       "notes": [
-        "Cemu saves live under a title-ID MLC tree. Listing and import are planned; emuledger reports the capability as unsupported rather than guessing."
+        "Cemu saves live under a title-ID MLC tree. Listing and import are planned; emulibrary reports the capability as unsupported rather than guessing."
       ],
       "sources": [
         {
@@ -2901,7 +2901,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -3110,7 +3110,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -3252,7 +3252,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -3356,7 +3356,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -3393,7 +3393,7 @@
         "install": true
       },
       "notes": [
-        "Xbox saves live inside the shared 8 GiB qcow2 hard-drive image. emuledger reports the system files but does not attempt to read saves out of the disk image."
+        "Xbox saves live inside the shared 8 GiB qcow2 hard-drive image. emulibrary reports the system files but does not attempt to read saves out of the disk image."
       ],
       "sources": [
         {
@@ -3453,7 +3453,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -3584,7 +3584,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -3722,7 +3722,7 @@
           "runtime_support": "planned",
           "confidence": "inferred",
           "notes": [
-            "Installer support for this OS is planned. emuledger will not download unverified binaries."
+            "Installer support for this OS is planned. emulibrary will not download unverified binaries."
           ]
         }
       ],
@@ -3828,7 +3828,7 @@
           "runtime_support": "manual",
           "confidence": "community",
           "notes": [
-            "Ryujinx is not distributed on Flathub. Install it manually; emuledger detects the binary and manages its saves and keys."
+            "Ryujinx is not distributed on Flathub. Install it manually; emulibrary detects the binary and manages its saves and keys."
           ]
         }
       ],
