@@ -2,6 +2,8 @@
 
 #include <cassert>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -14,8 +16,11 @@ static std::string call(EmuLibraryHandle* h, const char* method, const char* pay
 }
 
 int main() {
-    const std::string config = std::string("{\"home\":\"") + EMULIBRARY_TEST_HOME +
-        "\",\"data_dir\":\"" + EMULIBRARY_TEST_DATA + "\"}";
+    const std::string home = EMULIBRARY_TEST_HOME;
+    std::filesystem::create_directories(home + "/EmuLibrary");
+    const std::string config = std::string("{\"home\":\"") + home +
+        "\",\"data_dir\":\"" + EMULIBRARY_TEST_DATA +
+        "\",\"config_file\":\"" + home + "/config.json\",\"state_dir\":\"" + home + "/state\"}";
     EmuLibraryHandle* handle = emulibrary_create(config.c_str());
     if (!handle) {
         std::cerr << "create failed: " << emulibrary_last_error() << "\n";
@@ -31,7 +36,6 @@ int main() {
     const std::string emulators = call(handle, "emulators", "{}");
     assert(emulators.find("\"emulators\"") != std::string::npos);
 
-    const std::string home = EMULIBRARY_TEST_HOME;
     const std::string layout_payload = std::string("{\"preset\":\"portable\",\"root\":\"") +
         home + "/EmuLibrary\",\"create\":true}";
     const std::string layout_set = call(handle, "layout.set", layout_payload.c_str());
@@ -40,6 +44,32 @@ int main() {
 
     const std::string bad_layout = call(handle, "layout.set", "{\"preset\":\"custom\"}");
     assert(bad_layout.find("LAYOUT_CUSTOM_ROOTS_REQUIRED") != std::string::npos);
+
+#if !defined(_WIN32)
+    // Detection and launch planning use the same catalogue and path context.
+    const std::string bin = home + "/bin";
+    std::filesystem::create_directories(bin);
+    {
+        std::ofstream script(bin + "/dolphin-emu");
+        script << "#!/bin/sh\nexit 0\n";
+    }
+    std::filesystem::permissions(bin + "/dolphin-emu",
+                                 std::filesystem::perms::owner_exec |
+                                 std::filesystem::perms::group_exec |
+                                 std::filesystem::perms::others_exec,
+                                 std::filesystem::perm_options::add);
+    const char *old_path = std::getenv("PATH");
+    const std::string path = bin + ":" + (old_path ? old_path : "");
+    setenv("PATH", path.c_str(), 1);
+    const std::string gc = call(handle, "emulators", "{\"platform\":\"gc\"}");
+    assert(gc.find("\"installed\":true") != std::string::npos);
+    const std::string game = home + "/game.iso";
+    { std::ofstream file(game); file << "test"; }
+    const std::string plan_payload = std::string("{\"platform\":\"gc\",\"rom_path\":\"") + game + "\"}";
+    const std::string plan = call(handle, "launch_plan", plan_payload.c_str());
+    assert(plan.find("\"available\":true") != std::string::npos);
+    assert(plan.find("dolphin-emu") != std::string::npos);
+#endif
     emulibrary_destroy(handle);
     std::cout << "native tests passed\n";
     return 0;
