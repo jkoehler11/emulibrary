@@ -30,6 +30,8 @@ install(TARGETS emulibrary
     ARCHIVE DESTINATION lib
 )
 install(DIRECTORY data/ DESTINATION share/emulibrary/data)
+install(DIRECTORY include/ DESTINATION include)
+install(DIRECTORY bindings/ DESTINATION share/emulibrary/bindings)
 
 include(GNUInstallDirs)
 
