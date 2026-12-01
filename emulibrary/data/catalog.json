@@ -2915,7 +2915,8 @@
           "path": "{flatpak_data}/flycast",
           "globs": [
             "*.vmu",
-            "*.vmi"
+            "*.vmi",
+            "*_vmu_save_*.bin"
           ],
           "depth": 2,
           "variants": [
@@ -2934,7 +2935,8 @@
           "path": "{data_home}/flycast",
           "globs": [
             "*.vmu",
-            "*.vmi"
+            "*.vmi",
+            "*_vmu_save_*.bin"
           ],
           "depth": 2,
           "variants": [
@@ -2953,7 +2955,8 @@
           "path": "{config_home}/flycast",
           "globs": [
             "*.vmu",
-            "*.vmi"
+            "*.vmi",
+            "*_vmu_save_*.bin"
           ],
           "depth": 2,
           "variants": [
@@ -2972,7 +2975,8 @@
           "path": "{emudeck_saves}/flycast",
           "globs": [
             "*.vmu",
-            "*.vmi"
+            "*.vmi",
+            "*_vmu_save_*.bin"
           ],
           "depth": 2,
           "variants": [

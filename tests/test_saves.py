@@ -128,6 +128,21 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(item["game_id"], "0004000000155100")
         self.assertEqual(item["title_id"], "0004000000155100")
 
+    def test_flycast_vmu_is_found_however_new_flycast_names_it(self):
+        """Flycast writes `<product>_vmu_save_A1.bin`, not `<product>.vmu`."""
+        write(self.home / ".var/app/org.flycast.Flycast/data/flycast/T40301N_00_vmu_save_A1.bin", b"VMU")
+        write(self.home / ".var/app/org.flycast.Flycast/data/flycast/dc_nvmem.bin", b"NVMEM")
+        result = saves.list_saves_for_platform(self.ctx.catalog, "dreamcast", self.env,
+                                               emulator_id="flycast")
+        self.assertEqual(result["count"], 1, [item["filename"] for item in result["saves"]])
+        item = result["saves"][0]
+        self.assertEqual(item["filename"], "T40301N_00_vmu_save_A1.bin")
+        self.assertEqual(item["kind"], "memory_card")
+        self.assertEqual(item["format"], "vmu")
+        # A VMU is named after the game's product code, not the ROM's name, so no
+        # name match exists and the save is offered for an explicit binding.
+        self.assertTrue(item["rom_key"].startswith("T40301N"), item["rom_key"])
+
     def test_import_memory_card_auto_with_backup(self):
         target = self.home / ".var/app/org.duckstation.DuckStation/config/duckstation/memcards/Game.mcd"
         result = saves.import_save(
