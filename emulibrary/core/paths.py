@@ -195,6 +195,10 @@ class PathContext:
             "layout_saves": str(self.layout.saves_root),
             "layout_states": str(self.layout.states_root),
             "layout_tools": str(self.layout.tools_root),
+            # Where libretro cores live when they came from the distro rather
+            # than from a flatpak or a RetroArch "online updater": Raspberry Pi
+            # OS, Debian and Arch all put them in a system directory.
+            "libretro_dir": self.env.get("EMULIBRARY_LIBRETRO_DIR", "/usr/lib/libretro"),
         }
         if self.emudeck.active_root:
             data["emulation_root"] = str(self.emudeck.active_root)

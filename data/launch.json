@@ -12,7 +12,9 @@
           "dirs": [
             "{flatpak_config}/retroarch/cores",
             "{config_home}/retroarch/cores",
-            "{layout_tools}/retroarch/cores"
+            "{layout_tools}/retroarch/cores",
+            "{libretro_dir}",
+            "/usr/lib/aarch64-linux-gnu/libretro"
           ],
           "platform_cores": {
             "nes": [

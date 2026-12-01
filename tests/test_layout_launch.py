@@ -137,6 +137,30 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(plan["command"][1:3], ["-L", str(core)])
         self.assertEqual(plan["command"][-1], str(rom))
 
+    def test_retroarch_cores_from_a_distro_directory(self):
+        """Raspberry Pi OS, Debian and Arch install cores system-wide.
+
+        A cabinet has no flatpak and no RetroArch "online updater" run: `apt
+        install retroarch libretro-mesen` puts the core in /usr/lib/libretro,
+        and the plan has to find it there or the Pi reports "no core".
+        """
+        cores = self.home / "usr-libretro"
+        cores.mkdir(parents=True)
+        core = cores / "mesen_libretro.so"
+        core.write_bytes(b"core")
+        old = os.environ.get("EMULIBRARY_LIBRETRO_DIR")
+        os.environ["EMULIBRARY_LIBRETRO_DIR"] = str(cores)
+        self.addCleanup(lambda: os.environ.__setitem__("EMULIBRARY_LIBRETRO_DIR", old)
+                        if old is not None else os.environ.pop("EMULIBRARY_LIBRETRO_DIR", None))
+        ctx = self._context()
+        env, bindir = self._env(ctx)
+        rom = self.home / "game.nes"
+        write(rom, b"rom")
+        plan = build_launch_plan(ctx.catalog, env, "nes", "retroarch", rom)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["core"], str(core))
+        self.assertEqual(plan["command"], [str(bindir / "retroarch"), "-L", str(core), str(rom)])
+
     def test_xemu_selects_iso_from_folder(self):
         ctx = self._context()
         env, bindir = self._env(ctx)

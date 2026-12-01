@@ -3,8 +3,9 @@ from __future__ import annotations
 import unittest
 
 from emulibrary.core.catalog import Catalog
-from emulibrary.core.osinfo import parse_os_string
-from tests.helpers import DATA_DIR
+from emulibrary.core.detect import detect_device
+from emulibrary.core.osinfo import OsTarget, parse_os_string
+from tests.helpers import DATA_DIR, cleanup, tempdir, write
 
 
 class CatalogTests(unittest.TestCase):
@@ -22,6 +23,32 @@ class CatalogTests(unittest.TestCase):
         self.assertGreaterEqual(summary["emulators"], 15)
         self.assertGreaterEqual(summary["bios_groups"], 10)
         self.assertEqual(summary["builtin_configs"], 20)
+
+    def test_a_raspberry_pi_is_its_own_device(self):
+        """Pi 4+ is the supported cabinet floor, and it is matched by DMI.
+
+        A Pi otherwise looks like "some Linux desktop" and gets desktop advice;
+        the device profile is what says the cores come from the distribution and
+        that a Pi 3 or Zero is out of scope.
+        """
+        for product, expected in (
+            ("Raspberry Pi 4 Model B Rev 1.4", "raspberry-pi-4"),
+            ("Raspberry Pi 400 Rev 1.0", "raspberry-pi-4"),
+            ("Raspberry Pi 5 Model B Rev 1.0", "raspberry-pi-5"),
+        ):
+            root = tempdir("dmi-")
+            try:
+                write(root / "sys_vendor", "Raspberry Pi Foundation\n")
+                write(root / "product_name", product + "\n")
+                info = detect_device(
+                    self.catalog,
+                    OsTarget(family="linux", distro="debian", version="12", arch="aarch64"),
+                    dmi_root=root,
+                )
+                self.assertEqual(info.device_id, expected, product)
+                self.assertTrue(info.detected, product)
+            finally:
+                cleanup(root)
 
     def test_lookup_aliases(self):
         self.assertEqual(self.catalog.find_platform("ngc").id, "gc")

@@ -64,6 +64,31 @@ class OsParsingTests(unittest.TestCase):
         finally:
             cleanup(root)
 
+    def test_raspberry_pi_os_resolves_to_debian_packages(self):
+        """Old Pi OS images say ID=raspbian; the catalog's packages say debian.
+
+        Detection keeps the Debian identity so package lookups and install
+        methods keep working; the device profile is what remembers it is a Pi.
+        """
+        root = tempdir("os-release-")
+        try:
+            write(root / "etc/os-release",
+                  'ID=raspbian\nVERSION_ID="11"\nID_LIKE="debian"\nPRETTY_NAME="Raspberry Pi OS"\n')
+            target = detect_os(root, platform_module=FakePlatform("Linux", machine="aarch64"))
+            self.assertEqual(target.distro, "debian")
+            self.assertEqual(target.arch, "aarch64")
+            self.assertTrue(target.matches(parse_os_string("linux")))
+        finally:
+            cleanup(root)
+
+        root = tempdir("os-release-")
+        try:
+            write(root / "etc/os-release", 'ID=debian\nVERSION_ID="12"\n')
+            target = detect_os(root, platform_module=FakePlatform("Linux", machine="aarch64"))
+            self.assertEqual(target.distro, "debian")
+        finally:
+            cleanup(root)
+
     def test_arch_is_rolling(self):
         root = tempdir("os-release-")
         try:

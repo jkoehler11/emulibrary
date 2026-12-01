@@ -27,6 +27,7 @@ KNOWN_DISTROS: dict[str, str] = {
     "manjaro": "manjaro",
     "endeavouros": "endeavouros",
     "debian": "debian",
+    "raspbian": "debian",      # Raspberry Pi OS: Debian packages, ARM boards
     "ubuntu": "ubuntu",
     "pop": "pop",
     "popos": "pop",

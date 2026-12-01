@@ -6,7 +6,7 @@
 | --- | --- |
 | `catalog.json` | platforms and emulators, install methods, save/BIOS locations, config targets |
 | `bios.json` | BIOS/system-file groups, filenames, regions, sizes, hashes, requirements |
-| `devices.json` | Steam Deck / Linux desktop / Windows / macOS profiles |
+| `devices.json` | Steam Deck / Raspberry Pi 4 and 5 / Linux desktop / Windows / macOS profiles |
 | `os.json` | supported OS families, distros, versions |
 | `configs.json` | named built-in configurations |
 

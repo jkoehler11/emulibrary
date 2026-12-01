@@ -64,6 +64,40 @@
       "notes": [
         "Runtime support is planned; named configs can still be inspected."
       ]
+    },
+    {
+      "id": "raspberry-pi-5",
+      "label": "Raspberry Pi 5",
+      "os_family": "linux",
+      "match": {
+        "dmi_vendor": "Raspberry Pi",
+        "dmi_product": [
+          "Raspberry Pi 5"
+        ]
+      },
+      "display": {},
+      "default_for": [],
+      "notes": [
+        "A 1080p cabinet. RetroArch comes from Raspberry Pi OS (apt); libretro cores live in /usr/lib/libretro, not in a flatpak."
+      ]
+    },
+    {
+      "id": "raspberry-pi-4",
+      "label": "Raspberry Pi 4 / 400 / CM4",
+      "os_family": "linux",
+      "match": {
+        "dmi_vendor": "Raspberry Pi",
+        "dmi_product": [
+          "Raspberry Pi 4",
+          "Raspberry Pi 400",
+          "Compute Module 4"
+        ]
+      },
+      "display": {},
+      "default_for": [],
+      "notes": [
+        "Supported floor for a cabinet: 1080p, 2 GB or more. Pi 3 and Zero are not supported (the webview, not the emulator, is the limit)."
+      ]
     }
   ]
 }

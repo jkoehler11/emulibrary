@@ -64,6 +64,18 @@
           "notes": "Stable releases are identified by major version."
         },
         {
+          "id": "raspbian",
+          "label": "Raspberry Pi OS",
+          "versions": [
+            "bookworm",
+            "bullseye"
+          ],
+          "package_managers": [
+            "apt"
+          ],
+          "notes": "Debian on ARM boards. Older images report ID=raspbian, which resolves to the debian package tables; 64-bit images report ID=debian."
+        },
+        {
           "id": "ubuntu",
           "label": "Ubuntu",
           "versions": [
