@@ -15,6 +15,9 @@ from emulibrary.core.util import CmdResult, run, utc_now, which
 
 TOOL_COMMANDS = ["flatpak", "pacman", "apt-get", "apt", "dnf", "zypper", "nix", "brew", "winget", "sudo"]
 DMI_ROOT = Path("/sys/devices/virtual/dmi/id")
+# A Raspberry Pi has no SMBIOS at all: /sys/devices/virtual/dmi/id does not exist,
+# and the model string lives in the device tree instead.
+DEVICE_TREE_MODEL = Path("/proc/device-tree/model")
 DMI_FALLBACK = Path("/sys/class/dmi/id")
 
 
@@ -114,7 +117,8 @@ def _read_first(paths: list[Path]) -> str | None:
     return None
 
 
-def detect_device(catalog: Catalog, os_target: OsTarget, dmi_root: Path | None = None) -> DeviceInfo:
+def detect_device(catalog: Catalog, os_target: OsTarget, dmi_root: Path | None = None,
+                  device_tree: Path | None = None) -> DeviceInfo:
     root = Path(dmi_root) if dmi_root else (DMI_ROOT if DMI_ROOT.exists() else DMI_FALLBACK)
     evidence: dict[str, Any] = {}
     for key, filename in (
@@ -128,6 +132,18 @@ def detect_device(catalog: Catalog, os_target: OsTarget, dmi_root: Path | None =
         if value:
             evidence[key] = value
 
+    # No DMI (a Pi, and other ARM boards): the device tree carries the model, and
+    # that is what a catalogue entry matches on.
+    if not evidence.get("product_name"):
+        model_path = Path(device_tree) if device_tree else DEVICE_TREE_MODEL
+        try:
+            model = model_path.read_text(encoding="utf-8", errors="replace").strip().strip("\x00").strip()
+        except OSError:
+            model = ""
+        if model:
+            evidence["device_tree_model"] = model
+            evidence["product_name"] = model
+
     matched = None
     for device in catalog.devices.values():
         if device.os_family != os_target.family:
@@ -135,7 +151,10 @@ def detect_device(catalog: Catalog, os_target: OsTarget, dmi_root: Path | None =
         spec = device.match or {}
         ok = True
         if spec.get("dmi_vendor"):
-            ok = ok and str(spec["dmi_vendor"]).lower() in evidence.get("sys_vendor", "").lower()
+            # The vendor is checked against the model too: a device tree has no
+            # separate vendor field, and "Raspberry Pi" is in the model string.
+            haystack = f"{evidence.get('sys_vendor', '')} {evidence.get('product_name', '')}".lower()
+            ok = ok and str(spec["dmi_vendor"]).lower() in haystack
         products = [str(p).lower() for p in (spec.get("dmi_product") or [])]
         if products:
             product = (evidence.get("product_name") or "").lower()

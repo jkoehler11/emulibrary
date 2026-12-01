@@ -146,6 +146,14 @@ def _resolve_core(env: Environment, spec: LaunchSpec, platform_id: str, core: st
         match = next((path for core_name, path in available if core_name == name), None)
         if match is not None:
             return match, None, [item for item, _ in available]
+    if preferred:
+        # The platform names the cores that can run it, and none of them is
+        # installed.  Picking "the first core we found" instead means loading a
+        # NES rom into a Game Boy emulator: it starts, and it is wrong.
+        tried = ", ".join(preferred)
+        return None, f"no libretro core for this platform is installed (tried {tried})", [
+            name for name, _ in available
+        ]
     if available:
         return available[0][1], None, [name for name, _ in available]
     return None, "no libretro core is installed for this platform", []

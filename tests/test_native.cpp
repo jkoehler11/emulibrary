@@ -94,6 +94,21 @@ int main() {
         assert(plan.find("\"available\":true") != std::string::npos);
         assert(plan.find("mesen_libretro.so") != std::string::npos);
     }
+
+    // A core for a different console must not be accepted for this one: with only
+    // mgba installed, a NES plan is refused rather than launched in the wrong core.
+    {
+        const std::string other = home + "/usr-libretro-other";
+        std::filesystem::create_directories(other);
+        { std::ofstream core(other + "/mgba_libretro.so"); core << "core"; }
+        setenv("EMULIBRARY_LIBRETRO_DIR", other.c_str(), 1);
+        const std::string nes_rom = home + "/game2.nes";
+        { std::ofstream file(nes_rom); file << "rom"; }
+        const std::string nes_payload = std::string("{\"platform\":\"nes\",\"rom_path\":\"") + nes_rom + "\"}";
+        const std::string refused = call(handle, "launch_plan", nes_payload.c_str());
+        assert(refused.find("\"available\":false") != std::string::npos);
+        assert(refused.find("CORE_REQUIRED") != std::string::npos);
+    }
 #endif
     emulibrary_destroy(handle);
     std::cout << "native tests passed\n";

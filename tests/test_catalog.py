@@ -50,6 +50,32 @@ class CatalogTests(unittest.TestCase):
             finally:
                 cleanup(root)
 
+    def test_a_raspberry_pi_is_matched_without_dmi(self):
+        """A Pi has no SMBIOS: /sys/devices/virtual/dmi/id does not exist there.
+
+        The model string is in the device tree, and that is the only place a Pi
+        says what it is. Matching on DMI alone left every real board detected as
+        "Linux desktop".
+        """
+        for model, expected in (
+            ("Raspberry Pi 4 Model B Rev 1.2", "raspberry-pi-4"),
+            ("Raspberry Pi 5 Model B Rev 1.0", "raspberry-pi-5"),
+        ):
+            empty_dmi = tempdir("dmi-empty-")
+            tree = tempdir("atag-")
+            try:
+                write(tree / "model", model + "\x00")
+                info = detect_device(
+                    self.catalog,
+                    OsTarget(family="linux", distro="debian", version="13", arch="aarch64"),
+                    dmi_root=empty_dmi, device_tree=tree / "model",
+                )
+                self.assertEqual(info.device_id, expected, model)
+                self.assertTrue(info.detected, model)
+            finally:
+                cleanup(empty_dmi)
+                cleanup(tree)
+
     def test_lookup_aliases(self):
         self.assertEqual(self.catalog.find_platform("ngc").id, "gc")
         self.assertEqual(self.catalog.find_platform("ps1").id, "psx")

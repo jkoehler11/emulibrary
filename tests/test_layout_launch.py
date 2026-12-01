@@ -161,6 +161,45 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(plan["core"], str(core))
         self.assertEqual(plan["command"], [str(bindir / "retroarch"), "-L", str(core), str(rom)])
 
+    def test_an_unrelated_core_is_refused(self):
+        """Only a Game Boy core is installed; a NES game must not load into it.
+
+        The old fallback took "the first core found", so a cabinet with snes9x and
+        mgba installed launched NES and Genesis roms inside mgba — the emulator
+        started and the game was wrong.
+        """
+        ctx = self._context()
+        env, _ = self._env(ctx)
+        cores = self.home / ".config/retroarch/cores"
+        cores.mkdir(parents=True)
+        (cores / "mgba_libretro.so").write_bytes(b"core")
+        rom = self.home / "game.nes"
+        write(rom, b"rom")
+        plan = build_launch_plan(ctx.catalog, env, "nes", "retroarch", rom)
+        self.assertFalse(plan["available"])
+        self.assertEqual(plan["reason"], "CORE_REQUIRED")
+        self.assertIn("mesen", plan["message"])
+
+    def test_a_platform_without_a_core_list_still_falls_back(self):
+        """The refusal is only for platforms that name their cores.
+
+        A platform the catalogue does not enumerate keeps the old "any core
+        present" rule, which is why the rule is a fallback and not a default.
+        """
+        from emulibrary.core.launch import LaunchSpec, _resolve_core
+
+        ctx = self._context()
+        env, _ = self._env(ctx)
+        cores = self.home / ".config/retroarch/cores"
+        cores.mkdir(parents=True)
+        (cores / "anything_libretro.so").write_bytes(b"core")
+        spec = LaunchSpec(args=["{rom_path}"], core_required=True, core_args=["-L", "{core_path}"],
+                          core_dirs=["{config_home}/retroarch/cores"], platform_cores={})
+        core, error, available = _resolve_core(env, spec, "customplat", None, None)
+        self.assertIsNone(error)
+        self.assertEqual(core.name, "anything_libretro.so")
+        self.assertEqual(available, ["anything"])
+
     def test_xemu_selects_iso_from_folder(self):
         ctx = self._context()
         env, bindir = self._env(ctx)

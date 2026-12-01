@@ -1240,6 +1240,17 @@ public:
                     const auto it = found.find(name);
                     if (it != found.end()) { core_path = it->second; break; }
                 }
+                // A platform that names its cores must not accept a different
+                // one: a NES rom in a Game Boy emulator starts, and is wrong.
+                if (core_path.empty() && !preferred.empty()) {
+                    std::string tried;
+                    for (const auto &name : preferred) tried += (tried.empty() ? "" : ", ") + name;
+                    return json{{"platform", id}, {"emulator", emulator_id},
+                                {"emulator_name", get_string(chosen, "name", emulator_id)},
+                                {"available", false}, {"reason", "CORE_REQUIRED"},
+                                {"message", "no libretro core for this platform is installed (tried " + tried + ")"},
+                                {"available_cores", available_cores}};
+                }
                 if (core_path.empty() && !found.empty()) core_path = found.begin()->second;
             }
             if (core_path.empty()) return json{{"platform", id}, {"emulator", emulator_id}, {"emulator_name", get_string(chosen, "name", emulator_id)},
