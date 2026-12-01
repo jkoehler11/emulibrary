@@ -69,6 +69,31 @@ int main() {
     const std::string plan = call(handle, "launch_plan", plan_payload.c_str());
     assert(plan.find("\"available\":true") != std::string::npos);
     assert(plan.find("dolphin-emu") != std::string::npos);
+
+    // RetroArch cores installed by the distribution: a cabinet has no flatpak and
+    // no "online updater" run, so the core directory is the system one.
+    {
+        const std::string retroarch = bin + "/retroarch";
+        {
+            std::ofstream script(retroarch);
+            script << "#!/bin/sh\nexit 0\n";
+        }
+        std::filesystem::permissions(retroarch,
+                                     std::filesystem::perms::owner_exec |
+                                     std::filesystem::perms::group_exec |
+                                     std::filesystem::perms::others_exec,
+                                     std::filesystem::perm_options::add);
+        const std::string cores = home + "/usr-libretro";
+        std::filesystem::create_directories(cores);
+        { std::ofstream core(cores + "/mesen_libretro.so"); core << "core"; }
+        setenv("EMULIBRARY_LIBRETRO_DIR", cores.c_str(), 1);
+        const std::string rom = home + "/game.nes";
+        { std::ofstream file(rom); file << "rom"; }
+        const std::string payload = std::string("{\"platform\":\"nes\",\"rom_path\":\"") + rom + "\"}";
+        const std::string plan = call(handle, "launch_plan", payload.c_str());
+        assert(plan.find("\"available\":true") != std::string::npos);
+        assert(plan.find("mesen_libretro.so") != std::string::npos);
+    }
 #endif
     emulibrary_destroy(handle);
     std::cout << "native tests passed\n";

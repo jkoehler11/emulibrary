@@ -750,6 +750,14 @@ struct PathContext {
         if (name == "layout_saves") return path_string(layout.saves_root);
         if (name == "layout_states") return path_string(layout.states_root);
         if (name == "layout_tools") return path_string(layout.tools_root);
+        // Where a distribution keeps libretro cores (Raspberry Pi OS, Debian,
+        // Arch all use a system directory). Flatpak and a RetroArch "online
+        // updater" are the other two places, and they are already above.
+        if (name == "libretro_dir") {
+            const char *override_dir = std::getenv("EMULIBRARY_LIBRETRO_DIR");
+            if (override_dir != nullptr && *override_dir != '\0') return std::string(override_dir);
+            return std::string("/usr/lib/libretro");
+        }
         if (name == "emulation_root") {
             if (!emudeck.active_root.empty()) return path_string(emudeck.active_root);
             return path_string(layout.root);

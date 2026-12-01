@@ -90,8 +90,10 @@ variant filter:
 
 `PathContext` expands only known variables: `home`, `config_home`, `data_home`, `state_home`,
 `cache_home`, `flatpak_config`, `flatpak_data`, `flatpak_cache`, `emulation_root`,
-`emudeck_roms`, `emudeck_bios`, `emudeck_saves`, `emudeck_tools`. An unresolved variable is
-reported, not replaced with a guess. Windows/macOS placeholders (`{win_appdata}`,
+`emudeck_roms`, `emudeck_bios`, `emudeck_saves`, `emudeck_tools`, `libretro_dir`. An unresolved
+variable is reported, not replaced with a guess. `libretro_dir` is where a distribution keeps
+libretro cores (`/usr/lib/libretro` by default, `EMULIBRARY_LIBRETRO_DIR` to override), and the
+native core and the Python core answer it identically. Windows/macOS placeholders (`{win_appdata}`,
 `{win_documents}`, `{mac_appsupport}`) render to `%APPDATA%` / `~/Library/...` with
 `resolved: false` on Linux.
 
