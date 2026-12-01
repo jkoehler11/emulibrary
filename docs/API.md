@@ -136,8 +136,14 @@ hash: files without a known digest are `present_unverified`.
 
 Payload `{"platform": "snes", "emulator": "retroarch"}`. Returns save and
 memory-card artifacts with stable IDs, `kind`, `format`, `scope`, `rom_key`,
-`filename`, `path`, `size_bytes`, `is_dir` and `file_count`. Save states are not
-mixed into the battery-save list.
+`platform_scope`, `filename`, `path`, `size_bytes`, `is_dir` and `file_count`.
+Save states are not mixed into the battery-save list.
+
+`platform_scope` says whether the folder a file was found in can name its platform:
+`specific` when the emulator (or the location) serves at most two platforms, `shared`
+when it serves more. RetroArch keeps every system's `.srm` in one `saves/` directory,
+so its artifacts are `shared` — a client may still match one to a game by name, but
+must not present it as "this platform's save".
 
 ### `configs` and `config`
 

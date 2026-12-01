@@ -228,8 +228,14 @@ def _make_artifact(emulator: EmulatorSpec, platform_id: str, location: LocationS
             digest = sha256_file(path)
         except OSError:
             digest = None
+    # A save folder shared by many platforms cannot say which platform a file
+    # belongs to (RetroArch keeps every system's .srm in one directory), so those
+    # artifacts are only ever matched by name. A folder an emulator keeps for one
+    # or two systems can be offered to an operator to bind explicitly.
+    scope_platforms = set(location.platforms or emulator.platforms or [platform_id])
     return {
         "id": encode_save_id(emulator.id, platform_id, location.id, relative, root_index),
+        "platform_scope": "shared" if len(scope_platforms) > 2 else "specific",
         "emulator": emulator.id,
         "emulator_name": emulator.name,
         "platform": platform_id,

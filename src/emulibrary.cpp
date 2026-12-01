@@ -1697,10 +1697,18 @@ private:
                     seen.insert(absolute);
                     const std::string filename = path.filename().string();
                     const std::string key = save_stem(filename);
+                    // Same rule as the Python core: a folder serving more than two
+                    // platforms cannot name a file's platform, so it is only matched
+                    // by name; a narrow folder can be offered for an explicit binding.
+                    const auto loc_platforms = location.value("platforms", json::array());
+                    const size_t scope_count = !loc_platforms.empty()
+                        ? loc_platforms.size() : candidate.value("platforms", json::array()).size();
+                    const std::string platform_scope = scope_count > 2 ? "shared" : "specific";
                     json artifact = {
                         {"id", save_id(emulator_id, platform, get_string(location, "id"), relative)},
                         {"emulator", emulator_id}, {"emulator_name", get_string(candidate, "name")},
                         {"platform", platform}, {"kind", kind},
+                        {"platform_scope", platform_scope},
                         {"format", get_string(location, "format", format_for_extension(path))},
                         {"scope", get_string(location, "scope", "")},
                         {"rom_key", key}, {"filename", filename}, {"path", absolute},
