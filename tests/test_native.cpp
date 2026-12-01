@@ -111,6 +111,10 @@ int main() {
     }
     // Device profiles: matched from the catalogue, not assumed. A Steam Deck by
     // DMI, a Pi by device tree (it has no SMBIOS at all).
+    //
+    // Linux only: a device profile that names `os_family: linux` is correctly
+    // skipped on macOS, so asserting `steamdeck` there would be asserting a bug.
+#if defined(__linux__)
     {
         const std::string dmi = home + "/dmi-deck";
         std::filesystem::create_directories(dmi);
@@ -131,7 +135,15 @@ int main() {
         assert(pi.find("\"id\":\"raspberry-pi-4\"") != std::string::npos);
         assert(pi.find("\"detected\":true") != std::string::npos);
 
-        // Nothing recognisable: the family default, and it says it was not detected.
+        unsetenv("EMULIBRARY_DMI_ROOT");
+        unsetenv("EMULIBRARY_DEVICE_TREE");
+    }
+#endif
+
+    // Nothing recognisable: the family default, and it says it was not detected.
+    {
+        const std::string empty = home + "/dmi-unknown";
+        std::filesystem::create_directories(empty);
         setenv("EMULIBRARY_DMI_ROOT", empty.c_str(), 1);
         setenv("EMULIBRARY_DEVICE_TREE", (home + "/no-such-model").c_str(), 1);
         const std::string plain = call(handle, "status");
