@@ -109,6 +109,36 @@ int main() {
         assert(refused.find("\"available\":false") != std::string::npos);
         assert(refused.find("CORE_REQUIRED") != std::string::npos);
     }
+    // Device profiles: matched from the catalogue, not assumed. A Steam Deck by
+    // DMI, a Pi by device tree (it has no SMBIOS at all).
+    {
+        const std::string dmi = home + "/dmi-deck";
+        std::filesystem::create_directories(dmi);
+        { std::ofstream f(dmi + "/sys_vendor"); f << "Valve\n"; }
+        { std::ofstream f(dmi + "/product_name"); f << "Jupiter\n"; }
+        setenv("EMULIBRARY_DMI_ROOT", dmi.c_str(), 1);
+        const std::string deck = call(handle, "status");
+        assert(deck.find("\"id\":\"steamdeck\"") != std::string::npos);
+        assert(deck.find("\"detected\":true") != std::string::npos);
+
+        const std::string empty = home + "/dmi-empty";
+        std::filesystem::create_directories(empty);
+        const std::string model = home + "/model";
+        { std::ofstream f(model); f << "Raspberry Pi 4 Model B Rev 1.2"; f.put('\0'); }
+        setenv("EMULIBRARY_DMI_ROOT", empty.c_str(), 1);
+        setenv("EMULIBRARY_DEVICE_TREE", model.c_str(), 1);
+        const std::string pi = call(handle, "status");
+        assert(pi.find("\"id\":\"raspberry-pi-4\"") != std::string::npos);
+        assert(pi.find("\"detected\":true") != std::string::npos);
+
+        // Nothing recognisable: the family default, and it says it was not detected.
+        setenv("EMULIBRARY_DMI_ROOT", empty.c_str(), 1);
+        setenv("EMULIBRARY_DEVICE_TREE", (home + "/no-such-model").c_str(), 1);
+        const std::string plain = call(handle, "status");
+        assert(plain.find("\"detected\":false") != std::string::npos);
+        unsetenv("EMULIBRARY_DMI_ROOT");
+        unsetenv("EMULIBRARY_DEVICE_TREE");
+    }
 #endif
     emulibrary_destroy(handle);
     std::cout << "native tests passed\n";

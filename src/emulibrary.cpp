@@ -1420,19 +1420,101 @@ private:
         return apps;
     }
 
+    // Matches devices.json the way the Python core does: vendor against vendor and
+    // model, products and boards by exact-or-substring, first match wins. A board
+    // with no SMBIOS (a Raspberry Pi) is read from the device tree instead.
     json device_json() const {
-        std::string product = "Linux desktop";
-        std::string vendor;
-        std::string board;
-        const fs::path dmi = "/sys/class/dmi/id";
+        const char *dmi_override = std::getenv("EMULIBRARY_DMI_ROOT");
+        const char *tree_override = std::getenv("EMULIBRARY_DEVICE_TREE");
+        const fs::path dmi = (dmi_override && *dmi_override) ? fs::path(dmi_override) : fs::path("/sys/class/dmi/id");
+        const fs::path tree = (tree_override && *tree_override) ? fs::path(tree_override)
+                                                                : fs::path("/proc/device-tree/model");
+
+        std::string product, vendor, board, model;
         if (fs::is_regular_file(dmi / "product_name")) product = trim(read_file(dmi / "product_name"));
         if (fs::is_regular_file(dmi / "sys_vendor")) vendor = trim(read_file(dmi / "sys_vendor"));
         if (fs::is_regular_file(dmi / "board_name")) board = trim(read_file(dmi / "board_name"));
-        return json{{"id", "linux-desktop"}, {"label", "Linux desktop"}, {"os_family", os_.family},
-                    {"detected", false}, {"confidence", "low"},
-                    {"evidence", {{"product_name", product}, {"sys_vendor", vendor}, {"board_name", board}}},
-                    {"display", json::object()},
-                    {"notes", json::array({"Generic Linux desktop or laptop. Distro and version are still reported separately."})}};
+        if (product.empty() && fs::is_regular_file(tree)) {
+            model = read_file(tree);
+            while (!model.empty() && (model.back() == '\0' || model.back() == '\n' || model.back() == ' ')) {
+                model.pop_back();
+            }
+            model = trim(model);
+            if (!model.empty()) product = model;
+        }
+
+        json evidence = {{"product_name", product}, {"sys_vendor", vendor}, {"board_name", board}};
+        if (!model.empty()) evidence["device_tree_model"] = model;
+
+        const std::string haystack = lower(vendor + " " + product);
+        const std::string product_lower = lower(product);
+        const std::string board_lower = lower(board);
+        auto any_of = [](const json &items, const std::string &value) {
+            for (const auto &item : items) {
+                if (!item.is_string()) continue;
+                const std::string needle = lower(item.get<std::string>());
+                if (value == needle || value.find(needle) != std::string::npos) return true;
+            }
+            return false;
+        };
+
+        json matched = nullptr;
+        bool precise = false;
+        for (const auto &device : devices_data_.value("devices", json::array())) {
+            if (get_string(device, "os_family") != os_.family) continue;
+            const json match = device.value("match", json::object());
+            if (!match.is_object() || match.empty()) continue;
+            bool constrained = false;
+            bool ok = true;
+            if (match.contains("dmi_vendor") && match["dmi_vendor"].is_string()) {
+                constrained = true;
+                ok = ok && haystack.find(lower(match["dmi_vendor"].get<std::string>())) != std::string::npos;
+            }
+            if (match.contains("dmi_product") && match["dmi_product"].is_array() && !match["dmi_product"].empty()) {
+                constrained = true;
+                ok = ok && any_of(match["dmi_product"], product_lower);
+            }
+            if (match.contains("dmi_board") && match["dmi_board"].is_array() && !match["dmi_board"].empty()) {
+                constrained = true;
+                ok = ok && any_of(match["dmi_board"], board_lower);
+            }
+            if (ok && constrained) {
+                matched = device;
+                precise = match.contains("dmi_product") && match.contains("dmi_vendor");
+                break;
+            }
+        }
+        if (!matched.is_null()) {
+            return json{{"id", get_string(matched, "id")},
+                        {"label", get_string(matched, "label")},
+                        {"os_family", get_string(matched, "os_family", os_.family)},
+                        {"detected", true},
+                        {"confidence", precise ? "high" : "medium"},
+                        {"evidence", evidence},
+                        {"display", matched.value("display", json::object())},
+                        {"notes", matched.value("notes", json::array())}};
+        }
+
+        // Nothing matched: the family's own default profile, unambiguously unnamed.
+        for (const auto &device : devices_data_.value("devices", json::array())) {
+            const json defaults = device.value("default_for", json::array());
+            bool wanted = false;
+            for (const auto &item : defaults) {
+                if (item.is_string() && item.get<std::string>() == os_.family) wanted = true;
+            }
+            if (!wanted) continue;
+            return json{{"id", get_string(device, "id")},
+                        {"label", get_string(device, "label")},
+                        {"os_family", get_string(device, "os_family", os_.family)},
+                        {"detected", false},
+                        {"confidence", "low"},
+                        {"evidence", evidence},
+                        {"display", device.value("display", json::object())},
+                        {"notes", device.value("notes", json::array())}};
+        }
+        return json{{"id", "unknown"}, {"label", "Unknown device"}, {"os_family", os_.family},
+                    {"detected", false}, {"confidence", "low"}, {"evidence", evidence},
+                    {"display", json::object()}, {"notes", json::array()}};
     }
 
     bool os_matches(const json &os) const {
