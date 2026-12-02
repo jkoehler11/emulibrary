@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-30",
+  "updated": "2026-12-02",
   "platforms": [
     {
       "id": "nes",
@@ -998,6 +998,18 @@
           "note": "Only keys in the selected named config are changed; all other keys and comments are preserved."
         }
       ],
+      "retroachievements": {
+        "target": "retroarch-cfg",
+        "fields": {
+          "username": "cheevos_username",
+          "token": "cheevos_token",
+          "enabled": "cheevos_enable",
+          "hardcore": "cheevos_hardcore_mode_enable"
+        },
+        "enabled": "true",
+        "disabled": "false",
+        "source": "https://docs.libretro.com/guides/retroachievements/"
+      },
       "capabilities": {
         "bios": true,
         "saves": true,
@@ -1327,6 +1339,19 @@
           }
         }
       ],
+      "retroachievements": {
+        "target": "dolphin-main",
+        "section": "Achievements",
+        "fields": {
+          "username": "Username",
+          "token": "ApiToken",
+          "enabled": "Enabled",
+          "hardcore": "HardcoreEnabled"
+        },
+        "enabled": true,
+        "disabled": false,
+        "source": "https://dolphin-emu.org/docs/guides/achievements/"
+      },
       "capabilities": {
         "bios": false,
         "saves": true,
@@ -1567,6 +1592,19 @@
           }
         }
       ],
+      "retroachievements": {
+        "target": "pcsx2-ini",
+        "section": "Achievements",
+        "fields": {
+          "username": "Username",
+          "token": "Token",
+          "enabled": "Enabled",
+          "hardcore": "ChallengeMode"
+        },
+        "enabled": "true",
+        "disabled": "false",
+        "source": "https://pcsx2.net/docs/usage/achievements/"
+      },
       "capabilities": {
         "bios": true,
         "saves": true,
@@ -1991,6 +2029,19 @@
           }
         }
       ],
+      "retroachievements": {
+        "target": "ppsspp-ini",
+        "section": "Achievements",
+        "fields": {
+          "username": "AchievementsUserName",
+          "token": "AchievementsToken",
+          "enabled": "AchievementsEnable",
+          "hardcore": "AchievementsChallengeMode"
+        },
+        "enabled": true,
+        "disabled": false,
+        "source": "https://www.ppsspp.org/docs/reference/retro-achievements/"
+      },
       "capabilities": {
         "bios": false,
         "saves": true,

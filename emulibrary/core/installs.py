@@ -800,11 +800,16 @@ def _execute_flatpak(job: Job, plan: InstallPlan, env: Environment) -> dict[str,
                 details={"tail": outcome.lines[-10:]},
             )
         if step.id == "verify":
-            for line in outcome.lines:
-                line = line.strip()
+            # `flatpak info <app>` prints a labelled block; an older flatpak only
+            # had `--show-version` and answered with the number alone.
+            lines = [line.strip() for line in outcome.lines if line.strip()]
+            for line in lines:
                 if line.lower().startswith("version:"):
                     version = line.split(":", 1)[1].strip() or None
                     break
+            else:
+                if len(lines) == 1:
+                    version = lines[-1]
     job.set_progress(100)
     return {
         "installed": True,

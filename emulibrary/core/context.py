@@ -39,6 +39,15 @@ class AppContext:
     def env(self, refresh: bool = False) -> Environment:
         return self.env_cache.get(refresh=refresh)
 
+    def cheevos(self):
+        """RetroAchievements sign-in over the emulators' own configuration files."""
+        from emulibrary.core.cheevos import Cheevos
+
+        return Cheevos(
+            self.catalog, self.env(), read_only=self.settings.read_only,
+            backups_root=self.settings.state_dir / "backups",
+        )
+
     def refresh(self) -> Environment:
         return self.env_cache.get(refresh=True)
 

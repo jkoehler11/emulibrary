@@ -106,6 +106,9 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 | `saves` | `{"platform":"snes"}` | Save and memory-card inventory. |
 | `configs` | `{"emulator":"retroarch"}` | Built-in configuration documents. |
 | `config` | `{"slug":"retroarch-crt"}` | One configuration document. |
+| `cheevos.status` | `{}` | Installed emulators that keep a RetroAchievements account, the account each holds, and the ones with no known settings. |
+| `cheevos.login` | `{"emulator":"retroarch","username":"me","token":"…"}` | Merge the account into that emulator's own settings; `--all` writes every installed emulator that supports it. |
+| `cheevos.logout` | `{"emulator":"retroarch"}` | Clear the account keys and disable achievements in that emulator. |
 
 `launch_plan` also accepts `emulator` and `core` overrides. It returns
 `available:false` with a stable `reason` (`EMULATOR_NOT_INSTALLED`,
@@ -113,6 +116,32 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 caller must install or select something first. On a foreign-OS target the
 library returns `OS_MISMATCH`/`OS_NOT_SUPPORTED_YET` rather than touching the
 local filesystem.
+
+## RetroAchievements
+
+An account is not one setting: RetroArch keeps `cheevos_*` in `retroarch.cfg`,
+Dolphin keeps `Username`/`ApiToken` under `[Achievements]` in `Dolphin.ini`,
+PCSX2 and PPSSPP name their own keys. The catalogue describes each emulator's
+file (`config_targets`) and an `retroachievements` block names the keys, so
+`cheevos login` merges the account through the same backup-and-write path a
+named config uses and changes nothing else in the file.
+
+```bash
+emulibrary cheevos status
+emulibrary cheevos login --emulator retroarch --username me --token <web-api-key>
+emulibrary cheevos login --all --username me --token <web-api-key>
+emulibrary cheevos logout --emulator dolphin
+```
+
+The token is the RetroAchievements **web API key**, not the account password:
+every emulator listed here accepts a key, and none of them needs the password
+stored anywhere. `login` verifies the pair against
+`retroachievements.org/API/API_GetUserProfile.php` before writing unless
+`--no-verify` is passed.
+
+Only emulators whose keys are verified are listed: RetroArch, Dolphin, PCSX2 and
+PPSSPP today. An installed emulator with no block is reported as unsupported
+instead of being guessed at.
 
 ## Python binding
 

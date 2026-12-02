@@ -151,6 +151,22 @@ must not present it as "this platform's save".
 `emulator` or `platform`. `config` takes `{"slug": "..."}` and returns one
 document.
 
+### `cheevos`
+
+RetroAchievements accounts live in each emulator's own configuration file. The
+catalogue's `retroachievements` block says which file and which keys, so the
+library can read and write the account without a per-emulator branch in a client.
+
+- `cheevos status` lists the installed emulators that keep an account, the
+  account each holds (username, whether a token is set), and the installed
+  emulators with no verified block.
+- `cheevos login` takes `emulator`, `username`, `token` (the web API key) and an
+  optional `hardcore`; it verifies the pair against retroachievements.org, backs
+  the file up and merges only those keys.
+- `cheevos login --all` writes the same account into every installed emulator
+  that supports it.
+- `cheevos logout` clears the account keys and turns achievements off.
+
 ### `catalog` and `catalog.summary`
 
 Return the full catalogue or just counts. These are useful for diagnostics and

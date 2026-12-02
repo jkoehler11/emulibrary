@@ -128,3 +128,27 @@ User submissions are not written to `configs.json`; they live in SQLite and can 
    `present_unverified`.
 5. Run `python3 -m unittest tests.test_catalog -v` and `GET /v1/catalog/health`.
 6. Exercise the location with a fake home fixture; do not point tests at a real library.
+
+## `retroachievements`
+
+An optional block on an emulator. It names the config target and the keys in it
+that hold the account:
+
+```json
+"retroachievements": {
+  "target": "retroarch-cfg",
+  "fields": {"username": "cheevos_username", "token": "cheevos_token",
+             "enabled": "cheevos_enable", "hardcore": "cheevos_hardcore_mode_enable"},
+  "enabled": "true",
+  "disabled": "false",
+  "source": "https://docs.libretro.com/guides/retroachievements/"
+}
+```
+
+`section` names the INI section for emulators that use one. `enabled` and
+`disabled` are the values written for those keys, in the target format's own
+spelling (`"true"` for RetroArch's quoted cfg and PCSX2's lowercase ini, `true`
+for Dolphin's and PPSSPP's `True`).
+
+Only add a block after checking the emulator's real keys: a wrong key is a login
+the emulator ignores, which is worse than saying the emulator is unsupported.

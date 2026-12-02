@@ -198,6 +198,38 @@ def cmd_config(args) -> int:
         context.close()
 
 
+def cmd_cheevos(args) -> int:
+    context = _context(args)
+    try:
+        cheevos = context.cheevos()
+        if args.cheevos_command == "status":
+            _print(cheevos.accounts())
+            return 0
+        if args.cheevos_command == "login":
+            if args.all:
+                result = cheevos.login_all(
+                    args.username, args.token, hardcore=(True if args.hardcore else None),
+                    dry_run=args.dry_run, verify=not args.no_verify,
+                )
+            else:
+                if not args.emulator:
+                    _print({"ok": False, "status": {"code": "EMULATOR_REQUIRED",
+                                                    "message": "pass --emulator, or --all for every installed emulator"}})
+                    return 2
+                result = cheevos.login(
+                    args.emulator, args.username, args.token,
+                    hardcore=(True if args.hardcore else None),
+                    dry_run=args.dry_run, verify=not args.no_verify,
+                )
+            _print(result)
+            return 0
+        result = cheevos.logout(args.emulator, dry_run=args.dry_run)
+        _print(result)
+        return 0
+    finally:
+        context.close()
+
+
 def cmd_install(args) -> int:
     context = _context(args)
     try:
@@ -345,6 +377,24 @@ def build_parser() -> argparse.ArgumentParser:
     config.add_argument("--force", action="store_true")
     config.add_argument("--include-pending", action="store_true")
     config.set_defaults(func=cmd_config)
+
+    cheevos = sub.add_parser("cheevos", help="RetroAchievements sign-in for the installed emulators")
+    cheevos_sub = cheevos.add_subparsers(dest="cheevos_command", required=True)
+    cheevos_status = cheevos_sub.add_parser("status", help="which emulators hold an account, and as whom")
+    cheevos_status.set_defaults(func=cmd_cheevos)
+    cheevos_login = cheevos_sub.add_parser("login", help="write an account into one emulator or all of them")
+    cheevos_login.add_argument("--username", required=True)
+    cheevos_login.add_argument("--token", required=True, help="RetroAchievements web API key")
+    cheevos_login.add_argument("--emulator", help="one emulator id; omit with --all")
+    cheevos_login.add_argument("--all", action="store_true", help="every installed emulator that supports it")
+    cheevos_login.add_argument("--hardcore", action="store_true", help="also turn hardcore mode on")
+    cheevos_login.add_argument("--no-verify", action="store_true", help="skip the retroachievements.org check")
+    cheevos_login.add_argument("--dry-run", action="store_true")
+    cheevos_login.set_defaults(func=cmd_cheevos)
+    cheevos_logout = cheevos_sub.add_parser("logout", help="clear one emulator's account")
+    cheevos_logout.add_argument("--emulator", required=True)
+    cheevos_logout.add_argument("--dry-run", action="store_true")
+    cheevos_logout.set_defaults(func=cmd_cheevos)
 
     install = sub.add_parser("install", help="plan or run an emulator install")
     install.add_argument("emulator")
