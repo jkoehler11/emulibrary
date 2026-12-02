@@ -3950,12 +3950,25 @@
      "confidence": "community"
     }
    ],
-   "config_targets": [],
+   "config_targets": [
+    {
+     "id": "ryujinx-config",
+     "name": "Config.json",
+     "format": "json",
+     "strategy": "merge",
+     "paths": {
+      "linux-native": "{config_home}/Ryujinx/Config.json",
+      "windows": "{win_appdata}/Ryujinx/Config.json",
+      "macos": "{mac_appsupport}/Ryujinx/Config.json"
+     },
+     "note": "Only the keys in the selected named config are changed; every other setting is preserved."
+    }
+   ],
    "capabilities": {
     "bios": true,
     "saves": true,
     "save_import": false,
-    "configs": false,
+    "configs": true,
     "install": false
    },
    "notes": [

@@ -1293,6 +1293,223 @@
       "notes": [
         "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
       ]
+    },
+    {
+      "emulator": "ryujinx",
+      "platforms": [
+        "switch"
+      ],
+      "settings": {
+        "files": [
+          {
+            "target": "ryujinx-config",
+            "settings": {
+              "graphics_backend": "Vulkan",
+              "res_scale": 1,
+              "enable_vsync": true,
+              "enable_shader_cache": true,
+              "enable_ptc": true,
+              "enable_macro_hle": true,
+              "docked_mode": true
+            }
+          }
+        ]
+      },
+      "author": "emulibrary",
+      "license": "CC0-1.0",
+      "tested": false,
+      "emulator_version": null,
+      "provenance": {
+        "source": "emulibrary curated catalogue",
+        "method": "curated from documented configuration keys",
+        "checked": "2026-12-02"
+      },
+      "notes": [
+        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+      ],
+      "id": "cfg_ryujinx-linux-desktop-balanced",
+      "slug": "ryujinx-linux-desktop-balanced",
+      "name": "Ryujinx \u2014 Linux Desktop Balanced (Vulkan)",
+      "device": "linux-desktop",
+      "os": {
+        "families": [
+          "linux"
+        ]
+      },
+      "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx on linux-desktop.",
+      "tags": [
+        "balanced",
+        "vulkan",
+        "linux-desktop"
+      ]
+    },
+    {
+      "emulator": "ryujinx",
+      "platforms": [
+        "switch"
+      ],
+      "settings": {
+        "files": [
+          {
+            "target": "ryujinx-config",
+            "settings": {
+              "graphics_backend": "Vulkan",
+              "res_scale": 1,
+              "enable_vsync": true,
+              "enable_shader_cache": true,
+              "enable_ptc": true,
+              "enable_macro_hle": true,
+              "docked_mode": false
+            }
+          }
+        ]
+      },
+      "author": "emulibrary",
+      "license": "CC0-1.0",
+      "tested": false,
+      "emulator_version": null,
+      "provenance": {
+        "source": "emulibrary curated catalogue",
+        "method": "curated from documented configuration keys",
+        "checked": "2026-12-02"
+      },
+      "notes": [
+        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+      ],
+      "id": "cfg_ryujinx-steamdeck-balanced",
+      "slug": "ryujinx-steamdeck-balanced",
+      "name": "Ryujinx \u2014 Steam Deck Balanced (Vulkan)",
+      "device": "steamdeck",
+      "os": {
+        "families": [
+          "linux"
+        ],
+        "distros": [
+          "steamos"
+        ],
+        "versions": [
+          "3.5",
+          "3.6",
+          "3.7"
+        ]
+      },
+      "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx in handheld mode.",
+      "tags": [
+        "balanced",
+        "vulkan",
+        "steamdeck",
+        "handheld"
+      ]
+    },
+    {
+      "emulator": "ryujinx",
+      "platforms": [
+        "switch"
+      ],
+      "settings": {
+        "files": [
+          {
+            "target": "ryujinx-config",
+            "settings": {
+              "graphics_backend": "Vulkan",
+              "res_scale": 1,
+              "enable_vsync": true,
+              "enable_shader_cache": true,
+              "enable_ptc": true,
+              "enable_macro_hle": true,
+              "docked_mode": true
+            }
+          }
+        ]
+      },
+      "author": "emulibrary",
+      "license": "CC0-1.0",
+      "tested": false,
+      "emulator_version": null,
+      "provenance": {
+        "source": "emulibrary curated catalogue",
+        "method": "curated from documented configuration keys",
+        "checked": "2026-12-02"
+      },
+      "notes": [
+        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+      ],
+      "id": "cfg_ryujinx-windows10-balanced",
+      "slug": "ryujinx-windows10-balanced",
+      "name": "Ryujinx \u2014 Windows 10 Balanced (Vulkan)",
+      "device": "windows-desktop",
+      "os": {
+        "families": [
+          "windows"
+        ],
+        "distros": [
+          "windows"
+        ],
+        "versions": [
+          "10"
+        ]
+      },
+      "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx on Windows 10.",
+      "tags": [
+        "balanced",
+        "vulkan",
+        "windows-desktop"
+      ]
+    },
+    {
+      "emulator": "ryujinx",
+      "platforms": [
+        "switch"
+      ],
+      "settings": {
+        "files": [
+          {
+            "target": "ryujinx-config",
+            "settings": {
+              "graphics_backend": "Vulkan",
+              "res_scale": 1,
+              "enable_vsync": true,
+              "enable_shader_cache": true,
+              "enable_ptc": true,
+              "enable_macro_hle": true,
+              "docked_mode": true
+            }
+          }
+        ]
+      },
+      "author": "emulibrary",
+      "license": "CC0-1.0",
+      "tested": false,
+      "emulator_version": null,
+      "provenance": {
+        "source": "emulibrary curated catalogue",
+        "method": "curated from documented configuration keys",
+        "checked": "2026-12-02"
+      },
+      "notes": [
+        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+      ],
+      "id": "cfg_ryujinx-windows11-balanced",
+      "slug": "ryujinx-windows11-balanced",
+      "name": "Ryujinx \u2014 Windows 11 Balanced (Vulkan)",
+      "device": "windows-desktop",
+      "os": {
+        "families": [
+          "windows"
+        ],
+        "distros": [
+          "windows"
+        ],
+        "versions": [
+          "11"
+        ]
+      },
+      "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx on Windows 11.",
+      "tags": [
+        "balanced",
+        "vulkan",
+        "windows-desktop"
+      ]
     }
   ]
 }

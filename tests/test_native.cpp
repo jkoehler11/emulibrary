@@ -33,6 +33,21 @@ int main() {
     assert(layout.find("\"preset\":\"") != std::string::npos);
     const std::string mapping = call(handle, "platform_mapping", "{\"platform\":\"gc\"}");
     assert(mapping.find("\"platform\":\"gc\"") != std::string::npos);
+
+    // Switch keys live in Ryujinx's own system directory, and title.keys is
+    // optional beside a required prod.keys.  Neither the search path nor the
+    // requirement may come from the shared layout BIOS root.
+    {
+        std::filesystem::create_directories(home + "/.config/Ryujinx/system");
+        { std::ofstream file(home + "/.config/Ryujinx/system/prod.keys"); file << "prod"; }
+        { std::ofstream file(home + "/.config/Ryujinx/system/title.keys"); file << "title"; }
+        const std::string switch_bios = call(handle, "bios", "{\"platform\":\"switch\"}");
+        assert(switch_bios.find("\"title.keys\"") != std::string::npos);
+        assert(switch_bios.find("\"required\":false") != std::string::npos);
+        const std::string switch_map = call(handle, "platform_mapping", "{\"platform\":\"switch\"}");
+        assert(switch_map.find("\"bios_missing\":[]") != std::string::npos);
+        assert(switch_map.find("\"bios_required\":[\"prod.keys\"]") != std::string::npos);
+    }
     const std::string emulators = call(handle, "emulators", "{}");
     assert(emulators.find("\"emulators\"") != std::string::npos);
 

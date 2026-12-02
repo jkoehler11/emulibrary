@@ -1581,7 +1581,7 @@ private:
 
     json bios_scan(const std::string &platform, const std::string &emulator) const {
         json groups = json::array();
-        const std::vector<fs::path> search_dirs = bios_search_dirs(platform);
+        const std::vector<fs::path> search_dirs = bios_search_dirs(platform, emulator);
         int satisfied_groups = 0;
         int required_groups = 0;
         for (const auto &group : bios_data_.value("groups", json::array())) {
@@ -1601,10 +1601,16 @@ private:
             const bool required = get_bool(group, "required", false);
             if (required) required_groups++;
             json files = json::array();
-            bool all = true;
+            bool all_required = true;
+            bool any_required = false;
             bool any = false;
             for (const auto &file : group.value("files", json::array())) {
                 const std::string name = get_string(file, "name");
+                // A file may opt out of its group's requirement (Switch's
+                // title.keys beside a required prod.keys).  Marking every file
+                // in an all_of group required turns an optional key into a
+                // missing-BIOS banner.
+                const bool file_required = get_bool(file, "required", true);
                 fs::path found;
                 for (const auto &dir : search_dirs) {
                     const fs::path candidate = dir / name;
@@ -1620,10 +1626,16 @@ private:
                 }
                 const std::string state = found.empty() ? "missing" : "present_unverified";
                 if (!found.empty()) any = true;
-                if (found.empty()) all = false;
-                files.push_back({{"name", name}, {"required", required}, {"status", state},
+                if (file_required) {
+                    any_required = true;
+                    if (found.empty()) all_required = false;
+                }
+                files.push_back({{"name", name}, {"required", file_required}, {"status", state},
                                  {"path", found.empty() ? "" : path_string(found)}});
             }
+            // all_of is satisfied by its required files alone; with no required
+            // file it falls back to the whole group, as the Python core does.
+            const bool all = any_required ? all_required : any;
             const bool satisfied = get_string(group, "mode", "all_of") == "any_of" ? any : all;
             if (satisfied) satisfied_groups++;
             groups.push_back({{"id", get_string(group, "id")}, {"label", get_string(group, "label")},
@@ -1636,19 +1648,54 @@ private:
                     {"groups", groups}};
     }
 
-    std::vector<fs::path> bios_search_dirs(const std::string &platform) const {
+    std::vector<fs::path> bios_search_dirs(const std::string &platform,
+                                           const std::string &emulator) const {
         std::vector<fs::path> dirs;
+        const PathContext ctx = path_context();
+        // The emulator's own system directory comes first: Ryujinx reads
+        // prod.keys/title.keys from {config_home}/Ryujinx/system, not from the
+        // shared layout BIOS folder.  Searching only the layout root reported a
+        // key as missing while the BIOS page found it in the emulator's tree.
+        std::vector<std::string> emulator_ids;
+        if (!emulator.empty()) {
+            emulator_ids.push_back(emulator);
+        } else {
+            for (const auto &candidate : catalog_.emulators_for_platform(platform)) {
+                emulator_ids.push_back(get_string(candidate, "id"));
+            }
+        }
+        for (const auto &emulator_id : emulator_ids) {
+            const json *spec = catalog_.emulator(emulator_id);
+            if (spec == nullptr) continue;
+            for (const auto &dir : spec->value("bios_dirs", json::array())) {
+                if (!dir.is_object()) continue;
+                const json platforms = dir.value("platforms", json::array());
+                if (platforms.is_array() && !platforms.empty()) {
+                    bool matches = false;
+                    for (const auto &entry : platforms) {
+                        if (entry.is_string() && entry.get<std::string>() == platform) matches = true;
+                    }
+                    if (!matches) continue;
+                }
+                const std::string pattern = get_string(dir, "path");
+                if (pattern.empty()) continue;
+                const auto expanded = ctx.expand(pattern);
+                if (expanded.has_value()) dirs.push_back(*expanded);
+            }
+        }
         const json *platform_value = catalog_.platform(platform);
         const std::string folder = platform_value ? platform_folder(*platform_value, layout_.naming) : platform;
-        dirs.push_back(layout_.bios_root);
-        dirs.push_back(layout_.bios_root / folder);
         if (!emudeck_.bios.empty()) {
             dirs.push_back(emudeck_.bios);
             dirs.push_back(emudeck_.bios / folder);
         }
-        std::sort(dirs.begin(), dirs.end());
-        dirs.erase(std::unique(dirs.begin(), dirs.end()), dirs.end());
-        return dirs;
+        dirs.push_back(layout_.bios_root);
+        dirs.push_back(layout_.bios_root / folder);
+        std::vector<fs::path> unique;
+        for (const auto &dir : dirs) {
+            if (std::find(unique.begin(), unique.end(), dir) == unique.end()) unique.push_back(dir);
+        }
+        return unique;
     }
 
     json saves_scan(const std::string &platform, const std::string &emulator) const {
