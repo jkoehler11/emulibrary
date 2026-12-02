@@ -1320,8 +1320,8 @@
      "format": "ini",
      "strategy": "merge",
      "paths": {
-      "linux-flatpak": "{flatpak_config}/dolphin-emu/Config/GFX.ini",
-      "linux-native": "{config_home}/dolphin-emu/Config/GFX.ini",
+      "linux-flatpak": "{flatpak_config}/dolphin-emu/GFX.ini",
+      "linux-native": "{config_home}/dolphin-emu/GFX.ini",
       "windows": "{win_documents}/Dolphin Emulator/Config/GFX.ini",
       "macos": "{mac_appsupport}/Dolphin/Config/GFX.ini"
      }
@@ -1332,8 +1332,8 @@
      "format": "ini",
      "strategy": "merge",
      "paths": {
-      "linux-flatpak": "{flatpak_config}/dolphin-emu/Config/Dolphin.ini",
-      "linux-native": "{config_home}/dolphin-emu/Config/Dolphin.ini",
+      "linux-flatpak": "{flatpak_config}/dolphin-emu/Dolphin.ini",
+      "linux-native": "{config_home}/dolphin-emu/Dolphin.ini",
       "windows": "{win_documents}/Dolphin Emulator/Config/Dolphin.ini",
       "macos": "{mac_appsupport}/Dolphin/Config/Dolphin.ini"
      }

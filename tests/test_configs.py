@@ -63,7 +63,7 @@ class ConfigTests(unittest.TestCase):
         config = self.ctx.configs.get_config("dolphin-linux-desktop-balanced")
         rendered = render_config(config, self.ctx.catalog, self.env)
         gfx = [file for file in rendered["files"] if file["target"] == "dolphin-gfx"][0]
-        self.assertIn(".config/dolphin-emu/Config/GFX.ini", gfx["path"])
+        self.assertIn(".config/dolphin-emu/GFX.ini", gfx["path"])
         self.assertIn("InternalResolution = 6", gfx["rendered"])
 
     def test_windows_config_renders_foreign_path(self):
@@ -77,7 +77,7 @@ class ConfigTests(unittest.TestCase):
         self.assertIn("InternalResolution = 6", gfx["rendered"])
 
     def test_ini_merge_preserves_unknown_keys(self):
-        target = self.home / ".config/dolphin-emu/Config/GFX.ini"
+        target = self.home / ".config/dolphin-emu/GFX.ini"
         write(target, "[Settings]\nUnknownKey = keep-me\nInternalResolution = 1\n")
         config = self.ctx.configs.get_config("dolphin-linux-desktop-balanced")
         result = apply_config(config, self.ctx.catalog, self.env, dry_run=False)
@@ -88,7 +88,7 @@ class ConfigTests(unittest.TestCase):
         self.assertTrue(any(file["backup"] for file in result["files"]))
 
     def test_apply_is_idempotent_after_first_write(self):
-        target = self.home / ".config/dolphin-emu/Config/GFX.ini"
+        target = self.home / ".config/dolphin-emu/GFX.ini"
         write(target, "[Settings]\nUnknownKey = keep-me\n")
         config = self.ctx.configs.get_config("dolphin-linux-desktop-balanced")
         apply_config(config, self.ctx.catalog, self.env, dry_run=False)

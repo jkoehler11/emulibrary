@@ -114,7 +114,7 @@ class WriteTests(unittest.TestCase):
         self.cheevos = Cheevos(self.ctx.catalog, self.env)
         self.retroarch = write(self.home / ".var/app/org.libretro.RetroArch/config/retroarch/retroarch.cfg",
                                RETROARCH_CFG)
-        self.dolphin = write(self.home / ".var/app/org.DolphinEmu.dolphin-emu/config/dolphin-emu/Config/Dolphin.ini",
+        self.dolphin = write(self.home / ".var/app/org.DolphinEmu.dolphin-emu/config/dolphin-emu/Dolphin.ini",
                              DOLPHIN_INI)
         self.pcsx2 = write(self.home / ".var/app/net.pcsx2.PCSX2/config/PCSX2/inis/PCSX2.ini", PCSX2_INI)
         self.ppsspp = write(self.home / ".var/app/org.ppsspp.PPSSPP/config/ppsspp/PSP/SYSTEM/ppsspp.ini",
@@ -220,11 +220,22 @@ class AccountsTests(unittest.TestCase):
         self.env.flatpak_apps = dict(RA)
         self.cheevos = Cheevos(self.ctx.catalog, self.env)
         write(self.home / ".var/app/org.libretro.RetroArch/config/retroarch/retroarch.cfg", RETROARCH_CFG)
-        write(self.home / ".var/app/org.DolphinEmu.dolphin-emu/config/dolphin-emu/Config/Dolphin.ini", DOLPHIN_INI)
+        write(self.home / ".var/app/org.DolphinEmu.dolphin-emu/config/dolphin-emu/Dolphin.ini", DOLPHIN_INI)
 
     def tearDown(self):
         self.ctx.close()
         cleanup(self.home)
+
+    def test_dolphin_resolves_the_file_it_actually_writes(self):
+        """Dolphin on Linux keeps Dolphin.ini beside its config, not under Config/.
+
+        The Windows path has a Config/ segment; copying that into the Linux
+        paths made every Dolphin login resolve to a file that does not exist.
+        """
+        row = next(r for r in self.cheevos.accounts()["accounts"] if r["emulator"] == "dolphin")
+        self.assertTrue(row["path"].endswith("dolphin-emu/Dolphin.ini"), row["path"])
+        self.assertNotIn("/Config/", row["path"])
+        self.assertTrue(row["exists"], "the fixture writes exactly the file the catalogue names")
 
     def test_accounts_list_installed_supported_emulators(self):
         data = self.cheevos.accounts()
