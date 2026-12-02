@@ -1337,10 +1337,22 @@
       "windows": "{win_documents}/Dolphin Emulator/Config/Dolphin.ini",
       "macos": "{mac_appsupport}/Dolphin/Config/Dolphin.ini"
      }
+    },
+    {
+     "id": "dolphin-achievements",
+     "name": "RetroAchievements.ini",
+     "format": "ini",
+     "strategy": "merge",
+     "paths": {
+      "linux-flatpak": "{flatpak_config}/dolphin-emu/RetroAchievements.ini",
+      "linux-native": "{config_home}/dolphin-emu/RetroAchievements.ini",
+      "windows": "{win_documents}/Dolphin Emulator/Config/RetroAchievements.ini",
+      "macos": "{mac_appsupport}/Dolphin/Config/RetroAchievements.ini"
+     }
     }
    ],
    "retroachievements": {
-    "target": "dolphin-main",
+    "target": "dolphin-achievements",
     "section": "Achievements",
     "fields": {
      "username": "Username",
@@ -1350,7 +1362,7 @@
     },
     "enabled": true,
     "disabled": false,
-    "source": "https://dolphin-emu.org/docs/guides/achievements/"
+    "source": "https://github.com/dolphin-emu/dolphin/blob/master/Source/Core/Core/Config/AchievementSettings.cpp"
    },
    "capabilities": {
     "bios": false,
@@ -1603,7 +1615,12 @@
     },
     "enabled": "true",
     "disabled": "false",
-    "source": "https://pcsx2.net/docs/usage/achievements/"
+    "source": "https://github.com/PCSX2/pcsx2/blob/master/pcsx2/Achievements.cpp",
+    "token_store": {
+     "file": "secrets.ini",
+     "section": "Achievements",
+     "key": "Token"
+    }
    },
    "capabilities": {
     "bios": true,
@@ -2040,7 +2057,10 @@
     },
     "enabled": true,
     "disabled": false,
-    "source": "https://www.ppsspp.org/docs/reference/retro-achievements/"
+    "source": "https://github.com/hrydgard/ppsspp/blob/master/Core/RetroAchievements.cpp",
+    "token_store": {
+     "file": "ppsspp_retroachievements.dat"
+    }
    },
    "capabilities": {
     "bios": false,

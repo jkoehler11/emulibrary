@@ -150,5 +150,22 @@ that hold the account:
 spelling (`"true"` for RetroArch's quoted cfg and PCSX2's lowercase ini, `true`
 for Dolphin's and PPSSPP's `True`).
 
+The account is the Connect API **login token** returned by
+`dorequest.php?r=login2`, not the Web API key. Some emulators keep that token in
+a secret file beside the target instead of (or as well as) the ini:
+
+```json
+"token_store": {"file": "secrets.ini", "section": "Achievements", "key": "Token"}
+```
+
+```json
+"token_store": {"file": "ppsspp_retroachievements.dat"}
+```
+
+`file` is relative to the target config's directory. With `section` and `key`
+the store is merged as INI; without them it is a raw token file (no trailing
+newline) and an empty token deletes it. The writer backs the store up and keeps
+it mode 0600.
+
 Only add a block after checking the emulator's real keys: a wrong key is a login
 the emulator ignores, which is worse than saying the emulator is unsupported.

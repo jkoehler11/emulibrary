@@ -1,3 +1,3 @@
 """EmuLibrary - API-first emulator, BIOS, save, and configuration management."""
 
-__version__ = "1.1.1"
+__version__ = "1.2.0"

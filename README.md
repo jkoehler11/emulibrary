@@ -120,24 +120,29 @@ local filesystem.
 ## RetroAchievements
 
 An account is not one setting: RetroArch keeps `cheevos_*` in `retroarch.cfg`,
-Dolphin keeps `Username`/`ApiToken` under `[Achievements]` in `Dolphin.ini`,
-PCSX2 and PPSSPP name their own keys. The catalogue describes each emulator's
-file (`config_targets`) and an `retroachievements` block names the keys, so
-`cheevos login` merges the account through the same backup-and-write path a
-named config uses and changes nothing else in the file.
+Dolphin keeps `Username`/`ApiToken` under `[Achievements]` in
+`RetroAchievements.ini`, PCSX2 keeps `Username`/`Token` in `PCSX2.ini` (and the
+token in `secrets.ini` on current builds), and PPSSPP keeps the username in
+`ppsspp.ini` and the token in `ppsspp_retroachievements.dat`. The catalogue
+describes each emulator's files (`config_targets` and an optional `token_store`)
+and an `retroachievements` block names the keys, so `cheevos login` merges the
+account through the same backup-and-write path a named config uses and changes
+nothing else.
 
 ```bash
 emulibrary cheevos status
-emulibrary cheevos login --emulator retroarch --username me --token <web-api-key>
-emulibrary cheevos login --all --username me --token <web-api-key>
+emulibrary cheevos login --emulator retroarch --username me --password
+emulibrary cheevos login --all --username me --password
+emulibrary cheevos login --all --username me --token <login-token>
 emulibrary cheevos logout --emulator dolphin
 ```
 
-The token is the RetroAchievements **web API key**, not the account password:
-every emulator listed here accepts a key, and none of them needs the password
-stored anywhere. `login` verifies the pair against
-`retroachievements.org/API/API_GetUserProfile.php` before writing unless
-`--no-verify` is passed.
+The credential the emulators keep is the **Connect API login token**, not the
+Web API key. `--password` is sent to `dorequest.php?r=login2` once; the token
+that call returns is what gets written, and the password is never stored.
+`--token` skips the exchange and writes an existing login token (checked with
+the same endpoint unless `--no-verify` is passed). A wrong password is a 401,
+not four broken configs.
 
 Only emulators whose keys are verified are listed: RetroArch, Dolphin, PCSX2 and
 PPSSPP today. An installed emulator with no block is reported as unsupported

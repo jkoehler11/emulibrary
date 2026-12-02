@@ -206,10 +206,15 @@ def cmd_cheevos(args) -> int:
             _print(cheevos.accounts())
             return 0
         if args.cheevos_command == "login":
+            token = args.token or ""
+            if args.password:
+                # Exchange the password once; only the login token is written.
+                token = cheevos.connect(args.username, args.password)["token"]
+            verify = not args.no_verify and not args.password
             if args.all:
                 result = cheevos.login_all(
-                    args.username, args.token, hardcore=(True if args.hardcore else None),
-                    dry_run=args.dry_run, verify=not args.no_verify,
+                    args.username, token, hardcore=(True if args.hardcore else None),
+                    dry_run=args.dry_run, verify=verify,
                 )
             else:
                 if not args.emulator:
@@ -217,9 +222,9 @@ def cmd_cheevos(args) -> int:
                                                     "message": "pass --emulator, or --all for every installed emulator"}})
                     return 2
                 result = cheevos.login(
-                    args.emulator, args.username, args.token,
+                    args.emulator, args.username, token,
                     hardcore=(True if args.hardcore else None),
-                    dry_run=args.dry_run, verify=not args.no_verify,
+                    dry_run=args.dry_run, verify=verify,
                 )
             _print(result)
             return 0
@@ -384,11 +389,14 @@ def build_parser() -> argparse.ArgumentParser:
     cheevos_status.set_defaults(func=cmd_cheevos)
     cheevos_login = cheevos_sub.add_parser("login", help="write an account into one emulator or all of them")
     cheevos_login.add_argument("--username", required=True)
-    cheevos_login.add_argument("--token", required=True, help="RetroAchievements web API key")
+    credentials = cheevos_login.add_mutually_exclusive_group(required=True)
+    credentials.add_argument("--password", help="account password, exchanged once for a login token")
+    credentials.add_argument("--token", help="an existing Connect API login token")
     cheevos_login.add_argument("--emulator", help="one emulator id; omit with --all")
     cheevos_login.add_argument("--all", action="store_true", help="every installed emulator that supports it")
     cheevos_login.add_argument("--hardcore", action="store_true", help="also turn hardcore mode on")
-    cheevos_login.add_argument("--no-verify", action="store_true", help="skip the retroachievements.org check")
+    cheevos_login.add_argument("--no-verify", action="store_true",
+                               help="write a token without checking it against retroachievements.org")
     cheevos_login.add_argument("--dry-run", action="store_true")
     cheevos_login.set_defaults(func=cmd_cheevos)
     cheevos_logout = cheevos_sub.add_parser("logout", help="clear one emulator's account")

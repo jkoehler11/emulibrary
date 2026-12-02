@@ -160,12 +160,16 @@ library can read and write the account without a per-emulator branch in a client
 - `cheevos status` lists the installed emulators that keep an account, the
   account each holds (username, whether a token is set), and the installed
   emulators with no verified block.
-- `cheevos login` takes `emulator`, `username`, `token` (the web API key) and an
-  optional `hardcore`; it verifies the pair against retroachievements.org, backs
-  the file up and merges only those keys.
+- `cheevos login --password` takes `emulator`, `username`, a password and an
+  optional `hardcore`; the password is traded once for a Connect API login token
+  at `dorequest.php?r=login2`, and only the token is written. The files are
+  backed up and only those keys are merged.
+- `cheevos login --token` writes an existing login token instead; it is checked
+  against retroachievements.org unless `--no-verify` is passed.
 - `cheevos login --all` writes the same account into every installed emulator
   that supports it.
-- `cheevos logout` clears the account keys and turns achievements off.
+- `cheevos logout` clears the account keys (including PCSX2's `secrets.ini` and
+  PPSSPP's `ppsspp_retroachievements.dat`) and turns achievements off.
 
 ### `catalog` and `catalog.summary`
 
