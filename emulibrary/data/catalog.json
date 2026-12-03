@@ -4071,17 +4071,18 @@
           "format": "switch-title-save",
           "scope": "game",
           "mode": "dir",
-          "path": "{config_home}/Ryujinx/bis/user/save/0000000000000000",
+          "path": "{config_home}/Ryujinx/bis/user/save",
           "globs": [
-            "*"
+            "*/0"
           ],
-          "depth": 1,
+          "depth": 2,
           "variants": [
             "native"
           ],
           "rom_key": "dirname",
+          "game_ids": "{config_home}/Ryujinx/bis/system/save/8000000000000000/0/imkvdb.arc",
           "confidence": "community",
-          "note": "Ryujinx saves are title directories under the emulated user partition."
+          "note": "Ryujinx names each save directory with a save-data id; imkvdb.arc maps it to the title id. The 0/ child is the user save the emulator opens."
         }
       ],
       "bios_dirs": [

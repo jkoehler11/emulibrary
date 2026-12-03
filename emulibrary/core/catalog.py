@@ -115,6 +115,9 @@ class LocationSpec:
     note: str | None
     game_id_regex: str | None = None
     dir_glob: str | None = None
+    # A binary index that maps a save directory's numeric id to its title id
+    # (Ryujinx's imkvdb.arc).  Empty when the location names no such index.
+    game_ids: str | None = None
 
 
 @dataclass(frozen=True)
@@ -347,6 +350,7 @@ class Catalog:
                     note=raw_loc.get("note"),
                     game_id_regex=raw_loc.get("game_id_regex"),
                     dir_glob=raw_loc.get("dir_glob"),
+                    game_ids=raw_loc.get("game_ids"),
                 ))
             bios_dirs = [
                 BiosDirSpec(

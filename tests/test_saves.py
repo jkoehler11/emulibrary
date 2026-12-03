@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import struct
 import unittest
 from pathlib import Path
 
@@ -49,6 +50,18 @@ class SaveTests(unittest.TestCase):
             home / ".var/app/org.azahar_emu.Azahar/data/azahar-emu/sdmc/Nintendo 3DS/abc/title/0004000000155100/data/00000001.sav",
             b"3DS-SAVE",
         )
+
+        # Ryujinx: save directories are save-data ids, and imkvdb.arc is the
+        # only place that says which title each one belongs to.
+        ryu = home / ".config/Ryujinx"
+        title_id = 0x0100152000022000
+        entry = bytearray(0x8C)
+        entry[0:4] = b"IMEN"
+        struct.pack_into("<Q", entry, 0x0C, title_id)
+        struct.pack_into("<Q", entry, 0x4C, 10)
+        write(ryu / "bis/system/save/8000000000000000/0/imkvdb.arc", b"IMKV" + bytes(entry))
+        write(ryu / "bis/user/save/000000000000000A/0/main", b"SWITCH-SAVE")
+        write(self.roms / "switch/Game.nsp", b"SWITCH-ROM")
 
     def test_retroarch_saves_exact_rom_keys(self):
         result = saves.list_saves_for_platform(self.ctx.catalog, "snes", self.env, emulator_id="retroarch")
@@ -194,6 +207,19 @@ class SaveTests(unittest.TestCase):
                 self.ctx.catalog, "psp", "ppsspp", self.env, b"X", filename="ULUS10041/DATA.BIN",
             )
         self.assertIn(raised.exception.code, {"SAVE_TARGET_MISSING", "SAVE_DIRECTORY_MISSING"})
+
+
+    def test_switch_save_uses_imkvdb_title_id(self):
+        result = saves.list_saves_for_platform(
+            self.ctx.catalog, "switch", self.env, emulator_id="ryujinx",
+        )
+        self.assertEqual(result["count"], 1)
+        item = result["saves"][0]
+        self.assertTrue(item["is_dir"])
+        self.assertEqual(item["title_id"], "0100152000022000")
+        self.assertEqual(item["rom_key"], "0100152000022000")
+        self.assertEqual(item["filename"], "0100152000022000")
+        self.assertEqual(Path(item["path"]).name, "0")
 
 
 if __name__ == "__main__":

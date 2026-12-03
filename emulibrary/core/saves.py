@@ -5,6 +5,7 @@ import fnmatch
 import json
 import os
 import re
+import struct
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
@@ -264,6 +265,55 @@ def _make_artifact(emulator: EmulatorSpec, platform_id: str, location: LocationS
     }
 
 
+def _switch_title_map(env: Environment, template: str, app_id: str | None) -> dict[str, str]:
+    """Read Ryujinx's imkvdb.arc: save-data id -> title id.
+
+    Ryujinx does not name its save directories after the title.  It uses a
+    small save-data id (``0000000000000001``) and keeps the title mapping in a
+    binary index of ``IMEN`` records: title id at +0x0C, save id at +0x4C, both
+    little-endian u64.  Without this map every Switch save looks like a folder
+    called ``0`` and belongs to no game.
+    """
+    path, _missing = env.path_ctx.expand(template, app_id=app_id)
+    if not path or not path.is_file():
+        return {}
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return {}
+    mapping: dict[str, str] = {}
+    for marker in re.finditer(b"IMEN", data):
+        offset = marker.start()
+        if offset + 0x54 > len(data):
+            break
+        title_id = struct.unpack_from("<Q", data, offset + 0x0C)[0]
+        save_id = struct.unpack_from("<Q", data, offset + 0x4C)[0]
+        if title_id:
+            mapping[f"{save_id:016X}"] = f"{title_id:016X}"
+    return mapping
+
+
+def _apply_game_ids(emulator: EmulatorSpec, location: LocationSpec,
+                    artifacts: list[dict[str, Any]], env: Environment) -> None:
+    """Name Switch saves by the game's title id instead of Ryujinx's save id."""
+    if not location.game_ids:
+        return
+    mapping = _switch_title_map(env, location.game_ids, _location_app_id(emulator, location))
+    if not mapping:
+        return
+    for item in artifacts:
+        head = str(item.get("relative_path") or "").split("/", 1)[0].upper()
+        title_id = mapping.get(head)
+        if not title_id:
+            continue
+        item["game_id"] = title_id
+        item["title_id"] = title_id
+        item["rom_key"] = title_id
+        # The directory is called "0"; the title id is the useful name in a
+        # bind-your-saves list.
+        item["filename"] = title_id
+
+
 def _scan_location(catalog: Catalog, emulator: EmulatorSpec, platform_id: str,
                    location: LocationSpec, env: Environment, *, checksum: bool,
                    max_checksum_bytes: int, max_entries: int = 5000) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -324,6 +374,7 @@ def _scan_location(catalog: Catalog, emulator: EmulatorSpec, platform_id: str,
                     root_index=None, checksum=checksum,
                     max_checksum_bytes=max_checksum_bytes,
                 ))
+    _apply_game_ids(emulator, location, artifacts, env)
     status = _location_status(emulator.id, location, path, True, os.access(path, os.W_OK))
     status["artifact_count"] = len(artifacts)
     return artifacts, status
