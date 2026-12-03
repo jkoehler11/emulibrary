@@ -86,6 +86,358 @@
             ],
             "xbox360": [
               "xenia_edge"
+            ],
+            "famicom": [
+              "mesen",
+              "nestopia",
+              "fceumm"
+            ],
+            "fds": [
+              "mesen",
+              "fceumm",
+              "nestopia"
+            ],
+            "nintendo-dsi": [
+              "melondsds",
+              "melonds"
+            ],
+            "new-nintendo-3ds": [
+              "azahar",
+              "citra"
+            ],
+            "64dd": [
+              "parallel_n64",
+              "mupen64plus_next"
+            ],
+            "satellaview": [
+              "snes9x",
+              "bsnes"
+            ],
+            "sufi-turbo": [
+              "snes9x",
+              "bsnes"
+            ],
+            "sms": [
+              "genesis_plus_gx",
+              "gearsystem",
+              "smsplus"
+            ],
+            "sg1000": [
+              "genesis_plus_gx",
+              "gearsystem",
+              "smsplus"
+            ],
+            "sega32": [
+              "picodrive",
+              "genesis_plus_gx"
+            ],
+            "segacd": [
+              "genesis_plus_gx",
+              "picodrive"
+            ],
+            "stv": [
+              "kronos"
+            ],
+            "segacd32": [
+              "picodrive"
+            ],
+            "model3": [
+              "mame"
+            ],
+            "psvita": [
+              "vita3k"
+            ],
+            "atari7800": [
+              "prosystem"
+            ],
+            "atari800": [
+              "atari800"
+            ],
+            "atari-xegs": [
+              "atari800"
+            ],
+            "jaguar": [
+              "virtualjaguar"
+            ],
+            "atari-jaguar-cd": [
+              "virtualjaguar"
+            ],
+            "lynx": [
+              "handy",
+              "mednafen_lynx"
+            ],
+            "atari-st": [
+              "hatari"
+            ],
+            "c64": [
+              "vice_x64sc",
+              "vice_x64"
+            ],
+            "c128": [
+              "vice_x128"
+            ],
+            "c16": [
+              "vice_xplus4"
+            ],
+            "c-plus-4": [
+              "vice_xplus4"
+            ],
+            "cpet": [
+              "vice_xpet"
+            ],
+            "commander-x16": [
+              "x16emu"
+            ],
+            "vic-20": [
+              "vice_xvic"
+            ],
+            "amiga": [
+              "puae",
+              "puae2021"
+            ],
+            "amiga-cd32": [
+              "puae"
+            ],
+            "commodore-cdtv": [
+              "puae"
+            ],
+            "tg16": [
+              "mednafen_pce",
+              "mednafen_pce_fast"
+            ],
+            "turbografx-cd": [
+              "mednafen_pce",
+              "mednafen_pce_fast"
+            ],
+            "supergrafx": [
+              "mednafen_supergrafx"
+            ],
+            "pc-fx": [
+              "mednafen_pcfx"
+            ],
+            "pc-8800-series": [
+              "quasi88"
+            ],
+            "pc-9800-series": [
+              "np2kai"
+            ],
+            "neogeoaes": [
+              "fbneo",
+              "mame"
+            ],
+            "neo-geo-cd": [
+              "neocd"
+            ],
+            "neo-geo-pocket": [
+              "mednafen_ngp",
+              "race"
+            ],
+            "neo-geo-pocket-color": [
+              "mednafen_ngp",
+              "race"
+            ],
+            "win": [
+              "dosbox_pure"
+            ],
+            "win3x": [
+              "dosbox_pure"
+            ],
+            "win9x": [
+              "dosbox_pure"
+            ],
+            "dos": [
+              "dosbox_pure"
+            ],
+            "3do": [
+              "opera"
+            ],
+            "philips-cd-i": [
+              "same_cdi"
+            ],
+            "colecovision": [
+              "bluemsx",
+              "gearcoleco"
+            ],
+            "intellivision": [
+              "freeintv"
+            ],
+            "fairchild-channel-f": [
+              "freechaf"
+            ],
+            "astrocade": [
+              "mame"
+            ],
+            "arcadia-2001": [
+              "amiarcadia"
+            ],
+            "odyssey-2": [
+              "o2em"
+            ],
+            "videopac-g7400": [
+              "o2em"
+            ],
+            "creativision": [
+              "jollycv"
+            ],
+            "supervision": [
+              "potator"
+            ],
+            "mega-duck-slash-cougar-boy": [
+              "sameduck"
+            ],
+            "game-dot-com": [
+              "mame"
+            ],
+            "gamate": [
+              "mame"
+            ],
+            "hartung": [
+              "mame"
+            ],
+            "g-and-w": [
+              "mame"
+            ],
+            "handheld-electronic-lcd": [
+              "mame"
+            ],
+            "casio-pv-1000": [
+              "mame"
+            ],
+            "epoch-super-cassette-vision": [
+              "emuscv"
+            ],
+            "super-acan": [
+              "mame"
+            ],
+            "vsmile": [
+              "mame"
+            ],
+            "pokemon-mini": [
+              "pokemini"
+            ],
+            "virtualboy": [
+              "mednafen_vb"
+            ],
+            "wonderswan": [
+              "mednafen_wswan"
+            ],
+            "wonderswan-color": [
+              "mednafen_wswan"
+            ],
+            "vectrex": [
+              "vecx"
+            ],
+            "palm-os": [
+              "mu"
+            ],
+            "acpc": [
+              "cap32",
+              "crocods"
+            ],
+            "amstrad-gx4000": [
+              "cap32",
+              "crocods"
+            ],
+            "appleii": [
+              "applewin"
+            ],
+            "apple-iigs": [
+              "mame"
+            ],
+            "mac": [
+              "minivmac"
+            ],
+            "bbcmicro": [
+              "b2"
+            ],
+            "fm-towns": [
+              "geartowns"
+            ],
+            "msx": [
+              "bluemsx",
+              "fmsx"
+            ],
+            "msx2": [
+              "bluemsx",
+              "fmsx"
+            ],
+            "msx-turbo": [
+              "bluemsx"
+            ],
+            "spectravideo": [
+              "bluemsx"
+            ],
+            "multivision": [
+              "gearsystem"
+            ],
+            "sharp-x68000": [
+              "px68k"
+            ],
+            "x1": [
+              "x1"
+            ],
+            "thomson-to": [
+              "theodore"
+            ],
+            "thomson-mo5": [
+              "theodore"
+            ],
+            "zxs": [
+              "fuse"
+            ],
+            "zx81": [
+              "81"
+            ],
+            "cps1": [
+              "fbneo",
+              "mame"
+            ],
+            "cps2": [
+              "fbneo",
+              "mame"
+            ],
+            "cps3": [
+              "fbneo",
+              "mame"
+            ],
+            "daphne": [
+              "mame"
+            ],
+            "doom": [
+              "prboom"
+            ],
+            "quake": [
+              "tyrquake"
+            ],
+            "scummvm": [
+              "scummvm"
+            ],
+            "rpg-maker": [
+              "easyrpg"
+            ],
+            "tic-80": [
+              "tic80"
+            ],
+            "wasm-4": [
+              "wasm4"
+            ],
+            "vircon32": [
+              "vircon32"
+            ],
+            "lowresnx": [
+              "lowresnx"
+            ],
+            "arduboy": [
+              "arduous"
+            ],
+            "chailove": [
+              "chailove"
+            ],
+            "j2me": [
+              "squirreljme"
+            ],
+            "z-machine": [
+              "mojozork"
             ]
           }
         },

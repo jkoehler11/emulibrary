@@ -102,6 +102,24 @@ Libretro docs tables:
 - <https://docs.libretro.com/library/mgba/>
 - <https://docs.libretro.com/library/gambatte/>
 - <https://docs.libretro.com/library/genesis_plus_gx/>
+- <https://docs.libretro.com/library/opera/>
+- <https://docs.libretro.com/library/puae/>
+- <https://docs.libretro.com/library/atari800/>
+- <https://docs.libretro.com/library/hatari/>
+- <https://docs.libretro.com/library/handy/>
+- <https://docs.libretro.com/library/freeintv/>
+- <https://docs.libretro.com/library/o2em/>
+- <https://docs.libretro.com/library/beetle_pce_fast/>
+- <https://docs.libretro.com/library/beetle_pc_fx/>
+- <https://docs.libretro.com/library/neocd_libretro/>
+- <https://docs.libretro.com/library/fmsx/>
+- <https://github.com/libretro/FreeChaF>
+- <https://docs.libretro.com/library/px68k/>
+- <https://docs.libretro.com/library/quasi88/>
+- <https://docs.libretro.com/library/geartowns/>
+
+Every BIOS group names its own page in `sources`; a file without a published hash is
+reported `present_unverified`, never `valid`.
 
 PS2 filenames are sourced from PCSX2's setup docs but deliberately lack a hash database; the
 report says `present_unverified`. Xbox sizes/aliases come from xemu documentation and the

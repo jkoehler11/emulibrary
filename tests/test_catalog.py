@@ -20,9 +20,9 @@ class CatalogTests(unittest.TestCase):
 
     def test_counts(self):
         summary = self.catalog.summary()
-        self.assertGreaterEqual(summary["platforms"], 20)
+        self.assertGreaterEqual(summary["platforms"], 150)
         self.assertGreaterEqual(summary["emulators"], 15)
-        self.assertGreaterEqual(summary["bios_groups"], 10)
+        self.assertGreaterEqual(summary["bios_groups"], 50)
         self.assertEqual(summary["builtin_configs"], 24)
 
     def test_a_raspberry_pi_is_its_own_device(self):
@@ -106,6 +106,56 @@ class CatalogTests(unittest.TestCase):
         specs = load_specs(self.catalog)
         for platform_id in ("atari2600", "atari5200", "gamegear", "xbox360"):
             self.assertTrue(specs["retroarch"].platform_cores.get(platform_id), platform_id)
+
+    def test_romm_folder_names_resolve_to_their_platform(self):
+        """A RomM file tree passes the folder or slug; both must name one row."""
+        expected = {
+            "dc": "dreamcast",
+            "ps": "psx",
+            "ngc": "gc",
+            "n3ds": "3ds",
+            "megadrive": "genesis",
+            "sega32x": "sega32",
+            "sega-cd": "segacd",
+            "mastersystem": "sms",
+            "pcengine": "tg16",
+            "tg-cd": "turbografx-cd",
+            "neogeo": "neogeoaes",
+            "ngp": "neo-geo-pocket",
+            "pcfx": "pc-fx",
+            "zxs": "zxs",
+            "x68000": "sharp-x68000",
+            "famicom": "famicom",
+            "easyrpg": "rpg-maker",
+            "windows": "win",
+        }
+        for folder, platform_id in expected.items():
+            found = self.catalog.find_platform(folder)
+            self.assertIsNotNone(found, folder)
+            assert found is not None
+            self.assertEqual(found.id, platform_id, folder)
+
+    def test_every_platform_has_rom_extensions(self):
+        for platform in self.catalog.platforms.values():
+            self.assertTrue(platform.rom_extensions, platform.id)
+            self.assertEqual(len(platform.rom_extensions), len(set(platform.rom_extensions)),
+                             platform.id)
+            for extension in platform.rom_extensions:
+                self.assertTrue(extension.startswith("."), (platform.id, extension))
+
+    def test_every_retroarch_platform_names_a_core(self):
+        specs = load_specs(self.catalog)
+        retroarch = specs["retroarch"]
+        for platform in self.catalog.platforms.values():
+            if "retroarch" in platform.emulator_ids:
+                self.assertTrue(retroarch.platform_cores.get(platform.id),
+                                f"{platform.id} has no RetroArch core preference")
+
+    def test_a_bios_group_belongs_to_the_platform_that_lists_it(self):
+        for platform in self.catalog.platforms.values():
+            for group_id in platform.bios_group_ids:
+                group = self.catalog.bios_groups[group_id]
+                self.assertEqual(group.platform, platform.id, group_id)
 
     def test_every_emulator_has_install_method(self):
         for emulator in self.catalog.emulators.values():

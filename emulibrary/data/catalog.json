@@ -7,9 +7,7 @@
       "name": "Nintendo Entertainment System",
       "short_name": "NES",
       "manufacturer": "Nintendo",
-      "aliases": [
-        "famicom"
-      ],
+      "aliases": [],
       "emudeck_dir": "nes",
       "rom_extensions": [
         ".nes",
@@ -35,8 +33,10 @@
       "short_name": "SNES",
       "manufacturer": "Nintendo",
       "aliases": [
-        "supernintendo",
-        "sfc"
+        "sfam",
+        "sfc",
+        "snesna",
+        "supernintendo"
       ],
       "emudeck_dir": "snes",
       "rom_extensions": [
@@ -121,7 +121,8 @@
       "short_name": "GBC",
       "manufacturer": "Nintendo",
       "aliases": [
-        "gameboycolor"
+        "gameboycolor",
+        "sgb"
       ],
       "emudeck_dir": "gbc",
       "rom_extensions": [
@@ -265,7 +266,8 @@
       "short_name": "Wii",
       "manufacturer": "Nintendo",
       "aliases": [
-        "revolution"
+        "revolution",
+        "wiiware"
       ],
       "emudeck_dir": "wii",
       "rom_extensions": [
@@ -350,8 +352,9 @@
       "short_name": "PS1",
       "manufacturer": "Sony",
       "aliases": [
-        "ps1",
-        "playstation"
+        "playstation",
+        "ps",
+        "ps1"
       ],
       "emudeck_dir": "psx",
       "rom_extensions": [
@@ -412,7 +415,8 @@
       "short_name": "PS3",
       "manufacturer": "Sony",
       "aliases": [
-        "playstation3"
+        "playstation3",
+        "ps3-psn"
       ],
       "emudeck_dir": "ps3",
       "rom_extensions": [
@@ -440,7 +444,9 @@
       "short_name": "PSP",
       "manufacturer": "Sony",
       "aliases": [
-        "playstationportable"
+        "playstationportable",
+        "psp-minis",
+        "pspminis"
       ],
       "emudeck_dir": "psp",
       "rom_extensions": [
@@ -468,9 +474,7 @@
       "short_name": "Genesis",
       "manufacturer": "Sega",
       "aliases": [
-        "megadrive",
-        "sega32x",
-        "sega-cd"
+        "megadrive"
       ],
       "emudeck_dir": "genesis",
       "rom_extensions": [
@@ -487,9 +491,7 @@
         "ares",
         "retroarch"
       ],
-      "bios_group_ids": [
-        "sega-cd-bios"
-      ],
+      "bios_group_ids": [],
       "sources": [
         {
           "url": "https://emudeck.github.io/",
@@ -564,8 +566,17 @@
       "short_name": "Arcade",
       "manufacturer": "Various",
       "aliases": [
+        "consolearcade",
+        "cps",
+        "fba",
+        "fbneo",
+        "gaelco",
         "mame",
-        "fbneo"
+        "mame-advmame",
+        "namco22",
+        "namco2x6",
+        "namco3xx",
+        "zinc"
       ],
       "emudeck_dir": "arcade",
       "rom_extensions": [
@@ -769,6 +780,4208 @@
           "checked": "2026-12-03"
         }
       ]
+    },
+    {
+      "id": "famicom",
+      "name": "Family Computer",
+      "short_name": "Famicom",
+      "manufacturer": "Nintendo",
+      "aliases": [],
+      "emudeck_dir": "famicom",
+      "rom_extensions": [
+        ".nes",
+        ".fds",
+        ".unf",
+        ".unif"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "fds",
+      "name": "Family Computer Disk System",
+      "short_name": "FDS",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "famicom-disk-system"
+      ],
+      "emudeck_dir": "fds",
+      "rom_extensions": [
+        ".fds"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "fds-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "nintendo-dsi",
+      "name": "Nintendo DSi",
+      "short_name": "DSi",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "dsi"
+      ],
+      "emudeck_dir": "nds",
+      "rom_extensions": [
+        ".nds",
+        ".dsi",
+        ".app"
+      ],
+      "default_emulator": "melonds",
+      "emulator_ids": [
+        "melonds",
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "nintendo-dsi-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "new-nintendo-3ds",
+      "name": "New Nintendo 3DS",
+      "short_name": "New 3DS",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "new3ds"
+      ],
+      "emudeck_dir": "n3ds",
+      "rom_extensions": [
+        ".3ds",
+        ".cci",
+        ".cxi",
+        ".cia",
+        ".app",
+        ".3dsx"
+      ],
+      "default_emulator": "azahar",
+      "emulator_ids": [
+        "azahar",
+        "lime3ds",
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "64dd",
+      "name": "Nintendo 64DD",
+      "short_name": "64DD",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "n64dd"
+      ],
+      "emudeck_dir": "n64dd",
+      "rom_extensions": [
+        ".ndd",
+        ".d64",
+        ".n64",
+        ".z64",
+        ".v64"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "satellaview",
+      "name": "Satellaview",
+      "short_name": "Satellaview",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "bs-x"
+      ],
+      "emudeck_dir": "satellaview",
+      "rom_extensions": [
+        ".bs",
+        ".bml",
+        ".sfc",
+        ".smc"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "satellaview-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "sufi-turbo",
+      "name": "Sufami Turbo",
+      "short_name": "Sufami Turbo",
+      "manufacturer": "Bandai",
+      "aliases": [
+        "sufami",
+        "sufami-turbo"
+      ],
+      "emudeck_dir": "sufami",
+      "rom_extensions": [
+        ".sfc",
+        ".smc",
+        ".st"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "sufi-turbo-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "sms",
+      "name": "Sega Master System / Mark III",
+      "short_name": "Master System",
+      "manufacturer": "Sega",
+      "aliases": [
+        "mastersystem",
+        "mark3",
+        "sega-master-system"
+      ],
+      "emudeck_dir": "mastersystem",
+      "rom_extensions": [
+        ".sms",
+        ".bin",
+        ".sg",
+        ".rom",
+        ".md",
+        ".gen",
+        ".smd",
+        ".cue",
+        ".chd",
+        ".iso",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "sg1000",
+      "name": "Sega SG-1000",
+      "short_name": "SG-1000",
+      "manufacturer": "Sega",
+      "aliases": [
+        "sc3000",
+        "sega-sg-1000",
+        "sg-1000"
+      ],
+      "emudeck_dir": "sg-1000",
+      "rom_extensions": [
+        ".sg",
+        ".bin",
+        ".rom",
+        ".sms",
+        ".md",
+        ".gen",
+        ".smd",
+        ".cue",
+        ".chd",
+        ".iso",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "sega32",
+      "name": "Sega 32X",
+      "short_name": "32X",
+      "manufacturer": "Sega",
+      "aliases": [
+        "mega-32x",
+        "sega-32x",
+        "sega32x",
+        "sega32xjp",
+        "sega32xna"
+      ],
+      "emudeck_dir": "sega32x",
+      "rom_extensions": [
+        ".32x",
+        ".bin",
+        ".md",
+        ".gen",
+        ".smd",
+        ".cue",
+        ".chd",
+        ".iso"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "segacd",
+      "name": "Sega CD / Mega-CD",
+      "short_name": "Sega CD",
+      "manufacturer": "Sega",
+      "aliases": [
+        "megacd",
+        "megacdjp",
+        "sega-cd",
+        "mega-cd"
+      ],
+      "emudeck_dir": "segacd",
+      "rom_extensions": [
+        ".cue",
+        ".chd",
+        ".iso",
+        ".bin",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "sega-cd-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "stv",
+      "name": "Sega Titan Video",
+      "short_name": "ST-V",
+      "manufacturer": "Sega",
+      "aliases": [
+        "segastv",
+        "sega-stv"
+      ],
+      "emudeck_dir": "stv",
+      "rom_extensions": [
+        ".zip"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame",
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "segacd32",
+      "name": "Sega CD 32X",
+      "short_name": "Sega CD 32X",
+      "manufacturer": "Sega",
+      "aliases": [
+        "sega-cd-32x",
+        "mega-cd-32x"
+      ],
+      "emudeck_dir": "segacd32",
+      "rom_extensions": [
+        ".cue",
+        ".chd",
+        ".iso",
+        ".bin",
+        ".32x"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "sega-cd-32x-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "model3",
+      "name": "Sega Model 3",
+      "short_name": "Model 3",
+      "manufacturer": "Sega",
+      "aliases": [
+        "sega-model-3",
+        "model-iii"
+      ],
+      "emudeck_dir": "model3",
+      "rom_extensions": [
+        ".zip"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame",
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "psvita",
+      "name": "PlayStation Vita",
+      "short_name": "PS Vita",
+      "manufacturer": "Sony",
+      "aliases": [
+        "vita",
+        "ps-vita"
+      ],
+      "emudeck_dir": "psvita",
+      "rom_extensions": [
+        ".vpk",
+        ".psvita"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "atari7800",
+      "name": "Atari 7800",
+      "short_name": "Atari 7800",
+      "manufacturer": "Atari",
+      "aliases": [
+        "atari-7800",
+        "a7800",
+        "7800"
+      ],
+      "emudeck_dir": "atari7800",
+      "rom_extensions": [
+        ".a78",
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "atari7800-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "atari800",
+      "name": "Atari 800",
+      "short_name": "Atari 800",
+      "manufacturer": "Atari",
+      "aliases": [
+        "atari-800",
+        "a800",
+        "atari8bit"
+      ],
+      "emudeck_dir": "atari800",
+      "rom_extensions": [
+        ".atr",
+        ".xex",
+        ".xfd",
+        ".cas",
+        ".car",
+        ".bin",
+        ".rom",
+        ".com",
+        ".cdm"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "atari800-basic-bios",
+        "atari800-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "atari-xegs",
+      "name": "Atari XE / XEGS",
+      "short_name": "Atari XE",
+      "manufacturer": "Atari",
+      "aliases": [
+        "atarixe",
+        "xegs",
+        "atari-xe"
+      ],
+      "emudeck_dir": "atarixe",
+      "rom_extensions": [
+        ".atr",
+        ".xex",
+        ".xfd",
+        ".cas",
+        ".car",
+        ".bin",
+        ".rom",
+        ".com",
+        ".cdm"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "atari-xegs-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "jaguar",
+      "name": "Atari Jaguar",
+      "short_name": "Jaguar",
+      "manufacturer": "Atari",
+      "aliases": [
+        "atarijaguar",
+        "atari-jaguar"
+      ],
+      "emudeck_dir": "atarijaguar",
+      "rom_extensions": [
+        ".j64",
+        ".jag",
+        ".rom",
+        ".bin",
+        ".abs",
+        ".cof",
+        ".prg"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "atari-jaguar-cd",
+      "name": "Atari Jaguar CD",
+      "short_name": "Jaguar CD",
+      "manufacturer": "Atari",
+      "aliases": [
+        "atarijaguarcd",
+        "jaguarcd",
+        "jaguar-cd"
+      ],
+      "emudeck_dir": "atarijaguarcd",
+      "rom_extensions": [
+        ".cue",
+        ".cdi",
+        ".chd",
+        ".iso",
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "atari-jaguar-cd-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "lynx",
+      "name": "Atari Lynx",
+      "short_name": "Lynx",
+      "manufacturer": "Atari",
+      "aliases": [
+        "atarilynx",
+        "atari-lynx"
+      ],
+      "emudeck_dir": "atarilynx",
+      "rom_extensions": [
+        ".lnx",
+        ".lyx",
+        ".o"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "lynx-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "atari-st",
+      "name": "Atari ST / STE",
+      "short_name": "Atari ST",
+      "manufacturer": "Atari",
+      "aliases": [
+        "atarist",
+        "st"
+      ],
+      "emudeck_dir": "atarist",
+      "rom_extensions": [
+        ".st",
+        ".stx",
+        ".msa",
+        ".dim",
+        ".ipf",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "atari-st-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "c64",
+      "name": "Commodore 64",
+      "short_name": "C64",
+      "manufacturer": "Commodore",
+      "aliases": [
+        "commodore-64"
+      ],
+      "emudeck_dir": "c64",
+      "rom_extensions": [
+        ".d64",
+        ".d71",
+        ".d80",
+        ".d81",
+        ".d82",
+        ".g64",
+        ".g41",
+        ".t64",
+        ".tap",
+        ".prg",
+        ".p00",
+        ".crt",
+        ".nib",
+        ".nbz",
+        ".vsf",
+        ".m3u",
+        ".cmd",
+        ".lnx",
+        ".bin",
+        ".gz"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "c128",
+      "name": "Commodore 128",
+      "short_name": "C128",
+      "manufacturer": "Commodore",
+      "aliases": [
+        "commodore-128"
+      ],
+      "emudeck_dir": "c128",
+      "rom_extensions": [
+        ".d64",
+        ".d71",
+        ".d81",
+        ".d80",
+        ".d82",
+        ".g64",
+        ".t64",
+        ".tap",
+        ".prg",
+        ".crt",
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "name": "Commodore 16",
+      "short_name": "C16",
+      "manufacturer": "Commodore",
+      "aliases": [
+        "commodore-16"
+      ],
+      "emudeck_dir": "c16",
+      "rom_extensions": [
+        ".d64",
+        ".d71",
+        ".t64",
+        ".tap",
+        ".prg",
+        ".crt",
+        ".bin",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "c-plus-4",
+      "name": "Commodore Plus/4",
+      "short_name": "Plus/4",
+      "manufacturer": "Commodore",
+      "aliases": [
+        "plus4",
+        "cplus4",
+        "plus-4"
+      ],
+      "emudeck_dir": "plus4",
+      "rom_extensions": [
+        ".d64",
+        ".d71",
+        ".d81",
+        ".t64",
+        ".tap",
+        ".prg",
+        ".crt",
+        ".bin",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "cpet",
+      "name": "Commodore PET",
+      "short_name": "PET",
+      "manufacturer": "Commodore",
+      "aliases": [
+        "pet"
+      ],
+      "emudeck_dir": "cpet",
+      "rom_extensions": [
+        ".d64",
+        ".d71",
+        ".d80",
+        ".d81",
+        ".d82",
+        ".g64",
+        ".t64",
+        ".tap",
+        ".prg",
+        ".crt",
+        ".bin",
+        ".rom"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "commander-x16",
+      "name": "Commander X16",
+      "short_name": "Commander X16",
+      "manufacturer": "8-Bit Productions",
+      "aliases": [
+        "x16"
+      ],
+      "emudeck_dir": "commander-x16",
+      "rom_extensions": [
+        ".prg",
+        ".bin",
+        ".crt"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "vic-20",
+      "name": "Commodore VIC-20",
+      "short_name": "VIC-20",
+      "manufacturer": "Commodore",
+      "aliases": [
+        "vic20",
+        "vc20"
+      ],
+      "emudeck_dir": "vic20",
+      "rom_extensions": [
+        ".d64",
+        ".d71",
+        ".d80",
+        ".d81",
+        ".g64",
+        ".t64",
+        ".tap",
+        ".prg",
+        ".p00",
+        ".crt",
+        ".rom",
+        ".bin",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "amiga",
+      "name": "Commodore Amiga",
+      "short_name": "Amiga",
+      "manufacturer": "Commodore",
+      "aliases": [
+        "amiga500",
+        "amiga600",
+        "amiga1200",
+        "amiga4000"
+      ],
+      "emudeck_dir": "amiga",
+      "rom_extensions": [
+        ".adf",
+        ".adz",
+        ".ipf",
+        ".dms",
+        ".fdi",
+        ".hdf",
+        ".hdz",
+        ".lha",
+        ".rp9",
+        ".cue",
+        ".ccd",
+        ".chd",
+        ".iso",
+        ".m3u",
+        ".mds",
+        ".nrg",
+        ".uae"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "amiga-kickstart"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "amiga-cd32",
+      "name": "Amiga CD32",
+      "short_name": "CD32",
+      "manufacturer": "Commodore",
+      "aliases": [
+        "amigacd32",
+        "cd32"
+      ],
+      "emudeck_dir": "amigacd32",
+      "rom_extensions": [
+        ".cue",
+        ".ccd",
+        ".chd",
+        ".iso",
+        ".bin",
+        ".m3u",
+        ".adf",
+        ".ipf"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "amiga-cd32-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "commodore-cdtv",
+      "name": "Commodore CDTV",
+      "short_name": "CDTV",
+      "manufacturer": "Commodore",
+      "aliases": [
+        "cdtv",
+        "amigacdtv"
+      ],
+      "emudeck_dir": "cdtv",
+      "rom_extensions": [
+        ".cue",
+        ".ccd",
+        ".chd",
+        ".iso",
+        ".bin",
+        ".m3u",
+        ".adf",
+        ".ipf"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "cdtv-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "tg16",
+      "name": "TurboGrafx-16 / PC Engine",
+      "short_name": "TurboGrafx-16",
+      "manufacturer": "NEC",
+      "aliases": [
+        "pcengine",
+        "pce",
+        "turbografx16"
+      ],
+      "emudeck_dir": "tg16",
+      "rom_extensions": [
+        ".pce",
+        ".sgx",
+        ".cue",
+        ".ccd",
+        ".chd",
+        ".iso",
+        ".img",
+        ".m3u",
+        ".toc",
+        ".rom"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "turbografx-cd",
+      "name": "TurboGrafx-CD / PC Engine CD",
+      "short_name": "TurboGrafx-CD",
+      "manufacturer": "NEC",
+      "aliases": [
+        "pcenginecd",
+        "tg-cd",
+        "pce-cd"
+      ],
+      "emudeck_dir": "tg-cd",
+      "rom_extensions": [
+        ".cue",
+        ".ccd",
+        ".chd",
+        ".iso",
+        ".img",
+        ".m3u",
+        ".toc",
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "turbografx-cd-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "supergrafx",
+      "name": "PC Engine SuperGrafx",
+      "short_name": "SuperGrafx",
+      "manufacturer": "NEC",
+      "aliases": [
+        "pc-engine-supergrafx"
+      ],
+      "emudeck_dir": "supergrafx",
+      "rom_extensions": [
+        ".pce",
+        ".sgx",
+        ".cue",
+        ".ccd",
+        ".chd",
+        ".m3u",
+        ".rom"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "pc-fx",
+      "name": "PC-FX",
+      "short_name": "PC-FX",
+      "manufacturer": "NEC",
+      "aliases": [
+        "pcfx"
+      ],
+      "emudeck_dir": "pcfx",
+      "rom_extensions": [
+        ".cue",
+        ".ccd",
+        ".chd",
+        ".toc",
+        ".m3u",
+        ".iso",
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "pc-fx-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "pc-8800-series",
+      "name": "PC-8800 Series",
+      "short_name": "PC-88",
+      "manufacturer": "NEC",
+      "aliases": [
+        "pc-8000",
+        "pc88"
+      ],
+      "emudeck_dir": "pc88",
+      "rom_extensions": [
+        ".d88",
+        ".88d",
+        ".cmt",
+        ".t88",
+        ".u88",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "pc-8800-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "pc-9800-series",
+      "name": "PC-9800 Series",
+      "short_name": "PC-98",
+      "manufacturer": "NEC",
+      "aliases": [
+        "pc98"
+      ],
+      "emudeck_dir": "pc98",
+      "rom_extensions": [
+        ".d88",
+        ".88d",
+        ".98d",
+        ".d98",
+        ".fdi",
+        ".hdd",
+        ".hdi",
+        ".hdm",
+        ".hdn",
+        ".nhd",
+        ".tfd",
+        ".thd",
+        ".xdf",
+        ".2hd",
+        ".dup",
+        ".fdd",
+        ".cmd",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "pc-9800-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "neogeoaes",
+      "name": "Neo Geo AES",
+      "short_name": "Neo Geo",
+      "manufacturer": "SNK",
+      "aliases": [
+        "aes",
+        "neo-geo-aes",
+        "neogeo",
+        "neogeomvs"
+      ],
+      "emudeck_dir": "neogeo",
+      "rom_extensions": [
+        ".zip"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "neogeo-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "neo-geo-cd",
+      "name": "Neo Geo CD",
+      "short_name": "Neo Geo CD",
+      "manufacturer": "SNK",
+      "aliases": [
+        "neogeocd",
+        "neogeocdjp"
+      ],
+      "emudeck_dir": "neogeocd",
+      "rom_extensions": [
+        ".cue",
+        ".chd",
+        ".iso",
+        ".bin",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "neo-geo-cd-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "neo-geo-pocket",
+      "name": "Neo Geo Pocket",
+      "short_name": "Neo Geo Pocket",
+      "manufacturer": "SNK",
+      "aliases": [
+        "ngp",
+        "neogeopocket"
+      ],
+      "emudeck_dir": "ngp",
+      "rom_extensions": [
+        ".ngp",
+        ".ngc",
+        ".npc"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "neo-geo-pocket-color",
+      "name": "Neo Geo Pocket Color",
+      "short_name": "NGP Color",
+      "manufacturer": "SNK",
+      "aliases": [
+        "ngpc",
+        "neogeopocketcolor"
+      ],
+      "emudeck_dir": "ngpc",
+      "rom_extensions": [
+        ".ngc",
+        ".ngp",
+        ".ngpc",
+        ".npc"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "win",
+      "name": "Microsoft Windows",
+      "short_name": "Windows",
+      "manufacturer": "Microsoft",
+      "aliases": [
+        "pc",
+        "windows"
+      ],
+      "emudeck_dir": "pc",
+      "rom_extensions": [
+        ".exe",
+        ".com",
+        ".bat",
+        ".conf",
+        ".dosz",
+        ".cue",
+        ".img",
+        ".iso"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "win3x",
+      "name": "Microsoft Windows 3.x",
+      "short_name": "Windows 3.x",
+      "manufacturer": "Microsoft",
+      "aliases": [
+        "windows3x",
+        "win3"
+      ],
+      "emudeck_dir": "windows3x",
+      "rom_extensions": [
+        ".img",
+        ".iso",
+        ".cue",
+        ".dosz",
+        ".bat",
+        ".exe"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "win9x",
+      "name": "Microsoft Windows 9x",
+      "short_name": "Windows 9x",
+      "manufacturer": "Microsoft",
+      "aliases": [
+        "windows9x",
+        "win95",
+        "win98"
+      ],
+      "emudeck_dir": "windows9x",
+      "rom_extensions": [
+        ".iso",
+        ".img",
+        ".cue",
+        ".bin",
+        ".m3u",
+        ".exe"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "dos",
+      "name": "DOS",
+      "short_name": "DOS",
+      "manufacturer": "Microsoft",
+      "aliases": [
+        "ms-dos"
+      ],
+      "emudeck_dir": "dos",
+      "rom_extensions": [
+        ".exe",
+        ".com",
+        ".bat",
+        ".conf",
+        ".dosz",
+        ".cue",
+        ".img",
+        ".iso"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "3do",
+      "name": "3DO Interactive Multiplayer",
+      "short_name": "3DO",
+      "manufacturer": "The 3DO Company",
+      "aliases": [
+        "3do-interactive-multiplayer"
+      ],
+      "emudeck_dir": "3do",
+      "rom_extensions": [
+        ".iso",
+        ".cue",
+        ".chd",
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "3do-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "philips-cd-i",
+      "name": "Philips CD-i",
+      "short_name": "CD-i",
+      "manufacturer": "Philips",
+      "aliases": [
+        "cdimono1",
+        "cdi",
+        "cd-i"
+      ],
+      "emudeck_dir": "cdimono1",
+      "rom_extensions": [
+        ".cue",
+        ".chd",
+        ".iso",
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "cd-i-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "colecovision",
+      "name": "ColecoVision",
+      "short_name": "ColecoVision",
+      "manufacturer": "Coleco",
+      "aliases": [
+        "coleco"
+      ],
+      "emudeck_dir": "colecovision",
+      "rom_extensions": [
+        ".col",
+        ".bin",
+        ".rom",
+        ".cas",
+        ".dsk",
+        ".m3u",
+        ".sg",
+        ".sc"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "colecovision-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "intellivision",
+      "name": "Intellivision",
+      "short_name": "Intellivision",
+      "manufacturer": "Mattel",
+      "aliases": [
+        "intv"
+      ],
+      "emudeck_dir": "intellivision",
+      "rom_extensions": [
+        ".int",
+        ".bin",
+        ".rom"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "intellivision-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "fairchild-channel-f",
+      "name": "Fairchild Channel F",
+      "short_name": "Channel F",
+      "manufacturer": "Fairchild",
+      "aliases": [
+        "channelf",
+        "channel-f"
+      ],
+      "emudeck_dir": "channelf",
+      "rom_extensions": [
+        ".chf",
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "channelf-bios-psu1",
+        "channelf-bios-psu2"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "astrocade",
+      "name": "Bally Astrocade",
+      "short_name": "Astrocade",
+      "manufacturer": "Bally",
+      "aliases": [
+        "astrocde",
+        "bally-astrocade"
+      ],
+      "emudeck_dir": "astrocde",
+      "rom_extensions": [
+        ".bin",
+        ".zip"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "arcadia-2001",
+      "name": "Emerson Arcadia 2001",
+      "short_name": "Arcadia 2001",
+      "manufacturer": "Emerson",
+      "aliases": [
+        "arcadia"
+      ],
+      "emudeck_dir": "arcadia",
+      "rom_extensions": [
+        ".bin",
+        ".tvc"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "odyssey-2",
+      "name": "Magnavox Odyssey 2",
+      "short_name": "Odyssey 2",
+      "manufacturer": "Magnavox",
+      "aliases": [
+        "odyssey2",
+        "odyssey"
+      ],
+      "emudeck_dir": "odyssey2",
+      "rom_extensions": [
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "odyssey-2-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "videopac-g7400",
+      "name": "Philips Videopac G7400",
+      "short_name": "Videopac G7400",
+      "manufacturer": "Philips",
+      "aliases": [
+        "videopac",
+        "videopacplus",
+        "g7400"
+      ],
+      "emudeck_dir": "videopac",
+      "rom_extensions": [
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "videopac-g7400-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "creativision",
+      "name": "VTech CreatiVision",
+      "short_name": "CreatiVision",
+      "manufacturer": "VTech",
+      "aliases": [
+        "crvision"
+      ],
+      "emudeck_dir": "crvision",
+      "rom_extensions": [
+        ".bin",
+        ".rom"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "supervision",
+      "name": "Watara Supervision",
+      "short_name": "Supervision",
+      "manufacturer": "Watara",
+      "aliases": [
+        "watara-supervision"
+      ],
+      "emudeck_dir": "supervision",
+      "rom_extensions": [
+        ".sv",
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "mega-duck-slash-cougar-boy",
+      "name": "Mega Duck / Cougar Boy",
+      "short_name": "Mega Duck",
+      "manufacturer": "Creatronic",
+      "aliases": [
+        "megaduck",
+        "cougar-boy"
+      ],
+      "emudeck_dir": "megaduck",
+      "rom_extensions": [
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "game-dot-com",
+      "name": "Game.com",
+      "short_name": "Game.com",
+      "manufacturer": "Tiger Electronics",
+      "aliases": [
+        "gamecom"
+      ],
+      "emudeck_dir": "gamecom",
+      "rom_extensions": [
+        ".tgc"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "gamate",
+      "name": "Gamate",
+      "short_name": "Gamate",
+      "manufacturer": "Bit Corporation",
+      "aliases": [],
+      "emudeck_dir": "gamate",
+      "rom_extensions": [
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "hartung",
+      "name": "Hartung Game Master",
+      "short_name": "Game Master",
+      "manufacturer": "Hartung",
+      "aliases": [
+        "gmaster"
+      ],
+      "emudeck_dir": "gmaster",
+      "rom_extensions": [
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "g-and-w",
+      "name": "Game & Watch",
+      "short_name": "Game & Watch",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "gameandwatch",
+        "game-and-watch"
+      ],
+      "emudeck_dir": "gameandwatch",
+      "rom_extensions": [
+        ".mgw"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "handheld-electronic-lcd",
+      "name": "Handheld Electronic LCD",
+      "short_name": "LCD Games",
+      "manufacturer": null,
+      "aliases": [
+        "lcdgames",
+        "lcd-games"
+      ],
+      "emudeck_dir": "lcdgames",
+      "rom_extensions": [
+        ".mgw"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "casio-pv-1000",
+      "name": "Casio PV-1000",
+      "short_name": "PV-1000",
+      "manufacturer": "Casio",
+      "aliases": [
+        "pv1000"
+      ],
+      "emudeck_dir": "pv1000",
+      "rom_extensions": [
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "casio-pv-2000",
+      "name": "Casio PV-2000",
+      "short_name": "PV-2000",
+      "manufacturer": "Casio",
+      "aliases": [
+        "pv2000"
+      ],
+      "emudeck_dir": "pv2000",
+      "rom_extensions": [
+        ".bin"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "epoch-super-cassette-vision",
+      "name": "Epoch Super Cassette Vision",
+      "short_name": "Super Cassette Vision",
+      "manufacturer": "Epoch",
+      "aliases": [
+        "scv",
+        "super-cassette-vision"
+      ],
+      "emudeck_dir": "scv",
+      "rom_extensions": [
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "super-acan",
+      "name": "Super A'Can",
+      "short_name": "Super A'Can",
+      "manufacturer": "Funtech",
+      "aliases": [
+        "supracan"
+      ],
+      "emudeck_dir": "supracan",
+      "rom_extensions": [
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "vsmile",
+      "name": "VTech V.Smile",
+      "short_name": "V.Smile",
+      "manufacturer": "VTech",
+      "aliases": [
+        "v-smile"
+      ],
+      "emudeck_dir": "vsmile",
+      "rom_extensions": [
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "pokemon-mini",
+      "name": "Pokémon Mini",
+      "short_name": "Pokémon Mini",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "pokemini",
+        "pokemonmini"
+      ],
+      "emudeck_dir": "pokemini",
+      "rom_extensions": [
+        ".min"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "virtualboy",
+      "name": "Virtual Boy",
+      "short_name": "Virtual Boy",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "virtual-boy",
+        "vb"
+      ],
+      "emudeck_dir": "virtualboy",
+      "rom_extensions": [
+        ".vb",
+        ".vboy",
+        ".bin"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "wonderswan",
+      "name": "WonderSwan",
+      "short_name": "WonderSwan",
+      "manufacturer": "Bandai",
+      "aliases": [
+        "wswan"
+      ],
+      "emudeck_dir": "wonderswan",
+      "rom_extensions": [
+        ".ws",
+        ".pc2"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "wonderswan-color",
+      "name": "WonderSwan Color",
+      "short_name": "WonderSwan Color",
+      "manufacturer": "Bandai",
+      "aliases": [
+        "swancrystal",
+        "wonderswancolor",
+        "wsc",
+        "wswanc"
+      ],
+      "emudeck_dir": "wonderswancolor",
+      "rom_extensions": [
+        ".ws",
+        ".wsc",
+        ".pc2"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "vectrex",
+      "name": "GCE Vectrex",
+      "short_name": "Vectrex",
+      "manufacturer": "GCE",
+      "aliases": [],
+      "emudeck_dir": "vectrex",
+      "rom_extensions": [
+        ".vec",
+        ".vc",
+        ".bin",
+        ".gam"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "palm-os",
+      "name": "Palm OS",
+      "short_name": "Palm OS",
+      "manufacturer": "Palm",
+      "aliases": [
+        "palm",
+        "palmos"
+      ],
+      "emudeck_dir": "palm",
+      "rom_extensions": [
+        ".prc",
+        ".pqa",
+        ".img"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "acpc",
+      "name": "Amstrad CPC",
+      "short_name": "CPC",
+      "manufacturer": "Amstrad",
+      "aliases": [
+        "amstradcpc",
+        "amstrad-cpc"
+      ],
+      "emudeck_dir": "amstradcpc",
+      "rom_extensions": [
+        ".dsk",
+        ".cdt",
+        ".tap",
+        ".sna",
+        ".cpr",
+        ".m3u",
+        ".voc",
+        ".tar",
+        ".kcr"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "amstrad-gx4000",
+      "name": "Amstrad GX4000",
+      "short_name": "GX4000",
+      "manufacturer": "Amstrad",
+      "aliases": [
+        "gx4000"
+      ],
+      "emudeck_dir": "gx4000",
+      "rom_extensions": [
+        ".bin",
+        ".cpr",
+        ".dsk",
+        ".cdt",
+        ".tap"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "appleii",
+      "name": "Apple II",
+      "short_name": "Apple II",
+      "manufacturer": "Apple",
+      "aliases": [
+        "apple2",
+        "apple-ii"
+      ],
+      "emudeck_dir": "apple2",
+      "rom_extensions": [
+        ".dsk",
+        ".do",
+        ".nib",
+        ".po"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "apple-iigs",
+      "name": "Apple IIGS",
+      "short_name": "Apple IIGS",
+      "manufacturer": "Apple",
+      "aliases": [
+        "apple2gs"
+      ],
+      "emudeck_dir": "apple2gs",
+      "rom_extensions": [
+        ".2mg",
+        ".po",
+        ".dsk"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "mac",
+      "name": "Apple Macintosh",
+      "short_name": "Macintosh",
+      "manufacturer": "Apple",
+      "aliases": [
+        "macintosh",
+        "mac-os"
+      ],
+      "emudeck_dir": "macintosh",
+      "rom_extensions": [
+        ".dsk",
+        ".img",
+        ".vhd"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "mac-rom"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "bbcmicro",
+      "name": "BBC Micro",
+      "short_name": "BBC Micro",
+      "manufacturer": "Acorn",
+      "aliases": [
+        "bbc",
+        "bbc-micro"
+      ],
+      "emudeck_dir": "bbcmicro",
+      "rom_extensions": [
+        ".ssd",
+        ".dsd",
+        ".img"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "fm-towns",
+      "name": "FM Towns",
+      "short_name": "FM Towns",
+      "manufacturer": "Fujitsu",
+      "aliases": [
+        "fmtowns"
+      ],
+      "emudeck_dir": "fmtowns",
+      "rom_extensions": [
+        ".bin",
+        ".cue",
+        ".iso",
+        ".chd",
+        ".cdr",
+        ".gdi"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "fm-towns-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "msx",
+      "name": "MSX",
+      "short_name": "MSX",
+      "manufacturer": "ASCII",
+      "aliases": [
+        "msx1"
+      ],
+      "emudeck_dir": "msx",
+      "rom_extensions": [
+        ".rom",
+        ".dsk",
+        ".cas",
+        ".di1",
+        ".di2",
+        ".dmk",
+        ".fd1",
+        ".fd2",
+        ".mx1",
+        ".mx2",
+        ".ri",
+        ".sc",
+        ".sg",
+        ".xsa",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "msx-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "msx2",
+      "name": "MSX2",
+      "short_name": "MSX2",
+      "manufacturer": "ASCII",
+      "aliases": [
+        "msx2plus",
+        "msx2+"
+      ],
+      "emudeck_dir": "msx2",
+      "rom_extensions": [
+        ".rom",
+        ".dsk",
+        ".cas",
+        ".di1",
+        ".di2",
+        ".dmk",
+        ".fd1",
+        ".fd2",
+        ".mx1",
+        ".mx2",
+        ".ri",
+        ".sc",
+        ".sg",
+        ".xsa",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "msx2-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "msx-turbo",
+      "name": "MSX Turbo R",
+      "short_name": "MSX Turbo R",
+      "manufacturer": "ASCII",
+      "aliases": [
+        "msxturbor"
+      ],
+      "emudeck_dir": "msxturbor",
+      "rom_extensions": [
+        ".rom",
+        ".dsk",
+        ".cas",
+        ".di1",
+        ".di2",
+        ".dmk",
+        ".fd1",
+        ".fd2",
+        ".mx1",
+        ".mx2",
+        ".ri",
+        ".sc",
+        ".sg",
+        ".xsa",
+        ".m3u"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "msx-turbo-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "spectravideo",
+      "name": "Spectravideo",
+      "short_name": "Spectravideo",
+      "manufacturer": "Spectravideo",
+      "aliases": [
+        "svi"
+      ],
+      "emudeck_dir": "spectravideo",
+      "rom_extensions": [
+        ".rom",
+        ".cas",
+        ".dsk",
+        ".m3u",
+        ".mx1",
+        ".mx2",
+        ".ri",
+        ".sc",
+        ".sg",
+        ".col"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "multivision",
+      "name": "Othello Multivision",
+      "short_name": "Multivision",
+      "manufacturer": "Tsukuda Original",
+      "aliases": [],
+      "emudeck_dir": "multivision",
+      "rom_extensions": [
+        ".bin",
+        ".sg",
+        ".sms",
+        ".gg",
+        ".rom"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "sharp-x68000",
+      "name": "Sharp X68000",
+      "short_name": "X68000",
+      "manufacturer": "Sharp",
+      "aliases": [
+        "x68000"
+      ],
+      "emudeck_dir": "x68000",
+      "rom_extensions": [
+        ".dim",
+        ".hdf",
+        ".hdm",
+        ".img",
+        ".m3u",
+        ".xdf",
+        ".2hd",
+        ".88d",
+        ".cmd",
+        ".d88",
+        ".dup"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "x68000-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "x1",
+      "name": "Sharp X1",
+      "short_name": "X1",
+      "manufacturer": "Sharp",
+      "aliases": [
+        "sharp-x1"
+      ],
+      "emudeck_dir": "x1",
+      "rom_extensions": [
+        ".d88",
+        ".2d",
+        ".2hd",
+        ".88d",
+        ".cmd",
+        ".dup",
+        ".dx1",
+        ".hdm",
+        ".tap",
+        ".tfd",
+        ".xdf"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "thomson-to",
+      "name": "Thomson TO",
+      "short_name": "Thomson TO",
+      "manufacturer": "Thomson",
+      "aliases": [
+        "to8",
+        "thomson-to8"
+      ],
+      "emudeck_dir": "to8",
+      "rom_extensions": [
+        ".fd",
+        ".k7",
+        ".m5",
+        ".m7",
+        ".rom",
+        ".sap"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "thomson-mo5",
+      "name": "Thomson MO/TO",
+      "short_name": "Thomson MO/TO",
+      "manufacturer": "Thomson",
+      "aliases": [
+        "moto",
+        "thomson",
+        "mo5"
+      ],
+      "emudeck_dir": "moto",
+      "rom_extensions": [
+        ".fd",
+        ".k7",
+        ".m5",
+        ".m7",
+        ".rom",
+        ".sap"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "colecoadam",
+      "name": "Coleco Adam",
+      "short_name": "Coleco Adam",
+      "manufacturer": "Coleco",
+      "aliases": [
+        "adam"
+      ],
+      "emudeck_dir": "adam",
+      "rom_extensions": [
+        ".bin",
+        ".col",
+        ".dsk",
+        ".rom",
+        ".cas",
+        ".d77",
+        ".d88",
+        ".ddp",
+        ".dfi",
+        ".hfe",
+        ".imd",
+        ".mfi",
+        ".mfm",
+        ".td0",
+        ".wav",
+        ".1dd",
+        ".cqi",
+        ".cqm"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "trs-80-color-computer",
+      "name": "TRS-80 Color Computer",
+      "short_name": "CoCo",
+      "manufacturer": "Tandy",
+      "aliases": [
+        "coco",
+        "trs80-coco"
+      ],
+      "emudeck_dir": "coco",
+      "rom_extensions": [
+        ".cas",
+        ".ccc",
+        ".dsk",
+        ".rom"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "dragon-32-slash-64",
+      "name": "Dragon 32/64",
+      "short_name": "Dragon",
+      "manufacturer": "Dragon Data",
+      "aliases": [
+        "dragon32",
+        "dragon64"
+      ],
+      "emudeck_dir": "dragon32",
+      "rom_extensions": [
+        ".cas",
+        ".ccc",
+        ".dsk",
+        ".rom"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "acorn-electron",
+      "name": "Acorn Electron",
+      "short_name": "Electron",
+      "manufacturer": "Acorn",
+      "aliases": [
+        "electron"
+      ],
+      "emudeck_dir": "electron",
+      "rom_extensions": [
+        ".ssd",
+        ".dsd",
+        ".adf",
+        ".adl",
+        ".adm",
+        ".ads",
+        ".bbc",
+        ".bin",
+        ".csw",
+        ".dsk",
+        ".img",
+        ".rom",
+        ".uef",
+        ".wav",
+        ".1dd",
+        ".d77",
+        ".d88",
+        ".cqi",
+        ".cqm",
+        ".dfi",
+        ".hfe",
+        ".imd",
+        ".mfi",
+        ".mfm",
+        ".td0"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "fm-7",
+      "name": "FM-7",
+      "short_name": "FM-7",
+      "manufacturer": "Fujitsu",
+      "aliases": [
+        "fm7"
+      ],
+      "emudeck_dir": "fm7",
+      "rom_extensions": [
+        ".d77",
+        ".d88",
+        ".t77",
+        ".dsk",
+        ".hfe",
+        ".imd",
+        ".dfi",
+        ".mfi",
+        ".mfm",
+        ".td0",
+        ".wav",
+        ".1dd",
+        ".cqi",
+        ".cqm"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "ti-99",
+      "name": "TI-99",
+      "short_name": "TI-99",
+      "manufacturer": "Texas Instruments",
+      "aliases": [
+        "ti-99-4a",
+        "ti-994a",
+        "ti99"
+      ],
+      "emudeck_dir": "ti99",
+      "rom_extensions": [
+        ".rpk",
+        ".bin"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "trs-80",
+      "name": "TRS-80",
+      "short_name": "TRS-80",
+      "manufacturer": "Tandy",
+      "aliases": [
+        "trs80"
+      ],
+      "emudeck_dir": "trs-80",
+      "rom_extensions": [
+        ".cmd",
+        ".dsk"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "oric",
+      "name": "Oric",
+      "short_name": "Oric",
+      "manufacturer": "Oric",
+      "aliases": [
+        "atmos",
+        "oricatmos"
+      ],
+      "emudeck_dir": "oric",
+      "rom_extensions": [
+        ".dsk",
+        ".tap",
+        ".rom"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "sam-coupe",
+      "name": "SAM Coupé",
+      "short_name": "SAM Coupé",
+      "manufacturer": "MGT",
+      "aliases": [
+        "samcoupe"
+      ],
+      "emudeck_dir": "samcoupe",
+      "rom_extensions": [
+        ".dsk",
+        ".sad",
+        ".mgt",
+        ".img"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "zxs",
+      "name": "ZX Spectrum",
+      "short_name": "ZX Spectrum",
+      "manufacturer": "Sinclair",
+      "aliases": [
+        "zxspectrum",
+        "spectrum"
+      ],
+      "emudeck_dir": "zxspectrum",
+      "rom_extensions": [
+        ".tap",
+        ".tzx",
+        ".z80",
+        ".sna",
+        ".szx",
+        ".dsk",
+        ".trd",
+        ".scl",
+        ".img",
+        ".mgt",
+        ".rzx",
+        ".udi"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "zx81",
+      "name": "Sinclair ZX81",
+      "short_name": "ZX81",
+      "manufacturer": "Sinclair",
+      "aliases": [
+        "sinclair-zx81"
+      ],
+      "emudeck_dir": "zx81",
+      "rom_extensions": [
+        ".p",
+        ".tzx",
+        ".o"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "naomi",
+      "name": "Sega NAOMI",
+      "short_name": "NAOMI",
+      "manufacturer": "Sega",
+      "aliases": [
+        "naomi1",
+        "sega-naomi"
+      ],
+      "emudeck_dir": "naomi",
+      "rom_extensions": [
+        ".zip",
+        ".7z",
+        ".chd",
+        ".gdi",
+        ".cdi",
+        ".cue",
+        ".bin",
+        ".dat"
+      ],
+      "default_emulator": "flycast",
+      "emulator_ids": [
+        "flycast"
+      ],
+      "bios_group_ids": [
+        "naomi-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "naomi2",
+      "name": "Sega NAOMI 2",
+      "short_name": "NAOMI 2",
+      "manufacturer": "Sega",
+      "aliases": [
+        "sega-naomi-2"
+      ],
+      "emudeck_dir": "naomi2",
+      "rom_extensions": [
+        ".zip",
+        ".7z",
+        ".chd",
+        ".gdi",
+        ".cdi",
+        ".cue",
+        ".bin",
+        ".dat"
+      ],
+      "default_emulator": "flycast",
+      "emulator_ids": [
+        "flycast"
+      ],
+      "bios_group_ids": [
+        "naomi-2-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "naomigd",
+      "name": "Sega NAOMI GD-ROM",
+      "short_name": "NAOMI GD-ROM",
+      "manufacturer": "Sega",
+      "aliases": [
+        "naomi-gd"
+      ],
+      "emudeck_dir": "naomigd",
+      "rom_extensions": [
+        ".chd",
+        ".gdi",
+        ".dat",
+        ".zip"
+      ],
+      "default_emulator": "flycast",
+      "emulator_ids": [
+        "flycast"
+      ],
+      "bios_group_ids": [
+        "naomi-gd-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "atomiswave",
+      "name": "Sammy Atomiswave",
+      "short_name": "Atomiswave",
+      "manufacturer": "Sammy",
+      "aliases": [
+        "aw"
+      ],
+      "emudeck_dir": "atomiswave",
+      "rom_extensions": [
+        ".zip",
+        ".7z",
+        ".chd",
+        ".gdi",
+        ".cdi",
+        ".cue",
+        ".bin"
+      ],
+      "default_emulator": "flycast",
+      "emulator_ids": [
+        "flycast"
+      ],
+      "bios_group_ids": [
+        "atomiswave-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "triforce",
+      "name": "Namco-Sega-Nintendo Triforce",
+      "short_name": "Triforce",
+      "manufacturer": "Namco",
+      "aliases": [
+        "sega-triforce"
+      ],
+      "emudeck_dir": "triforce",
+      "rom_extensions": [
+        ".iso",
+        ".gcm",
+        ".gcz",
+        ".rvz"
+      ],
+      "default_emulator": "dolphin",
+      "emulator_ids": [
+        "dolphin"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "cps1",
+      "name": "Capcom Play System",
+      "short_name": "CPS1",
+      "manufacturer": "Capcom",
+      "aliases": [
+        "cps-1"
+      ],
+      "emudeck_dir": "cps1",
+      "rom_extensions": [
+        ".zip"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch",
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "cps2",
+      "name": "Capcom Play System II",
+      "short_name": "CPS2",
+      "manufacturer": "Capcom",
+      "aliases": [
+        "cps-2"
+      ],
+      "emudeck_dir": "cps2",
+      "rom_extensions": [
+        ".zip"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch",
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "cps3",
+      "name": "Capcom Play System III",
+      "short_name": "CPS3",
+      "manufacturer": "Capcom",
+      "aliases": [
+        "cps-3"
+      ],
+      "emudeck_dir": "cps3",
+      "rom_extensions": [
+        ".zip"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch",
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "daphne",
+      "name": "Daphne LaserDisc",
+      "short_name": "Daphne",
+      "manufacturer": null,
+      "aliases": [
+        "laserdisc",
+        "singe"
+      ],
+      "emudeck_dir": "daphne",
+      "rom_extensions": [
+        ".daphne",
+        ".zip"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "playdia",
+      "name": "Bandai Playdia",
+      "short_name": "Playdia",
+      "manufacturer": "Bandai",
+      "aliases": [],
+      "emudeck_dir": "playdia",
+      "rom_extensions": [
+        ".bin",
+        ".cue",
+        ".chd",
+        ".iso"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "pc-6001",
+      "name": "NEC PC-6001",
+      "short_name": "PC-6001",
+      "manufacturer": "NEC",
+      "aliases": [
+        "pc6001"
+      ],
+      "emudeck_dir": "pc-6001",
+      "rom_extensions": [
+        ".cas",
+        ".bin",
+        ".rom",
+        ".d88",
+        ".cmt"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "type-x",
+      "name": "Taito Type X",
+      "short_name": "Type X",
+      "manufacturer": "Taito",
+      "aliases": [
+        "taito-type-x"
+      ],
+      "emudeck_dir": "type-x",
+      "rom_extensions": [
+        ".zip"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "doom",
+      "name": "Doom",
+      "short_name": "Doom",
+      "manufacturer": "id Software",
+      "aliases": [
+        "doom-engine"
+      ],
+      "emudeck_dir": "doom",
+      "rom_extensions": [
+        ".wad",
+        ".iwad",
+        ".pwad",
+        ".pk3",
+        ".pk4",
+        ".ipk3"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "quake",
+      "name": "Quake",
+      "short_name": "Quake",
+      "manufacturer": "id Software",
+      "aliases": [
+        "quake-engine"
+      ],
+      "emudeck_dir": "quake",
+      "rom_extensions": [
+        ".pak",
+        ".pk3"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "scummvm",
+      "name": "ScummVM",
+      "short_name": "ScummVM",
+      "manufacturer": "ScummVM",
+      "aliases": [
+        "scumm-vm"
+      ],
+      "emudeck_dir": "scummvm",
+      "rom_extensions": [
+        ".scummvm",
+        ".svm"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "rpg-maker",
+      "name": "RPG Maker",
+      "short_name": "RPG Maker",
+      "manufacturer": "Enterbrain",
+      "aliases": [
+        "easyrpg",
+        "rpgmaker"
+      ],
+      "emudeck_dir": "easyrpg",
+      "rom_extensions": [
+        ".easyrpg"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "tic-80",
+      "name": "TIC-80",
+      "short_name": "TIC-80",
+      "manufacturer": "TIC-80",
+      "aliases": [
+        "tic80"
+      ],
+      "emudeck_dir": "tic80",
+      "rom_extensions": [
+        ".tic",
+        ".png"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "wasm-4",
+      "name": "WASM-4",
+      "short_name": "WASM-4",
+      "manufacturer": "WASM-4",
+      "aliases": [
+        "wasm4"
+      ],
+      "emudeck_dir": "wasm4",
+      "rom_extensions": [
+        ".wasm"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "vircon32",
+      "name": "Vircon32",
+      "short_name": "Vircon32",
+      "manufacturer": "Vircon32",
+      "aliases": [],
+      "emudeck_dir": "vircon32",
+      "rom_extensions": [
+        ".v32"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "lowresnx",
+      "name": "LowRes NX",
+      "short_name": "LowRes NX",
+      "manufacturer": "LowRes NX",
+      "aliases": [
+        "lowres-nx"
+      ],
+      "emudeck_dir": "lowresnx",
+      "rom_extensions": [
+        ".nx"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "arduboy",
+      "name": "Arduboy",
+      "short_name": "Arduboy",
+      "manufacturer": "Arduboy",
+      "aliases": [],
+      "emudeck_dir": "arduboy",
+      "rom_extensions": [
+        ".arduboy",
+        ".hex"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "chailove",
+      "name": "ChaiLove",
+      "short_name": "ChaiLove",
+      "manufacturer": "ChaiLove",
+      "aliases": [
+        "chai"
+      ],
+      "emudeck_dir": "chailove",
+      "rom_extensions": [
+        ".chai",
+        ".chailove"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "j2me",
+      "name": "Java 2 Micro Edition",
+      "short_name": "J2ME",
+      "manufacturer": "Sun Microsystems",
+      "aliases": [
+        "java-me"
+      ],
+      "emudeck_dir": "j2me",
+      "rom_extensions": [
+        ".jar"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "z-machine",
+      "name": "Z-machine",
+      "short_name": "Z-machine",
+      "manufacturer": "Infocom",
+      "aliases": [
+        "zmachine"
+      ],
+      "emudeck_dir": "zmachine",
+      "rom_extensions": [
+        ".z1",
+        ".z2",
+        ".z3",
+        ".z4",
+        ".z5",
+        ".z6",
+        ".z7",
+        ".z8",
+        ".zblorb",
+        ".zlb",
+        ".dat"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        }
+      ]
     }
   ],
   "emulators": [
@@ -794,7 +5007,114 @@
         "atari2600",
         "atari5200",
         "gamegear",
-        "xbox360"
+        "xbox360",
+        "3do",
+        "64dd",
+        "acpc",
+        "amiga",
+        "amiga-cd32",
+        "amstrad-gx4000",
+        "apple-iigs",
+        "appleii",
+        "arcadia-2001",
+        "arduboy",
+        "astrocade",
+        "atari-jaguar-cd",
+        "atari-st",
+        "atari-xegs",
+        "atari7800",
+        "atari800",
+        "bbcmicro",
+        "c-plus-4",
+        "c128",
+        "c16",
+        "c64",
+        "casio-pv-1000",
+        "chailove",
+        "colecovision",
+        "commander-x16",
+        "commodore-cdtv",
+        "cpet",
+        "cps1",
+        "cps2",
+        "cps3",
+        "creativision",
+        "daphne",
+        "doom",
+        "dos",
+        "epoch-super-cassette-vision",
+        "fairchild-channel-f",
+        "famicom",
+        "fds",
+        "fm-towns",
+        "g-and-w",
+        "gamate",
+        "game-dot-com",
+        "handheld-electronic-lcd",
+        "hartung",
+        "intellivision",
+        "j2me",
+        "jaguar",
+        "lowresnx",
+        "lynx",
+        "mac",
+        "mega-duck-slash-cougar-boy",
+        "model3",
+        "msx",
+        "msx-turbo",
+        "msx2",
+        "multivision",
+        "neo-geo-cd",
+        "neo-geo-pocket",
+        "neo-geo-pocket-color",
+        "neogeoaes",
+        "new-nintendo-3ds",
+        "nintendo-dsi",
+        "odyssey-2",
+        "palm-os",
+        "pc-8800-series",
+        "pc-9800-series",
+        "pc-fx",
+        "philips-cd-i",
+        "pokemon-mini",
+        "psvita",
+        "quake",
+        "rpg-maker",
+        "satellaview",
+        "scummvm",
+        "sega32",
+        "segacd",
+        "segacd32",
+        "sg1000",
+        "sharp-x68000",
+        "sms",
+        "spectravideo",
+        "stv",
+        "sufi-turbo",
+        "super-acan",
+        "supergrafx",
+        "supervision",
+        "tg16",
+        "thomson-mo5",
+        "thomson-to",
+        "tic-80",
+        "turbografx-cd",
+        "vectrex",
+        "vic-20",
+        "videopac-g7400",
+        "vircon32",
+        "virtualboy",
+        "vsmile",
+        "wasm-4",
+        "win",
+        "win3x",
+        "win9x",
+        "wonderswan",
+        "wonderswan-color",
+        "x1",
+        "z-machine",
+        "zx81",
+        "zxs"
       ],
       "binaries": [
         "retroarch"
@@ -1261,7 +5581,8 @@
       "homepage": "https://dolphin-emu.org/",
       "platforms": [
         "gc",
-        "wii"
+        "wii",
+        "triforce"
       ],
       "binaries": [
         "dolphin-emu",
@@ -2503,7 +6824,8 @@
       "kind": "standalone",
       "homepage": "https://melonds.kuribo64.net/",
       "platforms": [
-        "nds"
+        "nds",
+        "nintendo-dsi"
       ],
       "binaries": [
         "melonDS",
@@ -2784,7 +7106,8 @@
       "kind": "standalone",
       "homepage": "https://azahar-emu.org/",
       "platforms": [
-        "3ds"
+        "3ds",
+        "new-nintendo-3ds"
       ],
       "binaries": [
         "azahar",
@@ -3198,7 +7521,11 @@
       "homepage": "https://github.com/flyinghead/flycast",
       "platforms": [
         "dreamcast",
-        "arcade"
+        "arcade",
+        "atomiswave",
+        "naomi",
+        "naomi2",
+        "naomigd"
       ],
       "binaries": [
         "flycast",
@@ -3421,7 +7748,25 @@
       "homepage": "https://www.mamedev.org/",
       "platforms": [
         "arcade",
-        "model2"
+        "model2",
+        "acorn-electron",
+        "casio-pv-2000",
+        "colecoadam",
+        "cps1",
+        "cps2",
+        "cps3",
+        "dragon-32-slash-64",
+        "fm-7",
+        "model3",
+        "oric",
+        "pc-6001",
+        "playdia",
+        "sam-coupe",
+        "stv",
+        "ti-99",
+        "trs-80",
+        "trs-80-color-computer",
+        "type-x"
       ],
       "binaries": [
         "mame",
@@ -4075,7 +8420,8 @@
       "kind": "standalone",
       "homepage": "https://github.com/Lime3DS/Lime3DS",
       "platforms": [
-        "3ds"
+        "3ds",
+        "new-nintendo-3ds"
       ],
       "binaries": [
         "lime3ds",

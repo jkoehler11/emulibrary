@@ -69,7 +69,7 @@ Payload `{}`. Returns:
   "version": "1.0.0",
   "os": {"family": "linux", "distro": "endeavouros", "version": "", "canonical": "linux/endeavouros"},
   "device": {"id": "linux-desktop", "label": "Linux desktop"},
-  "catalog": {"platforms": 21, "emulators": 18, "bios_groups": 13},
+  "catalog": {"platforms": 151, "emulators": 18, "bios_groups": 53},
   "emudeck": {"detected": true, "root": "/home/me/Emulation"},
   "layout": {"preset": "emudeck", "root": "/home/me/Emulation", "roms_root": "..."},
   "warnings": []
