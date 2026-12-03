@@ -1564,13 +1564,18 @@ private:
         json missing = json::array();
         json statuses = json::array();
         for (const auto &group : result.value("groups", json::array())) {
+            const bool group_required = get_bool(group, "required", false);
+            if (group_required) {
+                for (const auto &name : group.value("missing", json::array())) {
+                    if (name.is_string()) missing.push_back(name);
+                }
+            }
             for (const auto &entry : group.value("files", json::array())) {
                 const std::string name = get_string(entry, "name");
                 const std::string state = get_string(entry, "status", "missing");
                 const bool present = state == "valid" || state == "present_unverified";
                 if (get_bool(entry, "required", false)) {
                     required.push_back(name);
-                    if (!present) missing.push_back(name);
                 }
                 statuses.push_back({{"name", name}, {"status", present ? "present" : state},
                                     {"path", get_string(entry, "path")}, {"hash_status", state}});
@@ -1601,6 +1606,8 @@ private:
             const bool required = get_bool(group, "required", false);
             if (required) required_groups++;
             json files = json::array();
+            json all_names = json::array();
+            json missing_required = json::array();
             bool all_required = true;
             bool any_required = false;
             bool any = false;
@@ -1625,10 +1632,14 @@ private:
                     if (!found.empty()) break;
                 }
                 const std::string state = found.empty() ? "missing" : "present_unverified";
+                all_names.push_back(name);
                 if (!found.empty()) any = true;
                 if (file_required) {
                     any_required = true;
-                    if (found.empty()) all_required = false;
+                    if (found.empty()) {
+                        all_required = false;
+                        missing_required.push_back(name);
+                    }
                 }
                 files.push_back({{"name", name}, {"required", file_required}, {"status", state},
                                  {"path", found.empty() ? "" : path_string(found)}});
@@ -1636,11 +1647,13 @@ private:
             // all_of is satisfied by its required files alone; with no required
             // file it falls back to the whole group, as the Python core does.
             const bool all = any_required ? all_required : any;
-            const bool satisfied = get_string(group, "mode", "all_of") == "any_of" ? any : all;
+            const bool any_of = get_string(group, "mode", "all_of") == "any_of";
+            const bool satisfied = any_of ? any : all;
+            const json missing_files = any_of ? (any ? json::array() : all_names) : missing_required;
             if (satisfied) satisfied_groups++;
             groups.push_back({{"id", get_string(group, "id")}, {"label", get_string(group, "label")},
                               {"mode", get_string(group, "mode", "all_of")}, {"required", required},
-                              {"satisfied", satisfied}, {"files", files}});
+                              {"satisfied", satisfied}, {"missing", missing_files}, {"files", files}});
         }
         return json{{"platform", platform}, {"platform_known", true},
                     {"ready", required_groups == 0 || satisfied_groups >= required_groups},
