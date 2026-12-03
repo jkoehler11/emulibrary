@@ -4,6 +4,7 @@ import unittest
 
 from emulibrary.core.catalog import Catalog
 from emulibrary.core.detect import detect_device
+from emulibrary.core.launch import load_specs
 from emulibrary.core.osinfo import OsTarget, parse_os_string
 from tests.helpers import DATA_DIR, cleanup, tempdir, write
 
@@ -88,6 +89,23 @@ class CatalogTests(unittest.TestCase):
             self.assertIn(platform.default_emulator, platform.emulator_ids, platform.id)
             emulator = self.catalog.emulators[platform.default_emulator]
             self.assertIn(platform.id, emulator.platforms)
+
+    def test_romm_platforms_that_were_uncovered_now_have_an_emulator(self):
+        """RomM lists systems the old catalogue never taught EmuLibrary about.
+
+        Atari 2600/5200 and Game Gear are RetroArch cores; Model 2 is MAME;
+        Xbox 360 uses the libretro Xenia Edge core.  Keep the two directions in
+        step: every id in a platform's emulator_ids must name that platform.
+        """
+        for platform_id in ("atari2600", "atari5200", "gamegear", "model2", "xbox360"):
+            platform = self.catalog.platforms[platform_id]
+            self.assertTrue(platform.emulator_ids, platform_id)
+            for emulator_id in platform.emulator_ids:
+                self.assertIn(platform_id, self.catalog.emulators[emulator_id].platforms,
+                              f"{emulator_id} does not list {platform_id}")
+        specs = load_specs(self.catalog)
+        for platform_id in ("atari2600", "atari5200", "gamegear", "xbox360"):
+            self.assertTrue(specs["retroarch"].platform_cores.get(platform_id), platform_id)
 
     def test_every_emulator_has_install_method(self):
         for emulator in self.catalog.emulators.values():

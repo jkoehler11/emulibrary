@@ -567,6 +567,32 @@
           "checked": "2026-11-30"
         }
       ]
+    },
+    {
+      "id": "atari5200-bios",
+      "platform": "atari5200",
+      "label": "Atari 5200 BIOS",
+      "mode": "all_of",
+      "kind": "bios",
+      "required": true,
+      "required_for": [
+        "retroarch"
+      ],
+      "recommended_for": [],
+      "allow_unknown": false,
+      "files": [
+        {
+          "name": "5200.rom",
+          "region": "US",
+          "md5": [
+            "281f20ea4320404ec820fb7ec0693b38"
+          ],
+          "size_bytes": 2048
+        }
+      ],
+      "notes": [
+        "The Atari800 libretro core needs this BIOS to start Atari 5200 software."
+      ]
     }
   ]
 }

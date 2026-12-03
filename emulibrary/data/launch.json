@@ -76,6 +76,16 @@
             ],
             "atari2600": [
               "stella"
+            ],
+            "atari5200": [
+              "atari800"
+            ],
+            "gamegear": [
+              "genesis_plus_gx",
+              "gearsystem"
+            ],
+            "xbox360": [
+              "xenia_edge"
             ]
           }
         },

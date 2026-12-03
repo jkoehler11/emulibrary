@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "platforms": [
     {
       "id": "nes",
@@ -612,6 +612,163 @@
           "checked": "2026-11-30"
         }
       ]
+    },
+    {
+      "id": "atari2600",
+      "name": "Atari 2600",
+      "short_name": "Atari 2600",
+      "manufacturer": "Atari",
+      "aliases": [
+        "atari-2600",
+        "a2600",
+        "2600"
+      ],
+      "emudeck_dir": "atari2600",
+      "rom_extensions": [
+        ".a26",
+        ".bin",
+        ".rom",
+        ".zip"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "atari5200",
+      "name": "Atari 5200",
+      "short_name": "Atari 5200",
+      "manufacturer": "Atari",
+      "aliases": [
+        "atari-5200",
+        "a5200",
+        "5200"
+      ],
+      "emudeck_dir": "atari5200",
+      "rom_extensions": [
+        ".a52",
+        ".atr",
+        ".atx",
+        ".bin",
+        ".car",
+        ".cas",
+        ".cdm",
+        ".xex",
+        ".xfd",
+        ".zip"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [
+        "atari5200-bios"
+      ],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://docs.libretro.com/library/atari800/",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "gamegear",
+      "name": "Sega Game Gear",
+      "short_name": "Game Gear",
+      "manufacturer": "Sega",
+      "aliases": [
+        "game-gear",
+        "gg"
+      ],
+      "emudeck_dir": "gamegear",
+      "rom_extensions": [
+        ".gg",
+        ".bin",
+        ".zip"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "model2",
+      "name": "Sega Model 2",
+      "short_name": "Model 2",
+      "manufacturer": "Sega",
+      "aliases": [
+        "model-2",
+        "sega-model-2",
+        "model-ii"
+      ],
+      "emudeck_dir": "model2",
+      "rom_extensions": [
+        ".zip",
+        ".7z"
+      ],
+      "default_emulator": "mame",
+      "emulator_ids": [
+        "mame"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "xbox360",
+      "name": "Xbox 360",
+      "short_name": "Xbox 360",
+      "manufacturer": "Microsoft",
+      "aliases": [
+        "xbox-360",
+        "x360"
+      ],
+      "emudeck_dir": "xbox360",
+      "rom_extensions": [
+        ".iso",
+        ".xex",
+        ".god",
+        ".zip",
+        ".7z"
+      ],
+      "default_emulator": "retroarch",
+      "emulator_ids": [
+        "retroarch"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://docs.libretro.com/library/xenia_edge/",
+          "checked": "2026-12-03"
+        }
+      ]
     }
   ],
   "emulators": [
@@ -633,7 +790,11 @@
         "genesis",
         "saturn",
         "dreamcast",
-        "arcade"
+        "arcade",
+        "atari2600",
+        "atari5200",
+        "gamegear",
+        "xbox360"
       ],
       "binaries": [
         "retroarch"
@@ -3259,7 +3420,8 @@
       "kind": "standalone",
       "homepage": "https://www.mamedev.org/",
       "platforms": [
-        "arcade"
+        "arcade",
+        "model2"
       ],
       "binaries": [
         "mame",
