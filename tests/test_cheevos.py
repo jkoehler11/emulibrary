@@ -26,6 +26,10 @@ RA = {
                         "branch": "stable", "installation": "user"},
     "org.ppsspp.PPSSPP": {"app_id": "org.ppsspp.PPSSPP", "version": "1.20",
                           "branch": "stable", "installation": "user"},
+    "org.flycast.Flycast": {"app_id": "org.flycast.Flycast", "version": "2.7",
+                            "branch": "stable", "installation": "user"},
+    "org.duckstation.DuckStation": {"app_id": "org.duckstation.DuckStation", "version": "0.1",
+                                    "branch": "stable", "installation": "user"},
 }
 
 RETROARCH_CFG = '''\
@@ -78,6 +82,25 @@ Token =
 Password = keep-me
 '''
 
+FLYCAST_CFG = '''\
+[achievements]
+Enabled = no
+HardcoreMode = no
+HostUrl =
+Token =
+UserName =
+
+[audio]
+VmuSound = no
+'''
+
+DUCKSTATION_INI = '''\
+[Cheevos]
+Enabled = false
+ChallengeMode = false
+SoundEffects = true
+'''
+
 
 class _Response(io.BytesIO):
     def __init__(self, body: str, status: int = 200):
@@ -107,9 +130,10 @@ class SpecTests(unittest.TestCase):
         self.ctx.close()
         cleanup(self.home)
 
-    def test_the_four_verified_emulators_carry_a_block(self):
+    def test_every_verified_emulator_carries_a_block(self):
         ids = {emu.id for emu in self.ctx.catalog.emulators.values() if spec_for(emu)}
-        self.assertEqual(ids, {"retroarch", "dolphin", "pcsx2", "ppsspp"})
+        self.assertEqual(ids, {"retroarch", "dolphin", "pcsx2", "ppsspp",
+                               "duckstation", "flycast"})
 
     def test_an_emulator_without_a_block_is_unsupported(self):
         self.assertIsNone(spec_for(self.ctx.catalog.emulators["mame"]))
@@ -120,6 +144,33 @@ class SpecTests(unittest.TestCase):
         self.assertEqual(dolphin.section, "Achievements")
         self.assertEqual(dolphin.target.id, "dolphin-achievements",
                          "Dolphin reads RetroAchievements.ini, not Dolphin.ini")
+
+    def test_flycast_points_at_its_achievements_section(self):
+        flycast = spec_for(self.ctx.catalog.emulators["flycast"])
+        self.assertEqual(flycast.section, "achievements")
+        self.assertEqual(flycast.fields, {"username": "UserName", "token": "Token",
+                                          "enabled": "Enabled", "hardcore": "HardcoreMode"})
+        self.assertEqual((flycast.enabled, flycast.disabled), ("yes", "no"))
+
+    def test_duckstation_names_its_section_and_cipher(self):
+        duckstation = spec_for(self.ctx.catalog.emulators["duckstation"])
+        self.assertEqual(duckstation.section, "Cheevos")
+        self.assertEqual(duckstation.target.id, "duckstation-settings")
+        self.assertEqual(duckstation.token_cipher, "duckstation")
+
+    def test_retroarch_names_the_cores_that_report_achievements(self):
+        retroarch = spec_for(self.ctx.catalog.emulators["retroarch"])
+        self.assertIn("flycast", retroarch.cores["dreamcast"])
+        self.assertIn("mednafen_saturn", retroarch.cores["saturn"])
+        self.assertNotIn("nestopia", retroarch.cores["nes"])
+        self.assertNotIn("bsnes", retroarch.cores["snes"])
+        self.assertNotIn("mame", retroarch.cores["arcade"])
+        self.assertNotIn("pcsx_rearmed", retroarch.cores["psx"])
+
+    def test_an_emulator_retroachievements_does_not_support_says_why(self):
+        raw = self.ctx.catalog.emulators["mame"].raw["retroachievements"]
+        self.assertIs(raw["supported"], False)
+        self.assertIn("MAME", raw["reason"])
 
     def test_secret_stores_are_named_in_the_catalogue(self):
         pcsx2 = spec_for(self.ctx.catalog.emulators["pcsx2"])
@@ -215,8 +266,15 @@ class WriteTests(unittest.TestCase):
                             PPSSPP_INI)
         self.ppsspp_secret = write(base / "org.ppsspp.PPSSPP/config/ppsspp/PSP/SYSTEM/ppsspp_retroachievements.dat",
                                    b"")
+        self.flycast = write(base / "org.flycast.Flycast/config/flycast/emu.cfg", FLYCAST_CFG)
+        self.duckstation = write(base / "org.duckstation.DuckStation/config/duckstation/settings.ini",
+                                 DUCKSTATION_INI)
+        self.machine = mock.patch("emulibrary.core.tokenbox.machine_key",
+                                  return_value="machine-id\n")
+        self.machine.start()
 
     def tearDown(self):
+        self.machine.stop()
         self.ctx.close()
         cleanup(self.home)
 
@@ -261,6 +319,38 @@ class WriteTests(unittest.TestCase):
         self.assertEqual(self.ppsspp_secret.read_text(), "runtime-token",
                          "PPSSPP reads the raw token from ppsspp_retroachievements.dat")
         self.assertEqual(self.ppsspp_secret.stat().st_mode & 0o777, 0o600)
+
+    def test_flycast_writes_its_achievements_section(self):
+        result = self.cheevos.login("flycast", "james", "runtime-token")
+        self.assertEqual(result["action"], "written")
+        self.assertEqual(result["path"], str(self.flycast))
+        text = self.flycast.read_text()
+        self.assertIn("Enabled = yes", text)
+        self.assertIn("UserName = james", text)
+        self.assertIn("Token = runtime-token", text)
+        self.assertIn("HostUrl =\n", text, "the host setting is not the account")
+        self.assertIn("VmuSound = no", text, "other sections must survive")
+
+    def test_duckstation_writes_an_encrypted_token(self):
+        result = self.cheevos.login("duckstation", "james", "tyugw6YLdh8A7H2h")
+        self.assertEqual(result["action"], "written")
+        text = self.duckstation.read_text()
+        self.assertIn("Enabled = true", text)
+        self.assertIn("Username = james", text)
+        self.assertNotIn("tyugw6YLdh8A7H2h", text, "the token is never stored as text")
+        token = [line.split("=", 1)[1].strip() for line in text.splitlines()
+                 if line.startswith("Token = ")]
+        self.assertEqual(token, ["znXdW8o7P3rveWeFRVtXRw=="])
+        self.assertIn("SoundEffects = true", text, "unrelated keys must survive")
+        self.assertEqual(result["settings"]["Token"], "***")
+
+    def test_duckstation_refuses_when_the_machine_has_no_identifier(self):
+        with mock.patch("emulibrary.core.tokenbox.machine_key", return_value=""):
+            with self.assertRaises(EmuError) as caught:
+                self.cheevos.login("duckstation", "james", "tyugw6YLdh8A7H2h")
+        self.assertEqual(caught.exception.code, "CHEEVOS_TOKEN_CIPHER")
+        self.assertIn("Enabled = false", self.duckstation.read_text(),
+                      "a refused sign-in must not half-write the file")
 
     def test_a_backup_is_written_before_the_change(self):
         result = self.cheevos.login("retroarch", "james", "runtime-token")
@@ -354,8 +444,14 @@ class AccountsTests(unittest.TestCase):
         write(base / "net.pcsx2.PCSX2/config/PCSX2/inis/secrets.ini", PCSX2_SECRETS)
         write(base / "org.ppsspp.PPSSPP/config/ppsspp/PSP/SYSTEM/ppsspp.ini", PPSSPP_INI)
         write(base / "org.ppsspp.PPSSPP/config/ppsspp/PSP/SYSTEM/ppsspp_retroachievements.dat", b"")
+        write(base / "org.flycast.Flycast/config/flycast/emu.cfg", FLYCAST_CFG)
+        write(base / "org.duckstation.DuckStation/config/duckstation/settings.ini", DUCKSTATION_INI)
+        self.machine = mock.patch("emulibrary.core.tokenbox.machine_key",
+                                  return_value="machine-id\n")
+        self.machine.start()
 
     def tearDown(self):
+        self.machine.stop()
         self.ctx.close()
         cleanup(self.home)
 
@@ -367,13 +463,29 @@ class AccountsTests(unittest.TestCase):
     def test_accounts_list_installed_supported_emulators(self):
         data = self.cheevos.accounts()
         names = [row["emulator"] for row in data["accounts"]]
-        self.assertEqual(names, ["dolphin", "pcsx2", "ppsspp", "retroarch"])
+        self.assertEqual(names, ["dolphin", "duckstation", "flycast", "pcsx2", "ppsspp", "retroarch"])
         self.assertEqual(data["signed_in"], 0)
+
+    def test_a_row_names_the_platforms_and_cores_it_covers(self):
+        rows = {row["emulator"]: row for row in self.cheevos.accounts()["accounts"]}
+        self.assertTrue(rows["flycast"]["platforms"]["dreamcast"]["supported"])
+        self.assertTrue(rows["flycast"]["platforms"]["arcade"]["supported"])
+        self.assertEqual(rows["retroarch"]["platforms"]["dreamcast"]["cores"], ["flycast"])
+        self.assertTrue(rows["retroarch"]["platforms"]["saturn"]["supported"])
+        self.assertTrue(rows["duckstation"]["writable"])
+        self.assertTrue(rows["flycast"]["writable"])
+
+    def test_a_row_is_not_writable_when_the_cipher_cannot_run(self):
+        with mock.patch("emulibrary.core.tokenbox.machine_key", return_value=""):
+            rows = {row["emulator"]: row for row in self.cheevos.accounts()["accounts"]}
+        self.assertFalse(rows["duckstation"]["writable"])
+        self.assertIn("Sign in inside DuckStation", rows["duckstation"]["write_reason"])
+        self.assertTrue(rows["flycast"]["writable"], "the other emulators are unaffected")
 
     def test_accounts_read_tokens_from_each_secret_store(self):
         self.cheevos.login_all("james", "runtime-token")
         rows = {row["emulator"]: row for row in self.cheevos.accounts()["accounts"]}
-        self.assertEqual(self.cheevos.accounts()["signed_in"], 4)
+        self.assertEqual(self.cheevos.accounts()["signed_in"], 6)
         for row in rows.values():
             self.assertTrue(row["signed_in"], row)
             self.assertEqual(row["username"], "james")
@@ -382,9 +494,58 @@ class AccountsTests(unittest.TestCase):
 
     def test_login_all_writes_every_installed_emulator(self):
         result = self.cheevos.login_all("james", "runtime-token")
-        self.assertEqual(result["written"], 4)
+        self.assertEqual(result["written"], 6)
         self.assertEqual(result["errors"], 0)
-        self.assertEqual(self.cheevos.accounts()["signed_in"], 4)
+        self.assertEqual(self.cheevos.accounts()["signed_in"], 6)
+
+
+class SupportTests(unittest.TestCase):
+    """Which emulator and core can report achievements for a platform."""
+
+    def setUp(self):
+        self.home = tempdir("cheevos-support-")
+        self.ctx = make_context(self.home)
+        self.env = make_env(self.ctx)
+        self.cheevos = Cheevos(self.ctx.catalog, self.env)
+
+    def tearDown(self):
+        self.ctx.close()
+        cleanup(self.home)
+
+    def test_a_retroarch_core_that_reports_memory_is_supported(self):
+        result = self.cheevos.platform_support("retroarch", "dreamcast", "flycast")
+        self.assertTrue(result["supported"])
+        self.assertEqual(result["cores"], ["flycast"])
+
+    def test_a_core_retroachievements_does_not_support_is_refused(self):
+        result = self.cheevos.platform_support("retroarch", "snes", "bsnes")
+        self.assertFalse(result["supported"])
+        self.assertIn("bsnes", result["reason"])
+        self.assertIn("snes9x", result["cores"], "the caller can name what would work")
+
+    def test_every_mame_core_is_refused(self):
+        for core in ("mame", "mame2003_plus"):
+            result = self.cheevos.platform_support("retroarch", "arcade", core)
+            self.assertFalse(result["supported"], core)
+
+    def test_an_unknown_core_is_not_assumed_to_work(self):
+        result = self.cheevos.platform_support("retroarch", "snes", "some_new_core")
+        self.assertFalse(result["supported"])
+
+    def test_a_standalone_emulator_supports_the_platforms_it_plays(self):
+        self.assertTrue(self.cheevos.platform_support("flycast", "dreamcast")["supported"])
+        self.assertTrue(self.cheevos.platform_support("flycast", "arcade")["supported"])
+        self.assertFalse(self.cheevos.platform_support("flycast", "psx")["supported"])
+
+    def test_an_emulator_without_support_says_why(self):
+        result = self.cheevos.platform_support("mame", "arcade")
+        self.assertFalse(result["supported"])
+        self.assertIn("MAME", result["reason"])
+
+    def test_an_unknown_emulator_is_an_error(self):
+        with self.assertRaises(EmuError) as caught:
+            self.cheevos.platform_support("nope", "arcade")
+        self.assertEqual(caught.exception.code, "EMULATOR_NOT_FOUND")
 
 
 if __name__ == "__main__":

@@ -205,6 +205,9 @@ def cmd_cheevos(args) -> int:
         if args.cheevos_command == "status":
             _print(cheevos.accounts())
             return 0
+        if args.cheevos_command == "support":
+            _print(cheevos.platform_support(args.emulator, args.platform, args.core or ""))
+            return 0
         if args.cheevos_command == "login":
             token = args.token or ""
             if args.password:
@@ -387,6 +390,12 @@ def build_parser() -> argparse.ArgumentParser:
     cheevos_sub = cheevos.add_subparsers(dest="cheevos_command", required=True)
     cheevos_status = cheevos_sub.add_parser("status", help="which emulators hold an account, and as whom")
     cheevos_status.set_defaults(func=cmd_cheevos)
+    cheevos_support = cheevos_sub.add_parser(
+        "support", help="whether an emulator/core reports achievements for a platform")
+    cheevos_support.add_argument("--emulator", required=True)
+    cheevos_support.add_argument("--platform", required=True)
+    cheevos_support.add_argument("--core", default="", help="RetroArch's libretro core name")
+    cheevos_support.set_defaults(func=cmd_cheevos)
     cheevos_login = cheevos_sub.add_parser("login", help="write an account into one emulator or all of them")
     cheevos_login.add_argument("--username", required=True)
     credentials = cheevos_login.add_mutually_exclusive_group(required=True)

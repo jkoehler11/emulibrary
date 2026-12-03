@@ -159,7 +159,12 @@ library can read and write the account without a per-emulator branch in a client
 
 - `cheevos status` lists the installed emulators that keep an account, the
   account each holds (username, whether a token is set), and the installed
-  emulators with no verified block.
+  emulators with no block. A row also carries `writable` (and `write_reason` when
+  it is false), the `platforms` it can report achievements for, and, for a
+  frontend like RetroArch, the `cores` that report them per platform.
+- `cheevos support --emulator <id> --platform <id> [--core <name>]` answers
+  whether that emulator/core can report RetroAchievements for the platform,
+  naming the cores that would work when it cannot.
 - `cheevos login --password` takes `emulator`, `username`, a password and an
   optional `hardcore`; the password is traded once for a Connect API login token
   at `dorequest.php?r=login2`, and only the token is written. The files are

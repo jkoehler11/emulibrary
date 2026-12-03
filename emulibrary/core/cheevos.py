@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from emulibrary import __version__
+from emulibrary.core import tokenbox
 from emulibrary.core.catalog import Catalog, ConfigTargetSpec, EmulatorSpec
 from emulibrary.core.configrender import merge_cfg_text, merge_ini_text, resolve_target
 from emulibrary.core.detect import Environment, detect_emulator
@@ -46,6 +47,13 @@ MAX_FIELD = 200
 
 ROLES = ("username", "token", "enabled", "hardcore")
 
+# Emulators that keep the login token encrypted in their own settings file.  The
+# catalogue names the cipher; the writer below is what turns the Connect API
+# token into the exact bytes that emulator reads back.
+TOKEN_CIPHERS = {
+    "duckstation": tokenbox.duckstation_token,
+}
+
 
 @dataclass
 class CheevosSpec:
@@ -56,6 +64,12 @@ class CheevosSpec:
     disabled: Any
     source: str
     token_store: dict[str, str] = field(default_factory=dict)
+    # RetroArch is one emulator with a core per platform, and achievements only
+    # work in cores that expose the game's memory: ``cores`` maps a platform to
+    # the libretro cores RetroAchievements lists as supported for it.
+    cores: dict[str, list[str]] = field(default_factory=dict)
+    token_cipher: str = ""
+    note: str = ""
 
     @property
     def supports_hardcore(self) -> bool:
@@ -90,6 +104,18 @@ def spec_for(emulator: EmulatorSpec) -> CheevosSpec | None:
         return None
     if "token_store" in raw and _token_store(raw.get("token_store")) is None:
         return None
+    cipher = str(raw.get("token_cipher") or "").strip()
+    if cipher and cipher not in TOKEN_CIPHERS:
+        return None
+    cores: dict[str, list[str]] = {}
+    raw_cores = raw.get("cores")
+    if isinstance(raw_cores, dict):
+        for platform_id, values in raw_cores.items():
+            if not isinstance(values, list):
+                continue
+            known = [str(value) for value in values if str(value).strip()]
+            if known:
+                cores[str(platform_id)] = known
     return CheevosSpec(
         target=target,
         section=(str(raw["section"]) if raw.get("section") else None),
@@ -98,7 +124,48 @@ def spec_for(emulator: EmulatorSpec) -> CheevosSpec | None:
         disabled=raw.get("disabled", False),
         source=str(raw.get("source") or ""),
         token_store=_token_store(raw.get("token_store")) or {},
+        cores=cores,
+        token_cipher=cipher,
+        note=str(raw.get("note") or ""),
     )
+
+
+def _support(emulator: EmulatorSpec, spec: CheevosSpec, platform: str,
+             core: str = "") -> dict[str, Any]:
+    """Whether one emulator can report RetroAchievements for one platform.
+
+    A standalone emulator either supports the platform or does not.  RetroArch
+    is the exception: support lives in the libretro core, so the catalogue lists
+    the cores RetroAchievements supports for each platform and an unknown core
+    is reported unsupported rather than assumed to work.
+    """
+    if platform and platform not in emulator.platforms:
+        return {"platform": platform, "supported": False, "cores": [], "core": "",
+                "reason": f"{emulator.name} does not play {platform}."}
+    if not spec.cores:
+        return {"platform": platform, "supported": True, "cores": [], "core": "",
+                "reason": ""}
+    cores = list(spec.cores.get(platform) or [])
+    if not cores:
+        return {"platform": platform, "supported": False, "cores": [], "core": "",
+                "reason": f"RetroArch has no RetroAchievements-capable core for {platform}."}
+    wanted = str(core or "").strip()
+    if wanted and wanted not in cores:
+        return {"platform": platform, "supported": False, "cores": cores, "core": wanted,
+                "reason": f"RetroArch's {wanted} core is not on RetroAchievements' supported "
+                          f"list for {platform}."}
+    return {"platform": platform, "supported": True, "cores": cores, "core": wanted,
+            "reason": ""}
+
+
+def _writable(spec: CheevosSpec, read_only: bool) -> tuple[bool, str]:
+    """Whether this install can write the account, and why not when it cannot."""
+    if read_only:
+        return False, "EmuLibrary is running read-only."
+    if spec.token_cipher == "duckstation" and not tokenbox.machine_key():
+        return False, ("DuckStation encrypts its login token with this machine's identifier, "
+                       "and that identifier cannot be read here. Sign in inside DuckStation.")
+    return True, ""
 
 
 def _strip_value(text: str) -> str:
@@ -310,6 +377,7 @@ class Cheevos:
         token = values.get(spec.fields["token"], "")
         enabled = _is_true(values.get(spec.fields["enabled"], ""))
         hardcore = values.get(spec.fields.get("hardcore", "")) if spec.supports_hardcore else ""
+        writable, write_reason = _writable(spec, self.read_only)
         return {
             "emulator": emulator.id,
             "name": emulator.name,
@@ -325,6 +393,15 @@ class Cheevos:
             "supports_hardcore": spec.supports_hardcore,
             "source": spec.source,
             "error": resolved.get("error") or "",
+            # What the game page needs to answer "will this session earn anything?"
+            # for the platform and, for RetroArch, the exact core that will run it.
+            "writable": writable,
+            "write_reason": write_reason,
+            "note": spec.note,
+            "platforms": {
+                str(platform): _support(emulator, spec, str(platform))
+                for platform in emulator.platforms
+            },
         }
 
     def accounts(self) -> dict[str, Any]:
@@ -342,10 +419,15 @@ class Cheevos:
                 continue
             if not self._installed(emulator):
                 continue
+            raw = emulator.raw.get(META_KEY)
+            known = isinstance(raw, dict) and raw.get("supported") is False
             unsupported.append({
                 "emulator": emulator.id,
                 "name": emulator.name,
-                "reason": "EmuLibrary has no verified RetroAchievements settings for this emulator.",
+                "reason": (str(raw.get("reason") or "").strip() if known else "")
+                          or "EmuLibrary has no verified RetroAchievements settings for this emulator.",
+                "source": str(raw.get("source") or "") if isinstance(raw, dict) else "",
+                "verified": known,
             })
         rows.sort(key=lambda row: row["name"].casefold())
         unsupported.sort(key=lambda row: row["name"].casefold())
@@ -452,12 +534,30 @@ class Cheevos:
             result["sha256"] = writes[0].get("sha256")
         return result
 
+    def _token_value(self, spec: CheevosSpec, username: str, token: str) -> str:
+        """The value the emulator reads for this token, encrypted when it asks."""
+        if not token:
+            return ""
+        cipher = TOKEN_CIPHERS.get(spec.token_cipher)
+        if cipher is None:
+            return token
+        try:
+            return cipher(token, username)
+        except ValueError as exc:
+            raise EmuError(
+                "CHEEVOS_TOKEN_CIPHER",
+                str(exc),
+                http_status=409,
+                remediation="Sign in inside the emulator once, or run it on the machine "
+                            "whose settings it reads.",
+            ) from None
+
     def _settings(self, spec: CheevosSpec, username: str, token: str,
                   hardcore: bool | None) -> dict[str, Any]:
         settings: dict[str, Any] = {
             spec.fields["enabled"]: spec.enabled,
             spec.fields["username"]: username,
-            spec.fields["token"]: token,
+            spec.fields["token"]: self._token_value(spec, username, token),
         }
         if hardcore is not None and spec.supports_hardcore:
             settings[spec.fields["hardcore"]] = spec.enabled if hardcore else spec.disabled
@@ -473,6 +573,27 @@ class Cheevos:
         return verify_token(username, token, timeout=timeout)
 
     # -- login / logout ------------------------------------------------------
+    def platform_support(self, emulator_id: str, platform: str, core: str = "") -> dict[str, Any]:
+        """Whether one emulator can report RetroAchievements for one platform."""
+        emulator = self.catalog.find_emulator(emulator_id)
+        if emulator is None:
+            raise EmuError("EMULATOR_NOT_FOUND", f"unknown emulator '{emulator_id}'", http_status=404)
+        spec = spec_for(emulator)
+        if spec is None:
+            raw = emulator.raw.get(META_KEY)
+            reason = ""
+            if isinstance(raw, dict) and raw.get("supported") is False:
+                reason = str(raw.get("reason") or "").strip()
+            return {
+                "emulator": emulator.id, "name": emulator.name, "platform": platform,
+                "supported": False, "cores": [], "core": str(core or ""),
+                "reason": reason or "EmuLibrary has no verified RetroAchievements settings "
+                                    "for this emulator.",
+            }
+        result = _support(emulator, spec, platform, core)
+        result.update({"emulator": emulator.id, "name": emulator.name})
+        return result
+
     def login(self, emulator_id: str, username: str, token: str, *,
               hardcore: bool | None = None, dry_run: bool = False,
               verify: bool = False) -> dict[str, Any]:

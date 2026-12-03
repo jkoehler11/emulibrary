@@ -106,7 +106,7 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 | `saves` | `{"platform":"snes"}` | Save and memory-card inventory. |
 | `configs` | `{"emulator":"retroarch"}` | Built-in configuration documents. |
 | `config` | `{"slug":"retroarch-crt"}` | One configuration document. |
-| `cheevos.status` | `{}` | Installed emulators that keep a RetroAchievements account, the account each holds, and the ones with no known settings. |
+| `cheevos.status` | `{}` | Installed emulators that keep a RetroAchievements account, the account each holds, the ones with no support, and the platforms/cores each can report. |
 | `cheevos.login` | `{"emulator":"retroarch","username":"me","token":"…"}` | Merge the account into that emulator's own settings; `--all` writes every installed emulator that supports it. |
 | `cheevos.logout` | `{"emulator":"retroarch"}` | Clear the account keys and disable achievements in that emulator. |
 
@@ -122,12 +122,24 @@ local filesystem.
 An account is not one setting: RetroArch keeps `cheevos_*` in `retroarch.cfg`,
 Dolphin keeps `Username`/`ApiToken` under `[Achievements]` in
 `RetroAchievements.ini`, PCSX2 keeps `Username`/`Token` in `PCSX2.ini` (and the
-token in `secrets.ini` on current builds), and PPSSPP keeps the username in
-`ppsspp.ini` and the token in `ppsspp_retroachievements.dat`. The catalogue
-describes each emulator's files (`config_targets` and an optional `token_store`)
-and an `retroachievements` block names the keys, so `cheevos login` merges the
-account through the same backup-and-write path a named config uses and changes
-nothing else.
+token in `secrets.ini` on current builds), PPSSPP keeps the username in
+`ppsspp.ini` and the token in `ppsspp_retroachievements.dat`, Flycast keeps
+`UserName`/`Token` under `[achievements]` in `emu.cfg`, and DuckStation keeps
+`Username`/`Token` under `[Cheevos]` in `settings.ini`. The catalogue describes
+each emulator's files (`config_targets` and an optional `token_store`) and a
+`retroachievements` block names the keys, so `cheevos login` merges the account
+through the same backup-and-write path a named config uses and changes nothing
+else. DuckStation encrypts its token with a key salted by the machine identifier;
+`token_cipher` in the catalogue says so and the writer derives the same key.
+
+RetroArch is one frontend with a core per platform, and only some cores report
+achievements. Its block carries the supported-core list per platform, and
+`cheevos support --emulator retroarch --platform snes --core bsnes` answers with
+the reason and the cores that would work. `cheevos status` rows carry the same
+`platforms` map, plus `writable`/`write_reason` for a host that cannot write one.
+Emulators RetroAchievements does not support at all (MAME, standalone Snes9x and
+mGBA, the 3DS/Switch/PS3/Wii U emulators) carry a `supported: false` block with
+the reason, so a client can say why instead of guessing.
 
 ```bash
 emulibrary cheevos status

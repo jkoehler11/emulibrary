@@ -167,5 +167,29 @@ the store is merged as INI; without them it is a raw token file (no trailing
 newline) and an empty token deletes it. The writer backs the store up and keeps
 it mode 0600.
 
+`cores` is for a frontend whose support depends on the emulation core rather than
+the frontend: it maps a platform to the core names that report achievements for
+it. A platform absent from the map is unsupported, and so is a core the list does
+not name - the catalogue says so instead of guessing.
+
+```json
+"cores": {"dreamcast": ["flycast"], "snes": ["snes9x", "mesen-s"],
+          "arcade": ["fbneo", "flycast"]}
+```
+
+`token_cipher` names a transform applied to the token before it is written, for
+emulators that do not store it as text. `duckstation` derives its key from the
+machine identifier and the username and encrypts with AES-128-CBC; a host whose
+identifier cannot be read reports the emulator as not writable instead of writing
+a token the emulator would reject.
+
+An emulator RetroAchievements does not support carries the negative answer rather
+than nothing, so a client can say why:
+
+```json
+"retroachievements": {"supported": false, "reason": "MAME has no RetroAchievements support.",
+                      "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"}
+```
+
 Only add a block after checking the emulator's real keys: a wrong key is a login
 the emulator ignores, which is worse than saying the emulator is unsupported.

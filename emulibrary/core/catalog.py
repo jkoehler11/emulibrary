@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable
 
+from emulibrary.core import tokenbox
 from emulibrary.core.errors import EmuError
 from emulibrary.core.osinfo import OsTarget, parse_os_string, version_matches
 from emulibrary.core.util import read_json
@@ -573,6 +574,40 @@ class Catalog:
                     unknown = _template_vars(template) - BASE_TEMPLATE_VARS
                     if unknown:
                         issue("error", "CONFIG_TEMPLATE", f"{emu.id}/{target.id}: unknown template vars {sorted(unknown)}", emu.id)
+
+            raw_ra = emu.raw.get("retroachievements")
+            if isinstance(raw_ra, dict) and raw_ra.get("supported") is not False:
+                target_id = str(raw_ra.get("target") or "")
+                if target_id not in emu.config_targets:
+                    issue("error", "CHEEVOS_TARGET",
+                          f"{emu.id}: retroachievements names unknown config target {target_id!r}", emu.id)
+                fields = raw_ra.get("fields")
+                if not isinstance(fields, dict):
+                    issue("error", "CHEEVOS_FIELDS", f"{emu.id}: retroachievements has no fields", emu.id)
+                else:
+                    for role in ("username", "token", "enabled"):
+                        if role not in fields:
+                            issue("error", "CHEEVOS_FIELDS",
+                                  f"{emu.id}: retroachievements has no {role} field", emu.id)
+                cipher = str(raw_ra.get("token_cipher") or "")
+                if cipher and cipher not in tokenbox.CIPHERS:
+                    issue("error", "CHEEVOS_CIPHER",
+                          f"{emu.id}: unknown token_cipher {cipher!r}", emu.id)
+                cores = raw_ra.get("cores")
+                if cores is not None:
+                    if not isinstance(cores, dict):
+                        issue("error", "CHEEVOS_CORES", f"{emu.id}: cores must map platforms to core names", emu.id)
+                    else:
+                        for platform_id, names in cores.items():
+                            if platform_id not in self.platforms:
+                                issue("error", "CHEEVOS_CORE_PLATFORM",
+                                      f"{emu.id}: core list for unknown platform {platform_id}", emu.id)
+                            elif platform_id not in emu.platforms:
+                                issue("error", "CHEEVOS_CORE_PLATFORM",
+                                      f"{emu.id}: core list for {platform_id}, which it does not play", emu.id)
+                            if not isinstance(names, list) or not names:
+                                issue("error", "CHEEVOS_CORES",
+                                      f"{emu.id}: platform {platform_id} has no supported cores", emu.id)
 
         for group in self.bios_groups.values():
             platform = self.platforms.get(group.platform)
