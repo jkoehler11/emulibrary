@@ -60,6 +60,9 @@ integrity errors.
 - `variants`: `native`, `emudeck`, or `flatpak:<app_id>`.
 - `rom_key`: `basename` (strip save extension), `dirname` (title dirs), `none`.
 - `game_id_regex`: optional capture group for title-ID paths.
+- `game_ids`: optional path to a binary index that maps a directory id to a title id. Ryujinx's
+  `imkvdb.arc` uses `IMEN` records (title id at +0x0C, save id at +0x4C); the scanner names each
+  matched save with the title id it finds there.
 - `confidence`: `documented`, `community`, or `inferred`.
 
 ## BIOS entry
