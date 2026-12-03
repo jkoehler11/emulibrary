@@ -167,6 +167,62 @@ class SpecTests(unittest.TestCase):
         self.assertNotIn("mame", retroarch.cores["arcade"])
         self.assertNotIn("pcsx_rearmed", retroarch.cores["psx"])
 
+    def test_retroarch_covers_the_platforms_retroachievements_supports(self):
+        """The core map is the whole supported list, not a handful of consoles."""
+        retroarch = spec_for(self.ctx.catalog.emulators["retroarch"])
+        for platform, core in (
+            ("atari2600", "stella"), ("gamegear", "genesis_plus_gx"),
+            ("3do", "opera"), ("jaguar", "virtualjaguar"), ("lynx", "handy"),
+            ("intellivision", "freeintv"), ("fairchild-channel-f", "freechaf"),
+            ("odyssey-2", "o2em"), ("videopac-g7400", "o2em"),
+            ("arcadia-2001", "amiarcadia"), ("colecovision", "bluemsx"),
+            ("acpc", "cap32"), ("amstrad-gx4000", "cap32"),
+            ("pc-8800-series", "quasi88"), ("pc-fx", "mednafen_pcfx"),
+            ("neo-geo-cd", "neocd"), ("neo-geo-pocket", "mednafen_ngp"),
+            ("mega-duck-slash-cougar-boy", "sameduck"),
+            ("pokemon-mini", "pokemini"), ("virtualboy", "mednafen_vb"),
+            ("wonderswan", "mednafen_wswan"), ("vectrex", "vecx"),
+            ("wasm-4", "wasm4"), ("supervision", "potator"),
+            ("arduboy", "arduous"), ("atari7800", "prosystem"),
+            ("sega32", "picodrive"), ("sg1000", "genesis_plus_gx"),
+        ):
+            self.assertIn(platform, retroarch.cores, platform)
+            self.assertIn(core, retroarch.cores[platform], platform)
+
+    def test_a_platform_retroachievements_does_not_cover_stays_unsupported(self):
+        """Computers and MAME-only boards are not guessed into the map."""
+        retroarch = spec_for(self.ctx.catalog.emulators["retroarch"])
+        for platform in ("atari5200", "c64", "amiga", "zxs", "dos", "3ds",
+                         "ps2", "atari800", "pc-9800-series", "philips-cd-i",
+                         "segacd32", "64dd"):
+            self.assertNotIn(platform, retroarch.cores, platform)
+
+    def test_the_map_follows_the_console_into_each_core(self):
+        """Support is per core: one console, several cores, and one writer."""
+        cores = spec_for(self.ctx.catalog.emulators["retroarch"]).cores
+        self.assertEqual(cores["nintendo-dsi"], ["melondsds"],
+                         "DeSmuME and melonDS cannot report DSi memory")
+        self.assertEqual(cores["fds"], ["mesen"],
+                         "FCEUmm, QuickNES and Nestopia do not expose FDS RAM")
+        self.assertNotIn("gearsystem", cores["sg1000"], "SG-1000 memory is not exposed")
+        self.assertNotIn("smsplus", cores["sms"])
+        self.assertNotIn("mednafen_pce", cores["tg16"], "Beetle PCE does not expose PCE RAM")
+        self.assertNotIn("kronos", cores["saturn"])
+        self.assertEqual(cores["neogeoaes"], ["fbneo"], "Flycast does not run Neo Geo")
+        self.assertEqual(cores["n64"], ["mupen64plus_next", "parallel_n64"])
+
+    def test_a_supported_platform_launches_an_achievement_core_first(self):
+        """The core this app would pick is one RetroAchievements accepts."""
+        from emulibrary.core.launch import load_specs
+        cores = spec_for(self.ctx.catalog.emulators["retroarch"]).cores
+        platform_cores = load_specs(self.ctx.catalog)["retroarch"].platform_cores
+        for platform, supported in cores.items():
+            preferred = platform_cores.get(platform) or []
+            if not preferred:
+                continue
+            self.assertIn(preferred[0], supported,
+                          f"{platform} would launch {preferred[0]}, which cannot report achievements")
+
     def test_an_emulator_retroachievements_does_not_support_says_why(self):
         raw = self.ctx.catalog.emulators["mame"].raw["retroachievements"]
         self.assertIs(raw["supported"], False)

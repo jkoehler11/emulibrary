@@ -5489,14 +5489,30 @@
         },
         "enabled": "true",
         "disabled": "false",
-        "source": "https://docs.libretro.com/guides/retroachievements/",
+        "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html",
         "cores": {
           "nes": [
-            "fceumm",
             "mesen",
+            "fceumm",
             "quicknes"
           ],
+          "famicom": [
+            "mesen",
+            "fceumm",
+            "quicknes"
+          ],
+          "fds": [
+            "mesen"
+          ],
           "snes": [
+            "snes9x",
+            "mesen-s"
+          ],
+          "satellaview": [
+            "snes9x",
+            "mesen-s"
+          ],
+          "sufi-turbo": [
             "snes9x",
             "mesen-s"
           ],
@@ -5506,14 +5522,14 @@
           ],
           "gb": [
             "gambatte",
-            "gearboy",
             "mgba",
+            "gearboy",
             "vbam"
           ],
           "gbc": [
             "gambatte",
-            "gearboy",
             "mgba",
+            "gearboy",
             "vbam"
           ],
           "gba": [
@@ -5523,20 +5539,30 @@
             "vba_next"
           ],
           "nds": [
-            "desmume",
+            "melondsds",
             "melonds",
+            "desmume"
+          ],
+          "nintendo-dsi": [
             "melondsds"
           ],
           "psx": [
+            "swanstation",
             "mednafen_psx_hw",
-            "mednafen_psx",
-            "swanstation"
+            "mednafen_psx"
           ],
           "psp": [
             "ppsspp"
           ],
           "genesis": [
             "genesis_plus_gx",
+            "picodrive"
+          ],
+          "segacd": [
+            "genesis_plus_gx",
+            "picodrive"
+          ],
+          "sega32": [
             "picodrive"
           ],
           "saturn": [
@@ -5548,9 +5574,138 @@
           "arcade": [
             "fbneo",
             "flycast"
+          ],
+          "neogeoaes": [
+            "fbneo"
+          ],
+          "cps1": [
+            "fbneo"
+          ],
+          "cps2": [
+            "fbneo"
+          ],
+          "cps3": [
+            "fbneo"
+          ],
+          "atari2600": [
+            "stella",
+            "stella2014"
+          ],
+          "atari7800": [
+            "prosystem"
+          ],
+          "lynx": [
+            "handy",
+            "mednafen_lynx"
+          ],
+          "jaguar": [
+            "virtualjaguar"
+          ],
+          "3do": [
+            "opera"
+          ],
+          "colecovision": [
+            "bluemsx"
+          ],
+          "intellivision": [
+            "freeintv"
+          ],
+          "fairchild-channel-f": [
+            "freechaf"
+          ],
+          "odyssey-2": [
+            "o2em"
+          ],
+          "videopac-g7400": [
+            "o2em"
+          ],
+          "arcadia-2001": [
+            "amiarcadia"
+          ],
+          "acpc": [
+            "cap32"
+          ],
+          "amstrad-gx4000": [
+            "cap32"
+          ],
+          "msx": [
+            "bluemsx"
+          ],
+          "msx2": [
+            "bluemsx"
+          ],
+          "msx-turbo": [
+            "bluemsx"
+          ],
+          "pc-8800-series": [
+            "quasi88"
+          ],
+          "pc-fx": [
+            "mednafen_pcfx"
+          ],
+          "tg16": [
+            "mednafen_pce_fast",
+            "mednafen_supergrafx"
+          ],
+          "turbografx-cd": [
+            "mednafen_pce_fast",
+            "mednafen_supergrafx"
+          ],
+          "supergrafx": [
+            "mednafen_supergrafx",
+            "mednafen_pce_fast"
+          ],
+          "neo-geo-pocket": [
+            "mednafen_ngp"
+          ],
+          "neo-geo-pocket-color": [
+            "mednafen_ngp"
+          ],
+          "neo-geo-cd": [
+            "neocd"
+          ],
+          "mega-duck-slash-cougar-boy": [
+            "sameduck"
+          ],
+          "pokemon-mini": [
+            "pokemini"
+          ],
+          "virtualboy": [
+            "mednafen_vb"
+          ],
+          "wonderswan": [
+            "mednafen_wswan"
+          ],
+          "wonderswan-color": [
+            "mednafen_wswan"
+          ],
+          "vectrex": [
+            "vecx"
+          ],
+          "wasm-4": [
+            "wasm4"
+          ],
+          "supervision": [
+            "potator"
+          ],
+          "arduboy": [
+            "arduous",
+            "ardens"
+          ],
+          "sms": [
+            "genesis_plus_gx",
+            "gearsystem"
+          ],
+          "gamegear": [
+            "genesis_plus_gx",
+            "gearsystem"
+          ],
+          "sg1000": [
+            "genesis_plus_gx",
+            "bluemsx"
           ]
         },
-        "note": "RetroArch keeps one account, but achievements only work in libretro cores that expose the game's memory. The cores map is RetroAchievements' supported list per platform: Nestopia, SameBoy, bsnes, PCSX-ReARMed, Kronos and every MAME core are not on it."
+        "note": "RetroArch keeps one account, but achievements only work in the libretro cores RetroAchievements lists as supported. The cores map is that list, per platform, ordered with the core this app launches first; a core the list leaves out (Nestopia, SameBoy, bsnes, PCSX-ReARMed, DuckStation's libretro core, Kronos, MAME and its variants, Beetle PCE, gearsystem on SG-1000) is reported unsupported rather than assumed to work. Verified 2026-12-03 against the emulator support page and its unsupported-cores companion."
       },
       "capabilities": {
         "bios": true,

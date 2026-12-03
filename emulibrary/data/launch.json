@@ -63,8 +63,8 @@
               "ppsspp"
             ],
             "saturn": [
-              "kronos",
-              "mednafen_saturn"
+              "mednafen_saturn",
+              "kronos"
             ],
             "dreamcast": [
               "flycast"
@@ -202,12 +202,14 @@
               "puae"
             ],
             "tg16": [
-              "mednafen_pce",
-              "mednafen_pce_fast"
+              "mednafen_pce_fast",
+              "mednafen_supergrafx",
+              "mednafen_pce"
             ],
             "turbografx-cd": [
-              "mednafen_pce",
-              "mednafen_pce_fast"
+              "mednafen_pce_fast",
+              "mednafen_supergrafx",
+              "mednafen_pce"
             ],
             "supergrafx": [
               "mednafen_supergrafx"

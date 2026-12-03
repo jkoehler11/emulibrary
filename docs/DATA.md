@@ -191,7 +191,10 @@ it mode 0600.
 `cores` is for a frontend whose support depends on the emulation core rather than
 the frontend: it maps a platform to the core names that report achievements for
 it. A platform absent from the map is unsupported, and so is a core the list does
-not name - the catalogue says so instead of guessing.
+not name - the catalogue says so instead of guessing. List every platform the
+RetroAchievements emulator-support page covers, cross-checked against its
+unsupported-cores page, and order each list with the core this catalogue launches
+first: a platform that is supported must not launch a core that cannot report.
 
 ```json
 "cores": {"dreamcast": ["flycast"], "snes": ["snes9x", "mesen-s"],
