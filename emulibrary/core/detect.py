@@ -11,7 +11,7 @@ from typing import Any
 from emulibrary.core.catalog import Catalog, EmulatorSpec, InstallMethodSpec
 from emulibrary.core.osinfo import OsTarget, host_os_known, load_os_catalog
 from emulibrary.core.paths import PathContext
-from emulibrary.core.util import CmdResult, run, utc_now, which
+from emulibrary.core.util import CmdResult, run, runtime_path, utc_now, which
 
 TOOL_COMMANDS = ["flatpak", "pacman", "apt-get", "apt", "dnf", "zypper", "nix", "brew", "winget", "sudo"]
 DMI_ROOT = Path("/sys/devices/virtual/dmi/id")
@@ -82,7 +82,7 @@ class Environment:
         self.flatpak_remotes = flatpak_remotes
         self.os_known = os_known
         self.warnings = warnings or []
-        self.path_env = path_env or os.environ.get("PATH", "")
+        self.path_env = runtime_path(path_ctx.home, path_env)
         self.generated_at = utc_now()
 
     def tool(self, name: str) -> dict[str, Any]:
@@ -259,7 +259,7 @@ def _tool_version(name: str, path: str, path_env: str) -> str | None:
 def snapshot(path_ctx: PathContext, os_target: OsTarget, catalog: Catalog,
              *, dmi_root: Path | None = None, path_env: str | None = None,
              os_data: dict[str, Any] | None = None) -> Environment:
-    path_env = path_env or os.environ.get("PATH", "")
+    path_env = runtime_path(path_ctx.home, path_env)
     env_map = {**os.environ, "PATH": path_env}
     tools: dict[str, dict[str, Any]] = {}
     for name in TOOL_COMMANDS:

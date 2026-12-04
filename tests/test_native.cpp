@@ -131,6 +131,28 @@ int main() {
         assert(ps4.find("\"cwd\":\"" + game_dir + "\"") == std::string::npos);
     }
 
+    // A bare PATH must not hide a manual build. A desktop app started by
+    // systemd or SSH has the system PATH only, while the catalogue tells people
+    // to drop these executables in ~/.local/bin; detection has to look there.
+    {
+        const std::string local_bin = home + "/.local/bin";
+        std::filesystem::create_directories(local_bin);
+        const std::string rpcs4 = local_bin + "/rpcs4";
+        {
+            std::ofstream script(rpcs4);
+            script << "#!/bin/sh\nexit 0\n";
+        }
+        std::filesystem::permissions(rpcs4,
+                                     std::filesystem::perms::owner_exec |
+                                     std::filesystem::perms::group_exec |
+                                     std::filesystem::perms::others_exec,
+                                     std::filesystem::perm_options::add);
+        assert(!std::string(getenv("PATH") ? getenv("PATH") : "").empty());
+        const std::string ps4_emulators = call(handle, "emulators", "{\"platform\":\"ps4\"}");
+        assert(ps4_emulators.find("\"id\":\"rpcs4\"") != std::string::npos);
+        assert(ps4_emulators.find("\"installed\":false") == std::string::npos);
+    }
+
     // RetroArch cores installed by the distribution: a cabinet has no flatpak and
     // no "online updater" run, so the core directory is the system one.
     {
