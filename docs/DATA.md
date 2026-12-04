@@ -140,6 +140,25 @@ emulator's `config_targets`. See `docs/DESIGN.md` for validation and merge rules
 User submissions are not written to `configs.json`; they live in SQLite and can be exported via
 `GET /v1/configs/{id}/export`.
 
+## Launch contracts
+
+`launch.json` holds one entry per emulator under `emulators`, keyed by emulator
+id. `linux.args` is the argv tail after the emulator binary, with
+`{rom_path}`, `{source_rom}`, `{core_path}`, `{app_id}`, `{binary}`, `{home}`
+and `{data_home}` substituted. An **explicit empty list** means the emulator
+takes no game argument; omitting `args` means `["{rom_path}"]`.
+
+`select` narrows what is handed over: `iso` picks an XISO out of a folder,
+`game_file` picks the largest file with a `select_extensions` suffix, and
+`eboot` picks a game folder's `eboot.bin` (or a `.zar`/`.elf`) and refuses a
+`.pkg` with a message saying so.
+
+`cwd` sets the working directory, and is the difference between a portable
+emulator that works and one that writes into the game share: shadPS5 keeps
+`user/` beside its working directory, so its plan names `{data_home}/shadps5`
+rather than the folder the game lives in. The client creates the directory
+before spawning.
+
 ## Adding data safely
 
 1. Add the emulator/platform/location with `confidence` and `sources`.

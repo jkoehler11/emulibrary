@@ -568,6 +568,36 @@
       ]
     },
     {
+      "id": "ps4-firmware",
+      "platform": "ps4",
+      "label": "PlayStation 4 firmware",
+      "mode": "all_of",
+      "kind": "firmware",
+      "required": false,
+      "required_for": [],
+      "recommended_for": [
+        "rpcs4"
+      ],
+      "files": [
+        {
+          "name": "system",
+          "region": "region-free",
+          "match": "dir",
+          "size_bytes": null,
+          "note": "Installed by RPCS4 firmware installer from a PS4UPDATE.PUP file."
+        }
+      ],
+      "notes": [
+        "shadPS5 runs games through its own HLE runtime and needs no firmware files. RPCS4 installs PS4 firmware through File -> Install Firmware; this report checks the system directory only."
+      ],
+      "sources": [
+        {
+          "url": "https://github.com/RPCS4/rpcs4/blob/master/src/gui/dialogs/firmware_install_dialog.cpp",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
       "id": "atari5200-bios",
       "platform": "atari5200",
       "label": "Atari 5200 BIOS",

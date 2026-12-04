@@ -604,6 +604,30 @@
         ]
       },
       "runtime_support": "supported"
+    },
+    "shadps5": {
+      "linux": {
+        "args": [
+          "-g",
+          "{rom_path}"
+        ],
+        "select": "eboot",
+        "cwd": "{data_home}/shadps5",
+        "notes": [
+          "shadPS5 recompiles the title before its first run; the window appears only after the build finishes."
+        ]
+      },
+      "runtime_support": "supported"
+    },
+    "rpcs4": {
+      "linux": {
+        "args": [],
+        "cwd": "{data_home}/RPCS4",
+        "notes": [
+          "RPCS4 has no command-line game selection; it opens its own library."
+        ]
+      },
+      "runtime_support": "supported"
     }
   }
 }

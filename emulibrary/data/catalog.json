@@ -439,6 +439,46 @@
       ]
     },
     {
+      "id": "ps4",
+      "name": "Sony PlayStation 4",
+      "short_name": "PS4",
+      "manufacturer": "Sony",
+      "aliases": [
+        "playstation4",
+        "sony-playstation-4"
+      ],
+      "emudeck_dir": "ps4",
+      "rom_extensions": [
+        ".pkg",
+        ".zar",
+        ".elf",
+        ".zip",
+        ".7z"
+      ],
+      "default_emulator": "shadps5",
+      "emulator_ids": [
+        "shadps5",
+        "rpcs4"
+      ],
+      "bios_group_ids": [
+        "ps4-firmware"
+      ],
+      "sources": [
+        {
+          "url": "https://www.psdevwiki.com/ps4/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://gitlab.com/es-de/emulationstation-de/-/raw/master/resources/systems/linux/es_systems.xml",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://emudeck.github.io/",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
       "id": "psp",
       "name": "Sony PSP",
       "short_name": "PSP",
@@ -7569,6 +7609,183 @@
         {
           "url": "https://rpcs3.net/quickstart",
           "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "shadps5",
+      "name": "shadPS5",
+      "kind": "standalone",
+      "homepage": "https://shadps5.com/",
+      "platforms": [
+        "ps4"
+      ],
+      "binaries": [
+        "shadPS5",
+        "shadps5"
+      ],
+      "launcher_ids": [],
+      "install_methods": [
+        {
+          "id": "manual-linux",
+          "type": "manual",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "runtime_support": "manual",
+          "confidence": "documented",
+          "notes": [
+            "shadPS5 ships a Linux AppImage on shadps5.com and a zip of the same build on GitHub; it is not on Flathub. Put the AppImage in ~/Applications or ~/.local/bin and emulibrary detects it. Nothing is downloaded automatically."
+          ]
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "manual",
+          "confidence": "documented",
+          "notes": [
+            "Download the build for this OS from shadps5.com. emulibrary does not download or install it."
+          ]
+        }
+      ],
+      "locations": [],
+      "bios_dirs": [],
+      "config_targets": [],
+      "retroachievements": {
+        "supported": false,
+        "reason": "shadPS5 has no RetroAchievements support.",
+        "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"
+      },
+      "capabilities": {
+        "bios": false,
+        "saves": false,
+        "save_import": false,
+        "configs": false,
+        "install": false
+      },
+      "notes": [
+        "shadPS5 recompiles a game once and then runs it as a native program; the first launch of a title spends minutes in the recompiler before a window appears.",
+        "It keeps its settings, logs and cache in a portable user/ folder beside the working directory, so the launch plan starts it in ~/.local/share/shadps5 instead of the game folder.",
+        "It needs an installed game folder (eboot.bin with sce_sys/param.json) or a .zar archive. A .pkg from RomM has to be installed or extracted first."
+      ],
+      "sources": [
+        {
+          "url": "https://shadps5.com/",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://github.com/shadps5-emu/shadPS5",
+          "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "rpcs4",
+      "name": "RPCS4",
+      "kind": "standalone",
+      "homepage": "https://rpcs4.com/",
+      "platforms": [
+        "ps4"
+      ],
+      "binaries": [
+        "rpcs4",
+        "RPCS4"
+      ],
+      "launcher_ids": [],
+      "install_methods": [
+        {
+          "id": "manual-linux",
+          "type": "manual",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "runtime_support": "manual",
+          "confidence": "documented",
+          "notes": [
+            "RPCS4 ships a Linux AppImage inside rpcs4-linux.zip on its GitHub releases. Unpack it into ~/Applications; emulibrary detects the AppImage and never downloads it for you."
+          ]
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "manual",
+          "confidence": "documented",
+          "notes": [
+            "Download the build for this OS from rpcs4.com. emulibrary does not download or install it."
+          ]
+        }
+      ],
+      "locations": [
+        {
+          "id": "rpcs4-savedata-native",
+          "kind": "save",
+          "format": "ps4-savedata",
+          "scope": "game",
+          "mode": "dir",
+          "path": "{data_home}/ChonkyStation/ChonkyStation4/users",
+          "globs": [
+            "*/savedata/*"
+          ],
+          "depth": 3,
+          "variants": [
+            "native"
+          ],
+          "rom_key": "dirname",
+          "confidence": "documented",
+          "note": "RPCS4 keeps each title save under users/<id>_<name>/savedata/<CUSA title id>; the directory is named with the game serial, not the RomM filename."
+        }
+      ],
+      "bios_dirs": [
+        {
+          "path": "{data_home}/RPCS4",
+          "variants": [
+            "native"
+          ],
+          "confidence": "inferred",
+          "source": "https://github.com/RPCS4/rpcs4/blob/master/src/gui/dialogs/firmware_install_dialog.cpp"
+        }
+      ],
+      "config_targets": [],
+      "retroachievements": {
+        "supported": false,
+        "reason": "RPCS4 has no RetroAchievements support.",
+        "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"
+      },
+      "capabilities": {
+        "bios": true,
+        "saves": true,
+        "save_import": false,
+        "configs": false,
+        "install": false
+      },
+      "notes": [
+        "RPCS4 is a Qt6 desktop emulator with no command-line game argument: RomMArcade opens it and the title is booted from RPCS4 own library.",
+        "PS4 firmware is installed from File -> Install Firmware into the system directory, which defaults to ./system relative to the working directory; the launch plan starts RPCS4 in ~/.local/share/RPCS4 so it lands in a stable place."
+      ],
+      "sources": [
+        {
+          "url": "https://rpcs4.com/docs",
+          "checked": "2026-12-03"
+        },
+        {
+          "url": "https://github.com/RPCS4/rpcs4",
+          "checked": "2026-12-03"
         }
       ]
     },

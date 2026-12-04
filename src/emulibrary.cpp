@@ -1177,6 +1177,31 @@ public:
                 std::sort(candidates_iso.begin(), candidates_iso.end());
                 selected_rom = candidates_iso.front();
             }
+        } else if (select == "eboot") {
+            // shadPS5 resolves a folder or an eboot.bin and compiles from there.
+            // A PKG is not a game it can read, so say that instead of handing it over.
+            const std::string ext = lower(source_rom.extension().string());
+            if (fs::is_regular_file(source_rom)) {
+                if (ext == ".zar" || ext == ".elf" || lower(source_rom.filename().string()) == "eboot.bin") {
+                    selected_rom = source_rom;
+                } else if (ext == ".pkg") {
+                    return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
+                                {"reason", "ROM_SELECTION_FAILED"},
+                                {"message", "shadPS5 runs installed game folders, not .pkg files; install or extract the PKG first"}};
+                } else {
+                    return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
+                                {"reason", "ROM_SELECTION_FAILED"},
+                                {"message", "shadPS5 needs a game folder with eboot.bin, a .zar archive or an .elf"}};
+                }
+            } else {
+                const fs::path eboot = source_rom / "eboot.bin";
+                if (!fs::is_regular_file(eboot)) {
+                    return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
+                                {"reason", "ROM_SELECTION_FAILED"},
+                                {"message", "this game folder has no eboot.bin; shadPS5 can only start an installed PS4 game"}};
+                }
+                selected_rom = eboot;
+            }
         } else if (select == "game_file") {
             std::set<std::string> extensions;
             for (const auto &item : spec.value("select_extensions", json::array())) {
@@ -1263,7 +1288,8 @@ public:
             const std::map<std::string, std::string> values = {
                 {"rom_path", path_string(selected_rom)}, {"source_rom", path_string(source_rom)},
                 {"core_path", path_string(core_path)}, {"app_id", variant.value("app_id", "")},
-                {"binary", variant.value("path", "")}, {"home", path_string(config_.home)}};
+                {"binary", variant.value("path", "")}, {"home", path_string(config_.home)},
+                {"data_home", path_string(path_context().data_home)}};
             for (const auto &[key, value] : values) {
                 size_t at = 0;
                 while ((at = text.find("{" + key + "}", at)) != std::string::npos) {
@@ -1285,13 +1311,19 @@ public:
         json command_json = command;
         json argv_json = json::array();
         for (size_t i = 1; i < command.size(); ++i) argv_json.push_back(command[i]);
+        // A portable emulator (shadPS5 writes user/ beside its working
+        // directory) must not be started inside the game folder: that is a
+        // read-only RomM share as often as not.
+        std::string cwd = path_string(fs::is_regular_file(selected_rom) ? selected_rom.parent_path() : selected_rom);
+        const std::string cwd_template = get_string(spec, "cwd");
+        if (!cwd_template.empty()) cwd = substitute(cwd_template);
         return json{{"platform", id}, {"platform_name", get_string(*platform, "name", id)},
                     {"emulator", emulator_id}, {"emulator_name", get_string(chosen, "name", emulator_id)},
                     {"available", true}, {"variant", variant.value("variant", "")},
                     {"variant_kind", variant.value("kind", "")}, {"base", base},
                     {"command", command_json}, {"argv", argv_json},
                     {"env", spec.value("env", json::object())},
-                    {"cwd", path_string(fs::is_regular_file(selected_rom) ? selected_rom.parent_path() : selected_rom)},
+                    {"cwd", cwd},
                     {"rom_path", path_string(selected_rom)}, {"source_rom", path_string(source_rom)},
                     {"core", core_path.empty() ? json(nullptr) : json(path_string(core_path))},
                     {"available_cores", available_cores}, {"bios", nullptr}, {"bios_ready", nullptr},
@@ -1544,12 +1576,14 @@ private:
             host = {{"args", linux.value("args", json::array({"{rom_path}"}))},
                     {"select", get_string(linux, "select")},
                     {"select_extensions", linux.value("select_extensions", json::array())},
+                    {"cwd", get_string(linux, "cwd")},
                     {"notes", linux.value("notes", json::array())}};
         }
         json spec = {
             {"args", host.value("args", json::array({"{rom_path}"}))},
             {"select", get_string(host, "select")},
             {"select_extensions", host.value("select_extensions", json::array())},
+            {"cwd", get_string(host, "cwd")},
             {"env", host.value("env", json::object())},
             {"notes", host.value("notes", json::array())},
             {"core", host.value("core", json::object())},

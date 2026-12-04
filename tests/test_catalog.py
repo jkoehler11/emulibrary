@@ -107,6 +107,23 @@ class CatalogTests(unittest.TestCase):
         for platform_id in ("atari2600", "atari5200", "gamegear", "xbox360"):
             self.assertTrue(specs["retroarch"].platform_cores.get(platform_id), platform_id)
 
+    def test_ps4_ships_both_emulators(self):
+        """PS4 is a real RomM platform with two usable launchers.
+
+        shadPS5 takes a game path on the command line; RPCS4 only opens its
+        own library. Both list the platform, and the default is the one that
+        can start a title directly.
+        """
+        platform = self.catalog.platforms["ps4"]
+        self.assertEqual(platform.default_emulator, "shadps5")
+        self.assertEqual(platform.emulator_ids, ["shadps5", "rpcs4"])
+        self.assertEqual(self.catalog.find_platform("playstation4").id, "ps4")
+        for emulator_id in platform.emulator_ids:
+            self.assertIn("ps4", self.catalog.emulators[emulator_id].platforms, emulator_id)
+        specs = load_specs(self.catalog)
+        self.assertTrue(specs["shadps5"].args, "shadPS5 needs a game argument")
+        self.assertEqual(specs["rpcs4"].args, [], "RPCS4 takes no game argument")
+
     def test_romm_folder_names_resolve_to_their_platform(self):
         """A RomM file tree passes the folder or slug; both must name one row."""
         expected = {
@@ -128,6 +145,7 @@ class CatalogTests(unittest.TestCase):
             "famicom": "famicom",
             "easyrpg": "rpg-maker",
             "windows": "win",
+            "ps4": "ps4",
         }
         for folder, platform_id in expected.items():
             found = self.catalog.find_platform(folder)

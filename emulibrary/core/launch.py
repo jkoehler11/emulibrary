@@ -35,6 +35,7 @@ class LaunchSpec:
     select: str = ""
     select_extensions: list[str] = field(default_factory=list)
     env: dict[str, str] = field(default_factory=dict)
+    cwd: str = ""
     runtime_support: str = "supported"
     notes: list[str] = field(default_factory=list)
 
@@ -48,8 +49,13 @@ def load_specs(catalog: Catalog) -> dict[str, LaunchSpec]:
             continue
         core_raw = linux.get("core")
         core: dict[str, Any] = core_raw if isinstance(core_raw, dict) else {}
+        # An explicit empty list is a contract, not a missing value: RPCS4 takes
+        # no game argument at all, and defaulting it to {rom_path} would hand a
+        # Qt GUI a path it ignores.
+        args_raw = linux.get("args")
+        args = [str(value) for value in args_raw] if isinstance(args_raw, list) else ["{rom_path}"]
         out[emulator_id] = LaunchSpec(
-            args=[str(value) for value in (linux.get("args") or ["{rom_path}"])],
+            args=args,
             core_required=bool(core.get("required", False)),
             core_args=[str(value) for value in (core.get("args") or ["-L", "{core_path}"])],
             core_dirs=[str(value) for value in (core.get("dirs") or [])],
@@ -60,6 +66,7 @@ def load_specs(catalog: Catalog) -> dict[str, LaunchSpec]:
             select=str(linux.get("select") or ""),
             select_extensions=[str(value).lower() for value in (linux.get("select_extensions") or [])],
             env={str(key): str(value) for key, value in (linux.get("env") or {}).items()},
+            cwd=str(linux.get("cwd") or ""),
             runtime_support=str(item.get("runtime_support") or "supported"),
             notes=[str(value) for value in (linux.get("notes") or [])],
         )
@@ -102,6 +109,19 @@ def _select_rom(rom_path: Path, spec: LaunchSpec) -> tuple[Path | None, str | No
         if not candidates:
             return None, "xemu needs an XISO (.iso) image; this install has no ISO"
         return sorted(candidates)[0], None
+    if spec.select == "eboot":
+        # shadPS5 resolves a folder or an eboot.bin, and compiles from there. A
+        # PKG is not a game it can read, so say that instead of handing it over.
+        if rom_path.is_file():
+            if rom_path.suffix.lower() in {".zar", ".elf"} or rom_path.name.lower() == "eboot.bin":
+                return rom_path, None
+            if rom_path.suffix.lower() == ".pkg":
+                return None, "shadPS5 runs installed game folders, not .pkg files; install or extract the PKG first"
+            return None, "shadPS5 needs a game folder with eboot.bin, a .zar archive or an .elf"
+        eboot = rom_path / "eboot.bin"
+        if eboot.is_file():
+            return eboot, None
+        return None, "this game folder has no eboot.bin; shadPS5 can only start an installed PS4 game"
     if spec.select == "game_file":
         extensions = set(spec.select_extensions or [".nsp", ".xci", ".nca", ".nro"])
         if rom_path.is_file() and rom_path.suffix.lower() in extensions:
@@ -275,6 +295,7 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
         "app_id": app_id or "",
         "binary": str(variant.get("path") or ""),
         "home": str(env.path_ctx.home),
+        "data_home": str(env.path_ctx.data_home),
     }
     args = _substitute(spec.args, mapping)
     command = list(base)
@@ -282,6 +303,12 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
         command.extend(_substitute(spec.core_args, mapping))
     command.extend(args)
     warnings: list[str] = []
+    cwd = str(selected_rom.parent if selected_rom.is_file() else selected_rom)
+    if spec.cwd:
+        # A portable emulator (shadPS5 writes user/ beside its working
+        # directory) must not be started inside the game folder: that is a
+        # read-only RomM share as often as not.
+        cwd = _substitute([spec.cwd], mapping)[0]
     bios = None
     if check_bios:
         from emulibrary.core.bios import scan_bios
@@ -302,7 +329,7 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
         "argv": command[1:],
         "command_display": shlex.join(command),
         "env": dict(spec.env),
-        "cwd": str(selected_rom.parent if selected_rom.is_file() else selected_rom),
+        "cwd": cwd,
         "rom_path": str(selected_rom),
         "source_rom": str(source_rom),
         "core": str(core_path) if core_path else None,

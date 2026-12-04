@@ -442,7 +442,10 @@ def detect_emulator(catalog: Catalog, emulator: EmulatorSpec, env: Environment) 
                 "path": None,
                 "evidence": "flatpak list",
             })
-        if method.type in {"system", "flatpak"}:
+        # A manual install is still an install: the person put the binary on
+        # PATH themselves, and detection has to see it or the emulator looks
+        # absent while it runs fine.  (Ryujinx and the PS4 AppImages live here.)
+        if method.type in {"system", "flatpak", "manual"}:
             for binary in emulator.binaries:
                 found = which(binary, env.path_env)
                 if found:

@@ -85,6 +85,32 @@ int main() {
     assert(plan.find("\"available\":true") != std::string::npos);
     assert(plan.find("dolphin-emu") != std::string::npos);
 
+    // PS4: shadPS5 takes an eboot.bin and runs from its own portable directory,
+    // not from inside the game folder (which may be a read-only RomM share).
+    {
+        const std::string shad = bin + "/shadps5";
+        {
+            std::ofstream script(shad);
+            script << "#!/bin/sh\nexit 0\n";
+        }
+        std::filesystem::permissions(shad,
+                                     std::filesystem::perms::owner_exec |
+                                     std::filesystem::perms::group_exec |
+                                     std::filesystem::perms::others_exec,
+                                     std::filesystem::perm_options::add);
+        const std::string game_dir = home + "/CUSA00001";
+        std::filesystem::create_directories(game_dir + "/sce_sys");
+        { std::ofstream file(game_dir + "/sce_sys/param.json"); file << "{}"; }
+        { std::ofstream file(game_dir + "/eboot.bin"); file << "elf"; }
+        const std::string ps4_payload = std::string("{\"platform\":\"ps4\",\"rom_path\":\"") + game_dir + "\"}";
+        const std::string ps4 = call(handle, "launch_plan", ps4_payload.c_str());
+        assert(ps4.find("\"available\":true") != std::string::npos);
+        assert(ps4.find("\"-g\"") != std::string::npos);
+        assert(ps4.find("eboot.bin") != std::string::npos);
+        assert(ps4.find("/shadps5\"") != std::string::npos);
+        assert(ps4.find("\"cwd\":\"" + game_dir + "\"") == std::string::npos);
+    }
+
     // RetroArch cores installed by the distribution: a cabinet has no flatpak and
     // no "online updater" run, so the core directory is the system one.
     {

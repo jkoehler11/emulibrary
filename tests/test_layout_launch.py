@@ -211,6 +211,48 @@ class LaunchTests(unittest.TestCase):
         self.assertTrue(plan["available"], plan)
         self.assertEqual(plan["command"], [str(bindir / "xemu"), "-dvd_path", str(iso)])
 
+    def test_shadps5_launches_eboot_from_a_portable_directory(self):
+        """shadPS5 is a recompiler, not a disc emulator.
+
+        It wants an installed game folder (eboot.bin), and it writes user/
+        beside its working directory — so the plan must not start it inside the
+        game folder, which is often a read-only RomM share.
+        """
+        ctx = self._context()
+        env, bindir = self._env(ctx, names=("shadps5",))
+        game = self.home / "CUSA00001"
+        (game / "sce_sys").mkdir(parents=True)
+        write(game / "sce_sys/param.json", b"{}")
+        eboot = game / "eboot.bin"
+        write(eboot, b"elf")
+        plan = build_launch_plan(ctx.catalog, env, "ps4", "shadps5", game)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["command"], [str(bindir / "shadps5"), "-g", str(eboot)])
+        self.assertEqual(plan["cwd"], str(self.home / ".local/share/shadps5"))
+
+    def test_shadps5_refuses_a_pkg(self):
+        """A PKG is not a game shadPS5 can open; say so instead of failing later."""
+        ctx = self._context()
+        env, _ = self._env(ctx, names=("shadps5",))
+        pkg = self.home / "CUSA00003-app.pkg"
+        write(pkg, b"pkg")
+        plan = build_launch_plan(ctx.catalog, env, "ps4", "shadps5", pkg)
+        self.assertFalse(plan["available"])
+        self.assertEqual(plan["reason"], "ROM_SELECTION_FAILED")
+        self.assertIn("PKG", plan["message"])
+
+    def test_rpcs4_opens_its_library_without_a_rom_argument(self):
+        """RPCS4's Qt6 GUI takes no game path; adding one would be ignored."""
+        ctx = self._context()
+        env, bindir = self._env(ctx, names=("rpcs4",))
+        game = self.home / "CUSA00002"
+        game.mkdir()
+        write(game / "eboot.bin", b"elf")
+        plan = build_launch_plan(ctx.catalog, env, "ps4", "rpcs4", game)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["command"], [str(bindir / "rpcs4")])
+        self.assertEqual(plan["cwd"], str(self.home / ".local/share/RPCS4"))
+
     def test_foreign_os_has_no_command(self):
         ctx = make_context(self.home)
         env, _ = self._env(ctx)
