@@ -791,7 +791,8 @@ struct PathContext {
     }
 };
 
-bool command_exists(const std::string &name, std::string *path_out = nullptr) {
+bool command_exists(const std::string &name, std::string *path_out = nullptr,
+                    const std::vector<fs::path> &extra_dirs = {}) {
     if (name.empty()) return false;
     const fs::path candidate(name);
     if (candidate.is_absolute() && fs::is_regular_file(candidate)) {
@@ -825,6 +826,24 @@ bool command_exists(const std::string &name, std::string *path_out = nullptr) {
         if (end == std::string::npos) break;
         start = end + 1;
     }
+    // PATH alone is not enough: a desktop app started by systemd, a session
+    // manager or SSH has the system PATH only, while the catalogue tells people
+    // to drop a manual build in ~/.local/bin.
+    for (const auto &dir : extra_dirs) {
+        if (dir.empty()) continue;
+        const fs::path path = dir / name;
+        if (fs::is_regular_file(path)) {
+            if (path_out) *path_out = path_string(path);
+            return true;
+        }
+#if defined(_WIN32)
+        const fs::path exe = dir / (name + ".exe");
+        if (fs::is_regular_file(exe)) {
+            if (path_out) *path_out = path_string(exe);
+            return true;
+        }
+#endif
+    }
     return false;
 }
 
@@ -842,9 +861,10 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
                                 {"app_id", app_id}, {"path", ""}, {"scope", get_string(method, "scope", "user")}});
         }
     }
+    const std::vector<fs::path> user_bins = {ctx.home / ".local" / "bin", ctx.home / "bin"};
     std::string native_path;
     for (const auto &binary : string_list(emulator, "binaries")) {
-        if (command_exists(binary, &native_path)) {
+        if (command_exists(binary, &native_path, user_bins)) {
             installs.push_back({{"kind", "native"}, {"variant", "native"}, {"app_id", ""},
                                 {"path", native_path}, {"scope", "native"}});
             break;

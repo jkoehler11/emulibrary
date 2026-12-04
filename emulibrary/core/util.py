@@ -218,6 +218,23 @@ def which(binary: str, path: str | None = None) -> Path | None:
     return Path(found) if found else None
 
 
+def runtime_path(home: Path | str | None, path: str | None = None) -> str:
+    """PATH plus the per-user binary directories a desktop session may not export.
+
+    A GUI app started by systemd, a session manager or SSH inherits only the
+    system PATH, so a binary the catalogue says to drop in ~/.local/bin stays
+    invisible: the emulator reads as missing while it runs fine from a terminal.
+    """
+    raw = os.environ.get("PATH", "") if path is None else path
+    parts = [part for part in raw.split(os.pathsep) if part]
+    if home:
+        for candidate in (Path(home) / ".local/bin", Path(home) / "bin"):
+            text = str(candidate)
+            if text not in parts:
+                parts.append(text)
+    return os.pathsep.join(parts)
+
+
 def backup_path(source: Path, backup_root: Path, reason: str = "") -> dict[str, Any]:
     """Copy a file or directory into a timestamped backup folder with a manifest."""
     source = Path(source)
