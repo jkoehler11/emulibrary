@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "platforms": [
     {
       "id": "nes",
@@ -334,7 +334,8 @@
       ],
       "default_emulator": "ryujinx",
       "emulator_ids": [
-        "ryujinx"
+        "ryujinx",
+        "eden"
       ],
       "bios_group_ids": [
         "switch-keys"
@@ -410,6 +411,38 @@
       ]
     },
     {
+      "id": "switch-2",
+      "name": "Nintendo Switch 2",
+      "short_name": "Switch 2",
+      "manufacturer": "Nintendo",
+      "aliases": [
+        "switch2",
+        "nsw2"
+      ],
+      "emudeck_dir": "switch-2",
+      "rom_extensions": [
+        ".nsp",
+        ".xci",
+        ".nsz",
+        ".xcz"
+      ],
+      "default_emulator": "eden",
+      "emulator_ids": [
+        "eden"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://www.igdb.com/platforms/switch-2",
+          "checked": "2026-12-04"
+        },
+        {
+          "url": "https://eden-emu.dev/downloads",
+          "checked": "2026-12-04"
+        }
+      ]
+    },
+    {
       "id": "ps3",
       "name": "Sony PlayStation 3",
       "short_name": "PS3",
@@ -475,6 +508,38 @@
         {
           "url": "https://emudeck.github.io/",
           "checked": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "ps5",
+      "name": "Sony PlayStation 5",
+      "short_name": "PS5",
+      "manufacturer": "Sony",
+      "aliases": [
+        "playstation5",
+        "sony-playstation-5"
+      ],
+      "emudeck_dir": "ps5",
+      "rom_extensions": [
+        ".pkg",
+        ".elf",
+        ".zip",
+        ".7z"
+      ],
+      "default_emulator": "shadps5",
+      "emulator_ids": [
+        "shadps5"
+      ],
+      "bios_group_ids": [],
+      "sources": [
+        {
+          "url": "https://www.igdb.com/platforms/ps5",
+          "checked": "2026-12-04"
+        },
+        {
+          "url": "https://shadps5.com/",
+          "checked": "2026-12-04"
         }
       ]
     },
@@ -7618,7 +7683,8 @@
       "kind": "standalone",
       "homepage": "https://shadps5.com/",
       "platforms": [
-        "ps4"
+        "ps4",
+        "ps5"
       ],
       "binaries": [
         "shadPS5",
@@ -9025,6 +9091,86 @@
         {
           "url": "https://github.com/Ryujinx/Ryujinx",
           "checked": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "eden",
+      "name": "Eden",
+      "kind": "standalone",
+      "homepage": "https://eden-emu.dev/",
+      "platforms": [
+        "switch",
+        "switch-2"
+      ],
+      "binaries": [
+        "eden",
+        "Eden",
+        "eglantine",
+        "lichii",
+        "orchid"
+      ],
+      "launcher_ids": [
+        "eden"
+      ],
+      "install_methods": [
+        {
+          "id": "manual-linux",
+          "type": "manual",
+          "os": {
+            "families": [
+              "linux"
+            ]
+          },
+          "runtime_support": "manual",
+          "confidence": "documented",
+          "notes": [
+            "Eden ships a Linux AppImage on eden-emu.dev and is not on Flathub. Put it in ~/Applications or ~/.local/bin and emulibrary detects it; nothing is downloaded automatically."
+          ]
+        },
+        {
+          "id": "manual",
+          "type": "manual",
+          "os": {
+            "families": [
+              "windows",
+              "macos"
+            ]
+          },
+          "runtime_support": "manual",
+          "confidence": "documented",
+          "notes": [
+            "Download the build for this OS from eden-emu.dev. emulibrary does not download or install it."
+          ]
+        }
+      ],
+      "locations": [],
+      "bios_dirs": [],
+      "config_targets": [],
+      "retroachievements": {
+        "supported": false,
+        "reason": "Eden has no RetroAchievements support.",
+        "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"
+      },
+      "capabilities": {
+        "bios": false,
+        "saves": false,
+        "save_import": false,
+        "configs": false,
+        "install": false
+      },
+      "notes": [
+        "Eden is a Switch 1 emulator. The builds that boot Switch 2 titles are community forks of it (Eglantine, Lichii, Orchid); a binary or AppImage named after one of those is detected as this emulator, and Switch 2 support in them is experimental.",
+        "For Switch saves and prod.keys, the app uses Ryujinx when that is the chosen emulator; Eden keeps its own keys directory, which is not scanned yet."
+      ],
+      "sources": [
+        {
+          "url": "https://eden-emu.dev/downloads",
+          "checked": "2026-12-04"
+        },
+        {
+          "url": "https://git.eden-emu.dev/eden-emu/eden",
+          "checked": "2026-12-04"
         }
       ]
     }

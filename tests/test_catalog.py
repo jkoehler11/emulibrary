@@ -124,6 +124,29 @@ class CatalogTests(unittest.TestCase):
         self.assertTrue(specs["shadps5"].args, "shadPS5 needs a game argument")
         self.assertEqual(specs["rpcs4"].args, [], "RPCS4 takes no game argument")
 
+    def test_ps5_and_switch_2_are_covered(self):
+        """RomM knows PS5 and Switch 2; the catalogue has to resolve both.
+
+        PS5 is shadPS5 (the PS5 build of the same recompiler). Switch 2 is
+        Eden, whose Linux builds — and the Eglantine/Lichii/Orchid forks of it
+        — are the only ones that boot Switch 2 titles today.
+        """
+        ps5 = self.catalog.platforms["ps5"]
+        self.assertEqual(ps5.default_emulator, "shadps5")
+        self.assertEqual(self.catalog.find_platform("playstation5").id, "ps5")
+        switch2 = self.catalog.platforms["switch-2"]
+        self.assertEqual(switch2.default_emulator, "eden")
+        self.assertEqual(self.catalog.find_platform("switch2").id, "switch-2")
+        for platform_id in ("ps5", "switch-2"):
+            platform = self.catalog.platforms[platform_id]
+            self.assertTrue(platform.rom_extensions, platform_id)
+            for emulator_id in platform.emulator_ids:
+                self.assertIn(platform_id, self.catalog.emulators[emulator_id].platforms,
+                              f"{emulator_id} does not list {platform_id}")
+        specs = load_specs(self.catalog)
+        self.assertEqual(specs["shadps5"].args, ["-g", "{rom_path}"])
+        self.assertTrue(specs["eden"].args, "Eden needs the ROM path")
+
     def test_romm_folder_names_resolve_to_their_platform(self):
         """A RomM file tree passes the folder or slug; both must name one row."""
         expected = {

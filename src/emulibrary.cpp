@@ -1406,6 +1406,7 @@ private:
     json os_data_;
     json devices_data_;
     mutable std::optional<std::vector<std::string>> flatpak_cache_;
+    mutable std::chrono::steady_clock::time_point flatpak_cache_at_{};
 
     PathContext path_context() const {
         PathContext ctx;
@@ -1434,8 +1435,12 @@ private:
         return ctx;
     }
 
+    // The flatpak list is asked once every few seconds, not once per process: a
+    // person who installs an emulator from the app and comes back to the page
+    // must not see "not installed" until the next restart.
     std::vector<std::string> flatpak_apps() const {
-        if (flatpak_cache_) return *flatpak_cache_;
+        const auto now = std::chrono::steady_clock::now();
+        if (flatpak_cache_ && now - flatpak_cache_at_ < std::chrono::seconds(5)) return *flatpak_cache_;
         std::vector<std::string> apps;
 #if !defined(_WIN32)
         if (command_exists("flatpak")) {
@@ -1449,6 +1454,7 @@ private:
         }
 #endif
         flatpak_cache_ = apps;
+        flatpak_cache_at_ = now;
         return apps;
     }
 

@@ -132,6 +132,31 @@ class BiosTests(unittest.TestCase):
         self.assertTrue(group["satisfied"])
         self.assertTrue(result["ready"])
 
+    def test_ps3_firmware_pup_satisfies_the_group(self):
+        """The file a person actually has is Sony's PS3UPDAT.PUP.
+
+        dev_flash only exists after RPCS3 installs that file, so a report that
+        asks for dev_flash alone hides the one thing the person can supply.
+        """
+        write(self.home / "EmuLibrary/bios/PS3UPDAT.PUP", b"PUP")
+        result = bios.scan_bios(self.ctx.catalog, "ps3", self.env, "rpcs3")
+        group = result["groups"][0]
+        self.assertEqual(group["mode"], "any_of")
+        present = [file["name"] for file in group["files"] if file["present"]]
+        self.assertEqual(present, ["PS3UPDAT.PUP"])
+        self.assertTrue(group["satisfied"])
+        self.assertTrue(result["ready"])
+
+    def test_ps3_firmware_accepts_the_spelled_out_name(self):
+        # Some sources spell the update file PS3UPDATE.PUP; it is the same file.
+        write(self.home / "EmuLibrary/bios/PS3UPDATE.PUP", b"PUP")
+        result = bios.scan_bios(self.ctx.catalog, "ps3", self.env, "rpcs3")
+        group = result["groups"][0]
+        found = [file for file in group["files"] if file["present"]][0]
+        self.assertEqual(found["name"], "PS3UPDAT.PUP")
+        self.assertTrue(found["found"]["path"].endswith("PS3UPDATE.PUP"))
+        self.assertTrue(group["satisfied"])
+
     def test_xbox_aliases_and_sizes(self):
         root = self.home / ".local/share/xemu"
         write(root / "mcpx_1.0.bin", b"0" * 512)

@@ -230,6 +230,29 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(plan["command"], [str(bindir / "shadps5"), "-g", str(eboot)])
         self.assertEqual(plan["cwd"], str(self.home / ".local/share/shadps5"))
 
+    def test_ps5_launches_eboot_with_shadps5(self):
+        """PS5 uses the same recompiler and the same portable user/ folder."""
+        ctx = self._context()
+        env, bindir = self._env(ctx, names=("shadps5",))
+        game = self.home / "PPSA00001"
+        (game / "sce_sys").mkdir(parents=True)
+        write(game / "sce_sys/param.json", b"{}")
+        eboot = game / "eboot.bin"
+        write(eboot, b"elf")
+        plan = build_launch_plan(ctx.catalog, env, "ps5", "shadps5", game)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["command"], [str(bindir / "shadps5"), "-g", str(eboot)])
+        self.assertEqual(plan["cwd"], str(self.home / ".local/share/shadps5"))
+
+    def test_switch_2_launches_its_rom_with_eden(self):
+        ctx = self._context()
+        env, bindir = self._env(ctx, names=("eden",))
+        rom = self.home / "game.nsp"
+        write(rom, b"nsp")
+        plan = build_launch_plan(ctx.catalog, env, "switch-2", "eden", rom)
+        self.assertTrue(plan["available"], plan)
+        self.assertEqual(plan["command"], [str(bindir / "eden"), str(rom)])
+
     def test_shadps5_refuses_a_pkg(self):
         """A PKG is not a game shadPS5 can open; say so instead of failing later."""
         ctx = self._context()
