@@ -7637,7 +7637,7 @@
           "runtime_support": "manual",
           "confidence": "documented",
           "notes": [
-            "shadPS5 ships a Linux AppImage on shadps5.com and a zip of the same build on GitHub; it is not on Flathub. Put the AppImage in ~/Applications or ~/.local/bin and emulibrary detects it. Nothing is downloaded automatically."
+            "shadPS5's Linux release is one executable (shadPS5) inside shadps5-linux-*.zip on GitHub, and shadps5.com serves the same build. Put it in ~/.local/bin; emulibrary detects the binary and never downloads it."
           ]
         },
         {
@@ -7712,7 +7712,7 @@
           "runtime_support": "manual",
           "confidence": "documented",
           "notes": [
-            "RPCS4 ships a Linux AppImage inside rpcs4-linux.zip on its GitHub releases. Unpack it into ~/Applications; emulibrary detects the AppImage and never downloads it for you."
+            "RPCS4's rpcs4-linux.zip contains one executable named rpcs4. Put it in ~/.local/bin; emulibrary detects the binary and never downloads it."
           ]
         },
         {

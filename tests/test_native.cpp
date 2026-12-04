@@ -1,6 +1,7 @@
 #include "emulibrary/emulibrary.h"
 
 #include <cassert>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -18,6 +19,23 @@ static std::string call(EmuLibraryHandle* h, const char* method, const char* pay
 int main() {
     const std::string home = EMULIBRARY_TEST_HOME;
     std::filesystem::create_directories(home + "/EmuLibrary");
+    // The core reads XDG_CONFIG_HOME/APPDATA from the environment. A CI runner
+    // exports its own, so a test that only writes into the fake home passes on
+    // a workstation and fails on the runner (the switch keys were never seen).
+    // Pin every root to the fake home before the first call.
+#if defined(_WIN32)
+    _putenv_s("APPDATA", (home + "/AppData/Roaming").c_str());
+    _putenv_s("LOCALAPPDATA", (home + "/AppData/Local").c_str());
+    const std::string config_home = home + "/AppData/Roaming";
+#elif defined(__APPLE__)
+    const std::string config_home = home + "/Library/Application Support";
+#else
+    setenv("XDG_CONFIG_HOME", (home + "/.config").c_str(), 1);
+    setenv("XDG_DATA_HOME", (home + "/.local/share").c_str(), 1);
+    setenv("XDG_STATE_HOME", (home + "/.local/state").c_str(), 1);
+    setenv("XDG_CACHE_HOME", (home + "/.cache").c_str(), 1);
+    const std::string config_home = home + "/.config";
+#endif
     const std::string config = std::string("{\"home\":\"") + home +
         "\",\"data_dir\":\"" + EMULIBRARY_TEST_DATA +
         "\",\"config_file\":\"" + home + "/config.json\",\"state_dir\":\"" + home + "/state\"}";
@@ -38,9 +56,9 @@ int main() {
     // optional beside a required prod.keys.  Neither the search path nor the
     // requirement may come from the shared layout BIOS root.
     {
-        std::filesystem::create_directories(home + "/.config/Ryujinx/system");
-        { std::ofstream file(home + "/.config/Ryujinx/system/prod.keys"); file << "prod"; }
-        { std::ofstream file(home + "/.config/Ryujinx/system/title.keys"); file << "title"; }
+        std::filesystem::create_directories(config_home + "/Ryujinx/system");
+        { std::ofstream file(config_home + "/Ryujinx/system/prod.keys"); file << "prod"; }
+        { std::ofstream file(config_home + "/Ryujinx/system/title.keys"); file << "title"; }
         const std::string switch_bios = call(handle, "bios", "{\"platform\":\"switch\"}");
         assert(switch_bios.find("\"title.keys\"") != std::string::npos);
         assert(switch_bios.find("\"required\":false") != std::string::npos);
