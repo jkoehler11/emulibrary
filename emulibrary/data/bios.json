@@ -441,7 +441,8 @@
       "kind": "keys",
       "required": true,
       "required_for": [
-        "ryujinx"
+        "ryujinx",
+        "eden"
       ],
       "recommended_for": [],
       "files": [
@@ -541,7 +542,7 @@
       "id": "ps3-firmware",
       "platform": "ps3",
       "label": "PlayStation 3 firmware",
-      "mode": "all_of",
+      "mode": "any_of",
       "kind": "firmware",
       "required": true,
       "required_for": [
@@ -550,15 +551,26 @@
       "recommended_for": [],
       "files": [
         {
+          "name": "PS3UPDAT.PUP",
+          "aliases": [
+            "PS3UPDATE.PUP"
+          ],
+          "region": "region-free",
+          "size_bytes": null,
+          "note": "Sony's PS3 system update file. RPCS3 installs it with File -> Install Firmware and unpacks it into dev_flash."
+        },
+        {
           "name": "dev_flash",
           "region": "region-free",
           "match": "dir",
           "size_bytes": null,
-          "note": "Installed by RPCS3's firmware installer from a PS3UPDAT.PUP file."
+          "required": false,
+          "note": "The firmware tree RPCS3 creates after installing PS3UPDAT.PUP."
         }
       ],
       "notes": [
-        "Firmware is installed through RPCS3, not copied as a BIOS file. The report checks for the dev_flash directory."
+        "Either the PS3UPDAT.PUP you install from or the dev_flash tree RPCS3 unpacks it into satisfies this check: one file before installation, the tree after it.",
+        "Firmware is never copied into the BIOS folder as a boot file. RPCS3 installs it itself; the PUP only has to be somewhere the scan can see it."
       ],
       "sources": [
         {

@@ -605,6 +605,23 @@
       },
       "runtime_support": "supported"
     },
+    "eden": {
+      "linux": {
+        "args": [
+          "{rom_path}"
+        ],
+        "select": "game_file",
+        "select_extensions": [
+          ".nsp",
+          ".xci",
+          ".nsz",
+          ".xcz",
+          ".nca",
+          ".nro"
+        ]
+      },
+      "runtime_support": "supported"
+    },
     "shadps5": {
       "linux": {
         "args": [
