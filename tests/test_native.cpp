@@ -27,9 +27,11 @@ int main() {
     _putenv_s("APPDATA", (home + "/AppData/Roaming").c_str());
     _putenv_s("LOCALAPPDATA", (home + "/AppData/Local").c_str());
     const std::string config_home = home + "/AppData/Roaming";
-#elif defined(__APPLE__)
-    const std::string config_home = home + "/Library/Application Support";
 #else
+    // Both cores resolve XDG roots on every Unix, macOS included: the Python
+    // reference has no macOS branch, and os.family is "macos" (not "darwin"),
+    // so the C++ darwin branch never runs either. Keep the fixture on the
+    // contract the library actually implements.
     setenv("XDG_CONFIG_HOME", (home + "/.config").c_str(), 1);
     setenv("XDG_DATA_HOME", (home + "/.local/share").c_str(), 1);
     setenv("XDG_STATE_HOME", (home + "/.local/state").c_str(), 1);
