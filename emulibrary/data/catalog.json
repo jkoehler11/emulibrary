@@ -5876,6 +5876,30 @@
    ],
    "install_methods": [
     {
+     "id": "portable",
+     "type": "portable_zip",
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "url": "https://dl.dolphin-emu.org/releases/2609b/dolphin-2609b-x64.7z",
+     "sha256": "926eb7594d885b4fba8fd9807058d90618efab4b3d75d1ef297022ba14925133",
+     "dest": "{win_localappdata}/emulibrary/portable/dolphin",
+     "binaries": [
+      "Dolphin.exe"
+     ],
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://dolphin-emu.org/download/",
+     "notes": [
+      "Release 2609b, Windows x64, from Dolphin's own download host; the URL and its SHA-256 are pinned here the way a package manifest pins them, because Dolphin publishes no release API to ask.",
+      "The archive unpacks as Dolphin-x64/ and is flattened so <dest>\\Dolphin.exe is the install.",
+      "Windows needs the 64-bit Visual C++ v14 redistributable; the winget package DolphinEmulator.Dolphin is 5.0 and its installer URL answers 403."
+     ]
+    },
+    {
      "id": "flatpak",
      "type": "flatpak",
      "app_id": "org.DolphinEmu.dolphin-emu",
@@ -6275,9 +6299,7 @@
     }
    ],
    "binaries_windows": [
-    "{program_files}/Dolphin-x64/Dolphin.exe",
-    "{win_localappdata}/Dolphin-x64/Dolphin.exe",
-    "C:/Dolphin-x64/Dolphin.exe"
+    "{win_localappdata}/emulibrary/portable/dolphin/Dolphin.exe"
    ]
   },
   {

@@ -441,10 +441,36 @@ def build_portable_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: 
     verified against the asset's published SHA-256 — no hash, no install.
     """
     chosen_scope = scope or method.scope or "user"
+    if method.url and method.sha256 and method.dest:
+        # A release published somewhere that is not GitHub — Dolphin serves its
+        # builds from its own download host, with no release API to ask.  The
+        # catalogue pins the URL and the hash, the same way a package manifest
+        # does, so the bytes are still verified before anything is unpacked.
+        dest_path, missing = env.path_ctx.expand(str(method.dest))
+        if dest_path is None:
+            return InstallPlan(emulator.id, method.id, "portable_zip", chosen_scope, False,
+                               "DEST_UNRESOLVED", False, [],
+                               remediation=f"Unresolved path variables: {', '.join(missing)}")
+        installed = any((dest_path / name).is_file() for name in (method.binaries or []))
+        steps: list[InstallStep] = []
+        if not installed:
+            steps.append(InstallStep("download", "downloading", f"Download {method.url.rsplit('/', 1)[-1]}",
+                                     None, timeout=3600))
+            steps.append(InstallStep("verify", "verifying", "Verify the pinned SHA-256", None, timeout=120))
+            steps.append(InstallStep("extract", "installing", f"Unpack into {dest_path}", None, timeout=600))
+        steps.append(InstallStep("verify-binary", "verifying",
+                                 "Verify the emulator executable is in place", None, timeout=60))
+        return InstallPlan(
+            emulator.id, method.id, "portable_zip", chosen_scope, True, None, installed, steps,
+            notes=[f"Installs from {method.url} (pinned SHA-256)."],
+            provider_data={"url": str(method.url), "sha256": str(method.sha256),
+                           "dest": str(dest_path), "binaries": list(method.binaries or []),
+                           "asset": str(method.url).rsplit("/", 1)[-1], "version": None},
+        )
     if not method.repo or not method.asset or not method.dest:
         return InstallPlan(emulator.id, method.id, "portable_zip", chosen_scope, False,
                            "PORTABLE_SPEC_INCOMPLETE", False, [],
-                           remediation="Add repo, asset and dest to the catalogue entry.")
+                           remediation="Add repo+asset or url+sha256, and dest, to the catalogue entry.")
     release, reason = latest_github_release(method.repo)
     if release is None:
         return InstallPlan(emulator.id, method.id, "portable_zip", chosen_scope, False,

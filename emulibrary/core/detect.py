@@ -334,7 +334,9 @@ def method_applicability(method: InstallMethodSpec, env: Environment) -> dict[st
             available = False
             reason = "WINGET_NOT_AVAILABLE"
     elif method.type == "portable_zip":
-        if not (method.repo and method.asset and method.dest):
+        if not method.dest or not (
+            (method.repo and method.asset) or (method.url and method.sha256)
+        ):
             available = False
             reason = "PORTABLE_SPEC_INCOMPLETE"
     return {

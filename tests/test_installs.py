@@ -330,6 +330,34 @@ class PortableZipTests(unittest.TestCase):
         env.path_ctx.env["LOCALAPPDATA"] = str(self.home / "AppData" / "Local")
         return env
 
+    def test_a_pinned_url_and_hash_needs_no_release_api(self):
+        # Dolphin publishes on its own host; the catalogue pins URL + SHA-256 there.
+        method = InstallMethodSpec(
+            id="portable", type="portable_zip", os_spec={"families": ["windows"]},
+            url="https://dl.dolphin-emu.org/releases/2609b/dolphin-2609b-x64.7z",
+            sha256="a" * 64,
+            dest="{win_localappdata}/emulibrary/portable/dolphin",
+            binaries=["Dolphin.exe"],
+        )
+        emulator = self.ctx.catalog.emulators["dolphin"]
+        with mock.patch("emulibrary.core.installs.latest_github_release") as feed:
+            plan = build_plan(self.ctx.catalog, emulator, method, self._env())
+        feed.assert_not_called()
+        self.assertTrue(plan.applicable, plan.reason)
+        self.assertEqual(plan.provider_data["sha256"], "a" * 64)
+        self.assertTrue(plan.provider_data["dest"].endswith("portable/dolphin"))
+
+    def test_a_pinned_url_without_a_hash_is_refused(self):
+        method = InstallMethodSpec(
+            id="portable", type="portable_zip", os_spec={"families": ["windows"]},
+            url="https://example.invalid/x.7z",
+            dest="{win_localappdata}/emulibrary/portable/x", binaries=["x.exe"],
+        )
+        emulator = self.ctx.catalog.emulators["dolphin"]
+        plan = build_plan(self.ctx.catalog, emulator, method, self._env())
+        self.assertFalse(plan.applicable)
+        self.assertEqual(plan.reason, "PORTABLE_SPEC_INCOMPLETE")
+
     def test_plan_refuses_a_release_without_a_checksum(self):
         from unittest import mock
         release = {"tag_name": "v1", "assets": [
