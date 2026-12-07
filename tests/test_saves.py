@@ -222,5 +222,19 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(Path(item["path"]).name, "0")
 
 
+    def test_a_configured_save_folder_is_scanned(self):
+        # RetroArch's `savefile_directory` can point anywhere; the app reads it
+        # and hands the folder in, because no catalogue row can describe a
+        # portable install's own `:\saves`.
+        extra = self.home / "RetroArch-Win64" / "saves" / "mGBA"
+        write(extra / "Fire Emblem (USA).srm", b"SRM")
+        result = saves.scan_saves(
+            self.ctx.catalog, "gba", "retroarch", self.env,
+            kinds={"save"}, extra_dirs=[str(self.home / "RetroArch-Win64" / "saves")],
+        )
+        names = {Path(item["path"]).name for item in result["saves"]}
+        self.assertIn("Fire Emblem (USA).srm", names)
+
+
 if __name__ == "__main__":
     unittest.main()

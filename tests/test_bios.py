@@ -167,5 +167,74 @@ class BiosTests(unittest.TestCase):
         self.assertTrue(result["ready"])
 
 
+class MissingNamesTests(unittest.TestCase):
+    """A "not ready" platform has to say which files are missing."""
+
+    def setUp(self):
+        from tests.helpers import cleanup, make_context, make_env, tempdir, write
+        self.write = write
+        self.cleanup = cleanup
+        self.home = tempdir("bios-missing-")
+        self.ctx = make_context(self.home)
+        self.env = make_env(self.ctx)
+
+    def tearDown(self):
+        self.ctx.close()
+        self.cleanup(self.home)
+
+    def test_an_empty_saturn_names_both_region_files(self):
+        result = bios.scan_bios(self.ctx.catalog, "saturn", self.env, "retroarch")
+        self.assertFalse(result["ready"])
+        self.assertEqual(sorted(result["missing"]), ["mpr-17933.bin", "sega_101.bin"])
+
+    def test_playstation_reports_its_bios_as_required(self):
+        # SwanStation does not boot a disc without a region BIOS; the catalogue
+        # said "recommended", so the page read ready while PSX games exited.
+        result = bios.scan_bios(self.ctx.catalog, "psx", self.env, "retroarch")
+        self.assertFalse(result["ready"])
+        self.assertIn("scph5501.bin", result["missing"])
+
+    def test_a_satisfied_platform_reports_nothing_missing(self):
+        # Xbox matches its images by size, so a correctly sized file satisfies the
+        # group - and a satisfied group must not contribute any missing names.
+        root = self.home / ".local/share/xemu"
+        self.write(root / "mcpx_1.0.bin", b"0" * 512)
+        self.write(root / "Complex_4627.bin", b"0" * 1048576)
+        result = bios.scan_bios(self.ctx.catalog, "xbox", self.env, "xemu")
+        self.assertTrue(result["ready"])
+        self.assertEqual(result["missing"], [])
+
+
+class FirmwareInTheEmulatorConfigFolderTests(unittest.TestCase):
+    """A portable RetroArch keeps firmware in its own system_directory."""
+
+    def setUp(self):
+        from tests.helpers import cleanup, make_context, make_env, tempdir, write
+        self.write = write
+        self.cleanup = cleanup
+        self.home = tempdir("bios-extra-")
+        self.ctx = make_context(self.home)
+        self.env = make_env(self.ctx)
+
+    def tearDown(self):
+        self.ctx.close()
+        self.cleanup(self.home)
+
+    def test_a_bios_only_in_the_configured_folder_counts_as_present(self):
+        root = self.home / "RetroArch-Win64" / "system"
+        self.write(root / "sega_101.bin", b"0" * 524288)
+        # Beetle Saturn refuses to start without a region BIOS, so the group is
+        # required for RetroArch; the catalogue said "recommended" and the app
+        # reported a green Saturn page while the core refused to load.
+        bare = bios.scan_bios(self.ctx.catalog, "saturn", self.env, "retroarch")
+        self.assertFalse(bare["ready"])
+        group = bare["groups"][0]
+        self.assertEqual(group["level"], "required")
+        found = bios.scan_bios(self.ctx.catalog, "saturn", self.env, "retroarch",
+                               extra_dirs=[str(root)])
+        names = [f["name"] for group in found["groups"] for f in group["files"] if f["present"]]
+        self.assertIn("sega_101.bin", names)
+
+
 if __name__ == "__main__":
     unittest.main()

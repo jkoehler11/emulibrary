@@ -20,7 +20,7 @@ class ConfigTests(unittest.TestCase):
 
     def test_builtins_are_seeded(self):
         result = self.ctx.configs.list_configs(limit=100)
-        self.assertEqual(result["total"], 24)
+        self.assertEqual(result["total"], 26)
         self.assertTrue(all(config["status"] == "builtin" for config in result["items"]))
 
     def test_os_and_distro_filter(self):
@@ -94,7 +94,9 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(rendered["applicable_on_this_host"])
         gfx = [file for file in rendered["files"] if file["target"] == "dolphin-gfx"][0]
         self.assertFalse(gfx["resolved"])
-        self.assertIn("%USERPROFILE%", gfx["path_display"])
+        # Dolphin keeps its configuration in AppData\Roaming on Windows; Documents
+        # holds memory cards and save states.
+        self.assertIn("%APPDATA%", gfx["path_display"])
         self.assertIn("InternalResolution = 6", gfx["rendered"])
 
     def test_ini_merge_preserves_unknown_keys(self):

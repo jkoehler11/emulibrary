@@ -218,20 +218,30 @@ def which(binary: str, path: str | None = None) -> Path | None:
     return Path(found) if found else None
 
 
-def runtime_path(home: Path | str | None, path: str | None = None) -> str:
+def runtime_path(home: Path | str | None, path: str | None = None,
+                 env: dict[str, str] | None = None) -> str:
     """PATH plus the per-user binary directories a desktop session may not export.
 
     A GUI app started by systemd, a session manager or SSH inherits only the
     system PATH, so a binary the catalogue says to drop in ~/.local/bin stays
     invisible: the emulator reads as missing while it runs fine from a terminal.
     """
-    raw = os.environ.get("PATH", "") if path is None else path
+    environ = os.environ if env is None else env
+    raw = environ.get("PATH", "") if path is None else path
     parts = [part for part in raw.split(os.pathsep) if part]
     if home:
         for candidate in (Path(home) / ".local/bin", Path(home) / "bin"):
             text = str(candidate)
             if text not in parts:
                 parts.append(text)
+    # Windows has the same problem in a different place: winget links portable
+    # packages into %LOCALAPPDATA%\Microsoft\WinGet\Links, which no installer
+    # adds to PATH.
+    local_appdata = environ.get("LOCALAPPDATA") or environ.get("LocalAppData")
+    if local_appdata:
+        links = str(Path(local_appdata) / "Microsoft" / "WinGet" / "Links")
+        if links not in parts:
+            parts.append(links)
     return os.pathsep.join(parts)
 
 

@@ -1,1515 +1,1620 @@
 {
-  "schema": 1,
-  "updated": "2026-11-30",
-  "configs": [
-    {
-      "id": "cfg_retroarch-steamdeck-balanced",
-      "slug": "retroarch-steamdeck-balanced",
-      "name": "RetroArch \u2014 Steam Deck Balanced (Vulkan)",
-      "emulator": "retroarch",
-      "platforms": [
-        "nes",
-        "snes",
-        "n64",
-        "gb",
-        "gbc",
-        "gba",
-        "nds",
-        "psp",
-        "psx",
-        "genesis",
-        "saturn",
-        "dreamcast",
-        "arcade"
-      ],
-      "os": {
-        "families": [
-          "linux"
-        ],
-        "distros": [
-          "steamos"
-        ],
-        "versions": [
-          "3.5",
-          "3.6",
-          "3.7"
-        ]
-      },
-      "device": "steamdeck",
+ "schema": 1,
+ "updated": "2026-11-30",
+ "configs": [
+  {
+   "id": "cfg_retroarch-steamdeck-balanced",
+   "slug": "retroarch-steamdeck-balanced",
+   "name": "RetroArch — Steam Deck Balanced (Vulkan)",
+   "emulator": "retroarch",
+   "platforms": [
+    "nes",
+    "snes",
+    "n64",
+    "gb",
+    "gbc",
+    "gba",
+    "nds",
+    "psp",
+    "psx",
+    "genesis",
+    "saturn",
+    "dreamcast",
+    "arcade"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ],
+    "distros": [
+     "steamos"
+    ],
+    "versions": [
+     "3.5",
+     "3.6",
+     "3.7"
+    ]
+   },
+   "device": "steamdeck",
+   "settings": {
+    "files": [
+     {
+      "target": "retroarch-cfg",
       "settings": {
-        "files": [
-          {
-            "target": "retroarch-cfg",
-            "settings": {
-              "video_driver": "vulkan",
-              "video_fullscreen": "true",
-              "video_vsync": "true",
-              "video_scale_integer": "false",
-              "savestate_auto_save": "true",
-              "savestate_auto_load": "true"
-            }
-          }
-        ]
-      },
-      "description": "Fullscreen vulkan output with automatic save states for RetroArch on steamdeck.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "fullscreen",
-        "steamdeck"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_retroarch-linux-desktop-balanced",
-      "slug": "retroarch-linux-desktop-balanced",
-      "name": "RetroArch \u2014 Linux Desktop Balanced (Vulkan)",
-      "emulator": "retroarch",
-      "platforms": [
-        "nes",
-        "snes",
-        "n64",
-        "gb",
-        "gbc",
-        "gba",
-        "nds",
-        "psp",
-        "psx",
-        "genesis",
-        "saturn",
-        "dreamcast",
-        "arcade"
-      ],
-      "os": {
-        "families": [
-          "linux"
-        ]
-      },
-      "device": "linux-desktop",
+       "video_driver": "vulkan",
+       "video_fullscreen": "true",
+       "video_vsync": "true",
+       "video_scale_integer": "false",
+       "savestate_auto_save": "true",
+       "savestate_auto_load": "true"
+      }
+     }
+    ]
+   },
+   "description": "Fullscreen vulkan output with automatic save states for RetroArch on steamdeck.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "fullscreen",
+    "steamdeck"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_retroarch-linux-desktop-balanced",
+   "slug": "retroarch-linux-desktop-balanced",
+   "name": "RetroArch — Linux Desktop Balanced (Vulkan)",
+   "emulator": "retroarch",
+   "platforms": [
+    "nes",
+    "snes",
+    "n64",
+    "gb",
+    "gbc",
+    "gba",
+    "nds",
+    "psp",
+    "psx",
+    "genesis",
+    "saturn",
+    "dreamcast",
+    "arcade"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ]
+   },
+   "device": "linux-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "retroarch-cfg",
       "settings": {
-        "files": [
-          {
-            "target": "retroarch-cfg",
-            "settings": {
-              "video_driver": "vulkan",
-              "video_fullscreen": "true",
-              "video_vsync": "true",
-              "video_scale_integer": "false",
-              "savestate_auto_save": "true",
-              "savestate_auto_load": "true"
-            }
-          }
-        ]
-      },
-      "description": "Fullscreen vulkan output with automatic save states for RetroArch on linux-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "fullscreen",
-        "linux-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_retroarch-windows10-balanced",
-      "slug": "retroarch-windows10-balanced",
-      "name": "RetroArch \u2014 Windows 10 Balanced (D3D11)",
-      "emulator": "retroarch",
-      "platforms": [
-        "nes",
-        "snes",
-        "n64",
-        "gb",
-        "gbc",
-        "gba",
-        "nds",
-        "psp",
-        "psx",
-        "genesis",
-        "saturn",
-        "dreamcast",
-        "arcade"
-      ],
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "10"
-        ]
-      },
-      "device": "windows-desktop",
+       "video_driver": "vulkan",
+       "video_fullscreen": "true",
+       "video_vsync": "true",
+       "video_scale_integer": "false",
+       "savestate_auto_save": "true",
+       "savestate_auto_load": "true"
+      }
+     }
+    ]
+   },
+   "description": "Fullscreen vulkan output with automatic save states for RetroArch on linux-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "fullscreen",
+    "linux-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_retroarch-windows10-balanced",
+   "slug": "retroarch-windows10-balanced",
+   "name": "RetroArch — Windows 10 Balanced (D3D11)",
+   "emulator": "retroarch",
+   "platforms": [
+    "nes",
+    "snes",
+    "n64",
+    "gb",
+    "gbc",
+    "gba",
+    "nds",
+    "psp",
+    "psx",
+    "genesis",
+    "saturn",
+    "dreamcast",
+    "arcade"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "10"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "retroarch-cfg",
       "settings": {
-        "files": [
-          {
-            "target": "retroarch-cfg",
-            "settings": {
-              "video_driver": "d3d11",
-              "video_fullscreen": "true",
-              "video_vsync": "true",
-              "video_scale_integer": "false",
-              "savestate_auto_save": "true",
-              "savestate_auto_load": "true"
-            }
-          }
-        ]
-      },
-      "description": "Fullscreen d3d11 output with automatic save states for RetroArch on windows-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "d3d11",
-        "fullscreen",
-        "windows-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_retroarch-windows11-balanced",
-      "slug": "retroarch-windows11-balanced",
-      "name": "RetroArch \u2014 Windows 11 Balanced (Vulkan)",
-      "emulator": "retroarch",
-      "platforms": [
-        "nes",
-        "snes",
-        "n64",
-        "gb",
-        "gbc",
-        "gba",
-        "nds",
-        "psp",
-        "psx",
-        "genesis",
-        "saturn",
-        "dreamcast",
-        "arcade"
-      ],
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "11"
-        ]
-      },
-      "device": "windows-desktop",
+       "video_driver": "d3d11",
+       "video_fullscreen": "true",
+       "video_vsync": "true",
+       "video_scale_integer": "false",
+       "savestate_auto_save": "true",
+       "savestate_auto_load": "true"
+      }
+     }
+    ]
+   },
+   "description": "Fullscreen d3d11 output with automatic save states for RetroArch on windows-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "d3d11",
+    "fullscreen",
+    "windows-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_retroarch-windows11-balanced",
+   "slug": "retroarch-windows11-balanced",
+   "name": "RetroArch — Windows 11 Balanced (Vulkan)",
+   "emulator": "retroarch",
+   "platforms": [
+    "nes",
+    "snes",
+    "n64",
+    "gb",
+    "gbc",
+    "gba",
+    "nds",
+    "psp",
+    "psx",
+    "genesis",
+    "saturn",
+    "dreamcast",
+    "arcade"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "11"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "retroarch-cfg",
       "settings": {
-        "files": [
-          {
-            "target": "retroarch-cfg",
-            "settings": {
-              "video_driver": "vulkan",
-              "video_fullscreen": "true",
-              "video_vsync": "true",
-              "video_scale_integer": "false",
-              "savestate_auto_save": "true",
-              "savestate_auto_load": "true"
-            }
-          }
-        ]
-      },
-      "description": "Fullscreen vulkan output with automatic save states for RetroArch on windows-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "fullscreen",
-        "windows-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_dolphin-steamdeck-balanced",
-      "slug": "dolphin-steamdeck-balanced",
-      "name": "Dolphin \u2014 Steam Deck Balanced (Vulkan)",
-      "emulator": "dolphin",
-      "platforms": [
-        "gc",
-        "wii"
-      ],
-      "os": {
-        "families": [
-          "linux"
-        ],
-        "distros": [
-          "steamos"
-        ],
-        "versions": [
-          "3.5",
-          "3.6",
-          "3.7"
-        ]
-      },
-      "device": "steamdeck",
+       "video_driver": "vulkan",
+       "video_fullscreen": "true",
+       "video_vsync": "true",
+       "video_scale_integer": "false",
+       "savestate_auto_save": "true",
+       "savestate_auto_load": "true"
+      }
+     }
+    ]
+   },
+   "description": "Fullscreen vulkan output with automatic save states for RetroArch on windows-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "fullscreen",
+    "windows-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_dolphin-steamdeck-balanced",
+   "slug": "dolphin-steamdeck-balanced",
+   "name": "Dolphin — Steam Deck Balanced (Vulkan)",
+   "emulator": "dolphin",
+   "platforms": [
+    "gc",
+    "wii"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ],
+    "distros": [
+     "steamos"
+    ],
+    "versions": [
+     "3.5",
+     "3.6",
+     "3.7"
+    ]
+   },
+   "device": "steamdeck",
+   "settings": {
+    "files": [
+     {
+      "target": "dolphin-gfx",
       "settings": {
-        "files": [
-          {
-            "target": "dolphin-gfx",
-            "settings": {
-              "Settings": {
-                "AspectRatio": "0",
-                "InternalResolution": "4",
-                "ShaderCompilationMode": "2",
-                "WaitForShadersBeforeStarting": "False"
-              },
-              "Hardware": {
-                "VSync": "True"
-              },
-              "Enhancements": {
-                "MaxAnisotropy": "4"
-              }
-            }
-          },
-          {
-            "target": "dolphin-main",
-            "settings": {
-              "Core": {
-                "GFXBackend": "Vulkan"
-              },
-              "Display": {
-                "Fullscreen": "True"
-              },
-              "Interface": {
-                "ConfirmStop": "False"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan backend, hybrid ubershaders, and 4 internal-resolution step for Dolphin on steamdeck.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "ubershaders",
-        "steamdeck"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_dolphin-linux-desktop-balanced",
-      "slug": "dolphin-linux-desktop-balanced",
-      "name": "Dolphin \u2014 Linux Desktop Balanced (Vulkan)",
-      "emulator": "dolphin",
-      "platforms": [
-        "gc",
-        "wii"
-      ],
-      "os": {
-        "families": [
-          "linux"
-        ]
-      },
-      "device": "linux-desktop",
+       "Settings": {
+        "AspectRatio": "0",
+        "InternalResolution": "4",
+        "ShaderCompilationMode": "2",
+        "WaitForShadersBeforeStarting": "False"
+       },
+       "Hardware": {
+        "VSync": "True"
+       },
+       "Enhancements": {
+        "MaxAnisotropy": "4"
+       }
+      }
+     },
+     {
+      "target": "dolphin-main",
       "settings": {
-        "files": [
-          {
-            "target": "dolphin-gfx",
-            "settings": {
-              "Settings": {
-                "AspectRatio": "0",
-                "InternalResolution": "6",
-                "ShaderCompilationMode": "2",
-                "WaitForShadersBeforeStarting": "False"
-              },
-              "Hardware": {
-                "VSync": "True"
-              },
-              "Enhancements": {
-                "MaxAnisotropy": "8"
-              }
-            }
-          },
-          {
-            "target": "dolphin-main",
-            "settings": {
-              "Core": {
-                "GFXBackend": "Vulkan"
-              },
-              "Display": {
-                "Fullscreen": "True"
-              },
-              "Interface": {
-                "ConfirmStop": "False"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan backend, hybrid ubershaders, and 6 internal-resolution step for Dolphin on linux-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "ubershaders",
-        "linux-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_dolphin-windows10-balanced",
-      "slug": "dolphin-windows10-balanced",
-      "name": "Dolphin \u2014 Windows 10 Balanced (Vulkan)",
-      "emulator": "dolphin",
-      "platforms": [
-        "gc",
-        "wii"
-      ],
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "10"
-        ]
-      },
-      "device": "windows-desktop",
+       "Core": {
+        "GFXBackend": "Vulkan"
+       },
+       "Display": {
+        "Fullscreen": "True"
+       },
+       "Interface": {
+        "ConfirmStop": "False"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan backend, hybrid ubershaders, and 4 internal-resolution step for Dolphin on steamdeck.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "ubershaders",
+    "steamdeck"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_dolphin-linux-desktop-balanced",
+   "slug": "dolphin-linux-desktop-balanced",
+   "name": "Dolphin — Linux Desktop Balanced (Vulkan)",
+   "emulator": "dolphin",
+   "platforms": [
+    "gc",
+    "wii"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ]
+   },
+   "device": "linux-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "dolphin-gfx",
       "settings": {
-        "files": [
-          {
-            "target": "dolphin-gfx",
-            "settings": {
-              "Settings": {
-                "AspectRatio": "0",
-                "InternalResolution": "4",
-                "ShaderCompilationMode": "2",
-                "WaitForShadersBeforeStarting": "False"
-              },
-              "Hardware": {
-                "VSync": "True"
-              },
-              "Enhancements": {
-                "MaxAnisotropy": "4"
-              }
-            }
-          },
-          {
-            "target": "dolphin-main",
-            "settings": {
-              "Core": {
-                "GFXBackend": "Vulkan"
-              },
-              "Display": {
-                "Fullscreen": "True"
-              },
-              "Interface": {
-                "ConfirmStop": "False"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan backend, hybrid ubershaders, and 4 internal-resolution step for Dolphin on windows-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "ubershaders",
-        "windows-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_dolphin-windows11-balanced",
-      "slug": "dolphin-windows11-balanced",
-      "name": "Dolphin \u2014 Windows 11 Balanced (Vulkan)",
-      "emulator": "dolphin",
-      "platforms": [
-        "gc",
-        "wii"
-      ],
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "11"
-        ]
-      },
-      "device": "windows-desktop",
+       "Settings": {
+        "AspectRatio": "0",
+        "InternalResolution": "6",
+        "ShaderCompilationMode": "2",
+        "WaitForShadersBeforeStarting": "False"
+       },
+       "Hardware": {
+        "VSync": "True"
+       },
+       "Enhancements": {
+        "MaxAnisotropy": "8"
+       }
+      }
+     },
+     {
+      "target": "dolphin-main",
       "settings": {
-        "files": [
-          {
-            "target": "dolphin-gfx",
-            "settings": {
-              "Settings": {
-                "AspectRatio": "0",
-                "InternalResolution": "6",
-                "ShaderCompilationMode": "2",
-                "WaitForShadersBeforeStarting": "False"
-              },
-              "Hardware": {
-                "VSync": "True"
-              },
-              "Enhancements": {
-                "MaxAnisotropy": "8"
-              }
-            }
-          },
-          {
-            "target": "dolphin-main",
-            "settings": {
-              "Core": {
-                "GFXBackend": "Vulkan"
-              },
-              "Display": {
-                "Fullscreen": "True"
-              },
-              "Interface": {
-                "ConfirmStop": "False"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan backend, hybrid ubershaders, and 6 internal-resolution step for Dolphin on windows-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "ubershaders",
-        "windows-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_pcsx2-steamdeck-balanced",
-      "slug": "pcsx2-steamdeck-balanced",
-      "name": "PCSX2 \u2014 Steam Deck Balanced (Vulkan)",
-      "emulator": "pcsx2",
-      "platforms": [
-        "ps2"
-      ],
-      "os": {
-        "families": [
-          "linux"
-        ],
-        "distros": [
-          "steamos"
-        ],
-        "versions": [
-          "3.5",
-          "3.6",
-          "3.7"
-        ]
-      },
-      "device": "steamdeck",
+       "Core": {
+        "GFXBackend": "Vulkan"
+       },
+       "Display": {
+        "Fullscreen": "True"
+       },
+       "Interface": {
+        "ConfirmStop": "False"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan backend, hybrid ubershaders, and 6 internal-resolution step for Dolphin on linux-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "ubershaders",
+    "linux-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_dolphin-windows10-balanced",
+   "slug": "dolphin-windows10-balanced",
+   "name": "Dolphin — Windows 10 Balanced (Vulkan)",
+   "emulator": "dolphin",
+   "platforms": [
+    "gc",
+    "wii"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "10"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "dolphin-gfx",
       "settings": {
-        "files": [
-          {
-            "target": "pcsx2-ini",
-            "settings": {
-              "EmuCore/GS": {
-                "Renderer": "14",
-                "upscale_multiplier": "2",
-                "AspectRatio": "Auto 4:3/3:2",
-                "VsyncEnable": "0",
-                "FrameLimitEnable": "true"
-              },
-              "EmuCore": {
-                "EnableWideScreenPatches": "false"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan renderer at 2x internal resolution, vsync off, for PCSX2 on steamdeck.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "upscale",
-        "steamdeck"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_pcsx2-linux-desktop-balanced",
-      "slug": "pcsx2-linux-desktop-balanced",
-      "name": "PCSX2 \u2014 Linux Desktop Balanced (Vulkan)",
-      "emulator": "pcsx2",
-      "platforms": [
-        "ps2"
-      ],
-      "os": {
-        "families": [
-          "linux"
-        ]
-      },
-      "device": "linux-desktop",
+       "Settings": {
+        "AspectRatio": "0",
+        "InternalResolution": "4",
+        "ShaderCompilationMode": "2",
+        "WaitForShadersBeforeStarting": "False"
+       },
+       "Hardware": {
+        "VSync": "True"
+       },
+       "Enhancements": {
+        "MaxAnisotropy": "4"
+       }
+      }
+     },
+     {
+      "target": "dolphin-main",
       "settings": {
-        "files": [
-          {
-            "target": "pcsx2-ini",
-            "settings": {
-              "EmuCore/GS": {
-                "Renderer": "14",
-                "upscale_multiplier": "3",
-                "AspectRatio": "Auto 4:3/3:2",
-                "VsyncEnable": "0",
-                "FrameLimitEnable": "true"
-              },
-              "EmuCore": {
-                "EnableWideScreenPatches": "false"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan renderer at 3x internal resolution, vsync off, for PCSX2 on linux-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "upscale",
-        "linux-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_pcsx2-windows10-balanced",
-      "slug": "pcsx2-windows10-balanced",
-      "name": "PCSX2 \u2014 Windows 10 Balanced (Vulkan)",
-      "emulator": "pcsx2",
-      "platforms": [
-        "ps2"
-      ],
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "10"
-        ]
-      },
-      "device": "windows-desktop",
+       "Core": {
+        "GFXBackend": "Vulkan"
+       },
+       "Display": {
+        "Fullscreen": "True"
+       },
+       "Interface": {
+        "ConfirmStop": "False"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan backend, hybrid ubershaders, and 4 internal-resolution step for Dolphin on windows-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "ubershaders",
+    "windows-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_dolphin-windows11-balanced",
+   "slug": "dolphin-windows11-balanced",
+   "name": "Dolphin — Windows 11 Balanced (Vulkan)",
+   "emulator": "dolphin",
+   "platforms": [
+    "gc",
+    "wii"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "11"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "dolphin-gfx",
       "settings": {
-        "files": [
-          {
-            "target": "pcsx2-ini",
-            "settings": {
-              "EmuCore/GS": {
-                "Renderer": "14",
-                "upscale_multiplier": "2",
-                "AspectRatio": "Auto 4:3/3:2",
-                "VsyncEnable": "0",
-                "FrameLimitEnable": "true"
-              },
-              "EmuCore": {
-                "EnableWideScreenPatches": "false"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan renderer at 2x internal resolution, vsync off, for PCSX2 on windows-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "upscale",
-        "windows-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_pcsx2-windows11-balanced",
-      "slug": "pcsx2-windows11-balanced",
-      "name": "PCSX2 \u2014 Windows 11 Balanced (Vulkan)",
-      "emulator": "pcsx2",
-      "platforms": [
-        "ps2"
-      ],
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "11"
-        ]
-      },
-      "device": "windows-desktop",
+       "Settings": {
+        "AspectRatio": "0",
+        "InternalResolution": "6",
+        "ShaderCompilationMode": "2",
+        "WaitForShadersBeforeStarting": "False"
+       },
+       "Hardware": {
+        "VSync": "True"
+       },
+       "Enhancements": {
+        "MaxAnisotropy": "8"
+       }
+      }
+     },
+     {
+      "target": "dolphin-main",
       "settings": {
-        "files": [
-          {
-            "target": "pcsx2-ini",
-            "settings": {
-              "EmuCore/GS": {
-                "Renderer": "14",
-                "upscale_multiplier": "3",
-                "AspectRatio": "Auto 4:3/3:2",
-                "VsyncEnable": "0",
-                "FrameLimitEnable": "true"
-              },
-              "EmuCore": {
-                "EnableWideScreenPatches": "false"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan renderer at 3x internal resolution, vsync off, for PCSX2 on windows-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "upscale",
-        "windows-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_duckstation-steamdeck-balanced",
-      "slug": "duckstation-steamdeck-balanced",
-      "name": "DuckStation \u2014 Steam Deck Balanced (Vulkan)",
-      "emulator": "duckstation",
-      "platforms": [
-        "psx"
-      ],
-      "os": {
-        "families": [
-          "linux"
-        ],
-        "distros": [
-          "steamos"
-        ],
-        "versions": [
-          "3.5",
-          "3.6",
-          "3.7"
-        ]
-      },
-      "device": "steamdeck",
+       "Core": {
+        "GFXBackend": "Vulkan"
+       },
+       "Display": {
+        "Fullscreen": "True"
+       },
+       "Interface": {
+        "ConfirmStop": "False"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan backend, hybrid ubershaders, and 6 internal-resolution step for Dolphin on windows-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "ubershaders",
+    "windows-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_pcsx2-steamdeck-balanced",
+   "slug": "pcsx2-steamdeck-balanced",
+   "name": "PCSX2 — Steam Deck Balanced (Vulkan)",
+   "emulator": "pcsx2",
+   "platforms": [
+    "ps2"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ],
+    "distros": [
+     "steamos"
+    ],
+    "versions": [
+     "3.5",
+     "3.6",
+     "3.7"
+    ]
+   },
+   "device": "steamdeck",
+   "settings": {
+    "files": [
+     {
+      "target": "pcsx2-ini",
       "settings": {
-        "files": [
-          {
-            "target": "duckstation-settings",
-            "settings": {
-              "GPU": {
-                "Renderer": "Vulkan",
-                "ResolutionScale": "2"
-              },
-              "Display": {
-                "AspectRatio": "Auto (Game Native)",
-                "VSync": "true",
-                "Fullscreen": "true"
-              },
-              "Console": {
-                "Region": "Auto"
-              },
-              "MemoryCards": {
-                "Card1Type": "PerGameTitle"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan renderer at 2x with per-game memory cards for DuckStation on steamdeck.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "per-game-memcard",
-        "steamdeck"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_duckstation-linux-desktop-balanced",
-      "slug": "duckstation-linux-desktop-balanced",
-      "name": "DuckStation \u2014 Linux Desktop Balanced (Vulkan)",
-      "emulator": "duckstation",
-      "platforms": [
-        "psx"
-      ],
-      "os": {
-        "families": [
-          "linux"
-        ]
-      },
-      "device": "linux-desktop",
+       "EmuCore/GS": {
+        "Renderer": "14",
+        "upscale_multiplier": "2",
+        "AspectRatio": "Auto 4:3/3:2",
+        "VsyncEnable": "0",
+        "FrameLimitEnable": "true"
+       },
+       "EmuCore": {
+        "EnableWideScreenPatches": "false"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan renderer at 2x internal resolution, vsync off, for PCSX2 on steamdeck.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "upscale",
+    "steamdeck"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_pcsx2-linux-desktop-balanced",
+   "slug": "pcsx2-linux-desktop-balanced",
+   "name": "PCSX2 — Linux Desktop Balanced (Vulkan)",
+   "emulator": "pcsx2",
+   "platforms": [
+    "ps2"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ]
+   },
+   "device": "linux-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "pcsx2-ini",
       "settings": {
-        "files": [
-          {
-            "target": "duckstation-settings",
-            "settings": {
-              "GPU": {
-                "Renderer": "Vulkan",
-                "ResolutionScale": "4"
-              },
-              "Display": {
-                "AspectRatio": "Auto (Game Native)",
-                "VSync": "true",
-                "Fullscreen": "true"
-              },
-              "Console": {
-                "Region": "Auto"
-              },
-              "MemoryCards": {
-                "Card1Type": "PerGameTitle"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan renderer at 4x with per-game memory cards for DuckStation on linux-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "per-game-memcard",
-        "linux-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_duckstation-windows10-balanced",
-      "slug": "duckstation-windows10-balanced",
-      "name": "DuckStation \u2014 Windows 10 Balanced (Vulkan)",
-      "emulator": "duckstation",
-      "platforms": [
-        "psx"
-      ],
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "10"
-        ]
-      },
-      "device": "windows-desktop",
+       "EmuCore/GS": {
+        "Renderer": "14",
+        "upscale_multiplier": "3",
+        "AspectRatio": "Auto 4:3/3:2",
+        "VsyncEnable": "0",
+        "FrameLimitEnable": "true"
+       },
+       "EmuCore": {
+        "EnableWideScreenPatches": "false"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan renderer at 3x internal resolution, vsync off, for PCSX2 on linux-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "upscale",
+    "linux-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_pcsx2-windows10-balanced",
+   "slug": "pcsx2-windows10-balanced",
+   "name": "PCSX2 — Windows 10 Balanced (Vulkan)",
+   "emulator": "pcsx2",
+   "platforms": [
+    "ps2"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "10"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "pcsx2-ini",
       "settings": {
-        "files": [
-          {
-            "target": "duckstation-settings",
-            "settings": {
-              "GPU": {
-                "Renderer": "Vulkan",
-                "ResolutionScale": "2"
-              },
-              "Display": {
-                "AspectRatio": "Auto (Game Native)",
-                "VSync": "true",
-                "Fullscreen": "true"
-              },
-              "Console": {
-                "Region": "Auto"
-              },
-              "MemoryCards": {
-                "Card1Type": "PerGameTitle"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan renderer at 2x with per-game memory cards for DuckStation on windows-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "per-game-memcard",
-        "windows-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_duckstation-windows11-balanced",
-      "slug": "duckstation-windows11-balanced",
-      "name": "DuckStation \u2014 Windows 11 Balanced (Vulkan)",
-      "emulator": "duckstation",
-      "platforms": [
-        "psx"
-      ],
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "11"
-        ]
-      },
-      "device": "windows-desktop",
+       "EmuCore/GS": {
+        "Renderer": "14",
+        "upscale_multiplier": "2",
+        "AspectRatio": "Auto 4:3/3:2",
+        "VsyncEnable": "0",
+        "FrameLimitEnable": "true"
+       },
+       "EmuCore": {
+        "EnableWideScreenPatches": "false"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan renderer at 2x internal resolution, vsync off, for PCSX2 on windows-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "upscale",
+    "windows-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_pcsx2-windows11-balanced",
+   "slug": "pcsx2-windows11-balanced",
+   "name": "PCSX2 — Windows 11 Balanced (Vulkan)",
+   "emulator": "pcsx2",
+   "platforms": [
+    "ps2"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "11"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "pcsx2-ini",
       "settings": {
-        "files": [
-          {
-            "target": "duckstation-settings",
-            "settings": {
-              "GPU": {
-                "Renderer": "Vulkan",
-                "ResolutionScale": "4"
-              },
-              "Display": {
-                "AspectRatio": "Auto (Game Native)",
-                "VSync": "true",
-                "Fullscreen": "true"
-              },
-              "Console": {
-                "Region": "Auto"
-              },
-              "MemoryCards": {
-                "Card1Type": "PerGameTitle"
-              }
-            }
-          }
-        ]
-      },
-      "description": "Vulkan renderer at 4x with per-game memory cards for DuckStation on windows-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "per-game-memcard",
-        "windows-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_ppsspp-steamdeck-balanced",
-      "slug": "ppsspp-steamdeck-balanced",
-      "name": "PPSSPP \u2014 Steam Deck Balanced (Vulkan)",
-      "emulator": "ppsspp",
-      "platforms": [
-        "psp"
-      ],
-      "os": {
-        "families": [
-          "linux"
-        ],
-        "distros": [
-          "steamos"
-        ],
-        "versions": [
-          "3.5",
-          "3.6",
-          "3.7"
-        ]
-      },
-      "device": "steamdeck",
+       "EmuCore/GS": {
+        "Renderer": "14",
+        "upscale_multiplier": "3",
+        "AspectRatio": "Auto 4:3/3:2",
+        "VsyncEnable": "0",
+        "FrameLimitEnable": "true"
+       },
+       "EmuCore": {
+        "EnableWideScreenPatches": "false"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan renderer at 3x internal resolution, vsync off, for PCSX2 on windows-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "upscale",
+    "windows-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_duckstation-steamdeck-balanced",
+   "slug": "duckstation-steamdeck-balanced",
+   "name": "DuckStation — Steam Deck Balanced (Vulkan)",
+   "emulator": "duckstation",
+   "platforms": [
+    "psx"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ],
+    "distros": [
+     "steamos"
+    ],
+    "versions": [
+     "3.5",
+     "3.6",
+     "3.7"
+    ]
+   },
+   "device": "steamdeck",
+   "settings": {
+    "files": [
+     {
+      "target": "duckstation-settings",
       "settings": {
-        "files": [
-          {
-            "target": "ppsspp-ini",
-            "settings": {
-              "Graphics": {
-                "GraphicsBackend": "VULKAN",
-                "InternalResolution": "2",
-                "FrameSkip": "0"
-              },
-              "General": {
-                "FirstRun": "False"
-              }
-            }
-          }
-        ]
-      },
-      "description": "VULKAN backend at 2x internal resolution for PPSSPP on steamdeck.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "upscale",
-        "steamdeck"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_ppsspp-linux-desktop-balanced",
-      "slug": "ppsspp-linux-desktop-balanced",
-      "name": "PPSSPP \u2014 Linux Desktop Balanced (Vulkan)",
-      "emulator": "ppsspp",
-      "platforms": [
-        "psp"
-      ],
-      "os": {
-        "families": [
-          "linux"
-        ]
-      },
-      "device": "linux-desktop",
+       "GPU": {
+        "Renderer": "Vulkan",
+        "ResolutionScale": "2"
+       },
+       "Display": {
+        "AspectRatio": "Auto (Game Native)",
+        "VSync": "true",
+        "Fullscreen": "true"
+       },
+       "Console": {
+        "Region": "Auto"
+       },
+       "MemoryCards": {
+        "Card1Type": "PerGameTitle"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan renderer at 2x with per-game memory cards for DuckStation on steamdeck.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "per-game-memcard",
+    "steamdeck"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_duckstation-linux-desktop-balanced",
+   "slug": "duckstation-linux-desktop-balanced",
+   "name": "DuckStation — Linux Desktop Balanced (Vulkan)",
+   "emulator": "duckstation",
+   "platforms": [
+    "psx"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ]
+   },
+   "device": "linux-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "duckstation-settings",
       "settings": {
-        "files": [
-          {
-            "target": "ppsspp-ini",
-            "settings": {
-              "Graphics": {
-                "GraphicsBackend": "VULKAN",
-                "InternalResolution": "3",
-                "FrameSkip": "0"
-              },
-              "General": {
-                "FirstRun": "False"
-              }
-            }
-          }
-        ]
-      },
-      "description": "VULKAN backend at 3x internal resolution for PPSSPP on linux-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "upscale",
-        "linux-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_ppsspp-windows10-balanced",
-      "slug": "ppsspp-windows10-balanced",
-      "name": "PPSSPP \u2014 Windows 10 Balanced (D3D11)",
-      "emulator": "ppsspp",
-      "platforms": [
-        "psp"
-      ],
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "10"
-        ]
-      },
-      "device": "windows-desktop",
+       "GPU": {
+        "Renderer": "Vulkan",
+        "ResolutionScale": "4"
+       },
+       "Display": {
+        "AspectRatio": "Auto (Game Native)",
+        "VSync": "true",
+        "Fullscreen": "true"
+       },
+       "Console": {
+        "Region": "Auto"
+       },
+       "MemoryCards": {
+        "Card1Type": "PerGameTitle"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan renderer at 4x with per-game memory cards for DuckStation on linux-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "per-game-memcard",
+    "linux-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_duckstation-windows10-balanced",
+   "slug": "duckstation-windows10-balanced",
+   "name": "DuckStation — Windows 10 Balanced (Vulkan)",
+   "emulator": "duckstation",
+   "platforms": [
+    "psx"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "10"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "duckstation-settings",
       "settings": {
-        "files": [
-          {
-            "target": "ppsspp-ini",
-            "settings": {
-              "Graphics": {
-                "GraphicsBackend": "DIRECT3D11",
-                "InternalResolution": "2",
-                "FrameSkip": "0"
-              },
-              "General": {
-                "FirstRun": "False"
-              }
-            }
-          }
-        ]
-      },
-      "description": "DIRECT3D11 backend at 2x internal resolution for PPSSPP on windows-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "direct3d11",
-        "upscale",
-        "windows-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "id": "cfg_ppsspp-windows11-balanced",
-      "slug": "ppsspp-windows11-balanced",
-      "name": "PPSSPP \u2014 Windows 11 Balanced (Vulkan)",
-      "emulator": "ppsspp",
-      "platforms": [
-        "psp"
-      ],
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "11"
-        ]
-      },
-      "device": "windows-desktop",
+       "GPU": {
+        "Renderer": "Vulkan",
+        "ResolutionScale": "2"
+       },
+       "Display": {
+        "AspectRatio": "Auto (Game Native)",
+        "VSync": "true",
+        "Fullscreen": "true"
+       },
+       "Console": {
+        "Region": "Auto"
+       },
+       "MemoryCards": {
+        "Card1Type": "PerGameTitle"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan renderer at 2x with per-game memory cards for DuckStation on windows-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "per-game-memcard",
+    "windows-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_duckstation-windows11-balanced",
+   "slug": "duckstation-windows11-balanced",
+   "name": "DuckStation — Windows 11 Balanced (Vulkan)",
+   "emulator": "duckstation",
+   "platforms": [
+    "psx"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "11"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "duckstation-settings",
       "settings": {
-        "files": [
-          {
-            "target": "ppsspp-ini",
-            "settings": {
-              "Graphics": {
-                "GraphicsBackend": "VULKAN",
-                "InternalResolution": "3",
-                "FrameSkip": "0"
-              },
-              "General": {
-                "FirstRun": "False"
-              }
-            }
-          }
-        ]
-      },
-      "description": "VULKAN backend at 3x internal resolution for PPSSPP on windows-desktop.",
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "tags": [
-        "balanced",
-        "vulkan",
-        "upscale",
-        "windows-desktop"
-      ],
-      "status": "builtin",
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-11-30"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ]
-    },
-    {
-      "emulator": "ryujinx",
-      "platforms": [
-        "switch"
-      ],
+       "GPU": {
+        "Renderer": "Vulkan",
+        "ResolutionScale": "4"
+       },
+       "Display": {
+        "AspectRatio": "Auto (Game Native)",
+        "VSync": "true",
+        "Fullscreen": "true"
+       },
+       "Console": {
+        "Region": "Auto"
+       },
+       "MemoryCards": {
+        "Card1Type": "PerGameTitle"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Vulkan renderer at 4x with per-game memory cards for DuckStation on windows-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "per-game-memcard",
+    "windows-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_ppsspp-steamdeck-balanced",
+   "slug": "ppsspp-steamdeck-balanced",
+   "name": "PPSSPP — Steam Deck Balanced (Vulkan)",
+   "emulator": "ppsspp",
+   "platforms": [
+    "psp"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ],
+    "distros": [
+     "steamos"
+    ],
+    "versions": [
+     "3.5",
+     "3.6",
+     "3.7"
+    ]
+   },
+   "device": "steamdeck",
+   "settings": {
+    "files": [
+     {
+      "target": "ppsspp-ini",
       "settings": {
-        "files": [
-          {
-            "target": "ryujinx-config",
-            "settings": {
-              "graphics_backend": "Vulkan",
-              "res_scale": 1,
-              "enable_vsync": true,
-              "enable_shader_cache": true,
-              "enable_ptc": true,
-              "enable_macro_hle": true,
-              "docked_mode": true
-            }
-          }
-        ]
-      },
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-12-02"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ],
-      "id": "cfg_ryujinx-linux-desktop-balanced",
-      "slug": "ryujinx-linux-desktop-balanced",
-      "name": "Ryujinx \u2014 Linux Desktop Balanced (Vulkan)",
-      "device": "linux-desktop",
-      "os": {
-        "families": [
-          "linux"
-        ]
-      },
-      "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx on linux-desktop.",
-      "tags": [
-        "balanced",
-        "vulkan",
-        "linux-desktop"
-      ]
-    },
-    {
-      "emulator": "ryujinx",
-      "platforms": [
-        "switch"
-      ],
+       "Graphics": {
+        "GraphicsBackend": "VULKAN",
+        "InternalResolution": "2",
+        "FrameSkip": "0"
+       },
+       "General": {
+        "FirstRun": "False"
+       }
+      }
+     }
+    ]
+   },
+   "description": "VULKAN backend at 2x internal resolution for PPSSPP on steamdeck.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "upscale",
+    "steamdeck"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_ppsspp-linux-desktop-balanced",
+   "slug": "ppsspp-linux-desktop-balanced",
+   "name": "PPSSPP — Linux Desktop Balanced (Vulkan)",
+   "emulator": "ppsspp",
+   "platforms": [
+    "psp"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ]
+   },
+   "device": "linux-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "ppsspp-ini",
       "settings": {
-        "files": [
-          {
-            "target": "ryujinx-config",
-            "settings": {
-              "graphics_backend": "Vulkan",
-              "res_scale": 1,
-              "enable_vsync": true,
-              "enable_shader_cache": true,
-              "enable_ptc": true,
-              "enable_macro_hle": true,
-              "docked_mode": false
-            }
-          }
-        ]
-      },
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-12-02"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ],
-      "id": "cfg_ryujinx-steamdeck-balanced",
-      "slug": "ryujinx-steamdeck-balanced",
-      "name": "Ryujinx \u2014 Steam Deck Balanced (Vulkan)",
-      "device": "steamdeck",
-      "os": {
-        "families": [
-          "linux"
-        ],
-        "distros": [
-          "steamos"
-        ],
-        "versions": [
-          "3.5",
-          "3.6",
-          "3.7"
-        ]
-      },
-      "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx in handheld mode.",
-      "tags": [
-        "balanced",
-        "vulkan",
-        "steamdeck",
-        "handheld"
-      ]
-    },
-    {
-      "emulator": "ryujinx",
-      "platforms": [
-        "switch"
-      ],
+       "Graphics": {
+        "GraphicsBackend": "VULKAN",
+        "InternalResolution": "3",
+        "FrameSkip": "0"
+       },
+       "General": {
+        "FirstRun": "False"
+       }
+      }
+     }
+    ]
+   },
+   "description": "VULKAN backend at 3x internal resolution for PPSSPP on linux-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "upscale",
+    "linux-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_ppsspp-windows10-balanced",
+   "slug": "ppsspp-windows10-balanced",
+   "name": "PPSSPP — Windows 10 Balanced (D3D11)",
+   "emulator": "ppsspp",
+   "platforms": [
+    "psp"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "10"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "ppsspp-ini",
       "settings": {
-        "files": [
-          {
-            "target": "ryujinx-config",
-            "settings": {
-              "graphics_backend": "Vulkan",
-              "res_scale": 1,
-              "enable_vsync": true,
-              "enable_shader_cache": true,
-              "enable_ptc": true,
-              "enable_macro_hle": true,
-              "docked_mode": true
-            }
-          }
-        ]
-      },
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-12-02"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ],
-      "id": "cfg_ryujinx-windows10-balanced",
-      "slug": "ryujinx-windows10-balanced",
-      "name": "Ryujinx \u2014 Windows 10 Balanced (Vulkan)",
-      "device": "windows-desktop",
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "10"
-        ]
-      },
-      "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx on Windows 10.",
-      "tags": [
-        "balanced",
-        "vulkan",
-        "windows-desktop"
-      ]
-    },
-    {
-      "emulator": "ryujinx",
-      "platforms": [
-        "switch"
-      ],
+       "Graphics": {
+        "GraphicsBackend": "DIRECT3D11",
+        "InternalResolution": "2",
+        "FrameSkip": "0"
+       },
+       "General": {
+        "FirstRun": "False"
+       }
+      }
+     }
+    ]
+   },
+   "description": "DIRECT3D11 backend at 2x internal resolution for PPSSPP on windows-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "direct3d11",
+    "upscale",
+    "windows-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_ppsspp-windows11-balanced",
+   "slug": "ppsspp-windows11-balanced",
+   "name": "PPSSPP — Windows 11 Balanced (Vulkan)",
+   "emulator": "ppsspp",
+   "platforms": [
+    "psp"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "11"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "ppsspp-ini",
       "settings": {
-        "files": [
-          {
-            "target": "ryujinx-config",
-            "settings": {
-              "graphics_backend": "Vulkan",
-              "res_scale": 1,
-              "enable_vsync": true,
-              "enable_shader_cache": true,
-              "enable_ptc": true,
-              "enable_macro_hle": true,
-              "docked_mode": true
-            }
-          }
-        ]
-      },
-      "author": "emulibrary",
-      "license": "CC0-1.0",
-      "tested": false,
-      "emulator_version": null,
-      "provenance": {
-        "source": "emulibrary curated catalogue",
-        "method": "curated from documented configuration keys",
-        "checked": "2026-12-02"
-      },
-      "notes": [
-        "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
-      ],
-      "id": "cfg_ryujinx-windows11-balanced",
-      "slug": "ryujinx-windows11-balanced",
-      "name": "Ryujinx \u2014 Windows 11 Balanced (Vulkan)",
-      "device": "windows-desktop",
-      "os": {
-        "families": [
-          "windows"
-        ],
-        "distros": [
-          "windows"
-        ],
-        "versions": [
-          "11"
-        ]
-      },
-      "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx on Windows 11.",
-      "tags": [
-        "balanced",
-        "vulkan",
-        "windows-desktop"
-      ]
-    }
-  ]
+       "Graphics": {
+        "GraphicsBackend": "VULKAN",
+        "InternalResolution": "3",
+        "FrameSkip": "0"
+       },
+       "General": {
+        "FirstRun": "False"
+       }
+      }
+     }
+    ]
+   },
+   "description": "VULKAN backend at 3x internal resolution for PPSSPP on windows-desktop.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "vulkan",
+    "upscale",
+    "windows-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "emulator": "ryujinx",
+   "platforms": [
+    "switch"
+   ],
+   "settings": {
+    "files": [
+     {
+      "target": "ryujinx-config",
+      "settings": {
+       "graphics_backend": "Vulkan",
+       "res_scale": 1,
+       "enable_vsync": true,
+       "enable_shader_cache": true,
+       "enable_ptc": true,
+       "enable_macro_hle": true,
+       "docked_mode": true
+      }
+     }
+    ]
+   },
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-12-02"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ],
+   "id": "cfg_ryujinx-linux-desktop-balanced",
+   "slug": "ryujinx-linux-desktop-balanced",
+   "name": "Ryujinx — Linux Desktop Balanced (Vulkan)",
+   "device": "linux-desktop",
+   "os": {
+    "families": [
+     "linux"
+    ]
+   },
+   "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx on linux-desktop.",
+   "tags": [
+    "balanced",
+    "vulkan",
+    "linux-desktop"
+   ]
+  },
+  {
+   "emulator": "ryujinx",
+   "platforms": [
+    "switch"
+   ],
+   "settings": {
+    "files": [
+     {
+      "target": "ryujinx-config",
+      "settings": {
+       "graphics_backend": "Vulkan",
+       "res_scale": 1,
+       "enable_vsync": true,
+       "enable_shader_cache": true,
+       "enable_ptc": true,
+       "enable_macro_hle": true,
+       "docked_mode": false
+      }
+     }
+    ]
+   },
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-12-02"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ],
+   "id": "cfg_ryujinx-steamdeck-balanced",
+   "slug": "ryujinx-steamdeck-balanced",
+   "name": "Ryujinx — Steam Deck Balanced (Vulkan)",
+   "device": "steamdeck",
+   "os": {
+    "families": [
+     "linux"
+    ],
+    "distros": [
+     "steamos"
+    ],
+    "versions": [
+     "3.5",
+     "3.6",
+     "3.7"
+    ]
+   },
+   "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx in handheld mode.",
+   "tags": [
+    "balanced",
+    "vulkan",
+    "steamdeck",
+    "handheld"
+   ]
+  },
+  {
+   "emulator": "ryujinx",
+   "platforms": [
+    "switch"
+   ],
+   "settings": {
+    "files": [
+     {
+      "target": "ryujinx-config",
+      "settings": {
+       "graphics_backend": "Vulkan",
+       "res_scale": 1,
+       "enable_vsync": true,
+       "enable_shader_cache": true,
+       "enable_ptc": true,
+       "enable_macro_hle": true,
+       "docked_mode": true
+      }
+     }
+    ]
+   },
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-12-02"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ],
+   "id": "cfg_ryujinx-windows10-balanced",
+   "slug": "ryujinx-windows10-balanced",
+   "name": "Ryujinx — Windows 10 Balanced (Vulkan)",
+   "device": "windows-desktop",
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "10"
+    ]
+   },
+   "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx on Windows 10.",
+   "tags": [
+    "balanced",
+    "vulkan",
+    "windows-desktop"
+   ]
+  },
+  {
+   "emulator": "ryujinx",
+   "platforms": [
+    "switch"
+   ],
+   "settings": {
+    "files": [
+     {
+      "target": "ryujinx-config",
+      "settings": {
+       "graphics_backend": "Vulkan",
+       "res_scale": 1,
+       "enable_vsync": true,
+       "enable_shader_cache": true,
+       "enable_ptc": true,
+       "enable_macro_hle": true,
+       "docked_mode": true
+      }
+     }
+    ]
+   },
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-12-02"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ],
+   "id": "cfg_ryujinx-windows11-balanced",
+   "slug": "ryujinx-windows11-balanced",
+   "name": "Ryujinx — Windows 11 Balanced (Vulkan)",
+   "device": "windows-desktop",
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "11"
+    ]
+   },
+   "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx on Windows 11.",
+   "tags": [
+    "balanced",
+    "vulkan",
+    "windows-desktop"
+   ]
+  },
+  {
+   "id": "cfg_pcsx2-first-run",
+   "slug": "pcsx2-first-run",
+   "name": "PCSX2 — first run (skip the setup wizard)",
+   "emulator": "pcsx2",
+   "platforms": [
+    "ps2"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "11"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "pcsx2-ini",
+      "settings": {
+       "UI": {
+        "SetupWizardIncomplete": "false",
+        "SetupWizardIncompleteVersion": "1"
+       },
+       "EmuCore/GS": {
+        "Renderer": "14",
+        "upscale_multiplier": "3",
+        "AspectRatio": "Auto 4:3/3:2",
+        "VsyncEnable": "0",
+        "FrameLimitEnable": "true"
+       }
+      }
+     }
+    ]
+   },
+   "description": "A fresh PCSX2 opens its Setup Wizard instead of the game, and the Play button then reports an emulator that is running but showing nothing. This marks the wizard complete and points the BIOS folder at the library, so a first launch goes straight to the game.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "first-run",
+    "setup",
+    "wizard",
+    "windows-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-11-30"
+   },
+   "notes": [
+    "Applied only when PCSX2 has no configuration yet, or still has SetupWizardIncomplete set.",
+    "Every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_dolphin-first-run",
+   "slug": "dolphin-first-run",
+   "name": "Dolphin — first run (open the disc image, not a warning)",
+   "emulator": "dolphin",
+   "platforms": [
+    "gc",
+    "wii"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "11"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "dolphin-main",
+      "settings": {
+       "Interface": {
+        "SkipNKitWarning": "True"
+       },
+       "Analytics": {
+        "Enabled": "False",
+        "PermissionAsked": "True"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Two dialogs stand between Play and a GameCube or Wii game: the NKit warning for NKit disc images and the usage-statistics question on a fresh install. Both are answered here, before the first launch.",
+   "author": "emulibrary",
+   "tags": [
+    "first-run"
+   ]
+  }
+ ]
 }

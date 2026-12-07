@@ -57,6 +57,33 @@ class PathTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             safe_join(root, "/etc/passwd")
 
+    def test_windows_family_maps_xdg_roots_to_the_windows_folders(self):
+        # On Windows a `.config` fallback points at a folder no emulator writes;
+        # RetroArch keeps its saves under %APPDATA%, so the template has to
+        # resolve there and the flatpak variants must not resolve at all.
+        env = {
+            "PATH": "",
+            "USERPROFILE": str(self.home),
+            "APPDATA": str(self.home / "AppData" / "Roaming"),
+            "LOCALAPPDATA": str(self.home / "AppData" / "Local"),
+        }
+        ctx = PathContext.create(home=self.home, env=env, family="windows")
+        self.assertEqual(ctx.config_home, self.home / "AppData" / "Roaming")
+        self.assertEqual(ctx.data_home, self.home / "AppData" / "Local")
+        path, missing = ctx.expand("{config_home}/retroarch/saves")
+        self.assertEqual(path, (self.home / "AppData" / "Roaming" / "retroarch" / "saves").resolve())
+        self.assertEqual(missing, [])
+        flatpak, missing = ctx.expand("{flatpak_config}/retroarch/saves",
+                                      app_id="org.libretro.RetroArch")
+        self.assertIsNone(flatpak)
+        self.assertEqual(missing, ["flatpak_config"])
+        documents, missing = ctx.expand("{win_documents}/Dolphin Emulator/GC")
+        self.assertEqual(documents, (self.home / "Documents" / "Dolphin Emulator" / "GC").resolve())
+
+    def test_posix_family_keeps_dot_config(self):
+        ctx = PathContext.create(home=self.home, env={"PATH": ""}, family="posix")
+        self.assertEqual(ctx.config_home, self.home / ".config")
+
     def test_rom_dirs_and_describe(self):
         roms = self.home / "roms"
         roms.mkdir()

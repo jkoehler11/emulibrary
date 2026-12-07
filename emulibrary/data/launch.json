@@ -1,650 +1,1222 @@
 {
-  "schema": 1,
-  "emulators": {
-    "retroarch": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ],
-        "core": {
-          "required": true,
-          "arg": "-L",
-          "dirs": [
-            "{flatpak_config}/retroarch/cores",
-            "{config_home}/retroarch/cores",
-            "{layout_tools}/retroarch/cores",
-            "{libretro_dir}",
-            "/usr/lib/aarch64-linux-gnu/libretro"
-          ],
-          "platform_cores": {
-            "nes": [
-              "mesen",
-              "nestopia",
-              "fceumm"
-            ],
-            "snes": [
-              "snes9x",
-              "bsnes",
-              "mesen-s"
-            ],
-            "gb": [
-              "gambatte",
-              "sameboy",
-              "mgba"
-            ],
-            "gbc": [
-              "gambatte",
-              "sameboy",
-              "mgba"
-            ],
-            "gba": [
-              "mgba",
-              "gambatte",
-              "vbam"
-            ],
-            "genesis": [
-              "genesis_plus_gx",
-              "picodrive"
-            ],
-            "n64": [
-              "mupen64plus_next"
-            ],
-            "nds": [
-              "melondsds",
-              "melonds",
-              "desmume"
-            ],
-            "psx": [
-              "swanstation",
-              "mednafen_psx_hw",
-              "pcsx_rearmed"
-            ],
-            "psp": [
-              "ppsspp"
-            ],
-            "saturn": [
-              "mednafen_saturn",
-              "kronos"
-            ],
-            "dreamcast": [
-              "flycast"
-            ],
-            "arcade": [
-              "fbneo",
-              "mame",
-              "mame2003_plus"
-            ],
-            "atari2600": [
-              "stella"
-            ],
-            "atari5200": [
-              "atari800"
-            ],
-            "gamegear": [
-              "genesis_plus_gx",
-              "gearsystem"
-            ],
-            "xbox360": [
-              "xenia_edge"
-            ],
-            "famicom": [
-              "mesen",
-              "nestopia",
-              "fceumm"
-            ],
-            "fds": [
-              "mesen",
-              "fceumm",
-              "nestopia"
-            ],
-            "nintendo-dsi": [
-              "melondsds",
-              "melonds"
-            ],
-            "new-nintendo-3ds": [
-              "azahar",
-              "citra"
-            ],
-            "64dd": [
-              "parallel_n64",
-              "mupen64plus_next"
-            ],
-            "satellaview": [
-              "snes9x",
-              "bsnes"
-            ],
-            "sufi-turbo": [
-              "snes9x",
-              "bsnes"
-            ],
-            "sms": [
-              "genesis_plus_gx",
-              "gearsystem",
-              "smsplus"
-            ],
-            "sg1000": [
-              "genesis_plus_gx",
-              "gearsystem",
-              "smsplus"
-            ],
-            "sega32": [
-              "picodrive",
-              "genesis_plus_gx"
-            ],
-            "segacd": [
-              "genesis_plus_gx",
-              "picodrive"
-            ],
-            "stv": [
-              "kronos"
-            ],
-            "segacd32": [
-              "picodrive"
-            ],
-            "model3": [
-              "mame"
-            ],
-            "psvita": [
-              "vita3k"
-            ],
-            "atari7800": [
-              "prosystem"
-            ],
-            "atari800": [
-              "atari800"
-            ],
-            "atari-xegs": [
-              "atari800"
-            ],
-            "jaguar": [
-              "virtualjaguar"
-            ],
-            "atari-jaguar-cd": [
-              "virtualjaguar"
-            ],
-            "lynx": [
-              "handy",
-              "mednafen_lynx"
-            ],
-            "atari-st": [
-              "hatari"
-            ],
-            "c64": [
-              "vice_x64sc",
-              "vice_x64"
-            ],
-            "c128": [
-              "vice_x128"
-            ],
-            "c16": [
-              "vice_xplus4"
-            ],
-            "c-plus-4": [
-              "vice_xplus4"
-            ],
-            "cpet": [
-              "vice_xpet"
-            ],
-            "commander-x16": [
-              "x16emu"
-            ],
-            "vic-20": [
-              "vice_xvic"
-            ],
-            "amiga": [
-              "puae",
-              "puae2021"
-            ],
-            "amiga-cd32": [
-              "puae"
-            ],
-            "commodore-cdtv": [
-              "puae"
-            ],
-            "tg16": [
-              "mednafen_pce_fast",
-              "mednafen_supergrafx",
-              "mednafen_pce"
-            ],
-            "turbografx-cd": [
-              "mednafen_pce_fast",
-              "mednafen_supergrafx",
-              "mednafen_pce"
-            ],
-            "supergrafx": [
-              "mednafen_supergrafx"
-            ],
-            "pc-fx": [
-              "mednafen_pcfx"
-            ],
-            "pc-8800-series": [
-              "quasi88"
-            ],
-            "pc-9800-series": [
-              "np2kai"
-            ],
-            "neogeoaes": [
-              "fbneo",
-              "mame"
-            ],
-            "neo-geo-cd": [
-              "neocd"
-            ],
-            "neo-geo-pocket": [
-              "mednafen_ngp",
-              "race"
-            ],
-            "neo-geo-pocket-color": [
-              "mednafen_ngp",
-              "race"
-            ],
-            "win": [
-              "dosbox_pure"
-            ],
-            "win3x": [
-              "dosbox_pure"
-            ],
-            "win9x": [
-              "dosbox_pure"
-            ],
-            "dos": [
-              "dosbox_pure"
-            ],
-            "3do": [
-              "opera"
-            ],
-            "philips-cd-i": [
-              "same_cdi"
-            ],
-            "colecovision": [
-              "bluemsx",
-              "gearcoleco"
-            ],
-            "intellivision": [
-              "freeintv"
-            ],
-            "fairchild-channel-f": [
-              "freechaf"
-            ],
-            "astrocade": [
-              "mame"
-            ],
-            "arcadia-2001": [
-              "amiarcadia"
-            ],
-            "odyssey-2": [
-              "o2em"
-            ],
-            "videopac-g7400": [
-              "o2em"
-            ],
-            "creativision": [
-              "jollycv"
-            ],
-            "supervision": [
-              "potator"
-            ],
-            "mega-duck-slash-cougar-boy": [
-              "sameduck"
-            ],
-            "game-dot-com": [
-              "mame"
-            ],
-            "gamate": [
-              "mame"
-            ],
-            "hartung": [
-              "mame"
-            ],
-            "g-and-w": [
-              "mame"
-            ],
-            "handheld-electronic-lcd": [
-              "mame"
-            ],
-            "casio-pv-1000": [
-              "mame"
-            ],
-            "epoch-super-cassette-vision": [
-              "emuscv"
-            ],
-            "super-acan": [
-              "mame"
-            ],
-            "vsmile": [
-              "mame"
-            ],
-            "pokemon-mini": [
-              "pokemini"
-            ],
-            "virtualboy": [
-              "mednafen_vb"
-            ],
-            "wonderswan": [
-              "mednafen_wswan"
-            ],
-            "wonderswan-color": [
-              "mednafen_wswan"
-            ],
-            "vectrex": [
-              "vecx"
-            ],
-            "palm-os": [
-              "mu"
-            ],
-            "acpc": [
-              "cap32",
-              "crocods"
-            ],
-            "amstrad-gx4000": [
-              "cap32",
-              "crocods"
-            ],
-            "appleii": [
-              "applewin"
-            ],
-            "apple-iigs": [
-              "mame"
-            ],
-            "mac": [
-              "minivmac"
-            ],
-            "bbcmicro": [
-              "b2"
-            ],
-            "fm-towns": [
-              "geartowns"
-            ],
-            "msx": [
-              "bluemsx",
-              "fmsx"
-            ],
-            "msx2": [
-              "bluemsx",
-              "fmsx"
-            ],
-            "msx-turbo": [
-              "bluemsx"
-            ],
-            "spectravideo": [
-              "bluemsx"
-            ],
-            "multivision": [
-              "gearsystem"
-            ],
-            "sharp-x68000": [
-              "px68k"
-            ],
-            "x1": [
-              "x1"
-            ],
-            "thomson-to": [
-              "theodore"
-            ],
-            "thomson-mo5": [
-              "theodore"
-            ],
-            "zxs": [
-              "fuse"
-            ],
-            "zx81": [
-              "81"
-            ],
-            "cps1": [
-              "fbneo",
-              "mame"
-            ],
-            "cps2": [
-              "fbneo",
-              "mame"
-            ],
-            "cps3": [
-              "fbneo",
-              "mame"
-            ],
-            "daphne": [
-              "mame"
-            ],
-            "doom": [
-              "prboom"
-            ],
-            "quake": [
-              "tyrquake"
-            ],
-            "scummvm": [
-              "scummvm"
-            ],
-            "rpg-maker": [
-              "easyrpg"
-            ],
-            "tic-80": [
-              "tic80"
-            ],
-            "wasm-4": [
-              "wasm4"
-            ],
-            "vircon32": [
-              "vircon32"
-            ],
-            "lowresnx": [
-              "lowresnx"
-            ],
-            "arduboy": [
-              "arduous"
-            ],
-            "chailove": [
-              "chailove"
-            ],
-            "j2me": [
-              "squirreljme"
-            ],
-            "z-machine": [
-              "mojozork"
-            ]
-          }
-        },
-        "notes": [
-          "RetroArch needs an installed libretro core on this system."
-        ]
-      },
-      "runtime_support": "supported"
+ "schema": 1,
+ "emulators": {
+  "retroarch": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ],
+    "core": {
+     "required": true,
+     "arg": "-L",
+     "dirs": [
+      "{flatpak_config}/retroarch/cores",
+      "{config_home}/retroarch/cores",
+      "{layout_tools}/retroarch/cores",
+      "{libretro_dir}",
+      "/usr/lib/aarch64-linux-gnu/libretro"
+     ],
+     "platform_cores": {
+      "nes": [
+       "mesen",
+       "nestopia",
+       "fceumm"
+      ],
+      "snes": [
+       "snes9x",
+       "bsnes",
+       "mesen-s"
+      ],
+      "gb": [
+       "gambatte",
+       "mgba"
+      ],
+      "gbc": [
+       "gambatte",
+       "mgba"
+      ],
+      "gba": [
+       "mgba",
+       "vbam"
+      ],
+      "genesis": [
+       "genesis_plus_gx",
+       "picodrive"
+      ],
+      "n64": [
+       "mupen64plus_next"
+      ],
+      "nds": [
+       "melondsds",
+       "melonds",
+       "desmume"
+      ],
+      "psx": [
+       "swanstation",
+       "mednafen_psx_hw",
+       "pcsx_rearmed"
+      ],
+      "psp": [
+       "ppsspp"
+      ],
+      "saturn": [
+       "mednafen_saturn",
+       "kronos"
+      ],
+      "dreamcast": [
+       "flycast"
+      ],
+      "arcade": [
+       "fbneo",
+       "mame",
+       "mame2003_plus"
+      ],
+      "atari2600": [
+       "stella"
+      ],
+      "atari5200": [
+       "atari800"
+      ],
+      "gamegear": [
+       "genesis_plus_gx",
+       "gearsystem"
+      ],
+      "xbox360": [
+       "xenia_edge"
+      ],
+      "famicom": [
+       "mesen",
+       "nestopia",
+       "fceumm"
+      ],
+      "fds": [
+       "mesen",
+       "fceumm",
+       "nestopia"
+      ],
+      "nintendo-dsi": [
+       "melondsds",
+       "melonds"
+      ],
+      "new-nintendo-3ds": [
+       "azahar",
+       "citra"
+      ],
+      "64dd": [
+       "parallel_n64",
+       "mupen64plus_next"
+      ],
+      "satellaview": [
+       "snes9x",
+       "bsnes"
+      ],
+      "sufi-turbo": [
+       "snes9x",
+       "bsnes"
+      ],
+      "sms": [
+       "genesis_plus_gx",
+       "gearsystem",
+       "smsplus"
+      ],
+      "sg1000": [
+       "genesis_plus_gx",
+       "gearsystem",
+       "smsplus"
+      ],
+      "sega32": [
+       "picodrive",
+       "genesis_plus_gx"
+      ],
+      "segacd": [
+       "genesis_plus_gx",
+       "picodrive"
+      ],
+      "stv": [
+       "kronos"
+      ],
+      "segacd32": [
+       "picodrive"
+      ],
+      "model3": [
+       "mame"
+      ],
+      "psvita": [
+       "vita3k"
+      ],
+      "atari7800": [
+       "prosystem"
+      ],
+      "atari800": [
+       "atari800"
+      ],
+      "atari-xegs": [
+       "atari800"
+      ],
+      "jaguar": [
+       "virtualjaguar"
+      ],
+      "atari-jaguar-cd": [
+       "virtualjaguar"
+      ],
+      "lynx": [
+       "handy",
+       "mednafen_lynx"
+      ],
+      "atari-st": [
+       "hatari"
+      ],
+      "c64": [
+       "vice_x64sc",
+       "vice_x64"
+      ],
+      "c128": [
+       "vice_x128"
+      ],
+      "c16": [
+       "vice_xplus4"
+      ],
+      "c-plus-4": [
+       "vice_xplus4"
+      ],
+      "cpet": [
+       "vice_xpet"
+      ],
+      "commander-x16": [
+       "x16emu"
+      ],
+      "vic-20": [
+       "vice_xvic"
+      ],
+      "amiga": [
+       "puae",
+       "puae2021"
+      ],
+      "amiga-cd32": [
+       "puae"
+      ],
+      "commodore-cdtv": [
+       "puae"
+      ],
+      "tg16": [
+       "mednafen_pce_fast",
+       "mednafen_supergrafx",
+       "mednafen_pce"
+      ],
+      "turbografx-cd": [
+       "mednafen_pce_fast",
+       "mednafen_supergrafx",
+       "mednafen_pce"
+      ],
+      "supergrafx": [
+       "mednafen_supergrafx"
+      ],
+      "pc-fx": [
+       "mednafen_pcfx"
+      ],
+      "pc-8800-series": [
+       "quasi88"
+      ],
+      "pc-9800-series": [
+       "np2kai"
+      ],
+      "neogeoaes": [
+       "fbneo",
+       "mame"
+      ],
+      "neo-geo-cd": [
+       "neocd"
+      ],
+      "neo-geo-pocket": [
+       "mednafen_ngp",
+       "race"
+      ],
+      "neo-geo-pocket-color": [
+       "mednafen_ngp",
+       "race"
+      ],
+      "win": [
+       "dosbox_pure"
+      ],
+      "win3x": [
+       "dosbox_pure"
+      ],
+      "win9x": [
+       "dosbox_pure"
+      ],
+      "dos": [
+       "dosbox_pure"
+      ],
+      "3do": [
+       "opera"
+      ],
+      "philips-cd-i": [
+       "same_cdi"
+      ],
+      "colecovision": [
+       "bluemsx",
+       "gearcoleco"
+      ],
+      "intellivision": [
+       "freeintv"
+      ],
+      "fairchild-channel-f": [
+       "freechaf"
+      ],
+      "astrocade": [
+       "mame"
+      ],
+      "arcadia-2001": [
+       "amiarcadia"
+      ],
+      "odyssey-2": [
+       "o2em"
+      ],
+      "videopac-g7400": [
+       "o2em"
+      ],
+      "creativision": [
+       "jollycv"
+      ],
+      "supervision": [
+       "potator"
+      ],
+      "mega-duck-slash-cougar-boy": [
+       "sameduck"
+      ],
+      "game-dot-com": [
+       "mame"
+      ],
+      "gamate": [
+       "mame"
+      ],
+      "hartung": [
+       "mame"
+      ],
+      "g-and-w": [
+       "mame"
+      ],
+      "handheld-electronic-lcd": [
+       "mame"
+      ],
+      "casio-pv-1000": [
+       "mame"
+      ],
+      "epoch-super-cassette-vision": [
+       "emuscv"
+      ],
+      "super-acan": [
+       "mame"
+      ],
+      "vsmile": [
+       "mame"
+      ],
+      "pokemon-mini": [
+       "pokemini"
+      ],
+      "virtualboy": [
+       "mednafen_vb"
+      ],
+      "wonderswan": [
+       "mednafen_wswan"
+      ],
+      "wonderswan-color": [
+       "mednafen_wswan"
+      ],
+      "vectrex": [
+       "vecx"
+      ],
+      "palm-os": [
+       "mu"
+      ],
+      "acpc": [
+       "cap32",
+       "crocods"
+      ],
+      "amstrad-gx4000": [
+       "cap32",
+       "crocods"
+      ],
+      "appleii": [
+       "applewin"
+      ],
+      "apple-iigs": [
+       "mame"
+      ],
+      "mac": [
+       "minivmac"
+      ],
+      "bbcmicro": [
+       "b2"
+      ],
+      "fm-towns": [
+       "geartowns"
+      ],
+      "msx": [
+       "bluemsx",
+       "fmsx"
+      ],
+      "msx2": [
+       "bluemsx",
+       "fmsx"
+      ],
+      "msx-turbo": [
+       "bluemsx"
+      ],
+      "spectravideo": [
+       "bluemsx"
+      ],
+      "multivision": [
+       "gearsystem"
+      ],
+      "sharp-x68000": [
+       "px68k"
+      ],
+      "x1": [
+       "x1"
+      ],
+      "thomson-to": [
+       "theodore"
+      ],
+      "thomson-mo5": [
+       "theodore"
+      ],
+      "zxs": [
+       "fuse"
+      ],
+      "zx81": [
+       "81"
+      ],
+      "cps1": [
+       "fbneo",
+       "mame"
+      ],
+      "cps2": [
+       "fbneo",
+       "mame"
+      ],
+      "cps3": [
+       "fbneo",
+       "mame"
+      ],
+      "daphne": [
+       "mame"
+      ],
+      "doom": [
+       "prboom"
+      ],
+      "quake": [
+       "tyrquake"
+      ],
+      "scummvm": [
+       "scummvm"
+      ],
+      "rpg-maker": [
+       "easyrpg"
+      ],
+      "tic-80": [
+       "tic80"
+      ],
+      "wasm-4": [
+       "wasm4"
+      ],
+      "vircon32": [
+       "vircon32"
+      ],
+      "lowresnx": [
+       "lowresnx"
+      ],
+      "arduboy": [
+       "arduous"
+      ],
+      "chailove": [
+       "chailove"
+      ],
+      "j2me": [
+       "squirreljme"
+      ],
+      "z-machine": [
+       "mojozork"
+      ]
+     }
     },
-    "dolphin": {
-      "linux": {
-        "args": [
-          "-e",
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
+    "notes": [
+     "RetroArch needs an installed libretro core on this system."
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ],
+    "core": {
+     "required": true,
+     "args": [
+      "-L",
+      "{core_path}"
+     ],
+     "dirs": [
+      "C:/RetroArch-Win64/cores",
+      "{win_localappdata}/RetroArch-Win64/cores"
+     ],
+     "platform_cores": {
+      "nes": [
+       "mesen",
+       "nestopia",
+       "fceumm"
+      ],
+      "snes": [
+       "snes9x",
+       "bsnes",
+       "mesen-s"
+      ],
+      "gb": [
+       "gambatte",
+       "mgba"
+      ],
+      "gbc": [
+       "gambatte",
+       "mgba"
+      ],
+      "gba": [
+       "mgba",
+       "vbam"
+      ],
+      "genesis": [
+       "genesis_plus_gx",
+       "picodrive"
+      ],
+      "n64": [
+       "mupen64plus_next"
+      ],
+      "nds": [
+       "melondsds",
+       "melonds",
+       "desmume"
+      ],
+      "psx": [
+       "swanstation",
+       "mednafen_psx_hw",
+       "pcsx_rearmed"
+      ],
+      "psp": [
+       "ppsspp"
+      ],
+      "saturn": [
+       "mednafen_saturn",
+       "kronos"
+      ],
+      "dreamcast": [
+       "flycast"
+      ],
+      "arcade": [
+       "fbneo",
+       "mame",
+       "mame2003_plus"
+      ],
+      "atari2600": [
+       "stella"
+      ],
+      "atari5200": [
+       "atari800"
+      ],
+      "gamegear": [
+       "genesis_plus_gx",
+       "gearsystem"
+      ],
+      "xbox360": [
+       "xenia_edge"
+      ],
+      "famicom": [
+       "mesen",
+       "nestopia",
+       "fceumm"
+      ],
+      "fds": [
+       "mesen",
+       "fceumm",
+       "nestopia"
+      ],
+      "nintendo-dsi": [
+       "melondsds",
+       "melonds"
+      ],
+      "new-nintendo-3ds": [
+       "azahar",
+       "citra"
+      ],
+      "64dd": [
+       "parallel_n64",
+       "mupen64plus_next"
+      ],
+      "satellaview": [
+       "snes9x",
+       "bsnes"
+      ],
+      "sufi-turbo": [
+       "snes9x",
+       "bsnes"
+      ],
+      "sms": [
+       "genesis_plus_gx",
+       "gearsystem",
+       "smsplus"
+      ],
+      "sg1000": [
+       "genesis_plus_gx",
+       "gearsystem",
+       "smsplus"
+      ],
+      "sega32": [
+       "picodrive",
+       "genesis_plus_gx"
+      ],
+      "segacd": [
+       "genesis_plus_gx",
+       "picodrive"
+      ],
+      "stv": [
+       "kronos"
+      ],
+      "segacd32": [
+       "picodrive"
+      ],
+      "model3": [
+       "mame"
+      ],
+      "psvita": [
+       "vita3k"
+      ],
+      "atari7800": [
+       "prosystem"
+      ],
+      "atari800": [
+       "atari800"
+      ],
+      "atari-xegs": [
+       "atari800"
+      ],
+      "jaguar": [
+       "virtualjaguar"
+      ],
+      "atari-jaguar-cd": [
+       "virtualjaguar"
+      ],
+      "lynx": [
+       "handy",
+       "mednafen_lynx"
+      ],
+      "atari-st": [
+       "hatari"
+      ],
+      "c64": [
+       "vice_x64sc",
+       "vice_x64"
+      ],
+      "c128": [
+       "vice_x128"
+      ],
+      "c16": [
+       "vice_xplus4"
+      ],
+      "c-plus-4": [
+       "vice_xplus4"
+      ],
+      "cpet": [
+       "vice_xpet"
+      ],
+      "commander-x16": [
+       "x16emu"
+      ],
+      "vic-20": [
+       "vice_xvic"
+      ],
+      "amiga": [
+       "puae",
+       "puae2021"
+      ],
+      "amiga-cd32": [
+       "puae"
+      ],
+      "commodore-cdtv": [
+       "puae"
+      ],
+      "tg16": [
+       "mednafen_pce_fast",
+       "mednafen_supergrafx",
+       "mednafen_pce"
+      ],
+      "turbografx-cd": [
+       "mednafen_pce_fast",
+       "mednafen_supergrafx",
+       "mednafen_pce"
+      ],
+      "supergrafx": [
+       "mednafen_supergrafx"
+      ],
+      "pc-fx": [
+       "mednafen_pcfx"
+      ],
+      "pc-8800-series": [
+       "quasi88"
+      ],
+      "pc-9800-series": [
+       "np2kai"
+      ],
+      "neogeoaes": [
+       "fbneo",
+       "mame"
+      ],
+      "neo-geo-cd": [
+       "neocd"
+      ],
+      "neo-geo-pocket": [
+       "mednafen_ngp",
+       "race"
+      ],
+      "neo-geo-pocket-color": [
+       "mednafen_ngp",
+       "race"
+      ],
+      "win": [
+       "dosbox_pure"
+      ],
+      "win3x": [
+       "dosbox_pure"
+      ],
+      "win9x": [
+       "dosbox_pure"
+      ],
+      "dos": [
+       "dosbox_pure"
+      ],
+      "3do": [
+       "opera"
+      ],
+      "philips-cd-i": [
+       "same_cdi"
+      ],
+      "colecovision": [
+       "bluemsx",
+       "gearcoleco"
+      ],
+      "intellivision": [
+       "freeintv"
+      ],
+      "fairchild-channel-f": [
+       "freechaf"
+      ],
+      "astrocade": [
+       "mame"
+      ],
+      "arcadia-2001": [
+       "amiarcadia"
+      ],
+      "odyssey-2": [
+       "o2em"
+      ],
+      "videopac-g7400": [
+       "o2em"
+      ],
+      "creativision": [
+       "jollycv"
+      ],
+      "supervision": [
+       "potator"
+      ],
+      "mega-duck-slash-cougar-boy": [
+       "sameduck"
+      ],
+      "game-dot-com": [
+       "mame"
+      ],
+      "gamate": [
+       "mame"
+      ],
+      "hartung": [
+       "mame"
+      ],
+      "g-and-w": [
+       "mame"
+      ],
+      "handheld-electronic-lcd": [
+       "mame"
+      ],
+      "casio-pv-1000": [
+       "mame"
+      ],
+      "epoch-super-cassette-vision": [
+       "emuscv"
+      ],
+      "super-acan": [
+       "mame"
+      ],
+      "vsmile": [
+       "mame"
+      ],
+      "pokemon-mini": [
+       "pokemini"
+      ],
+      "virtualboy": [
+       "mednafen_vb"
+      ],
+      "wonderswan": [
+       "mednafen_wswan"
+      ],
+      "wonderswan-color": [
+       "mednafen_wswan"
+      ],
+      "vectrex": [
+       "vecx"
+      ],
+      "palm-os": [
+       "mu"
+      ],
+      "acpc": [
+       "cap32",
+       "crocods"
+      ],
+      "amstrad-gx4000": [
+       "cap32",
+       "crocods"
+      ],
+      "appleii": [
+       "applewin"
+      ],
+      "apple-iigs": [
+       "mame"
+      ],
+      "mac": [
+       "minivmac"
+      ],
+      "bbcmicro": [
+       "b2"
+      ],
+      "fm-towns": [
+       "geartowns"
+      ],
+      "msx": [
+       "bluemsx",
+       "fmsx"
+      ],
+      "msx2": [
+       "bluemsx",
+       "fmsx"
+      ],
+      "msx-turbo": [
+       "bluemsx"
+      ],
+      "spectravideo": [
+       "bluemsx"
+      ],
+      "multivision": [
+       "gearsystem"
+      ],
+      "sharp-x68000": [
+       "px68k"
+      ],
+      "x1": [
+       "x1"
+      ],
+      "thomson-to": [
+       "theodore"
+      ],
+      "thomson-mo5": [
+       "theodore"
+      ],
+      "zxs": [
+       "fuse"
+      ],
+      "zx81": [
+       "81"
+      ],
+      "cps1": [
+       "fbneo",
+       "mame"
+      ],
+      "cps2": [
+       "fbneo",
+       "mame"
+      ],
+      "cps3": [
+       "fbneo",
+       "mame"
+      ],
+      "daphne": [
+       "mame"
+      ],
+      "doom": [
+       "prboom"
+      ],
+      "quake": [
+       "tyrquake"
+      ],
+      "scummvm": [
+       "scummvm"
+      ],
+      "rpg-maker": [
+       "easyrpg"
+      ],
+      "tic-80": [
+       "tic80"
+      ],
+      "wasm-4": [
+       "wasm4"
+      ],
+      "vircon32": [
+       "vircon32"
+      ],
+      "lowresnx": [
+       "lowresnx"
+      ],
+      "arduboy": [
+       "arduous"
+      ],
+      "chailove": [
+       "chailove"
+      ],
+      "j2me": [
+       "squirreljme"
+      ],
+      "z-machine": [
+       "mojozork"
+      ]
+     }
     },
-    "pcsx2": {
-      "linux": {
-        "args": [
-          "-batch",
-          "{rom_path}"
-        ],
-        "notes": [
-          "PCSX2 2.x batch launch."
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "duckstation": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "ppsspp": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "mgba": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "melonds": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "azahar": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "rpcs3": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "cemu": {
-      "linux": {
-        "args": [
-          "-g",
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "flycast": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "mame": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "snes9x": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "xemu": {
-      "linux": {
-        "args": [
-          "-dvd_path",
-          "{rom_path}"
-        ],
-        "select": "iso",
-        "notes": [
-          "xemu needs an XISO image, not a loose game folder."
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "ares": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "desmume": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "lime3ds": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "ryujinx": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ],
-        "select": "game_file",
-        "select_extensions": [
-          ".nsp",
-          ".xci",
-          ".nca",
-          ".nro",
-          ".kip",
-          ".kipx"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "eden": {
-      "linux": {
-        "args": [
-          "{rom_path}"
-        ],
-        "select": "game_file",
-        "select_extensions": [
-          ".nsp",
-          ".xci",
-          ".nsz",
-          ".xcz",
-          ".nca",
-          ".nro"
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "shadps5": {
-      "linux": {
-        "args": [
-          "-g",
-          "{rom_path}"
-        ],
-        "select": "eboot",
-        "cwd": "{data_home}/shadps5",
-        "notes": [
-          "shadPS5 recompiles the title before its first run; the window appears only after the build finishes."
-        ]
-      },
-      "runtime_support": "supported"
-    },
-    "rpcs4": {
-      "linux": {
-        "args": [],
-        "cwd": "{data_home}/RPCS4",
-        "notes": [
-          "RPCS4 has no command-line game selection; it opens its own library."
-        ]
-      },
-      "runtime_support": "supported"
-    }
+    "notes": [
+     "The winget RetroArch package installs the app without cores; install one per platform."
+    ]
+   }
+  },
+  "dolphin": {
+   "linux": {
+    "args": [
+     "-C",
+     "Dolphin.Interface.SkipNKitWarning=True",
+     "-C",
+     "Dolphin.Analytics.Enabled=False",
+     "-C",
+     "Dolphin.Analytics.PermissionAsked=True",
+     "-e",
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "-C",
+     "Dolphin.Interface.SkipNKitWarning=True",
+     "-C",
+     "Dolphin.Analytics.Enabled=False",
+     "-C",
+     "Dolphin.Analytics.PermissionAsked=True",
+     "-e",
+     "{rom_path}"
+    ]
+   },
+   "notes": [
+    "A fresh Dolphin and any NKit disc image both stop on a modal the user did not ask for; the answers are passed on the command line so they hold even when Dolphin rewrites its own ini."
+   ]
+  },
+  "pcsx2": {
+   "linux": {
+    "args": [
+     "-batch",
+     "{rom_path}"
+    ],
+    "notes": [
+     "PCSX2 2.x batch launch."
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ],
+    "notes": [
+     "PCSX2 2.x takes the disc image as its only argument on Windows."
+    ]
+   }
+  },
+  "duckstation": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "ppsspp": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "mgba": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "melonds": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "azahar": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "rpcs3": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "cemu": {
+   "linux": {
+    "args": [
+     "-g",
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "-g",
+     "{rom_path}"
+    ]
+   }
+  },
+  "flycast": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "mame": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "snes9x": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "xemu": {
+   "linux": {
+    "args": [
+     "-dvd_path",
+     "{rom_path}"
+    ],
+    "select": "iso",
+    "notes": [
+     "xemu needs an XISO image, not a loose game folder."
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "-dvd_path",
+     "{rom_path}"
+    ],
+    "select": "iso"
+   }
+  },
+  "ares": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "desmume": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "lime3ds": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "ryujinx": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ],
+    "select": "game_file",
+    "select_extensions": [
+     ".nsp",
+     ".xci",
+     ".nca",
+     ".nro",
+     ".kip",
+     ".kipx"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "eden": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ],
+    "select": "game_file",
+    "select_extensions": [
+     ".nsp",
+     ".xci",
+     ".nsz",
+     ".xcz",
+     ".nca",
+     ".nro"
+    ]
+   },
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ]
+   }
+  },
+  "shadps5": {
+   "linux": {
+    "args": [
+     "-g",
+     "{rom_path}"
+    ],
+    "select": "eboot",
+    "cwd": "{data_home}/shadps5",
+    "notes": [
+     "shadPS5 recompiles the title before its first run; the window appears only after the build finishes."
+    ]
+   },
+   "runtime_support": "supported"
+  },
+  "rpcs4": {
+   "linux": {
+    "args": [],
+    "cwd": "{data_home}/RPCS4",
+    "notes": [
+     "RPCS4 has no command-line game selection; it opens its own library."
+    ]
+   },
+   "runtime_support": "supported"
+  },
+  "shadps4": {
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "-g",
+     "{rom_path}"
+    ],
+    "select": "eboot"
+   }
+  },
+  "xenia": {
+   "runtime_support": "supported",
+   "windows": {
+    "args": [
+     "{rom_path}"
+    ],
+    "notes": [
+     "Xenia Canary opens a .iso/.xex directly."
+    ]
+   }
   }
+ }
 }

@@ -129,6 +129,73 @@ def make_flatpak(bin_dir: Path, state_file: Path) -> Path:
     return script
 
 
+def make_winget(bin_dir: Path, state_file: Path) -> Path:
+    """A fake `winget` that records installs in a JSON state file.
+
+    Mirrors the parts of App Installer the provider depends on: `--version`,
+    `list --id <id> --exact` (a table, or "No installed package found"), and
+    `install --id <id>` which either installs or fails with an exit code that the
+    provider must not trust on its own.
+    """
+    script = bin_dir / "winget"
+    script.write_text(
+        textwrap.dedent(
+            """\
+            #!/usr/bin/env python3
+            import json, sys
+            STATE = %r
+            def load():
+                try:
+                    return json.load(open(STATE))
+                except Exception:
+                    return {}
+            def save(value):
+                json.dump(value, open(STATE, "w"))
+            args = sys.argv[1:]
+            if not args:
+                sys.exit(0)
+            if args[0] == "--version":
+                print("v1.29.380")
+                sys.exit(0)
+            def opt(name):
+                return args[args.index(name) + 1] if name in args else ""
+            if args[0] == "list":
+                package = opt("--id")
+                state = load()
+                version = (state.get("installed") or {}).get(package)
+                if version:
+                    print("Name                Id                          Version   Available Source")
+                    print("-----------------------------------------------------------------------")
+                    print("RetroArch           %%-27s %%s             winget" %% (package, version))
+                    sys.exit(0)
+                print("No installed package found matching input criteria.")
+                sys.exit(0)
+            if args[0] in {"install", "upgrade"}:
+                package = opt("--id")
+                state = load()
+                if state.get("fail"):
+                    if state.get("elevation"):
+                        print("Starting package install...")
+                        print("The installer will request to run as administrator. Expect a prompt.")
+                        print("You cancelled the installation.")
+                        sys.exit(1)
+                    print("Installer failed with exit code: 1603")
+                    sys.exit(1)
+                print("Found %%-20s [%%s]" %% ("App", package))
+                print("Downloading https://example.invalid/%%s" %% package)
+                print("Successfully installed")
+                state.setdefault("installed", {})[package] = state.get("version", "1.20.0")
+                save(state)
+                sys.exit(0)
+            sys.exit(0)
+            """
+        ) % str(state_file),
+        encoding="utf-8",
+    )
+    script.chmod(0o755)
+    return script
+
+
 def wait_job(manager, job_id: str, timeout: float = 10.0) -> dict:
     started = time.monotonic()
     while time.monotonic() - started < timeout:

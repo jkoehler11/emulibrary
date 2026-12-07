@@ -393,11 +393,37 @@ def _rom_index(rom_dirs: list[Path], platform: Any, max_entries: int = 20000) ->
     return index
 
 
+# A RetroArch install can be told to keep saves anywhere; the app reads that from
+# retroarch.cfg and passes it here, because a catalogue row can only describe the
+# default.  The globs are RetroArch's own save extensions.
+CONFIGURED_SAVE_GLOBS = ("*.srm", "*.sav", "*.eep", "*.sra", "*.fla", "*.dsv", "*.rtc")
+
+
+def _configured_location(root: str, kind: str = "save") -> LocationSpec:
+    """A location that exists only because the emulator's config says so."""
+    return LocationSpec(
+        id=f"configured-{kind}-{abs(hash(root)) % 100000}",
+        kind=kind,
+        format="auto",
+        scope="game",
+        mode="file",
+        path_template=root,
+        globs=CONFIGURED_SAVE_GLOBS if kind == "save" else ("*.state", "*.state[0-9]", "*.state.auto"),
+        depth=3,
+        variants=(),
+        platforms=(),
+        rom_key="basename",
+        confidence="documented",
+        note="Folder taken from the emulator's own configuration file.",
+    )
+
+
 def scan_saves(catalog: Catalog, platform_id: str, emulator_id: str, env: Environment,
                *, kinds: set[str] | None = None, checksum: bool = False,
                include_missing: bool = False, include_locations: bool = False,
                max_checksum_bytes: int = 64 * 1024 * 1024,
-               max_entries: int = 5000) -> dict[str, Any]:
+               max_entries: int = 5000,
+               extra_dirs: list[str] | tuple[str, ...] = ()) -> dict[str, Any]:
     platform = catalog.platforms.get(platform_id)
     if not platform:
         raise EmuError("PLATFORM_NOT_FOUND", f"unknown platform {platform_id}", http_status=404)
@@ -415,7 +441,10 @@ def scan_saves(catalog: Catalog, platform_id: str, emulator_id: str, env: Enviro
     artifacts: list[dict[str, Any]] = []
     locations: list[dict[str, Any]] = []
     seen_paths: set[str] = set()
-    for location in emulator.locations:
+    scanned = list(emulator.locations) + [
+        _configured_location(str(root), kind) for root in extra_dirs for kind in ("save",)
+    ]
+    for location in scanned:
         if location.kind not in kinds:
             continue
         if location.platforms and platform_id not in location.platforms:
@@ -478,7 +507,8 @@ def scan_saves(catalog: Catalog, platform_id: str, emulator_id: str, env: Enviro
 def list_saves_for_platform(catalog: Catalog, platform_id: str, env: Environment,
                             *, emulator_id: str | None = None, kinds: set[str] | None = None,
                             checksum: bool = False, include_missing: bool = False,
-                            include_locations: bool = False) -> dict[str, Any]:
+                            include_locations: bool = False,
+                            extra_dirs: dict[str, list[str]] | None = None) -> dict[str, Any]:
     platform = catalog.platforms.get(platform_id)
     if not platform:
         raise EmuError("PLATFORM_NOT_FOUND", f"unknown platform {platform_id}", http_status=404)
@@ -495,6 +525,7 @@ def list_saves_for_platform(catalog: Catalog, platform_id: str, env: Environment
         result = scan_saves(
             catalog, platform_id, emulator.id, env, kinds=kinds, checksum=checksum,
             include_missing=include_missing, include_locations=include_locations,
+            extra_dirs=tuple((extra_dirs or {}).get(emulator.id, ())),
         )
         results.append({
             "emulator": emulator.id,
