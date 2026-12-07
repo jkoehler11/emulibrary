@@ -112,6 +112,8 @@ class LaunchTests(unittest.TestCase):
         self.assertTrue(plan["available"], plan)
         self.assertEqual(plan["command"], [str(bindir / "dolphin-emu"),
                                            "-C", "Dolphin.Interface.SkipNKitWarning=True",
+                                           "-C", "Dolphin.Analytics.Enabled=False",
+                                           "-C", "Dolphin.Analytics.PermissionAsked=True",
                                            "-e", str(rom)])
 
     def test_missing_emulator(self):

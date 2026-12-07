@@ -893,6 +893,10 @@
     "args": [
      "-C",
      "Dolphin.Interface.SkipNKitWarning=True",
+     "-C",
+     "Dolphin.Analytics.Enabled=False",
+     "-C",
+     "Dolphin.Analytics.PermissionAsked=True",
      "-e",
      "{rom_path}"
     ]
@@ -902,12 +906,16 @@
     "args": [
      "-C",
      "Dolphin.Interface.SkipNKitWarning=True",
+     "-C",
+     "Dolphin.Analytics.Enabled=False",
+     "-C",
+     "Dolphin.Analytics.PermissionAsked=True",
      "-e",
      "{rom_path}"
     ]
    },
    "notes": [
-    "An NKit disc image stops Dolphin on a modal warning the user did not ask for - the setting is passed on the command line so it holds even when Dolphin rewrites its own ini."
+    "A fresh Dolphin and any NKit disc image both stop on a modal the user did not ask for; the answers are passed on the command line so they hold even when Dolphin rewrites its own ini."
    ]
   },
   "pcsx2": {
