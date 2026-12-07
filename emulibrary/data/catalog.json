@@ -6137,9 +6137,72 @@
      "rom_key": "none",
      "confidence": "documented",
      "note": "Wii save data is stored as title directories; matching is by title path, not ROM filename."
+    },
+    {
+     "id": "dolphin-gc-gci-windows",
+     "kind": "save",
+     "format": "gci",
+     "scope": "game",
+     "mode": "file",
+     "path": "{win_documents}/Dolphin Emulator/GC",
+     "globs": [
+      "GC/**/*.gci"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Per-game GCI folder saves."
+    },
+    {
+     "id": "dolphin-states-windows",
+     "kind": "state",
+     "format": "dolphin-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{win_documents}/Dolphin Emulator/StateSaves",
+     "globs": [
+      "StateSaves/**/*.sav"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": null
+    },
+    {
+     "id": "dolphin-wii-saves-windows",
+     "kind": "save",
+     "format": "wii-save",
+     "scope": "game",
+     "mode": "file",
+     "path": "{win_documents}/Dolphin Emulator/Wii/title",
+     "globs": [
+      "Wii/title/**/*.bin"
+     ],
+     "depth": 6,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "none",
+     "confidence": "documented",
+     "note": "Wii save data is stored as title directories; matching is by title path, not ROM filename."
     }
    ],
-   "bios_dirs": [],
+   "bios_dirs": [
+    {
+     "path": "{win_documents}/Dolphin Emulator",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": null
+    }
+   ],
    "config_targets": [
     {
      "id": "dolphin-gfx",
@@ -6408,6 +6471,24 @@
      ],
      "rom_key": "basename",
      "confidence": "documented"
+    },
+    {
+     "id": "pcsx2-states-windows",
+     "kind": "state",
+     "format": "pcsx2-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{win_documents}/PCSX2/sstates",
+     "globs": [
+      "sstates/**/*.p2s"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": null
     }
    ],
    "bios_dirs": [
@@ -6440,6 +6521,14 @@
       "emudeck"
      ],
      "confidence": "community"
+    },
+    {
+     "path": "{win_documents}/PCSX2/bios",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": null
     }
    ],
    "config_targets": [
@@ -6667,6 +6756,24 @@
      ],
      "rom_key": "basename",
      "confidence": "documented"
+    },
+    {
+     "id": "duckstation-states-windows",
+     "kind": "state",
+     "format": "duckstation-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{win_documents}/DuckStation/savestates",
+     "globs": [
+      "savestates/*.sav"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": null
     }
    ],
    "bios_dirs": [
@@ -6700,6 +6807,14 @@
       "emudeck"
      ],
      "confidence": "community"
+    },
+    {
+     "path": "{win_documents}/DuckStation/bios",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": null
     }
    ],
    "config_targets": [
@@ -7807,6 +7922,24 @@
      "depth": 5,
      "variants": [
       "emudeck"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "note": "Each PS3 savedata directory is one title's save set."
+    },
+    {
+     "id": "rpcs3-savedata-windows",
+     "kind": "save",
+     "format": "ps3-savedata",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{win_appdata}/rpcs3/savedata",
+     "globs": [
+      "dev_hdd0/home/*/savedata/*"
+     ],
+     "depth": 5,
+     "variants": [
+      "native"
      ],
      "rom_key": "dirname",
      "confidence": "documented",

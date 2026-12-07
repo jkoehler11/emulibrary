@@ -26,6 +26,7 @@ class AppContext:
             emulation_root=settings.emulation_root,
             rom_dirs=settings.rom_dirs,
             layout_config=settings.layout,
+            family=self.os.family,
         )
         settings._emudeck_layout = self.path_ctx.emudeck
         self.env_cache = EnvironmentCache(
@@ -66,6 +67,7 @@ class AppContext:
             emulation_root=self.settings.emulation_root,
             rom_dirs=self.settings.rom_dirs,
             layout_config=self.settings.layout,
+            family=self.os.family,
         )
         self.settings._emudeck_layout = self.path_ctx.emudeck
         self.env_cache.path_ctx = self.path_ctx

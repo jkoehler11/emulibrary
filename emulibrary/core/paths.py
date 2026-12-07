@@ -157,28 +157,55 @@ class PathContext:
     def __init__(self, home: Path, env: Mapping[str, str] | None = None,
                  emudeck: EmuDeckLayout | None = None,
                  rom_dirs: list[Path] | None = None,
-                 layout: Layout | None = None):
+                 layout: Layout | None = None,
+                 family: str | None = None):
         env = dict(os.environ if env is None else env)
         self.home = Path(home)
         self.env = env
         self.emudeck = emudeck or EmuDeckLayout()
         self.layout = layout or resolve_layout(self.home, None, self.emudeck)
         self.rom_dirs = [Path(p).expanduser().resolve(strict=False) for p in (rom_dirs or [])]
-        self.config_home = Path(env.get("XDG_CONFIG_HOME", self.home / ".config"))
-        self.data_home = Path(env.get("XDG_DATA_HOME", self.home / ".local/share"))
-        self.state_home = Path(env.get("XDG_STATE_HOME", self.home / ".local/state"))
-        self.cache_home = Path(env.get("XDG_CACHE_HOME", self.home / ".cache"))
+        self.family = family or self._guess_family(env)
+        if self.family == "windows":
+            # Windows emulators keep their config under %APPDATA% and their data
+            # under %LOCALAPPDATA%; XDG roots do not exist there.  Mapping the
+            # templates instead of hand-writing a Windows row per emulator keeps
+            # RetroArch (`{config_home}/retroarch/saves`) correct on both systems,
+            # where a `.config` fallback silently pointed at a folder nobody writes.
+            appdata = env.get("APPDATA") or str(self.home / "AppData" / "Roaming")
+            local = env.get("LOCALAPPDATA") or str(self.home / "AppData" / "Local")
+            self.config_home = Path(env.get("XDG_CONFIG_HOME") or appdata)
+            self.data_home = Path(env.get("XDG_DATA_HOME") or local)
+            self.state_home = Path(env.get("XDG_STATE_HOME") or local)
+            self.cache_home = Path(env.get("XDG_CACHE_HOME") or local)
+        else:
+            self.config_home = Path(env.get("XDG_CONFIG_HOME", self.home / ".config"))
+            self.data_home = Path(env.get("XDG_DATA_HOME", self.home / ".local/share"))
+            self.state_home = Path(env.get("XDG_STATE_HOME", self.home / ".local/state"))
+            self.cache_home = Path(env.get("XDG_CACHE_HOME", self.home / ".cache"))
+
+    @staticmethod
+    def _guess_family(env: Mapping[str, str]) -> str:
+        """Windows when the process runs there; XDG roots are a POSIX idea.
+
+        An explicit `family` from the detected OS wins; this only covers callers
+        that build a context without one.
+        """
+        if os.name == "nt" and env.get("APPDATA"):
+            return "windows"
+        return "posix"
 
     @classmethod
     def create(cls, home: Path | None = None, env: Mapping[str, str] | None = None,
                emulation_root: str | Path | None = None,
                rom_dirs: list[Path] | None = None,
-               layout_config: Mapping[str, Any] | None = None) -> "PathContext":
+               layout_config: Mapping[str, Any] | None = None,
+               family: str | None = None) -> "PathContext":
         home_path = Path(home or Path.home())
         env_map = dict(os.environ if env is None else env)
         emudeck = detect_emudeck(home_path, env_map, override=emulation_root)
         layout = resolve_layout(home_path, layout_config, emudeck)
-        return cls(home_path, env_map, emudeck, rom_dirs=rom_dirs, layout=layout)
+        return cls(home_path, env_map, emudeck, rom_dirs=rom_dirs, layout=layout, family=family)
 
     def _base_vars(self) -> dict[str, str]:
         data = {
@@ -218,6 +245,12 @@ class PathContext:
                     data[key] = value
                     break
 
+        # Windows emulators default their data to Documents (Dolphin, PCSX2,
+        # DuckStation).  The variable only exists when USERPROFILE does, so a
+        # POSIX context leaves those rows unresolved instead of inventing a path.
+        if "win_userprofile" in data and "win_documents" not in data:
+            data["win_documents"] = str(Path(data["win_userprofile"]) / "Documents")
+
         if self.emudeck.active_root:
             data["emulation_root"] = str(self.emudeck.active_root)
         else:
@@ -230,7 +263,10 @@ class PathContext:
 
     def variables(self, app_id: str | None = None) -> dict[str, str]:
         data = self._base_vars()
-        if app_id:
+        # Flatpak does not exist on Windows; synthesising ~/.var/app there made
+        # every flatpak location "resolve" to a path that cannot exist, and the
+        # app then reported that dead path as the save/state root.
+        if app_id and self.family != "windows":
             base = self.home / ".var/app" / app_id
             data.update({
                 "flatpak_config": str(base / "config"),
