@@ -29,18 +29,16 @@
       ],
       "gb": [
        "gambatte",
-       "sameboy",
        "mgba"
       ],
       "gbc": [
        "gambatte",
-       "sameboy",
        "mgba"
       ],
       "gba": [
        "mgba",
-       "gambatte",
-       "vbam"
+       "vbam",
+       "gambatte"
       ],
       "genesis": [
        "genesis_plus_gx",
@@ -475,18 +473,16 @@
       ],
       "gb": [
        "gambatte",
-       "sameboy",
        "mgba"
       ],
       "gbc": [
        "gambatte",
-       "sameboy",
        "mgba"
       ],
       "gba": [
        "mgba",
-       "gambatte",
-       "vbam"
+       "vbam",
+       "gambatte"
       ],
       "genesis": [
        "genesis_plus_gx",

@@ -984,6 +984,22 @@ def _execute_winget(job: Job, plan: InstallPlan, env: Environment) -> dict[str, 
                 job.add_message("info", "WINGET_EXIT_IGNORED",
                                 f"winget exited {outcome.returncode} but {package} is installed.")
                 continue
+            tail = "\n".join(outcome.lines[-10:])
+            if re.search(r"request to run as administrator|elevat|You cancelled the installation",
+                         tail, re.IGNORECASE):
+                # The package's own installer demands elevation, and a job that
+                # runs from a window with a normal token cannot answer a UAC
+                # prompt: winget's `--silent` install is auto-cancelled and the
+                # log says "You cancelled the installation".  Say what to do
+                # instead of reporting a generic command failure.
+                raise EmuError(
+                    "INSTALL_NEEDS_ELEVATION",
+                    f"{plan.emulator} (package {package}) installs only with administrator rights",
+                    http_status=409,
+                    remediation="Run RomMArcade once as administrator to install this emulator, "
+                                "or install it yourself and let the app detect it.",
+                    details={"tail": outcome.lines[-10:]},
+                )
             raise EmuError(
                 "INSTALL_COMMAND_FAILED",
                 f"{step.description} failed with exit code {outcome.returncode}",

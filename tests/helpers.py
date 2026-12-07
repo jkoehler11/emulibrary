@@ -174,6 +174,11 @@ def make_winget(bin_dir: Path, state_file: Path) -> Path:
                 package = opt("--id")
                 state = load()
                 if state.get("fail"):
+                    if state.get("elevation"):
+                        print("Starting package install...")
+                        print("The installer will request to run as administrator. Expect a prompt.")
+                        print("You cancelled the installation.")
+                        sys.exit(1)
                     print("Installer failed with exit code: 1603")
                     sys.exit(1)
                 print("Found %%-20s [%%s]" %% ("App", package))

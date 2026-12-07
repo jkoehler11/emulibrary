@@ -242,6 +242,20 @@ class WingetTests(unittest.TestCase):
         self.assertEqual(final["state"], "failed", final)
         self.assertEqual(final["error"]["code"], "INSTALL_COMMAND_FAILED")
 
+    def test_installer_that_asks_for_elevation_is_a_typed_refusal(self):
+        # mGBA's installer asks for administrator rights; a job with a normal
+        # token cannot answer UAC, so winget logs "You cancelled the
+        # installation".  That must not read as a generic command failure.
+        write(self.state, json.dumps({"fail": True, "elevation": True}))
+        env = self._env()
+        emulator = self.ctx.catalog.emulators["retroarch"]
+        plan = build_plan(self.ctx.catalog, emulator, self._method(), env)
+        job = self.ctx.jobs.create(emulator, plan, env)
+        final = wait_job(self.ctx.jobs, job["id"])
+        self.assertEqual(final["state"], "failed", final)
+        self.assertEqual(final["error"]["code"], "INSTALL_NEEDS_ELEVATION")
+        self.assertIn("administrator", final["error"]["message"].lower())
+
     def test_windows_binary_template_is_detected_without_path(self):
         # An installer under Program Files is not on PATH; the catalogue's
         # template is what makes detection truthful.
