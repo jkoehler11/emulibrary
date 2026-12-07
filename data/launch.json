@@ -891,6 +891,8 @@
   "dolphin": {
    "linux": {
     "args": [
+     "-C",
+     "Dolphin.Interface.SkipNKitWarning=True",
      "-e",
      "{rom_path}"
     ]
@@ -898,10 +900,15 @@
    "runtime_support": "supported",
    "windows": {
     "args": [
+     "-C",
+     "Dolphin.Interface.SkipNKitWarning=True",
      "-e",
      "{rom_path}"
     ]
-   }
+   },
+   "notes": [
+    "An NKit disc image stops Dolphin on a modal warning the user did not ask for - the setting is passed on the command line so it holds even when Dolphin rewrites its own ini."
+   ]
   },
   "pcsx2": {
    "linux": {

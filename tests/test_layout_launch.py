@@ -110,7 +110,9 @@ class LaunchTests(unittest.TestCase):
         write(rom, b"rom")
         plan = build_launch_plan(ctx.catalog, env, "gc", "dolphin", rom)
         self.assertTrue(plan["available"], plan)
-        self.assertEqual(plan["command"], [str(bindir / "dolphin-emu"), "-e", str(rom)])
+        self.assertEqual(plan["command"], [str(bindir / "dolphin-emu"),
+                                           "-C", "Dolphin.Interface.SkipNKitWarning=True",
+                                           "-e", str(rom)])
 
     def test_missing_emulator(self):
         ctx = self._context()
