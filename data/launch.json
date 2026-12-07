@@ -37,8 +37,7 @@
       ],
       "gba": [
        "mgba",
-       "vbam",
-       "gambatte"
+       "vbam"
       ],
       "genesis": [
        "genesis_plus_gx",
@@ -481,8 +480,7 @@
       ],
       "gba": [
        "mgba",
-       "vbam",
-       "gambatte"
+       "vbam"
       ],
       "genesis": [
        "genesis_plus_gx",
