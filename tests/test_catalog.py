@@ -23,7 +23,7 @@ class CatalogTests(unittest.TestCase):
         self.assertGreaterEqual(summary["platforms"], 150)
         self.assertGreaterEqual(summary["emulators"], 15)
         self.assertGreaterEqual(summary["bios_groups"], 50)
-        self.assertEqual(summary["builtin_configs"], 24)
+        self.assertEqual(summary["builtin_configs"], 25)
 
     def test_a_raspberry_pi_is_its_own_device(self):
         """Pi 4+ is the supported cabinet floor, and it is matched by DMI.

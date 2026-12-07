@@ -20,7 +20,7 @@ class ConfigTests(unittest.TestCase):
 
     def test_builtins_are_seeded(self):
         result = self.ctx.configs.list_configs(limit=100)
-        self.assertEqual(result["total"], 24)
+        self.assertEqual(result["total"], 25)
         self.assertTrue(all(config["status"] == "builtin" for config in result["items"]))
 
     def test_os_and_distro_filter(self):
