@@ -205,6 +205,14 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
                       check_bios: bool = False) -> dict[str, Any]:
     target = target or env.os
     platform = catalog.platforms.get(platform_id)
+    if platform is None:
+        # RomM addresses a few platforms by their own slug ("new-nintendo-3ds"),
+        # while the catalogue and every emulator's platform list use the canonical
+        # id ("3ds").  Resolving the alias here keeps the candidate list from
+        # collapsing to the one emulator that happens to name the slug.
+        platform = catalog.find_platform(platform_id)
+        if platform is not None:
+            platform_id = platform.id
     if not platform:
         raise EmuError("PLATFORM_NOT_FOUND", f"unknown platform {platform_id}", http_status=404)
     if target.family != env.os.family:
