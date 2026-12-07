@@ -6236,7 +6236,7 @@
      "paths": {
       "linux-flatpak": "{flatpak_config}/dolphin-emu/GFX.ini",
       "linux-native": "{config_home}/dolphin-emu/GFX.ini",
-      "windows": "{win_documents}/Dolphin Emulator/Config/GFX.ini",
+      "windows": "{win_appdata}/Dolphin Emulator/Config/GFX.ini",
       "macos": "{mac_appsupport}/Dolphin/Config/GFX.ini"
      }
     },
@@ -6248,7 +6248,7 @@
      "paths": {
       "linux-flatpak": "{flatpak_config}/dolphin-emu/Dolphin.ini",
       "linux-native": "{config_home}/dolphin-emu/Dolphin.ini",
-      "windows": "{win_documents}/Dolphin Emulator/Config/Dolphin.ini",
+      "windows": "{win_appdata}/Dolphin Emulator/Config/Dolphin.ini",
       "macos": "{mac_appsupport}/Dolphin/Config/Dolphin.ini"
      }
     },
@@ -6260,7 +6260,7 @@
      "paths": {
       "linux-flatpak": "{flatpak_config}/dolphin-emu/RetroAchievements.ini",
       "linux-native": "{config_home}/dolphin-emu/RetroAchievements.ini",
-      "windows": "{win_documents}/Dolphin Emulator/Config/RetroAchievements.ini",
+      "windows": "{win_appdata}/Dolphin Emulator/Config/RetroAchievements.ini",
       "macos": "{mac_appsupport}/Dolphin/Config/RetroAchievements.ini"
      }
     }
