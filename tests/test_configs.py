@@ -94,7 +94,9 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(rendered["applicable_on_this_host"])
         gfx = [file for file in rendered["files"] if file["target"] == "dolphin-gfx"][0]
         self.assertFalse(gfx["resolved"])
-        self.assertIn("%USERPROFILE%", gfx["path_display"])
+        # Dolphin keeps its configuration in AppData\Roaming on Windows; Documents
+        # holds memory cards and save states.
+        self.assertIn("%APPDATA%", gfx["path_display"])
         self.assertIn("InternalResolution = 6", gfx["rendered"])
 
     def test_ini_merge_preserves_unknown_keys(self):
