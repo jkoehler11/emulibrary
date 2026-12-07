@@ -487,6 +487,16 @@ def scan_bios(catalog: Catalog, platform_id: str, env: Environment,
 
     required_groups = [g for g in results if g["required"]]
     satisfied_required = [g for g in required_groups if g["satisfied"]]
+    # The summary answered "not ready" with no reason: a page needs the names of
+    # the files to fetch.  Only an unsatisfied group contributes them — an any_of
+    # group that one region already satisfies has nothing missing.
+    missing_names: list[str] = []
+    for group in results:
+        if group["satisfied"]:
+            continue
+        for entry in group["files"]:
+            if entry["required"] and not _satisfied(entry):
+                missing_names.append(entry["name"])
     return {
         "platform": platform_id,
         "platform_name": platform.name,
@@ -502,6 +512,8 @@ def scan_bios(catalog: Catalog, platform_id: str, env: Environment,
             "groups_missing": sum(1 for g in results if g["status"] == "missing"),
             "groups_invalid": sum(1 for g in results if g["status"] == "invalid"),
         },
+        "missing": missing_names,
+        "required": [entry["name"] for group in results for entry in group["files"] if entry["required"]],
         "groups": results,
         "search_dirs": [index.to_dict() for index in indexes],
         "scanned_at": utc_now(),

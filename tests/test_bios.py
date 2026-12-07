@@ -167,6 +167,37 @@ class BiosTests(unittest.TestCase):
         self.assertTrue(result["ready"])
 
 
+class MissingNamesTests(unittest.TestCase):
+    """A "not ready" platform has to say which files are missing."""
+
+    def setUp(self):
+        from tests.helpers import cleanup, make_context, make_env, tempdir, write
+        self.write = write
+        self.cleanup = cleanup
+        self.home = tempdir("bios-missing-")
+        self.ctx = make_context(self.home)
+        self.env = make_env(self.ctx)
+
+    def tearDown(self):
+        self.ctx.close()
+        self.cleanup(self.home)
+
+    def test_an_empty_saturn_names_both_region_files(self):
+        result = bios.scan_bios(self.ctx.catalog, "saturn", self.env, "retroarch")
+        self.assertFalse(result["ready"])
+        self.assertEqual(sorted(result["missing"]), ["mpr-17933.bin", "sega_101.bin"])
+
+    def test_a_satisfied_platform_reports_nothing_missing(self):
+        # Xbox matches its images by size, so a correctly sized file satisfies the
+        # group - and a satisfied group must not contribute any missing names.
+        root = self.home / ".local/share/xemu"
+        self.write(root / "mcpx_1.0.bin", b"0" * 512)
+        self.write(root / "Complex_4627.bin", b"0" * 1048576)
+        result = bios.scan_bios(self.ctx.catalog, "xbox", self.env, "xemu")
+        self.assertTrue(result["ready"])
+        self.assertEqual(result["missing"], [])
+
+
 class FirmwareInTheEmulatorConfigFolderTests(unittest.TestCase):
     """A portable RetroArch keeps firmware in its own system_directory."""
 
