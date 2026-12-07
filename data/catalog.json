@@ -7705,6 +7705,28 @@
    ],
    "install_methods": [
     {
+     "id": "portable",
+     "type": "portable_zip",
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "repo": "RPCS3/rpcs3-binaries-win",
+     "asset": "_win64_msvc\\.7z$",
+     "dest": "{win_localappdata}/emulibrary/portable/rpcs3",
+     "binaries": [
+      "rpcs3.exe"
+     ],
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://rpcs3.net/download",
+     "notes": [
+      "Windows build from the project's own release archive, verified against the published SHA-256. The archive is .7z; Windows' bsdtar unpacks it."
+     ]
+    },
+    {
      "id": "flatpak",
      "type": "flatpak",
      "app_id": "net.rpcs3.RPCS3",
@@ -7841,9 +7863,7 @@
     }
    ],
    "binaries_windows": [
-    "{win_localappdata}/rpcs3/rpcs3.exe",
-    "C:/rpcs3/rpcs3.exe",
-    "{program_files}/RPCS3/rpcs3.exe"
+    "{win_localappdata}/emulibrary/portable/rpcs3/rpcs3.exe"
    ]
   },
   {
@@ -8165,6 +8185,28 @@
    ],
    "install_methods": [
     {
+     "id": "portable",
+     "type": "portable_zip",
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "repo": "flyinghead/flycast",
+     "asset": "^flycast-win64-.*\\.zip$",
+     "dest": "{win_localappdata}/emulibrary/portable/flycast",
+     "binaries": [
+      "flycast.exe"
+     ],
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/flyinghead/flycast/releases",
+     "notes": [
+      "Windows zip from the project's own release."
+     ]
+    },
+    {
      "id": "flatpak",
      "type": "flatpak",
      "app_id": "org.flycast.Flycast",
@@ -8371,9 +8413,7 @@
     }
    ],
    "binaries_windows": [
-    "C:/flycast/flycast.exe",
-    "{program_files}/flycast/flycast.exe",
-    "{win_localappdata}/flycast/flycast.exe"
+    "{win_localappdata}/emulibrary/portable/flycast/flycast.exe"
    ]
   },
   {

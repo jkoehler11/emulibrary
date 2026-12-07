@@ -3,14 +3,18 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import queue
 import re
 import shlex
 import signal
 import sqlite3
 import subprocess
+import tarfile
 import threading
 import time
+import zipfile
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -372,6 +376,114 @@ def build_winget_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: En
     )
 
 
+_RELEASE_CACHE: dict[str, tuple[float, dict[str, Any] | None, str]] = {}
+_RELEASE_TTL = 300.0
+
+
+def latest_github_release(repo: str) -> tuple[dict[str, Any] | None, str]:
+    """The repository's newest release, cached for a few minutes.
+
+    GitHub publishes a `digest` per asset (`sha256:…`); that is the checksum the
+    plan verifies against, so an archive is only ever installed when the release
+    itself names its hash.
+    """
+    now = time.time()
+    cached = _RELEASE_CACHE.get(repo)
+    if cached and now - cached[0] < _RELEASE_TTL:
+        return cached[1], cached[2]
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/releases/latest",
+        headers={"User-Agent": "emulibrary/1", "Accept": "application/vnd.github+json"},
+    )
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            release = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        reason = ("GitHub rate-limited the release check" if exc.code in (403, 429)
+                  else f"GitHub answered {exc.code} for {repo}")
+        _RELEASE_CACHE[repo] = (now, None, reason)
+        return None, reason
+    except Exception as exc:  # noqa: BLE001 - a feed failure is a message
+        reason = f"{type(exc).__name__}: {exc}"
+        _RELEASE_CACHE[repo] = (now, None, reason[:300])
+        return None, reason[:300]
+    _RELEASE_CACHE[repo] = (now, release, "")
+    return release, ""
+
+
+def _portable_asset(release: dict[str, Any], pattern: str) -> dict[str, Any] | None:
+    regex = re.compile(pattern or "")
+    for asset in release.get("assets") or []:
+        name = str(asset.get("name") or "")
+        if not regex.search(name):
+            continue
+        digest = str(asset.get("digest") or "")
+        sha = digest.split(":", 1)[1].lower() if digest.lower().startswith("sha256:") else ""
+        return {
+            "name": name,
+            "url": str(asset.get("browser_download_url") or ""),
+            "size": int(asset.get("size") or 0),
+            "sha256": sha,
+            "version": str(release.get("tag_name") or ""),
+        }
+    return None
+
+
+def build_portable_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: Environment,
+                        *, scope: str | None, allow_sudo: bool) -> InstallPlan:
+    """Install one emulator from its own GitHub release archive.
+
+    Some emulators publish neither a winget manifest nor a Flatpak: RPCS3 and
+    Flycast ship a Windows archive per release and nothing else.  The download is
+    verified against the asset's published SHA-256 — no hash, no install.
+    """
+    chosen_scope = scope or method.scope or "user"
+    if not method.repo or not method.asset or not method.dest:
+        return InstallPlan(emulator.id, method.id, "portable_zip", chosen_scope, False,
+                           "PORTABLE_SPEC_INCOMPLETE", False, [],
+                           remediation="Add repo, asset and dest to the catalogue entry.")
+    release, reason = latest_github_release(method.repo)
+    if release is None:
+        return InstallPlan(emulator.id, method.id, "portable_zip", chosen_scope, False,
+                           "RELEASE_FEED_UNAVAILABLE", False, [], remediation=reason)
+    asset = _portable_asset(release, method.asset)
+    if asset is None:
+        return InstallPlan(
+            emulator.id, method.id, "portable_zip", chosen_scope, False,
+            "RELEASE_ASSET_MISSING", False, [],
+            remediation=f"The latest release ({release.get('tag_name')}) publishes no matching archive.",
+        )
+    if not asset["sha256"]:
+        return InstallPlan(
+            emulator.id, method.id, "portable_zip", chosen_scope, False,
+            "UNVERIFIED_DOWNLOAD_REFUSED", False, [],
+            remediation="The release publishes no SHA-256 for this asset; emulibrary will not install it.",
+        )
+    dest, missing = env.path_ctx.expand(str(method.dest))
+    if dest is None:
+        return InstallPlan(emulator.id, method.id, "portable_zip", chosen_scope, False,
+                           "DEST_UNRESOLVED", False, [],
+                           remediation=f"Unresolved path variables: {', '.join(missing)}")
+    installed = any((dest / name).is_file() for name in (method.binaries or []))
+    steps: list[InstallStep] = []
+    if not installed:
+        steps.append(InstallStep("download", "downloading", f"Download {asset['name']}", None, timeout=3600))
+        steps.append(InstallStep("verify", "verifying", "Verify the published SHA-256", None, timeout=120))
+        steps.append(InstallStep("extract", "installing", f"Unpack {asset['name']} into {dest}", None, timeout=600))
+    steps.append(InstallStep("verify-binary", "verifying",
+                             "Verify the emulator executable is in place", None, timeout=60))
+    return InstallPlan(
+        emulator.id, method.id, "portable_zip", chosen_scope, True, None, installed, steps,
+        notes=[f"Installs from {method.repo} release {asset['version']}."],
+        provider_data={"url": asset["url"], "sha256": asset["sha256"], "dest": str(dest),
+                       "binaries": list(method.binaries or []), "asset": asset["name"],
+                       "version": asset["version"]},
+    )
+
+
 def build_plan(catalog: Catalog, emulator: EmulatorSpec, method: InstallMethodSpec,
                env: Environment, *, scope: str | None = None,
                allow_sudo: bool = False) -> InstallPlan:
@@ -402,6 +514,8 @@ def build_plan(catalog: Catalog, emulator: EmulatorSpec, method: InstallMethodSp
         return build_appimage_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)
     if method.type == "winget":
         return build_winget_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)
+    if method.type == "portable_zip":
+        return build_portable_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)
     if method.type == "brew":
         return InstallPlan(
             emulator.id, method.id, method.type, scope or "user", False,
@@ -426,7 +540,8 @@ def resolve_plan(catalog: Catalog, emulator: EmulatorSpec, env: Environment,
             "NO_INSTALL_METHOD", f"no install method is registered for {emulator.name} on {env.os.canonical}",
             http_status=409,
         )
-    order = {"flatpak": 0, "system": 1, "winget": 2, "appimage": 3, "manual": 4, "brew": 5}
+    order = {"flatpak": 0, "system": 1, "winget": 2, "portable_zip": 3, "appimage": 4,
+             "manual": 5, "brew": 6}
     methods.sort(key=lambda m: (order.get(m.type, 9), m.id))
     first_plan = None
     for method in methods:
@@ -724,6 +839,8 @@ class JobManager:
                 result = _execute_appimage(job, plan, env)
             elif plan.method_type == "winget":
                 result = _execute_winget(job, plan, env)
+            elif plan.method_type == "portable_zip":
+                result = _execute_portable(job, plan, env)
             else:
                 raise EmuError("PROVIDER_NOT_IMPLEMENTED", f"no executor for {plan.method_type}", http_status=501)
             job.result = result
@@ -1010,6 +1127,140 @@ def _execute_winget(job: Job, plan: InstallPlan, env: Environment) -> dict[str, 
             )
     job.set_progress(100)
     return {"installed": True, "method": "winget", "package": package, "version": version}
+
+def _extract_archive(archive: Path, dest: Path, log) -> None:
+    """Unpack a release archive: zip/tar via the stdlib, 7z via the system bsdtar.
+
+    Windows 11 ships bsdtar as `tar`, and libarchive reads 7z; RPCS3 is one.  Not
+    shelling out to an extractor that may not exist beats refusing the format,
+    but the failure has to be explicit rather than a half-empty directory.
+    """
+    name = archive.name.lower()
+    dest.mkdir(parents=True, exist_ok=True)
+    if name.endswith(".zip"):
+        with zipfile.ZipFile(archive) as bundle:
+            bundle.extractall(dest)
+        return
+    if name.endswith((".tar.gz", ".tgz", ".tar.xz", ".tar.bz2", ".tar")):
+        with tarfile.open(archive) as bundle:
+            bundle.extractall(dest)
+        return
+    tar = shutil.which("tar")
+    if not tar:
+        raise EmuError("EXTRACTOR_MISSING", "This archive needs bsdtar, which is not on PATH.",
+                       http_status=500)
+    done = subprocess.run([tar, "-xf", str(archive), "-C", str(dest)],
+                          capture_output=True, text=True, timeout=1800)
+    if done.returncode != 0:
+        raise EmuError("EXTRACT_FAILED", (done.stderr or done.stdout or "").strip()[:300],
+                       http_status=500)
+
+
+def _promote_binaries(dest: Path, binaries: list[str]) -> Path | None:
+    """Flatten the archive's folder so `<dest>/<binary>` is the install.
+
+    A release zip wraps everything in one directory (or in `publish/`); the
+    catalogue's Windows paths point at the emulator's binary directly, so the
+    folder that holds it becomes the install root.
+    """
+    for name in binaries:
+        direct = dest / name
+        if direct.is_file():
+            return direct
+    for name in binaries:
+        matches = sorted(dest.rglob(name))
+        if not matches:
+            continue
+        holder = matches[0].parent
+        if holder == dest:
+            return matches[0]
+        for entry in holder.iterdir():
+            target = dest / entry.name
+            if target.exists():
+                if target.is_dir():
+                    shutil.rmtree(target, ignore_errors=True)
+                else:
+                    target.unlink()
+            shutil.move(str(entry), str(target))
+        try:
+            holder.rmdir()
+        except OSError:
+            pass
+        for stale in dest.iterdir():
+            if stale.is_dir() and stale != dest:
+                try:
+                    if not any(stale.iterdir()):
+                        stale.rmdir()
+                except OSError:
+                    pass
+        return dest / name
+    return None
+
+
+def _execute_portable(job: Job, plan: InstallPlan, env: Environment) -> dict[str, Any]:
+    """Download, verify, unpack, and prove the executable is there."""
+    url = plan.provider_data["url"]
+    expected = plan.provider_data["sha256"]
+    dest = Path(plan.provider_data["dest"])
+    binaries = list(plan.provider_data.get("binaries") or [])
+    dest.mkdir(parents=True, exist_ok=True)
+    # Keep the asset's own name: the extractor picks zip/tar/7z from the suffix,
+    # and a bare ".download" file would be handed to bsdtar as if it were a tar.
+    asset_name = str(plan.provider_data.get("asset") or "archive.bin")
+    asset_path = Path(asset_name)
+    suffixes = "".join(asset_path.suffixes) or ".bin"
+    archive = dest.with_name(f"{asset_path.stem}.download{suffixes}")
+    if archive.exists():
+        archive.unlink()
+    job.set_phase("downloading", 5)
+    job.add_message("info", "DOWNLOADING", f"Downloading {url}")
+    digest = hashlib.sha256()
+    total = 0
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": "emulibrary/1"})
+        with urllib.request.urlopen(request, timeout=120) as response, archive.open("wb") as handle:
+            length = response.headers.get("Content-Length")
+            size = int(length) if length and length.isdigit() else None
+            while True:
+                if job.cancel_requested or job._cancel_event.is_set():
+                    raise EmuError("INSTALL_CANCELLED", "download was cancelled", http_status=409)
+                chunk = response.read(512 * 1024)
+                if not chunk:
+                    break
+                handle.write(chunk)
+                digest.update(chunk)
+                total += len(chunk)
+                if total > 4 * 1024 * 1024 * 1024:
+                    raise EmuError("DOWNLOAD_TOO_LARGE", "the archive is larger than 4 GiB", http_status=413)
+                if size:
+                    job.set_progress(5 + int(55 * total / size))
+    except EmuError:
+        archive.unlink(missing_ok=True)
+        raise
+    except Exception as exc:  # noqa: BLE001
+        archive.unlink(missing_ok=True)
+        raise EmuError("DOWNLOAD_FAILED", str(exc)[:300], http_status=502) from exc
+    job.set_phase("verifying", 65)
+    if digest.hexdigest().lower() != expected.lower():
+        archive.unlink(missing_ok=True)
+        raise EmuError("CHECKSUM_MISMATCH", "the archive does not match the published SHA-256",
+                       http_status=500, remediation="The download was discarded; do not run it.")
+    job.set_phase("installing", 75)
+    try:
+        _extract_archive(archive, dest, job.add_message)
+    finally:
+        archive.unlink(missing_ok=True)
+    job.set_phase("verifying", 92)
+    binary = _promote_binaries(dest, binaries)
+    if binary is None or not binary.is_file():
+        raise EmuError("INSTALL_VERIFY_FAILED",
+                       f"none of {', '.join(binaries) or 'the expected binaries'} is in {dest}",
+                       http_status=500,
+                       remediation="The release layout changed; update the catalogue entry.")
+    job.set_progress(100)
+    return {"installed": True, "method": "portable_zip", "path": str(binary),
+            "dest": str(dest), "version": plan.provider_data.get("version"),
+            "asset": plan.provider_data.get("asset")}
 
 
 def _execute_appimage(job: Job, plan: InstallPlan, env: Environment) -> dict[str, Any]:

@@ -15,7 +15,7 @@ CATALOG_SCHEMA = 1
 LOCATION_KINDS = {"save", "state", "memory_card", "bios", "keys", "firmware", "storage"}
 LOCATION_MODES = {"file", "dir", "rom_adjacent"}
 CONFIG_FORMATS = {"ini", "cfg", "json"}
-INSTALL_TYPES = {"flatpak", "system", "appimage", "winget", "brew", "manual"}
+INSTALL_TYPES = {"flatpak", "system", "appimage", "winget", "brew", "manual", "portable_zip"}
 TEMPLATE_VAR_RE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
 SAFE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 SAFE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,63}$")
@@ -66,6 +66,14 @@ class InstallMethodSpec:
     # winget: a package whose manifest is a portable zip refuses to install
     # without an explicit directory, so the catalogue names one it owns.
     location: str | None = None
+    # portable_zip: a release archive from the emulator's own GitHub releases.
+    # `repo` + `asset` pick it, the asset's published SHA-256 is the only proof
+    # the bytes are the release, `dest` is the directory emulibrary owns, and
+    # `binaries` are the executables to find inside the archive.
+    repo: str | None = None
+    asset: str | None = None
+    dest: str | None = None
+    binaries: list[str] = field(default_factory=list)
     requires_root: bool = False
     runtime_support: str = "supported"
     confidence: str = "documented"
@@ -331,6 +339,10 @@ class Catalog:
                     sha256=item.get("sha256"),
                     binary_name=item.get("binary_name"),
                     location=item.get("location"),
+                    repo=item.get("repo"),
+                    asset=item.get("asset"),
+                    dest=item.get("dest"),
+                    binaries=[str(b) for b in item.get("binaries", [])],
                     requires_root=bool(item.get("requires_root", method_type == "system")),
                     runtime_support=item.get("runtime_support", "supported"),
                     confidence=item.get("confidence", "documented"),

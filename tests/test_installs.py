@@ -28,7 +28,7 @@ class AppImageHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(self.payload)
 
-    def log_message(self, *args):
+    def log_message(self, format, *args):
         pass
 
 
@@ -269,6 +269,132 @@ class WingetTests(unittest.TestCase):
         self.assertTrue(status.installed, status.to_dict())
         self.assertEqual(status.installs[0]["evidence"], "installer path")
         self.assertTrue(Path(status.installs[0]["path"]) == exe.resolve())
+
+
+class PortableZipTests(unittest.TestCase):
+    """GitHub release archives for emulators that publish nothing else."""
+
+    PAYLOAD = b"PORTABLE-EMULATOR"
+
+    def setUp(self):
+        self.home = tempdir("portable-")
+        self.ctx = make_context(self.home)
+        self.win_os = OsTarget(family="windows", distro="windows", version="11", arch="amd64")
+        self.server = None
+
+    def tearDown(self):
+        self.ctx.close()
+        cleanup(self.home)
+        if self.server is not None:
+            self.server.shutdown()
+            self.server.server_close()
+
+    def _serve(self):
+        import hashlib
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        payload = self.PAYLOAD
+        digest = "sha256:" + hashlib.sha256(payload).hexdigest()
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+            def log_message(self, format, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.server = server
+        url = f"http://127.0.0.1:{server.server_address[1]}/emulator.zip"
+        release = {"tag_name": "v1.2.3", "assets": [
+            {"name": "emulator-win64.zip", "browser_download_url": url, "size": len(payload), "digest": digest},
+        ]}
+        return release
+
+    def _method(self, release=None, digest_ok=True):
+        from unittest import mock
+        return InstallMethodSpec(
+            id="portable", type="portable_zip", os_spec={"families": ["windows"]},
+            repo="example/emulator", asset=r"win64\.zip$",
+            dest="{win_localappdata}/emulibrary/portable/emulator",
+            binaries=["emulator.exe"],
+        )
+
+    def _env(self):
+        env = snapshot(self.ctx.path_ctx, self.win_os, self.ctx.catalog,
+                       path_env=os.environ.get("PATH", ""))
+        # A Windows target without LOCALAPPDATA cannot resolve {win_localappdata}.
+        env.path_ctx.env["LOCALAPPDATA"] = str(self.home / "AppData" / "Local")
+        return env
+
+    def test_plan_refuses_a_release_without_a_checksum(self):
+        from unittest import mock
+        release = {"tag_name": "v1", "assets": [
+            {"name": "emulator-win64.zip", "browser_download_url": "https://example.invalid/x.zip", "digest": ""},
+        ]}
+        emulator = self.ctx.catalog.emulators["rpcs3"]
+        with mock.patch("emulibrary.core.installs.latest_github_release", return_value=(release, "")):
+            plan = build_plan(self.ctx.catalog, emulator, self._method(), self._env())
+        self.assertFalse(plan.applicable)
+        self.assertEqual(plan.reason, "UNVERIFIED_DOWNLOAD_REFUSED")
+
+    def test_plan_names_the_asset_and_destination(self):
+        from unittest import mock
+        release = self._serve()
+        emulator = self.ctx.catalog.emulators["rpcs3"]
+        with mock.patch("emulibrary.core.installs.latest_github_release", return_value=(release, "")):
+            plan = build_plan(self.ctx.catalog, emulator, self._method(), self._env())
+        self.assertTrue(plan.applicable, plan.reason)
+        self.assertEqual(plan.provider_data["asset"], "emulator-win64.zip")
+        self.assertEqual(plan.provider_data["version"], "v1.2.3")
+        self.assertTrue(plan.provider_data["dest"].endswith("portable/emulator"), plan.provider_data["dest"])
+
+    def test_executor_verifies_and_promotes_the_binary(self):
+        # A real archive whose executable sits inside one wrapper folder, as
+        # every release zip does.  The install must flatten it so the catalogue's
+        # Windows path (`<dest>/emulator.exe`) is true.
+        import hashlib
+        import io
+        import zipfile
+        from unittest import mock
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as bundle:
+            bundle.writestr("emulator-1.2.3/emulator.exe", b"MZ")
+            bundle.writestr("emulator-1.2.3/readme.txt", b"hi")
+        payload = buffer.getvalue()
+        digest = "sha256:" + hashlib.sha256(payload).hexdigest()
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            def log_message(self, format, *args):
+                pass
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.server = server
+        url = f"http://127.0.0.1:{server.server_address[1]}/emulator.zip"
+        release = {"tag_name": "v1.2.3", "assets": [
+            {"name": "emulator-win64.zip", "browser_download_url": url,
+             "size": len(payload), "digest": digest},
+        ]}
+        env = self._env()
+        env.path_ctx.env["LOCALAPPDATA"] = str(self.home / "AppData" / "Local")
+        emulator = self.ctx.catalog.emulators["rpcs3"]
+        with mock.patch("emulibrary.core.installs.latest_github_release", return_value=(release, "")):
+            plan = build_plan(self.ctx.catalog, emulator, self._method(), env)
+            self.assertTrue(plan.applicable, plan.reason)
+            job = self.ctx.jobs.create(emulator, plan, env)
+            final = wait_job(self.ctx.jobs, job["id"])
+        self.assertEqual(final["state"], "succeeded", final)
+        self.assertEqual(final["result"]["method"], "portable_zip")
+        self.assertTrue(final["result"]["path"].endswith("emulator.exe"))
+        self.assertTrue((self.home / "AppData" / "Local" / "emulibrary" / "portable").is_dir())
 
 
 if __name__ == "__main__":
