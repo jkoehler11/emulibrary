@@ -63,6 +63,9 @@ class InstallMethodSpec:
     url: str | None = None
     sha256: str | None = None
     binary_name: str | None = None
+    # winget: a package whose manifest is a portable zip refuses to install
+    # without an explicit directory, so the catalogue names one it owns.
+    location: str | None = None
     requires_root: bool = False
     runtime_support: str = "supported"
     confidence: str = "documented"
@@ -150,6 +153,9 @@ class EmulatorSpec:
     binaries: list[str]
     launcher_ids: list[str]
     install_methods: list[InstallMethodSpec]
+    # Real binary paths for OSes whose installers never touch PATH (Windows).
+    # Each entry is a catalogue template: {program_files}..., {win_localappdata}...
+    binaries_windows: list[str]
     locations: list[LocationSpec]
     bios_dirs: list[BiosDirSpec]
     config_targets: dict[str, ConfigTargetSpec]
@@ -324,6 +330,7 @@ class Catalog:
                     url=item.get("url"),
                     sha256=item.get("sha256"),
                     binary_name=item.get("binary_name"),
+                    location=item.get("location"),
                     requires_root=bool(item.get("requires_root", method_type == "system")),
                     runtime_support=item.get("runtime_support", "supported"),
                     confidence=item.get("confidence", "documented"),
@@ -381,6 +388,7 @@ class Catalog:
                 homepage=raw.get("homepage"),
                 binaries=[str(b) for b in raw.get("binaries", [])],
                 launcher_ids=[str(l) for l in raw.get("launcher_ids", [])],
+                binaries_windows=[str(b) for b in raw.get("binaries_windows", [])],
                 install_methods=methods,
                 locations=locations,
                 bios_dirs=bios_dirs,

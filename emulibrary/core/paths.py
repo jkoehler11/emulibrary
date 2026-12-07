@@ -200,6 +200,24 @@ class PathContext:
             # OS, Debian and Arch all put them in a system directory.
             "libretro_dir": self.env.get("EMULIBRARY_LIBRETRO_DIR", "/usr/lib/libretro"),
         }
+        # Windows installs: a catalogue row names the emulator's real binary
+        # under Program Files or %LOCALAPPDATA%, because an installer does not
+        # put it on PATH and `shutil.which` would report the emulator absent
+        # while it runs fine from the Start menu.
+        for key, names in (
+            ("win_userprofile", ("USERPROFILE",)),
+            ("win_appdata", ("APPDATA",)),
+            ("win_localappdata", ("LOCALAPPDATA",)),
+            ("program_files", ("ProgramFiles", "PROGRAMFILES")),
+            ("program_files_x86", ("ProgramFiles(x86)", "PROGRAMFILES(X86)")),
+            ("program_data", ("ProgramData", "PROGRAMDATA")),
+        ):
+            for name in names:
+                value = self.env.get(name)
+                if value:
+                    data[key] = value
+                    break
+
         if self.emudeck.active_root:
             data["emulation_root"] = str(self.emudeck.active_root)
         else:

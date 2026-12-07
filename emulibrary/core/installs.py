@@ -289,6 +289,89 @@ def build_appimage_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: 
     )
 
 
+def _winget_installed(package: str, env: Environment) -> tuple[bool, str | None]:
+    """Is `package` installed, and at which version?
+
+    `winget list --id <id> --exact` prints a fixed-width table whose columns are
+    Name / Id / Version / Available / Source.  The id column is the only stable
+    anchor, so match that and take the first version-looking token after it --
+    never the exit code, which is 0 for "no installed package matches" as well.
+    """
+    from emulibrary.core.util import run
+    result = run(
+        ["winget", "list", "--id", package, "--exact", "--accept-source-agreements",
+         "--disable-interactivity"],
+        timeout=120, env=_run_env(env),
+    )
+    text = result.stdout or ""
+    for line in text.splitlines():
+        lowered = line.lower()
+        if package.lower() not in lowered:
+            continue
+        if "no installed package" in lowered:
+            continue
+        match = re.search(r"\b(\d+(?:\.\d+){1,3})\b", line)
+        return True, match.group(1) if match else None
+    return False, None
+
+
+def build_winget_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: Environment,
+                      *, scope: str | None, allow_sudo: bool) -> InstallPlan:
+    """Windows installs through App Installer's `winget`.
+
+    The catalogue entry carries the package id in `packages` keyed by OS family,
+    so one catalogue file describes both platforms.  Silently accepting the
+    agreements and disabling interactivity keeps the job non-interactive, and the
+    plan always ends with a `list` verification because a winget exit code is not
+    proof that the emulator is there.
+    """
+    package = method.package_for(env.os) or method.package
+    chosen_scope = scope or method.scope or "user"
+    if not package:
+        return InstallPlan(emulator.id, method.id, "winget", chosen_scope, False,
+                           "WINGET_PACKAGE_ID_MISSING", False, [],
+                           remediation="Add the winget package id to the catalogue entry.")
+    if not env.tool("winget")["available"]:
+        return InstallPlan(
+            emulator.id, method.id, "winget", chosen_scope, False,
+            "WINGET_NOT_AVAILABLE", False, [],
+            remediation="Install App Installer (winget) from the Microsoft Store, then retry.",
+            notes=["winget ships with Windows 11 through the App Installer package."],
+        )
+    installed, version = _winget_installed(package, env)
+    steps: list[InstallStep] = []
+    if not installed:
+        argv = ["winget", "install", "--id", package, "--exact", "--silent",
+                "--accept-package-agreements", "--accept-source-agreements",
+                "--disable-interactivity"]
+        location = None
+        if method.location:
+            resolved, missing = env.path_ctx.expand(method.location)
+            if resolved is not None and not missing:
+                location = resolved
+        if location is not None:
+            # A portable-zip manifest answers "This package requires an install
+            # location" and installs nothing without this.
+            location.mkdir(parents=True, exist_ok=True)
+            argv += ["--location", str(location)]
+        steps.append(InstallStep(
+            "install", "installing", f"Install {package} with winget",
+            argv, timeout=3600,
+        ))
+    steps.append(InstallStep(
+        "verify", "verifying", f"Verify that {package} is installed",
+        ["winget", "list", "--id", package, "--exact", "--accept-source-agreements",
+         "--disable-interactivity"],
+        timeout=180,
+    ))
+    return InstallPlan(
+        emulator.id, method.id, "winget", chosen_scope, True, None, installed, steps,
+        notes=["winget installs user-scope builds where the package allows it; "
+               "an installer that needs elevation reports AUTHORIZATION_REQUIRED."],
+        provider_data={"package_id": package, "version": version},
+    )
+
+
 def build_plan(catalog: Catalog, emulator: EmulatorSpec, method: InstallMethodSpec,
                env: Environment, *, scope: str | None = None,
                allow_sudo: bool = False) -> InstallPlan:
@@ -317,11 +400,13 @@ def build_plan(catalog: Catalog, emulator: EmulatorSpec, method: InstallMethodSp
         return build_system_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)
     if method.type == "appimage":
         return build_appimage_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)
-    if method.type in {"winget", "brew"}:
+    if method.type == "winget":
+        return build_winget_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)
+    if method.type == "brew":
         return InstallPlan(
             emulator.id, method.id, method.type, scope or "user", False,
             "PROVIDER_NOT_IMPLEMENTED", False, [],
-            remediation=f"The {method.type} provider is planned; use a manual install for now.",
+            remediation="The brew provider is planned; use a manual install for now.",
         )
     return InstallPlan(emulator.id, method.id, method.type, scope or "user", False,
                        "PROVIDER_NOT_IMPLEMENTED", False, [], remediation="No provider is registered for this method.")
@@ -341,7 +426,7 @@ def resolve_plan(catalog: Catalog, emulator: EmulatorSpec, env: Environment,
             "NO_INSTALL_METHOD", f"no install method is registered for {emulator.name} on {env.os.canonical}",
             http_status=409,
         )
-    order = {"flatpak": 0, "system": 1, "appimage": 2, "manual": 3, "winget": 4, "brew": 5}
+    order = {"flatpak": 0, "system": 1, "winget": 2, "appimage": 3, "manual": 4, "brew": 5}
     methods.sort(key=lambda m: (order.get(m.type, 9), m.id))
     first_plan = None
     for method in methods:
@@ -637,6 +722,8 @@ class JobManager:
                 result = _execute_system(job, plan, env)
             elif plan.method_type == "appimage":
                 result = _execute_appimage(job, plan, env)
+            elif plan.method_type == "winget":
+                result = _execute_winget(job, plan, env)
             else:
                 raise EmuError("PROVIDER_NOT_IMPLEMENTED", f"no executor for {plan.method_type}", http_status=501)
             job.result = result
@@ -849,6 +936,64 @@ def _execute_system(job: Job, plan: InstallPlan, env: Environment) -> dict[str, 
     job.set_progress(100)
     return {"installed": True, "method": "system", "package": plan.provider_data.get("package"),
             "manager": plan.provider_data.get("manager")}
+
+
+def _execute_winget(job: Job, plan: InstallPlan, env: Environment) -> dict[str, Any]:
+    """Run the winget install, then prove the package is there.
+
+    A winget exit code is not evidence: `winget install` returns 0 for
+    "already installed" and can return a non-zero code for a package that did
+    land.  The verify step reads `winget list` and the result reports the version
+    it found, so a caller can show what is actually on the disk.
+    """
+    package = str(plan.provider_data.get("package_id") or "")
+    version: str | None = None
+    for index, step in enumerate(plan.steps):
+        if not step.command:
+            continue
+        outcome = _stream_command(
+            job, step.command, step.phase, env,
+            timeout=step.timeout,
+            progress_start=10 + index * 30,
+            progress_end=min(95, 45 + index * 30),
+        )
+        if outcome.state == "cancelled":
+            raise EmuError("INSTALL_CANCELLED", "installation was cancelled", http_status=409)
+        if outcome.state == "timeout":
+            raise EmuError("INSTALL_TIMEOUT", f"{step.description} timed out", http_status=504)
+        if step.id == "verify":
+            installed, found = _winget_installed(package, env)
+            if not installed:
+                raise EmuError(
+                    "INSTALL_VERIFY_FAILED",
+                    f"winget finished but {package} is not in `winget list`",
+                    http_status=500,
+                    remediation="Check the job log: the installer may have needed elevation.",
+                    details={"tail": outcome.lines[-10:]},
+                )
+            version = found
+            continue
+        if outcome.state != "ok":
+            # winget reports 0x8A15002B / -1978335189 for "no applicable upgrade"
+            # and the same family for "already installed"; the verify step above
+            # is what decides, so a failing install only fails the job when the
+            # package really is absent.
+            installed_after, found_after = _winget_installed(package, env)
+            if installed_after:
+                version = found_after
+                job.add_message("info", "WINGET_EXIT_IGNORED",
+                                f"winget exited {outcome.returncode} but {package} is installed.")
+                continue
+            raise EmuError(
+                "INSTALL_COMMAND_FAILED",
+                f"{step.description} failed with exit code {outcome.returncode}",
+                http_status=500,
+                remediation="Check the winget output; a package that needs elevation cannot be "
+                            "installed from a non-interactive job.",
+                details={"tail": outcome.lines[-10:]},
+            )
+    job.set_progress(100)
+    return {"installed": True, "method": "winget", "package": package, "version": version}
 
 
 def _execute_appimage(job: Job, plan: InstallPlan, env: Environment) -> dict[str, Any]:

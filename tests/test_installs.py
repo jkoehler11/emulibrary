@@ -12,8 +12,9 @@ from unittest import mock
 from emulibrary.core.catalog import InstallMethodSpec
 from emulibrary.core.detect import detect_emulator, snapshot
 from emulibrary.core.installs import build_plan, resolve_plan
+from emulibrary.core.osinfo import OsTarget
 from tests.helpers import (
-    cleanup, make_context, make_env, make_flatpak, tempdir, wait_job, write,
+    cleanup, make_context, make_env, make_flatpak, make_winget, tempdir, wait_job, write,
 )
 
 
@@ -158,6 +159,102 @@ class InstallTests(unittest.TestCase):
             plan = build_plan(self.ctx.catalog, emulator, method, env, allow_sudo=False)
         self.assertFalse(plan.applicable)
         self.assertEqual(plan.reason, "NEEDS_SUDO")
+
+
+class WingetTests(unittest.TestCase):
+    """Windows installs through App Installer.
+
+    The environment is a Linux host with a fake `winget` on PATH and an OsTarget
+    that says windows/windows/11: the provider is OS-agnostic in its execution,
+    and the target is what decides whether the catalogue row applies.
+    """
+
+    def setUp(self):
+        self.home = tempdir("winget-")
+        self.ctx = make_context(self.home)
+        self.bin = self.home / "bin"
+        self.bin.mkdir()
+        self.state = self.home / "winget.json"
+        self.win_os = OsTarget(family="windows", distro="windows", version="11", arch="amd64")
+
+    def tearDown(self):
+        self.ctx.close()
+        cleanup(self.home)
+
+    def _env(self, *, with_winget=True):
+        path = str(self.bin) + os.pathsep + os.environ.get("PATH", "")
+        if with_winget:
+            make_winget(self.bin, self.state)
+        return snapshot(self.ctx.path_ctx, self.win_os, self.ctx.catalog, path_env=path)
+
+    def _method(self, package="RetroArch.RetroArch"):
+        return InstallMethodSpec(
+            id="winget", type="winget", os_spec={"families": ["windows"]},
+            packages={"windows": package}, scope="user",
+        )
+
+    def test_winget_plan_targets_the_package_id(self):
+        env = self._env()
+        emulator = self.ctx.catalog.emulators["retroarch"]
+        plan = build_plan(self.ctx.catalog, emulator, self._method(), env)
+        self.assertTrue(plan.applicable, plan.reason)
+        self.assertEqual(plan.method_type, "winget")
+        self.assertEqual(plan.provider_data["package_id"], "RetroArch.RetroArch")
+        ids = [step.id for step in plan.steps]
+        self.assertEqual(ids, ["install", "verify"])
+        self.assertIn("--accept-package-agreements", plan.steps[0].command or [])
+
+    def test_winget_missing_is_a_typed_refusal(self):
+        env = self._env(with_winget=False)
+        emulator = self.ctx.catalog.emulators["retroarch"]
+        plan = build_plan(self.ctx.catalog, emulator, self._method(), env)
+        self.assertFalse(plan.applicable)
+        self.assertEqual(plan.reason, "WINGET_NOT_AVAILABLE")
+
+    def test_winget_install_job_reports_the_installed_version(self):
+        env = self._env()
+        emulator = self.ctx.catalog.emulators["retroarch"]
+        plan = build_plan(self.ctx.catalog, emulator, self._method(), env)
+        job = self.ctx.jobs.create(emulator, plan, env)
+        final = wait_job(self.ctx.jobs, job["id"])
+        self.assertEqual(final["state"], "succeeded", final)
+        self.assertEqual(final["result"]["method"], "winget")
+        self.assertEqual(final["result"]["version"], "1.20.0")
+        self.assertFalse(plan.already_installed)
+
+    def test_winget_second_plan_sees_the_install(self):
+        env = self._env()
+        emulator = self.ctx.catalog.emulators["retroarch"]
+        job = self.ctx.jobs.create(emulator, build_plan(self.ctx.catalog, emulator, self._method(), env), env)
+        wait_job(self.ctx.jobs, job["id"])
+        env2 = self._env()
+        plan2 = build_plan(self.ctx.catalog, emulator, self._method(), env2)
+        self.assertTrue(plan2.already_installed)
+        self.assertEqual([step.id for step in plan2.steps], ["verify"])
+
+    def test_failing_winget_without_the_package_fails_the_job(self):
+        write(self.state, json.dumps({"fail": True}))
+        env = self._env()
+        emulator = self.ctx.catalog.emulators["retroarch"]
+        plan = build_plan(self.ctx.catalog, emulator, self._method(), env)
+        job = self.ctx.jobs.create(emulator, plan, env)
+        final = wait_job(self.ctx.jobs, job["id"])
+        self.assertEqual(final["state"], "failed", final)
+        self.assertEqual(final["error"]["code"], "INSTALL_COMMAND_FAILED")
+
+    def test_windows_binary_template_is_detected_without_path(self):
+        # An installer under Program Files is not on PATH; the catalogue's
+        # template is what makes detection truthful.
+        local = self.home / "AppData" / "Local"
+        exe = write(local / "RetroArch-Win64" / "retroarch.exe", b"MZ")
+        env = self._env()
+        env.path_ctx.env["LOCALAPPDATA"] = str(local)
+        emulator = self.ctx.catalog.emulators["retroarch"]
+        emulator.binaries_windows = ["{win_localappdata}/RetroArch-Win64/retroarch.exe"]
+        status = detect_emulator(self.ctx.catalog, emulator, env)
+        self.assertTrue(status.installed, status.to_dict())
+        self.assertEqual(status.installs[0]["evidence"], "installer path")
+        self.assertTrue(Path(status.installs[0]["path"]) == exe.resolve())
 
 
 if __name__ == "__main__":

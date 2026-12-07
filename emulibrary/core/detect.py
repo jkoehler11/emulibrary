@@ -259,7 +259,7 @@ def _tool_version(name: str, path: str, path_env: str) -> str | None:
 def snapshot(path_ctx: PathContext, os_target: OsTarget, catalog: Catalog,
              *, dmi_root: Path | None = None, path_env: str | None = None,
              os_data: dict[str, Any] | None = None) -> Environment:
-    path_env = runtime_path(path_ctx.home, path_env)
+    path_env = runtime_path(path_ctx.home, path_env, env=path_ctx.env)
     env_map = {**os.environ, "PATH": path_env}
     tools: dict[str, dict[str, Any]] = {}
     for name in TOOL_COMMANDS:
@@ -329,6 +329,10 @@ def method_applicability(method: InstallMethodSpec, env: Environment) -> dict[st
         if not method.sha256:
             available = False
             reason = "UNVERIFIED_DOWNLOAD_REFUSED"
+    elif method.type == "winget":
+        if not env.tool("winget")["available"]:
+            available = False
+            reason = "WINGET_NOT_AVAILABLE"
     return {
         "id": method.id,
         "type": method.type,
@@ -467,6 +471,23 @@ def detect_emulator(catalog: Catalog, emulator: EmulatorSpec, env: Environment) 
             "path": item["path"],
             "evidence": "binary on PATH",
         })
+    # Windows installers land in Program Files or %LOCALAPPDATA% and never add
+    # themselves to PATH, so the row carries its real binary paths as templates.
+    if (env.os.family or "").lower() == "windows":
+        for template in emulator.binaries_windows:
+            path, unresolved = env.path_ctx.expand(template)
+            if path is None or unresolved or not path.is_file():
+                continue
+            installs.append({
+                "variant": "native",
+                "kind": "native",
+                "app_id": None,
+                "version": None,
+                "branch": None,
+                "scope": "system",
+                "path": str(path),
+                "evidence": "installer path",
+            })
     for item in _scan_appimages(emulator, env.path_ctx):
         if not any(existing.get("path") == item["path"] for existing in installs):
             installs.append(item)

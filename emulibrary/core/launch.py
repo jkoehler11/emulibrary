@@ -40,11 +40,21 @@ class LaunchSpec:
     notes: list[str] = field(default_factory=list)
 
 
-def load_specs(catalog: Catalog) -> dict[str, LaunchSpec]:
+def load_specs(catalog: Catalog, family: str = "linux") -> dict[str, LaunchSpec]:
+    """Launch contracts for one OS family.
+
+    A row is read from `item[family]` and falls back to the Linux block only when
+    that family has none, so a Windows install never inherits Linux argv (a
+    `-batch` flag PCSX2 accepts on Linux is not one Windows accepts) while a row
+    that is identical everywhere is still written once.
+    """
     raw = read_json(Path(catalog.data_dir) / "launch.json", default={}) or {}
     out: dict[str, LaunchSpec] = {}
     for emulator_id, item in (raw.get("emulators") or {}).items():
-        linux = item.get("linux") or {}
+        block = item.get(family)
+        if not isinstance(block, dict):
+            block = item.get("linux")
+        linux = block or {}
         if not isinstance(linux, dict):
             continue
         core_raw = linux.get("core")
@@ -225,7 +235,7 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
         candidates = [emulator]
     else:
         candidates = catalog.emulators_for_platform(platform_id)
-    specs = load_specs(catalog)
+    specs = load_specs(catalog, family=env.os.family or "linux")
     chosen = None
     status = None
     for candidate in candidates:
