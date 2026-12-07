@@ -1572,6 +1572,45 @@
     "Applied only when PCSX2 has no configuration yet, or still has SetupWizardIncomplete set.",
     "Every change is backed up."
    ]
+  },
+  {
+   "id": "cfg_dolphin-first-run",
+   "slug": "dolphin-first-run",
+   "name": "Dolphin — first run (open the disc image, not a warning)",
+   "emulator": "dolphin",
+   "platforms": [
+    "gc",
+    "wii"
+   ],
+   "os": {
+    "families": [
+     "windows"
+    ],
+    "distros": [
+     "windows"
+    ],
+    "versions": [
+     "11"
+    ]
+   },
+   "device": "windows-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "dolphin-main",
+      "settings": {
+       "Interface": {
+        "SkipNKitWarning": "True"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Dolphin says a word about NKit disc images before every GameCube or Wii launch. This is the setting that turns that dialog off, written before the first launch so Play reaches the game.",
+   "author": "emulibrary",
+   "tags": [
+    "first-run"
+   ]
   }
  ]
 }
