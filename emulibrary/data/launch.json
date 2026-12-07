@@ -460,7 +460,6 @@
      ],
      "dirs": [
       "C:/RetroArch-Win64/cores",
-      "{win_localappdata}/Microsoft/WinGet/Links",
       "{win_localappdata}/RetroArch-Win64/cores"
      ],
      "platform_cores": {

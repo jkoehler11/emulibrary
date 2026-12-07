@@ -5916,11 +5916,12 @@
        "macos"
       ]
      },
-     "runtime_support": "planned",
-     "confidence": "inferred",
+     "runtime_support": "manual",
+     "confidence": "documented",
      "notes": [
-      "Installer support for this OS is planned. emulibrary will not download unverified binaries."
-     ]
+      "winget's Dolphin package is 5.0 (2016) and its download currently 403s; use the dev build from dolphin-emu.org."
+     ],
+     "source": "https://dolphin-emu.org/download/"
     }
    ],
    "locations": [
@@ -6209,6 +6210,11 @@
      "url": "https://dolphin-emu.org/docs/faq/",
      "checked": "2026-11-30"
     }
+   ],
+   "binaries_windows": [
+    "{program_files}/Dolphin-x64/Dolphin.exe",
+    "{win_localappdata}/Dolphin-x64/Dolphin.exe",
+    "C:/Dolphin-x64/Dolphin.exe"
    ]
   },
   {
@@ -7721,11 +7727,12 @@
        "macos"
       ]
      },
-     "runtime_support": "planned",
-     "confidence": "inferred",
+     "runtime_support": "manual",
+     "confidence": "documented",
      "notes": [
-      "Installer support for this OS is planned. emulibrary will not download unverified binaries."
-     ]
+      "RPCS3 publishes no winget manifest; download the Windows build and extract it."
+     ],
+     "source": "https://rpcs3.net/download"
     }
    ],
    "locations": [
@@ -7832,6 +7839,11 @@
      "url": "https://rpcs3.net/quickstart",
      "checked": "2026-11-30"
     }
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/rpcs3/rpcs3.exe",
+    "C:/rpcs3/rpcs3.exe",
+    "{program_files}/RPCS3/rpcs3.exe"
    ]
   },
   {
@@ -8175,11 +8187,12 @@
        "macos"
       ]
      },
-     "runtime_support": "planned",
-     "confidence": "inferred",
+     "runtime_support": "manual",
+     "confidence": "documented",
      "notes": [
-      "Installer support for this OS is planned. emulibrary will not download unverified binaries."
-     ]
+      "Flycast publishes no winget manifest; download the Windows zip."
+     ],
+     "source": "https://github.com/flyinghead/flycast/releases"
     }
    ],
    "locations": [
@@ -8356,6 +8369,11 @@
      "url": "https://flathub.org/apps/org.flycast.Flycast",
      "checked": "2026-11-30"
     }
+   ],
+   "binaries_windows": [
+    "C:/flycast/flycast.exe",
+    "{program_files}/flycast/flycast.exe",
+    "{win_localappdata}/flycast/flycast.exe"
    ]
   },
   {
@@ -8603,11 +8621,12 @@
        "macos"
       ]
      },
-     "runtime_support": "planned",
-     "confidence": "inferred",
+     "runtime_support": "manual",
+     "confidence": "documented",
      "notes": [
-      "Installer support for this OS is planned. emulibrary will not download unverified binaries."
-     ]
+      "Snes9x publishes no winget manifest; RetroArch with snes9x is the app-installable alternative."
+     ],
+     "source": "https://www.snes9x.com/downloads.php"
     }
    ],
    "locations": [
@@ -8672,6 +8691,10 @@
      "url": "https://flathub.org/apps/com.snes9x.Snes9x",
      "checked": "2026-11-30"
     }
+   ],
+   "binaries_windows": [
+    "{program_files}/Snes9x/snes9x-x64.exe",
+    "C:/Snes9x/snes9x-x64.exe"
    ]
   },
   {
@@ -9160,11 +9183,12 @@
        "macos"
       ]
      },
-     "runtime_support": "planned",
-     "confidence": "inferred",
+     "runtime_support": "manual",
+     "confidence": "documented",
      "notes": [
-      "Installer support for this OS is planned. emulibrary will not download unverified binaries."
-     ]
+      "Lime3DS publishes no winget manifest; Azahar is the app-installable 3DS emulator."
+     ],
+     "source": "https://github.com/Lime3DS/Lime3DS/releases"
     }
    ],
    "locations": [
@@ -9245,6 +9269,9 @@
      "url": "https://flathub.org/apps/io.github.lime3ds.Lime3DS",
      "checked": "2026-11-30"
     }
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/Programs/Lime3DS/lime3ds.exe"
    ]
   },
   {
@@ -9275,6 +9302,21 @@
      "confidence": "community",
      "notes": [
       "Ryujinx is not distributed on Flathub. Install it manually; emulibrary detects the binary and manages its saves and keys."
+     ]
+    },
+    {
+     "id": "manual",
+     "type": "manual",
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "source": "https://ryujinx.app/",
+     "notes": [
+      "Ryujinx was removed from winget; a hand-downloaded build is detected and launched."
      ]
     }
    ],
@@ -9360,6 +9402,11 @@
      "url": "https://github.com/Ryujinx/Ryujinx",
      "checked": "2026-11-30"
     }
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/Programs/Ryujinx/Ryujinx.exe",
+    "{program_files}/Ryujinx/Ryujinx.exe",
+    "C:/Ryujinx/Ryujinx.exe"
    ]
   },
   {
@@ -9408,8 +9455,9 @@
      "runtime_support": "manual",
      "confidence": "documented",
      "notes": [
-      "Download the build for this OS from eden-emu.dev. emulibrary does not download or install it."
-     ]
+      "Eden publishes no winget manifest; the Switch 2 builds are its forks."
+     ],
+     "source": "https://eden-emu.dev/"
     }
    ],
    "locations": [],
@@ -9440,6 +9488,10 @@
      "url": "https://git.eden-emu.dev/eden-emu/eden",
      "checked": "2026-12-04"
     }
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/Programs/Eden/Eden.exe",
+    "C:/Eden/Eden.exe"
    ]
   },
   {

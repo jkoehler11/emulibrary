@@ -510,12 +510,15 @@ def detect_emulator(catalog: Catalog, emulator: EmulatorSpec, env: Environment) 
     if not preferred and deduped:
         preferred = deduped[0]["variant"]
     installed = bool(deduped)
+    # A row that carries both a working provider and a hand-install fallback is
+    # installable, not manual: checking the fallback first reported every winget
+    # capable emulator as `manual_required` and hid its install button.
     if installed:
         state = "installed"
-    elif any(m.runtime_support == "manual" and m.applies_to(env.os) for m in emulator.install_methods):
-        state = "manual_required"
     elif any(m.applies_to(env.os) and m.runtime_support == "supported" for m in emulator.install_methods):
         state = "not_installed"
+    elif any(m.runtime_support == "manual" and m.applies_to(env.os) for m in emulator.install_methods):
+        state = "manual_required"
     else:
         state = "unsupported_os"
     methods = [method_applicability(m, env) for m in emulator.install_methods]
