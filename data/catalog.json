@@ -9470,6 +9470,29 @@
    ],
    "install_methods": [
     {
+     "id": "portable",
+     "type": "portable_zip",
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "repo": "Eglantine-Community/Eglantine",
+     "asset": "^eglantine-windows-x86_64-pgo\\.zip$",
+     "dest": "{win_localappdata}/emulibrary/portable/eden",
+     "binaries": [
+      "eglantine.exe"
+     ],
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/Eglantine-Community/Eglantine/releases",
+     "notes": [
+      "Eden's Windows build is published as Eglantine (its successor fork); the archive carries eglantine.exe and is verified against the release's SHA-256.",
+      "Switch 2 titles are the forks' experimental territory; Switch 1 is the supported path."
+     ]
+    },
+    {
      "id": "manual-linux",
      "type": "manual",
      "os": {
@@ -9530,8 +9553,7 @@
     }
    ],
    "binaries_windows": [
-    "{win_localappdata}/Programs/Eden/Eden.exe",
-    "C:/Eden/Eden.exe"
+    "{win_localappdata}/emulibrary/portable/eden/eglantine.exe"
    ]
   },
   {
