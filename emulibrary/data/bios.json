@@ -9,11 +9,10 @@
    "kind": "bios",
    "required": true,
    "required_for": [
-    "duckstation"
-   ],
-   "recommended_for": [
+    "duckstation",
     "retroarch"
    ],
+   "recommended_for": [],
    "allow_unknown": false,
    "files": [
     {
@@ -71,7 +70,8 @@
    ],
    "notes": [
     "DuckStation needs a real PlayStation BIOS. Some RetroArch cores can use OpenBIOS, but it is not accepted by DuckStation and is not counted as satisfying this requirement.",
-    "A file that matches a known hash is valid; a correctly named file with an unknown hash is present-unverified."
+    "A file that matches a known hash is valid; a correctly named file with an unknown hash is present-unverified.",
+    "RetroArch's SwanStation core does not boot a disc without a region BIOS, so the group is required for RetroArch as well."
    ],
    "sources": [
     {

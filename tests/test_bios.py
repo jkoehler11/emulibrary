@@ -187,6 +187,13 @@ class MissingNamesTests(unittest.TestCase):
         self.assertFalse(result["ready"])
         self.assertEqual(sorted(result["missing"]), ["mpr-17933.bin", "sega_101.bin"])
 
+    def test_playstation_reports_its_bios_as_required(self):
+        # SwanStation does not boot a disc without a region BIOS; the catalogue
+        # said "recommended", so the page read ready while PSX games exited.
+        result = bios.scan_bios(self.ctx.catalog, "psx", self.env, "retroarch")
+        self.assertFalse(result["ready"])
+        self.assertIn("scph5501.bin", result["missing"])
+
     def test_a_satisfied_platform_reports_nothing_missing(self):
         # Xbox matches its images by size, so a correctly sized file satisfies the
         # group - and a satisfied group must not contribute any missing names.
