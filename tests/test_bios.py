@@ -167,5 +167,36 @@ class BiosTests(unittest.TestCase):
         self.assertTrue(result["ready"])
 
 
+class FirmwareInTheEmulatorConfigFolderTests(unittest.TestCase):
+    """A portable RetroArch keeps firmware in its own system_directory."""
+
+    def setUp(self):
+        from tests.helpers import cleanup, make_context, make_env, tempdir, write
+        self.write = write
+        self.cleanup = cleanup
+        self.home = tempdir("bios-extra-")
+        self.ctx = make_context(self.home)
+        self.env = make_env(self.ctx)
+
+    def tearDown(self):
+        self.ctx.close()
+        self.cleanup(self.home)
+
+    def test_a_bios_only_in_the_configured_folder_counts_as_present(self):
+        root = self.home / "RetroArch-Win64" / "system"
+        self.write(root / "sega_101.bin", b"0" * 524288)
+        # Beetle Saturn refuses to start without a region BIOS, so the group is
+        # required for RetroArch; the catalogue said "recommended" and the app
+        # reported a green Saturn page while the core refused to load.
+        bare = bios.scan_bios(self.ctx.catalog, "saturn", self.env, "retroarch")
+        self.assertFalse(bare["ready"])
+        group = bare["groups"][0]
+        self.assertEqual(group["level"], "required")
+        found = bios.scan_bios(self.ctx.catalog, "saturn", self.env, "retroarch",
+                               extra_dirs=[str(root)])
+        names = [f["name"] for group in found["groups"] for f in group["files"] if f["present"]]
+        self.assertIn("sega_101.bin", names)
+
+
 if __name__ == "__main__":
     unittest.main()

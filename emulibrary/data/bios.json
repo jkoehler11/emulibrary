@@ -1,2182 +1,2182 @@
 {
-  "schema": 1,
-  "groups": [
+ "schema": 1,
+ "groups": [
+  {
+   "id": "psx-bios",
+   "platform": "psx",
+   "label": "PlayStation BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "duckstation"
+   ],
+   "recommended_for": [
+    "retroarch"
+   ],
+   "allow_unknown": false,
+   "files": [
     {
-      "id": "psx-bios",
-      "platform": "psx",
-      "label": "PlayStation BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "duckstation"
-      ],
-      "recommended_for": [
-        "retroarch"
-      ],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "scph5501.bin",
-          "region": "US",
-          "md5": [
-            "490f666e1afb15b7362b406ed1cea246"
-          ],
-          "size_bytes": 524288
-        },
-        {
-          "name": "scph5500.bin",
-          "region": "JP",
-          "md5": [
-            "8dd7d5296a650fac7319bce665a6a53c"
-          ],
-          "size_bytes": 524288
-        },
-        {
-          "name": "scph5502.bin",
-          "region": "EU",
-          "md5": [
-            "32736f17079d0b2b7024407c39bd3050"
-          ],
-          "size_bytes": 524288
-        },
-        {
-          "name": "scph1001.bin",
-          "region": "US",
-          "md5": [
-            "924e392ed05558ffdb115408c263dccf"
-          ],
-          "size_bytes": 524288,
-          "note": "Older US BIOS accepted by PCSX ReARMed and most PlayStation emulators."
-        },
-        {
-          "name": "psxonpsp660.bin",
-          "region": "region-free",
-          "md5": [
-            "c53ca5908936d412331790f4426c6c33"
-          ],
-          "size_bytes": 524288,
-          "aliases": [
-            "PSXONPSP660.bin"
-          ]
-        },
-        {
-          "name": "ps1_rom.bin",
-          "region": "region-free",
-          "md5": [
-            "81bbe60ba7a3d1cea1d48c14cbcc647b"
-          ],
-          "size_bytes": 524288
-        }
-      ],
-      "notes": [
-        "DuckStation needs a real PlayStation BIOS. Some RetroArch cores can use OpenBIOS, but it is not accepted by DuckStation and is not counted as satisfying this requirement.",
-        "A file that matches a known hash is valid; a correctly named file with an unknown hash is present-unverified."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/beetle_psx/",
-          "checked": "2026-11-30",
-          "note": "BIOS filenames and MD5 values"
-        },
-        {
-          "url": "https://docs.libretro.com/library/pcsx_rearmed/",
-          "checked": "2026-11-30",
-          "note": "Additional PS1 BIOS hashes"
-        }
-      ]
+     "name": "scph5501.bin",
+     "region": "US",
+     "md5": [
+      "490f666e1afb15b7362b406ed1cea246"
+     ],
+     "size_bytes": 524288
     },
     {
-      "id": "ps2-bios",
-      "platform": "ps2",
-      "label": "PlayStation 2 BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "pcsx2"
-      ],
-      "recommended_for": [],
-      "allow_unknown": true,
-      "filename_patterns": [
-        "scph*.bin"
-      ],
-      "files": [
-        {
-          "name": "scph39001.bin",
-          "region": "US",
-          "size_bytes": 4194304
-        },
-        {
-          "name": "scph70012.bin",
-          "region": "US",
-          "size_bytes": 4194304
-        },
-        {
-          "name": "scph10000.bin",
-          "region": "JP",
-          "size_bytes": 4194304
-        },
-        {
-          "name": "scph70004.bin",
-          "region": "EU",
-          "size_bytes": 4194304
-        },
-        {
-          "name": "scph79001.bin",
-          "region": "US",
-          "size_bytes": 4194304
-        }
-      ],
-      "notes": [
-        "PCSX2 scans every .bin in its BIOS directory. This catalogue lists common retail filenames and regions, but does not ship a complete PS2 hash database, so unknown dumps are reported as present-unverified rather than valid."
-      ],
-      "sources": [
-        {
-          "url": "https://pcsx2.net/docs/setup/bios/",
-          "checked": "2026-11-30"
-        }
-      ]
+     "name": "scph5500.bin",
+     "region": "JP",
+     "md5": [
+      "8dd7d5296a650fac7319bce665a6a53c"
+     ],
+     "size_bytes": 524288
     },
     {
-      "id": "saturn-bios",
-      "platform": "saturn",
-      "label": "Sega Saturn BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "ares"
-      ],
-      "recommended_for": [
-        "retroarch"
-      ],
-      "files": [
-        {
-          "name": "sega_101.bin",
-          "region": "JP",
-          "md5": [
-            "85ec9ca47d8f6807718151cbcca8b964"
-          ],
-          "size_bytes": 524288
-        },
-        {
-          "name": "mpr-17933.bin",
-          "region": "US/EU",
-          "md5": [
-            "3240872c70984b6cbfda1586cab68dbe"
-          ],
-          "size_bytes": 524288
-        }
-      ],
-      "notes": [
-        "At least one BIOS matching the game's region is required by Beetle Saturn and ares. Both files may be kept side by side."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/beetle_saturn/",
-          "checked": "2026-11-30",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
+     "name": "scph5502.bin",
+     "region": "EU",
+     "md5": [
+      "32736f17079d0b2b7024407c39bd3050"
+     ],
+     "size_bytes": 524288
     },
     {
-      "id": "dreamcast-bios",
-      "platform": "dreamcast",
-      "label": "Dreamcast BIOS and flash",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": false,
-      "required_for": [],
-      "recommended_for": [
-        "flycast",
-        "retroarch"
-      ],
-      "files": [
-        {
-          "name": "dc_boot.bin",
-          "region": "region-free",
-          "md5": [
-            "e10c53c2f8b90bab96ead2d368858623"
-          ],
-          "size_bytes": 2097152,
-          "expected_subdirs": [
-            "dc",
-            "dreamcast"
-          ]
-        },
-        {
-          "name": "dc_flash.bin",
-          "region": "region-free",
-          "size_bytes": 131072,
-          "expected_subdirs": [
-            "dc",
-            "dreamcast"
-          ]
-        }
-      ],
-      "notes": [
-        "Flycast can boot with HLE BIOS, but real dc_boot.bin and dc_flash.bin improve accuracy. RetroArch expects a dc/ subdirectory; EmuDeck expects bios/dreamcast/."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/flycast/",
-          "checked": "2026-11-30",
-          "note": "BIOS filename and MD5"
-        }
-      ]
+     "name": "scph1001.bin",
+     "region": "US",
+     "md5": [
+      "924e392ed05558ffdb115408c263dccf"
+     ],
+     "size_bytes": 524288,
+     "note": "Older US BIOS accepted by PCSX ReARMed and most PlayStation emulators."
     },
     {
-      "id": "nds-bios",
-      "platform": "nds",
-      "label": "Nintendo DS BIOS and firmware",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": false,
-      "required_for": [],
-      "recommended_for": [
-        "melonds",
-        "desmume",
-        "retroarch"
-      ],
-      "files": [
-        {
-          "name": "bios7.bin",
-          "region": "region-free",
-          "md5": [
-            "df692a80a5b1bc90728bc3dfc76cd948"
-          ],
-          "size_bytes": 16384
-        },
-        {
-          "name": "bios9.bin",
-          "region": "region-free",
-          "md5": [
-            "a392174eb3e572fed6447e956bde4b25"
-          ],
-          "size_bytes": 4096
-        },
-        {
-          "name": "firmware.bin",
-          "region": "region-free",
-          "size_bytes": 262144,
-          "note": "Firmware is user-specific; hashes vary."
-        }
-      ],
-      "notes": [
-        "Recent melonDS builds can use free BIOS replacements, but firmware is recommended. DS firmware contains user settings and is not interchangeable between users without care."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/melonds_ds/",
-          "checked": "2026-11-30",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
+     "name": "psxonpsp660.bin",
+     "region": "region-free",
+     "md5": [
+      "c53ca5908936d412331790f4426c6c33"
+     ],
+     "size_bytes": 524288,
+     "aliases": [
+      "PSXONPSP660.bin"
+     ]
     },
     {
-      "id": "gb-bios",
-      "platform": "gb",
-      "label": "Game Boy boot ROM",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": false,
-      "required_for": [],
-      "recommended_for": [
-        "mgba",
-        "retroarch"
-      ],
-      "files": [
-        {
-          "name": "gb_bios.bin",
-          "region": "region-free",
-          "md5": [
-            "32fbbd84168d3482956eb3c5051637f5"
-          ],
-          "size_bytes": 256,
-          "aliases": [
-            "dmg_bios.bin"
-          ]
-        }
-      ],
-      "notes": [
-        "Optional; emulators can boot without the original boot ROM. The boot animation is the visible difference."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/mgba/",
-          "checked": "2026-11-30",
-          "note": "BIOS filename and MD5"
-        }
-      ]
-    },
-    {
-      "id": "gbc-bios",
-      "platform": "gbc",
-      "label": "Game Boy Color boot ROM",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": false,
-      "required_for": [],
-      "recommended_for": [
-        "mgba",
-        "retroarch"
-      ],
-      "files": [
-        {
-          "name": "gbc_bios.bin",
-          "region": "region-free",
-          "md5": [
-            "dbfce9db9deaa2567f6a84fde55f9680"
-          ],
-          "size_bytes": 2304
-        }
-      ],
-      "notes": [
-        "Optional."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/mgba/",
-          "checked": "2026-11-30",
-          "note": "BIOS filename and MD5"
-        }
-      ]
-    },
-    {
-      "id": "gba-bios",
-      "platform": "gba",
-      "label": "Game Boy Advance BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": false,
-      "required_for": [],
-      "recommended_for": [
-        "mgba",
-        "retroarch"
-      ],
-      "files": [
-        {
-          "name": "gba_bios.bin",
-          "region": "region-free",
-          "md5": [
-            "a860e8c0b6d573d191e4ec7db1b1e4f6"
-          ],
-          "size_bytes": 16384
-        }
-      ],
-      "notes": [
-        "Optional for mGBA; some games and cores rely on the real BIOS for timing or boot behaviour."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/mgba/",
-          "checked": "2026-11-30",
-          "note": "BIOS filename and MD5"
-        }
-      ]
-    },
-    {
-      "id": "sega-cd-bios",
-      "platform": "segacd",
-      "label": "Sega CD / Mega-CD BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "files": [
-        {
-          "name": "bios_CD_U.bin",
-          "region": "US",
-          "md5": [
-            "854b9150240a198070150e4566ae1290"
-          ],
-          "size_bytes": 131072
-        },
-        {
-          "name": "bios_CD_E.bin",
-          "region": "EU",
-          "md5": [
-            "e66fa1dc5820d254611fdcdba0662372"
-          ],
-          "size_bytes": 131072
-        },
-        {
-          "name": "bios_CD_J.bin",
-          "region": "JP",
-          "md5": [
-            "278a9397d192149e84e820ac621a8edd"
-          ],
-          "size_bytes": 131072
-        },
-        {
-          "name": "bios_MD.bin",
-          "region": "region-free",
-          "md5": [
-            "45e298905a08f9cfb38fd504cd6dbc84"
-          ],
-          "size_bytes": 2048,
-          "note": "Optional Mega Drive startup ROM."
-        }
-      ],
-      "notes": [
-        "Required only for Sega CD / Mega-CD titles. Cartridge Genesis games do not need a BIOS."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/genesis_plus_gx/",
-          "checked": "2026-11-30",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "switch-keys",
-      "platform": "switch",
-      "label": "Switch prod.keys and title.keys",
-      "mode": "all_of",
-      "kind": "keys",
-      "required": true,
-      "required_for": [
-        "ryujinx",
-        "eden"
-      ],
-      "recommended_for": [],
-      "files": [
-        {
-          "name": "prod.keys",
-          "region": "region-free",
-          "size_bytes": null,
-          "note": "Required for commercial titles."
-        },
-        {
-          "name": "title.keys",
-          "region": "region-free",
-          "size_bytes": null,
-          "required": false,
-          "note": "Optional per-title keys."
-        }
-      ],
-      "notes": [
-        "These are cryptographic keys, not BIOS. They are reported by the system-file endpoint but are never bundled or fetched by emulibrary."
-      ],
-      "sources": [
-        {
-          "url": "https://ryujinx.app/",
-          "checked": "2026-11-30"
-        }
-      ]
-    },
-    {
-      "id": "wiiu-keys",
-      "platform": "wiiu",
-      "label": "Wii U keys.txt",
-      "mode": "any_of",
-      "kind": "keys",
-      "required": false,
-      "required_for": [],
-      "recommended_for": [
-        "cemu"
-      ],
-      "files": [
-        {
-          "name": "keys.txt",
-          "region": "region-free",
-          "size_bytes": null
-        }
-      ],
-      "notes": [
-        "Needed for encrypted Wii U content; Cemu can run unencrypted titles without it."
-      ],
-      "sources": [
-        {
-          "url": "https://cemu.info/",
-          "checked": "2026-11-30"
-        }
-      ]
-    },
-    {
-      "id": "xbox-bios",
-      "platform": "xbox",
-      "label": "Xbox boot ROM and flash",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "xemu"
-      ],
-      "recommended_for": [],
-      "files": [
-        {
-          "name": "mcpx_1.0.bin",
-          "region": "region-free",
-          "size_bytes": 512,
-          "note": "MCPX boot ROM; 512 bytes, not 512 KiB."
-        },
-        {
-          "name": "Complex_4627v1.03.bin",
-          "region": "region-free",
-          "size_bytes": 1048576,
-          "aliases": [
-            "Complex_4627.bin",
-            "Complex_4627v1.00.bin",
-            "Complex_4627v1.02.bin",
-            "Complex_4627v1.04.bin"
-          ]
-        }
-      ],
-      "notes": [
-        "xemu also needs a shared 8 GiB qcow2 hard-drive image (about 4.5 MB on disk). The hard-drive image is not a per-game save file; it is managed separately."
-      ],
-      "sources": [
-        {
-          "url": "https://xemu.app/docs/",
-          "checked": "2026-11-30"
-        }
-      ]
-    },
-    {
-      "id": "ps3-firmware",
-      "platform": "ps3",
-      "label": "PlayStation 3 firmware",
-      "mode": "any_of",
-      "kind": "firmware",
-      "required": true,
-      "required_for": [
-        "rpcs3"
-      ],
-      "recommended_for": [],
-      "files": [
-        {
-          "name": "PS3UPDAT.PUP",
-          "aliases": [
-            "PS3UPDATE.PUP"
-          ],
-          "region": "region-free",
-          "size_bytes": null,
-          "note": "Sony's PS3 system update file. RPCS3 installs it with File -> Install Firmware and unpacks it into dev_flash."
-        },
-        {
-          "name": "dev_flash",
-          "region": "region-free",
-          "match": "dir",
-          "size_bytes": null,
-          "required": false,
-          "note": "The firmware tree RPCS3 creates after installing PS3UPDAT.PUP."
-        }
-      ],
-      "notes": [
-        "Either the PS3UPDAT.PUP you install from or the dev_flash tree RPCS3 unpacks it into satisfies this check: one file before installation, the tree after it.",
-        "Firmware is never copied into the BIOS folder as a boot file. RPCS3 installs it itself; the PUP only has to be somewhere the scan can see it."
-      ],
-      "sources": [
-        {
-          "url": "https://rpcs3.net/quickstart",
-          "checked": "2026-11-30"
-        }
-      ]
-    },
-    {
-      "id": "ps4-firmware",
-      "platform": "ps4",
-      "label": "PlayStation 4 firmware",
-      "mode": "all_of",
-      "kind": "firmware",
-      "required": false,
-      "required_for": [],
-      "recommended_for": [
-        "rpcs4"
-      ],
-      "files": [
-        {
-          "name": "system",
-          "region": "region-free",
-          "match": "dir",
-          "size_bytes": null,
-          "note": "Installed by RPCS4 firmware installer from a PS4UPDATE.PUP file."
-        }
-      ],
-      "notes": [
-        "shadPS5 runs games through its own HLE runtime and needs no firmware files. RPCS4 installs PS4 firmware through File -> Install Firmware; this report checks the system directory only."
-      ],
-      "sources": [
-        {
-          "url": "https://github.com/RPCS4/rpcs4/blob/master/src/gui/dialogs/firmware_install_dialog.cpp",
-          "checked": "2026-12-03"
-        }
-      ]
-    },
-    {
-      "id": "atari5200-bios",
-      "platform": "atari5200",
-      "label": "Atari 5200 BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "5200.rom",
-          "region": "US",
-          "md5": [
-            "281f20ea4320404ec820fb7ec0693b38"
-          ],
-          "size_bytes": 2048
-        }
-      ],
-      "notes": [
-        "The Atari800 libretro core needs this BIOS to start Atari 5200 software."
-      ]
-    },
-    {
-      "id": "3do-bios",
-      "platform": "3do",
-      "label": "3DO BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "panafz1.bin",
-          "region": "US",
-          "md5": [
-            "f47264dd47fe30f73ab3c010015c155b"
-          ],
-          "note": "Panasonic FZ-1"
-        },
-        {
-          "name": "panafz10.bin",
-          "region": "US",
-          "md5": [
-            "51f2f43ae2f3508a14d9f56597e2d3ce"
-          ],
-          "note": "Panasonic FZ-10"
-        },
-        {
-          "name": "panafz10-norsa.bin",
-          "region": "US",
-          "md5": [
-            "1477bda80dc33731a65468c1f5bcbee9"
-          ],
-          "note": "Panasonic FZ-10, RSA patch"
-        },
-        {
-          "name": "goldstar.bin",
-          "region": "US",
-          "md5": [
-            "8639fd5e549bd6238cfee79e3e749114"
-          ],
-          "note": "Goldstar GDO-101M"
-        },
-        {
-          "name": "panafz1j.bin",
-          "region": "JP",
-          "md5": [
-            "a496cfdded3da562759be3561317b605"
-          ],
-          "note": "Panasonic FZ-1J"
-        },
-        {
-          "name": "sanyotry.bin",
-          "region": "JP",
-          "md5": [
-            "35fa1a1ebaaeea286dc5cd15487c13ea"
-          ],
-          "note": "Sanyo IMP-21J TRY"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/opera/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "sega-cd-32x-bios",
-      "platform": "segacd32",
-      "label": "Sega CD 32X BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "bios_CD_U.bin",
-          "region": "US",
-          "md5": [
-            "854b9150240a198070150e4566ae1290"
-          ],
-          "note": "Sega CD US BIOS"
-        },
-        {
-          "name": "bios_CD_E.bin",
-          "region": "EU",
-          "md5": [
-            "e66fa1dc5820d254611fdcdba0662372"
-          ],
-          "note": "Mega-CD EU BIOS"
-        },
-        {
-          "name": "bios_CD_J.bin",
-          "region": "JP",
-          "md5": [
-            "278a9397d192149e84e820ac621a8edd"
-          ],
-          "note": "Mega-CD JP BIOS"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/genesis_plus_gx/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "amiga-kickstart",
-      "platform": "amiga",
-      "label": "Amiga Kickstart ROM",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "kick34005.A500",
-          "region": "EU",
-          "md5": [
-            "82a21c1890cae844b3df741f2762d48d"
-          ],
-          "note": "Kickstart 1.3 rev 34.005 (A500)"
-        },
-        {
-          "name": "kick40063.A600",
-          "region": "EU",
-          "md5": [
-            "e40a5dfb3d017ba8779faba30cbd1c8e"
-          ],
-          "note": "Kickstart 3.1 rev 40.063 (A600)"
-        },
-        {
-          "name": "kick40068.A1200",
-          "region": "EU",
-          "md5": [
-            "646773759326fbac3b2311fd8c8793ee"
-          ],
-          "note": "Kickstart 3.1 rev 40.068 (A1200)"
-        },
-        {
-          "name": "kick40068.A4000",
-          "region": "EU",
-          "md5": [
-            "9bdedde6a4f33555b4a270c8ca53297d"
-          ],
-          "note": "Kickstart 3.1 rev 40.068 (A4000)"
-        },
-        {
-          "name": "kick31034.A1000",
-          "region": "US",
-          "md5": [
-            "0b8442c311caa54fb12ec88eaaa9facf"
-          ],
-          "note": "Kickstart 1.1 rev 31.034 (A1000)"
-        }
-      ],
-      "notes": [
-        "One Kickstart matching the Amiga model is enough; PUAE selects by model."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/puae/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "amiga-cd32-bios",
-      "platform": "amiga-cd32",
-      "label": "Amiga CD32 Kickstart",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "kick40060.CD32",
-          "region": "EU",
-          "md5": [
-            "5f8924d013dd57a89cf349f4cdedc6b1"
-          ],
-          "note": "CD32 Kickstart 3.1"
-        },
-        {
-          "name": "kick40060.CD32.ext",
-          "region": "EU",
-          "md5": [
-            "bb72565701b1b6faece07d68ea5da639"
-          ],
-          "note": "CD32 extended ROM"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/puae/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "cdtv-bios",
-      "platform": "commodore-cdtv",
-      "label": "Commodore CDTV Kickstart",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "kick34005.CDTV",
-          "region": "EU",
-          "md5": [
-            "89da1838a24460e4b93f4f0c5d92d48d"
-          ],
-          "note": "CDTV extended ROM 1.3"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/puae/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "atari800-bios",
-      "platform": "atari800",
-      "label": "Atari 8-bit OS ROM",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "ATARIXL.ROM",
-          "region": "US",
-          "md5": [
-            "06daac977823773a3eea3422fd26a703"
-          ],
-          "note": "XL/XE OS"
-        },
-        {
-          "name": "ATARIOSA.ROM",
-          "region": "EU",
-          "md5": [
-            "eb1f32f5d9f382db1bbfb8d7f9cb343a"
-          ],
-          "note": "400/800 PAL OS"
-        },
-        {
-          "name": "ATARIOSB.ROM",
-          "region": "US",
-          "md5": [
-            "a3e8d617c95d08031fe1b20d541434b2"
-          ],
-          "note": "400/800 NTSC OS"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/atari800/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "atari-xegs-bios",
-      "platform": "atari-xegs",
-      "label": "Atari XE OS ROM",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "ATARIXL.ROM",
-          "region": "US",
-          "md5": [
-            "06daac977823773a3eea3422fd26a703"
-          ],
-          "note": "XL/XE OS"
-        },
-        {
-          "name": "ATARIOSA.ROM",
-          "region": "EU",
-          "md5": [
-            "eb1f32f5d9f382db1bbfb8d7f9cb343a"
-          ],
-          "note": "400/800 PAL OS"
-        },
-        {
-          "name": "ATARIOSB.ROM",
-          "region": "US",
-          "md5": [
-            "a3e8d617c95d08031fe1b20d541434b2"
-          ],
-          "note": "400/800 NTSC OS"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/atari800/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "atari800-basic-bios",
-      "platform": "atari800",
-      "label": "Atari BASIC ROM",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": false,
-      "required_for": [],
-      "recommended_for": [
-        "retroarch"
-      ],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "ATARIBAS.ROM",
-          "region": "US",
-          "md5": [
-            "0bac0c6a50104045d902df4503a4c30b"
-          ],
-          "note": "Atari BASIC"
-        }
-      ],
-      "notes": [
-        "Optional: only needed for BASIC and disk-based software that calls it."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/atari800/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "atari7800-bios",
-      "platform": "atari7800",
-      "label": "Atari 7800 BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": false,
-      "required_for": [],
-      "recommended_for": [
-        "retroarch"
-      ],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "7800 BIOS (U).rom",
-          "region": "US",
-          "md5": [
-            "0763f1ffb006ddbe32e52d497ee848ae"
-          ],
-          "note": "ProSystem boot ROM"
-        }
-      ],
-      "notes": [
-        "Optional: ProSystem can start without it, but some dumps need it."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/prosystem/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "lynx-bios",
-      "platform": "lynx",
-      "label": "Atari Lynx Boot ROM",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "lynxboot.img",
-          "region": "region-free",
-          "md5": [
-            "fcd403db69f54290b51035d82f835e7b"
-          ],
-          "size_bytes": 512
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/handy/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "atari-jaguar-cd-bios",
-      "platform": "atari-jaguar-cd",
-      "label": "Atari Jaguar CD BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": false,
-      "required_for": [],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "[BIOS] Atari Jaguar CD (World).j64",
-          "region": "region-free",
-          "md5": [
-            "77cd95c7ad06a39f4c59995094aa10f9"
-          ],
-          "aliases": [
-            "[BIOS] Atari Jaguar CD (World).rom",
-            "[BIOS] Atari Jaguar CD (World).bin",
-            "jaguarcd_bios.bin",
-            "jagcd_bios.bin",
-            "jaguarcd.bin",
-            "jagcd.bin"
-          ],
-          "note": "Retail CD BIOS override"
-        }
-      ],
-      "notes": [
-        "Virtual Jaguar embeds the Jaguar CD BIOS; this external copy is an optional override."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/virtual_jaguar/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "atari-st-bios",
-      "platform": "atari-st",
-      "label": "Atari ST TOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "tos.img",
-          "region": "region-free",
-          "md5": [
-            "c1c57ce48e8ee4135885cee9e63a68a2"
-          ],
-          "note": "TOS boot image"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/hatari/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "channelf-bios-psu1",
-      "platform": "fairchild-channel-f",
-      "label": "Channel F PSU 1",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "sl31253.bin",
-          "region": "US",
-          "md5": [
-            "ac9804d4c0e9d07e33472e3726ed15c3"
-          ],
-          "note": "Channel F BIOS (PSU 1)"
-        },
-        {
-          "name": "sl90025.bin",
-          "region": "US",
-          "md5": [
-            "95d339631d867c8f1d15a5f2ec26069d"
-          ],
-          "note": "Channel F II BIOS (PSU 1)"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://github.com/libretro/FreeChaF",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "channelf-bios-psu2",
-      "platform": "fairchild-channel-f",
-      "label": "Channel F PSU 2",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "sl31254.bin",
-          "region": "US",
-          "md5": [
-            "da98f4bb3242ab80d76629021bb27585"
-          ],
-          "note": "Channel F BIOS (PSU 2)"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://github.com/libretro/FreeChaF",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "colecovision-bios",
-      "platform": "colecovision",
-      "label": "ColecoVision BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "coleco.rom",
-          "region": "US",
-          "md5": [
-            "2c66f5911e5b42b8ebe113403548eee7"
-          ],
-          "aliases": [
-            "colecovision.rom",
-            "BIOS.col"
-          ]
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/smsplus/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "intellivision-bios",
-      "platform": "intellivision",
-      "label": "Intellivision EXEC and GROM",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "exec.bin",
-          "region": "region-free",
-          "md5": [
-            "62e761035cb657903761800f4437b8af"
-          ],
-          "size_bytes": 8192
-        },
-        {
-          "name": "grom.bin",
-          "region": "region-free",
-          "md5": [
-            "0cd5946c6473e42e8e4c2137785e427f"
-          ],
-          "size_bytes": 2048
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/freeintv/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "odyssey-2-bios",
-      "platform": "odyssey-2",
-      "label": "Odyssey 2 BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "o2rom.bin",
-          "region": "US",
-          "md5": [
-            "562d5ebf9e030a40d6fabfc2f33139fd"
-          ],
-          "note": "G7000 model"
-        },
-        {
-          "name": "c52.bin",
-          "region": "FR",
-          "md5": [
-            "f1071cdb0b6b10dde94d3bc8a6146387"
-          ],
-          "note": "Videopac+ French BIOS"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/o2em/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "videopac-g7400-bios",
-      "platform": "videopac-g7400",
-      "label": "Videopac+ G7400 BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "g7400.bin",
-          "region": "EU",
-          "md5": [
-            "c500ff71236068e0dc0d0603d265ae76"
-          ],
-          "note": "Videopac+ European"
-        },
-        {
-          "name": "jopac.bin",
-          "region": "FR",
-          "md5": [
-            "279008e4a0db2dc5f1c048853b033828"
-          ],
-          "note": "Videopac+ French"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/o2em/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "cd-i-bios",
-      "platform": "philips-cd-i",
-      "label": "Philips CD-i BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "cdimono1.zip",
-          "note": "MAME CD-i BIOS set"
-        },
-        {
-          "name": "cdibios.zip",
-          "note": "CD-i 200/220 BIOS set"
-        }
-      ],
-      "notes": [
-        "The core reads the BIOS from the zip; the archive is present-unverified because it is a set, not one dump."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/same_cdi/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "turbografx-cd-bios",
-      "platform": "turbografx-cd",
-      "label": "PC Engine CD System Card",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "syscard3.pce",
-          "region": "JP",
-          "md5": [
-            "38179df8f4ac870017db21ebcbf53114"
-          ],
-          "note": "Super CD-ROM2 System 3.xx"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/beetle_pce_fast/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "pc-fx-bios",
-      "platform": "pc-fx",
-      "label": "PC-FX BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "pcfx.rom",
-          "region": "JP",
-          "md5": [
-            "08e36edbea28a017f79f8d4f7ff9b6d7"
-          ],
-          "note": "PC-FX BIOS 1.00"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/beetle_pc_fx/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "pc-8800-bios",
-      "platform": "pc-8800-series",
-      "label": "PC-8800 ROM Set",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "n88.rom",
-          "region": "JP",
-          "md5": [
-            "4f984e04a99d56c4cfe36115415d6eb8"
-          ],
-          "note": "N88 BASIC ROM"
-        },
-        {
-          "name": "n88_0.rom",
-          "region": "JP",
-          "md5": [
-            "d675a2ca186c6efcd6277b835de4c7e5"
-          ]
-        },
-        {
-          "name": "n88_1.rom",
-          "region": "JP",
-          "md5": [
-            "e844534dfe5744b381444dbe61ef1b66"
-          ]
-        },
-        {
-          "name": "n88_2.rom",
-          "region": "JP",
-          "md5": [
-            "6548fa45061274dee1ea8ae1e9e93910"
-          ]
-        },
-        {
-          "name": "n88_3.rom",
-          "region": "JP",
-          "md5": [
-            "fc4b76a402ba501e6ba6de4b3e8b4273"
-          ]
-        },
-        {
-          "name": "disk.rom",
-          "region": "JP",
-          "md5": [
-            "793f86784e5608352a5d7f03f03e0858"
-          ],
-          "note": "Disk ROM"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/quasi88/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "pc-9800-bios",
-      "platform": "pc-9800-series",
-      "label": "PC-9800 BIOS and Font ROM",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "bios.rom",
-          "region": "JP",
-          "note": "PC-9800 series BIOS"
-        },
-        {
-          "name": "font.rom",
-          "region": "JP",
-          "note": "Kanji font ROM"
-        }
-      ],
-      "notes": [
-        "No public hash table on the core page: files are present-unverified."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/neko_project_ii_kai/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "neogeo-bios",
-      "platform": "neogeoaes",
-      "label": "Neo Geo BIOS Set",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "neogeo.zip",
-          "region": "region-free",
-          "note": "Neo Geo BIOS ROM set (MAME/FBNeo)"
-        }
-      ],
-      "notes": [
-        "FBNeo reads the BIOS from neogeo.zip; the archive is present-unverified because it is a set."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/fbneo/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "neo-geo-cd-bios",
-      "platform": "neo-geo-cd",
-      "label": "Neo Geo CD BIOS",
-      "mode": "any_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "neocd.bin",
-          "region": "JP",
-          "md5": [
-            "f39572af7584cb5b3f70ae8cc848aba2"
-          ],
-          "note": "CDZ BIOS (MAME)"
-        },
-        {
-          "name": "neocd_f.rom",
-          "region": "JP",
-          "md5": [
-            "8834880c33164ccbe6476b559f3e37de"
-          ],
-          "note": "Front Loader BIOS"
-        },
-        {
-          "name": "front-sp1.bin",
-          "region": "JP",
-          "md5": [
-            "5c2366f25ff92d71788468ca492ebeca"
-          ],
-          "note": "Front Loader BIOS (MAME)"
-        },
-        {
-          "name": "top-sp1.bin",
-          "region": "JP",
-          "md5": [
-            "122aee210324c72e8a11116e6ef9c0d0"
-          ],
-          "note": "Top Loader BIOS (MAME)"
-        },
-        {
-          "name": "uni-bioscd.rom",
-          "region": "JP",
-          "md5": [
-            "08ca8b2dba6662e8024f9e789711c6fc"
-          ],
-          "note": "Universe BIOS CD 3.3"
-        }
-      ],
-      "notes": [
-        "The core looks for these in a neocd/ folder under RetroArch's system directory."
-      ],
-      "sources": [
-        {
-          "url": "https://github.com/libretro/neocd_libretro",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "naomi-bios",
-      "platform": "naomi",
-      "label": "NAOMI BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "flycast"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "naomi.zip",
-          "region": "region-free",
-          "note": "NAOMI BIOS ROM set"
-        }
-      ],
-      "notes": [
-        "Flycast reads naomi.zip from its data directory; the set is present-unverified."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/flycast/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "naomi-2-bios",
-      "platform": "naomi2",
-      "label": "NAOMI 2 BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "flycast"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "naomi.zip",
-          "region": "region-free",
-          "note": "NAOMI BIOS ROM set used by NAOMI 2"
-        }
-      ],
-      "notes": [
-        "Flycast reads naomi.zip from its data directory; the set is present-unverified."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/flycast/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "naomi-gd-bios",
-      "platform": "naomigd",
-      "label": "NAOMI GD-ROM BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "flycast"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "naomi.zip",
-          "region": "region-free",
-          "note": "NAOMI BIOS ROM set"
-        }
-      ],
-      "notes": [
-        "Flycast reads naomi.zip from its data directory; the set is present-unverified."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/flycast/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "atomiswave-bios",
-      "platform": "atomiswave",
-      "label": "Atomiswave BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "flycast"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "awbios.zip",
-          "region": "region-free",
-          "note": "Atomiswave BIOS ROM set"
-        }
-      ],
-      "notes": [
-        "Flycast reads awbios.zip from its data directory; the set is present-unverified."
-      ],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/flycast/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "fds-bios",
-      "platform": "fds",
-      "label": "Famicom Disk System BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "disksys.rom",
-          "region": "JP",
-          "md5": [
-            "ca30b50f880eb660a320674ed365ef7a"
-          ],
-          "size_bytes": 8192
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/mesen/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "satellaview-bios",
-      "platform": "satellaview",
-      "label": "Satellaview BS-X BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "BS-X.bin",
-          "region": "JP",
-          "md5": [
-            "fed4d8242cfbed61343d53d48432aced"
-          ],
-          "note": "BS-X BIOS"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/snes9x/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "sufi-turbo-bios",
-      "platform": "sufi-turbo",
-      "label": "Sufami Turbo BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "STBIOS.bin",
-          "region": "JP",
-          "md5": [
-            "d3a44ba7d42a74d3ac58cb9c14c6a5ca"
-          ],
-          "note": "Sufami Turbo BIOS"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/snes9x/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "nintendo-dsi-bios",
-      "platform": "nintendo-dsi",
-      "label": "Nintendo DSi System Files",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "bios7.bin",
-          "region": "region-free",
-          "md5": [
-            "df692a80a5b1bc90728bc3dfc76cd948"
-          ],
-          "note": "ARM7 BIOS"
-        },
-        {
-          "name": "bios9.bin",
-          "region": "region-free",
-          "md5": [
-            "a392174eb3e572fed6447e956bde4b25"
-          ],
-          "note": "ARM9 BIOS"
-        },
-        {
-          "name": "firmware.bin",
-          "region": "region-free",
-          "note": "DS/DSi firmware"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/melonds_ds/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "fm-towns-bios",
-      "platform": "fm-towns",
-      "label": "FM Towns ROM Set",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "FMT_SYS.ROM",
-          "region": "JP",
-          "md5": [
-            "feaf8c5675151e00cfe3ad27673bff29"
-          ],
-          "note": "System ROM"
-        },
-        {
-          "name": "FMT_DOS.ROM",
-          "region": "JP",
-          "md5": [
-            "0585b19930d4a7f4c71bcc8a33746588"
-          ],
-          "note": "OS ROM"
-        },
-        {
-          "name": "FMT_FNT.ROM",
-          "region": "JP",
-          "md5": [
-            "eb44f2093f51eb7159f03e170b13af76"
-          ],
-          "note": "Font ROM"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/geartowns/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "msx-bios",
-      "platform": "msx",
-      "label": "MSX BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "MSX.ROM",
-          "region": "JP",
-          "md5": [
-            "364a1a579fe5cb8dba54519bcfcdac0d"
-          ],
-          "note": "MSX BIOS"
-        },
-        {
-          "name": "DISK.ROM",
-          "region": "JP",
-          "md5": [
-            "80dcd1ad1a4cf65d64b7ba10504e8190"
-          ],
-          "note": "Disk ROM, needed for disk software",
-          "required": false
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/fmsx/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "msx2-bios",
-      "platform": "msx2",
-      "label": "MSX2 BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "MSX2.ROM",
-          "region": "JP",
-          "md5": [
-            "ec3a01c91f24fbddcbcab0ad301bc9ef"
-          ],
-          "note": "MSX2 BIOS"
-        },
-        {
-          "name": "MSX2EXT.ROM",
-          "region": "JP",
-          "md5": [
-            "2183c2aff17cf4297bdb496de78c2e8a"
-          ],
-          "note": "MSX2 ExtROM"
-        },
-        {
-          "name": "DISK.ROM",
-          "region": "JP",
-          "md5": [
-            "80dcd1ad1a4cf65d64b7ba10504e8190"
-          ],
-          "note": "Disk ROM",
-          "required": false
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/fmsx/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "msx-turbo-bios",
-      "platform": "msx-turbo",
-      "label": "MSX Turbo R BIOS",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "MSX2P.ROM",
-          "region": "JP",
-          "md5": [
-            "847cc025ffae665487940ff2639540e5"
-          ],
-          "note": "MSX2+ BIOS"
-        },
-        {
-          "name": "MSX2PEXT.ROM",
-          "region": "JP",
-          "md5": [
-            "7c8243c71d8f143b2531f01afa6a05dc"
-          ],
-          "note": "MSX2+ ExtROM"
-        },
-        {
-          "name": "DISK.ROM",
-          "region": "JP",
-          "md5": [
-            "80dcd1ad1a4cf65d64b7ba10504e8190"
-          ],
-          "note": "Disk ROM",
-          "required": false
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/fmsx/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "mac-rom",
-      "platform": "mac",
-      "label": "Macintosh ROM",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "MacII.rom",
-          "region": "region-free",
-          "md5": [
-            "66223BE1497460F1E60885EEB35E03CC"
-          ],
-          "note": "Macintosh II ROM"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/minivmac/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
-    },
-    {
-      "id": "x68000-bios",
-      "platform": "sharp-x68000",
-      "label": "X68000 BIOS and CGROM",
-      "mode": "all_of",
-      "kind": "bios",
-      "required": true,
-      "required_for": [
-        "retroarch"
-      ],
-      "recommended_for": [],
-      "allow_unknown": false,
-      "files": [
-        {
-          "name": "iplrom.dat",
-          "region": "JP",
-          "md5": [
-            "7fd4caabac1d9169e289f0f7bbf71d8e"
-          ],
-          "expected_subdirs": [
-            "keropi"
-          ],
-          "note": "X68000 IPL ROM"
-        },
-        {
-          "name": "cgrom.dat",
-          "region": "JP",
-          "md5": [
-            "cb0a5cfcf7247a7eab74bb2716260269"
-          ],
-          "expected_subdirs": [
-            "keropi"
-          ],
-          "note": "Character generator ROM"
-        }
-      ],
-      "notes": [],
-      "sources": [
-        {
-          "url": "https://docs.libretro.com/library/px68k/",
-          "checked": "2026-12-03",
-          "note": "BIOS filenames and MD5 values"
-        }
-      ]
+     "name": "ps1_rom.bin",
+     "region": "region-free",
+     "md5": [
+      "81bbe60ba7a3d1cea1d48c14cbcc647b"
+     ],
+     "size_bytes": 524288
     }
-  ]
+   ],
+   "notes": [
+    "DuckStation needs a real PlayStation BIOS. Some RetroArch cores can use OpenBIOS, but it is not accepted by DuckStation and is not counted as satisfying this requirement.",
+    "A file that matches a known hash is valid; a correctly named file with an unknown hash is present-unverified."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/beetle_psx/",
+     "checked": "2026-11-30",
+     "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://docs.libretro.com/library/pcsx_rearmed/",
+     "checked": "2026-11-30",
+     "note": "Additional PS1 BIOS hashes"
+    }
+   ]
+  },
+  {
+   "id": "ps2-bios",
+   "platform": "ps2",
+   "label": "PlayStation 2 BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "pcsx2"
+   ],
+   "recommended_for": [],
+   "allow_unknown": true,
+   "filename_patterns": [
+    "scph*.bin"
+   ],
+   "files": [
+    {
+     "name": "scph39001.bin",
+     "region": "US",
+     "size_bytes": 4194304
+    },
+    {
+     "name": "scph70012.bin",
+     "region": "US",
+     "size_bytes": 4194304
+    },
+    {
+     "name": "scph10000.bin",
+     "region": "JP",
+     "size_bytes": 4194304
+    },
+    {
+     "name": "scph70004.bin",
+     "region": "EU",
+     "size_bytes": 4194304
+    },
+    {
+     "name": "scph79001.bin",
+     "region": "US",
+     "size_bytes": 4194304
+    }
+   ],
+   "notes": [
+    "PCSX2 scans every .bin in its BIOS directory. This catalogue lists common retail filenames and regions, but does not ship a complete PS2 hash database, so unknown dumps are reported as present-unverified rather than valid."
+   ],
+   "sources": [
+    {
+     "url": "https://pcsx2.net/docs/setup/bios/",
+     "checked": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "saturn-bios",
+   "platform": "saturn",
+   "label": "Sega Saturn BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "ares",
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "files": [
+    {
+     "name": "sega_101.bin",
+     "region": "JP",
+     "md5": [
+      "85ec9ca47d8f6807718151cbcca8b964"
+     ],
+     "size_bytes": 524288
+    },
+    {
+     "name": "mpr-17933.bin",
+     "region": "US/EU",
+     "md5": [
+      "3240872c70984b6cbfda1586cab68dbe"
+     ],
+     "size_bytes": 524288
+    }
+   ],
+   "notes": [
+    "At least one BIOS matching the game's region is required by Beetle Saturn and ares. Both files may be kept side by side.",
+    "RetroArch's Beetle Saturn core refuses to start without a matching BIOS, even though other RetroArch cores do not need one."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/beetle_saturn/",
+     "checked": "2026-11-30",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "dreamcast-bios",
+   "platform": "dreamcast",
+   "label": "Dreamcast BIOS and flash",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": false,
+   "required_for": [],
+   "recommended_for": [
+    "flycast",
+    "retroarch"
+   ],
+   "files": [
+    {
+     "name": "dc_boot.bin",
+     "region": "region-free",
+     "md5": [
+      "e10c53c2f8b90bab96ead2d368858623"
+     ],
+     "size_bytes": 2097152,
+     "expected_subdirs": [
+      "dc",
+      "dreamcast"
+     ]
+    },
+    {
+     "name": "dc_flash.bin",
+     "region": "region-free",
+     "size_bytes": 131072,
+     "expected_subdirs": [
+      "dc",
+      "dreamcast"
+     ]
+    }
+   ],
+   "notes": [
+    "Flycast can boot with HLE BIOS, but real dc_boot.bin and dc_flash.bin improve accuracy. RetroArch expects a dc/ subdirectory; EmuDeck expects bios/dreamcast/."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/flycast/",
+     "checked": "2026-11-30",
+     "note": "BIOS filename and MD5"
+    }
+   ]
+  },
+  {
+   "id": "nds-bios",
+   "platform": "nds",
+   "label": "Nintendo DS BIOS and firmware",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": false,
+   "required_for": [],
+   "recommended_for": [
+    "melonds",
+    "desmume",
+    "retroarch"
+   ],
+   "files": [
+    {
+     "name": "bios7.bin",
+     "region": "region-free",
+     "md5": [
+      "df692a80a5b1bc90728bc3dfc76cd948"
+     ],
+     "size_bytes": 16384
+    },
+    {
+     "name": "bios9.bin",
+     "region": "region-free",
+     "md5": [
+      "a392174eb3e572fed6447e956bde4b25"
+     ],
+     "size_bytes": 4096
+    },
+    {
+     "name": "firmware.bin",
+     "region": "region-free",
+     "size_bytes": 262144,
+     "note": "Firmware is user-specific; hashes vary."
+    }
+   ],
+   "notes": [
+    "Recent melonDS builds can use free BIOS replacements, but firmware is recommended. DS firmware contains user settings and is not interchangeable between users without care."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/melonds_ds/",
+     "checked": "2026-11-30",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "gb-bios",
+   "platform": "gb",
+   "label": "Game Boy boot ROM",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": false,
+   "required_for": [],
+   "recommended_for": [
+    "mgba",
+    "retroarch"
+   ],
+   "files": [
+    {
+     "name": "gb_bios.bin",
+     "region": "region-free",
+     "md5": [
+      "32fbbd84168d3482956eb3c5051637f5"
+     ],
+     "size_bytes": 256,
+     "aliases": [
+      "dmg_bios.bin"
+     ]
+    }
+   ],
+   "notes": [
+    "Optional; emulators can boot without the original boot ROM. The boot animation is the visible difference."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/mgba/",
+     "checked": "2026-11-30",
+     "note": "BIOS filename and MD5"
+    }
+   ]
+  },
+  {
+   "id": "gbc-bios",
+   "platform": "gbc",
+   "label": "Game Boy Color boot ROM",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": false,
+   "required_for": [],
+   "recommended_for": [
+    "mgba",
+    "retroarch"
+   ],
+   "files": [
+    {
+     "name": "gbc_bios.bin",
+     "region": "region-free",
+     "md5": [
+      "dbfce9db9deaa2567f6a84fde55f9680"
+     ],
+     "size_bytes": 2304
+    }
+   ],
+   "notes": [
+    "Optional."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/mgba/",
+     "checked": "2026-11-30",
+     "note": "BIOS filename and MD5"
+    }
+   ]
+  },
+  {
+   "id": "gba-bios",
+   "platform": "gba",
+   "label": "Game Boy Advance BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": false,
+   "required_for": [],
+   "recommended_for": [
+    "mgba",
+    "retroarch"
+   ],
+   "files": [
+    {
+     "name": "gba_bios.bin",
+     "region": "region-free",
+     "md5": [
+      "a860e8c0b6d573d191e4ec7db1b1e4f6"
+     ],
+     "size_bytes": 16384
+    }
+   ],
+   "notes": [
+    "Optional for mGBA; some games and cores rely on the real BIOS for timing or boot behaviour."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/mgba/",
+     "checked": "2026-11-30",
+     "note": "BIOS filename and MD5"
+    }
+   ]
+  },
+  {
+   "id": "sega-cd-bios",
+   "platform": "segacd",
+   "label": "Sega CD / Mega-CD BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "files": [
+    {
+     "name": "bios_CD_U.bin",
+     "region": "US",
+     "md5": [
+      "854b9150240a198070150e4566ae1290"
+     ],
+     "size_bytes": 131072
+    },
+    {
+     "name": "bios_CD_E.bin",
+     "region": "EU",
+     "md5": [
+      "e66fa1dc5820d254611fdcdba0662372"
+     ],
+     "size_bytes": 131072
+    },
+    {
+     "name": "bios_CD_J.bin",
+     "region": "JP",
+     "md5": [
+      "278a9397d192149e84e820ac621a8edd"
+     ],
+     "size_bytes": 131072
+    },
+    {
+     "name": "bios_MD.bin",
+     "region": "region-free",
+     "md5": [
+      "45e298905a08f9cfb38fd504cd6dbc84"
+     ],
+     "size_bytes": 2048,
+     "note": "Optional Mega Drive startup ROM."
+    }
+   ],
+   "notes": [
+    "Required only for Sega CD / Mega-CD titles. Cartridge Genesis games do not need a BIOS."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/genesis_plus_gx/",
+     "checked": "2026-11-30",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "switch-keys",
+   "platform": "switch",
+   "label": "Switch prod.keys and title.keys",
+   "mode": "all_of",
+   "kind": "keys",
+   "required": true,
+   "required_for": [
+    "ryujinx",
+    "eden"
+   ],
+   "recommended_for": [],
+   "files": [
+    {
+     "name": "prod.keys",
+     "region": "region-free",
+     "size_bytes": null,
+     "note": "Required for commercial titles."
+    },
+    {
+     "name": "title.keys",
+     "region": "region-free",
+     "size_bytes": null,
+     "required": false,
+     "note": "Optional per-title keys."
+    }
+   ],
+   "notes": [
+    "These are cryptographic keys, not BIOS. They are reported by the system-file endpoint but are never bundled or fetched by emulibrary."
+   ],
+   "sources": [
+    {
+     "url": "https://ryujinx.app/",
+     "checked": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "wiiu-keys",
+   "platform": "wiiu",
+   "label": "Wii U keys.txt",
+   "mode": "any_of",
+   "kind": "keys",
+   "required": false,
+   "required_for": [],
+   "recommended_for": [
+    "cemu"
+   ],
+   "files": [
+    {
+     "name": "keys.txt",
+     "region": "region-free",
+     "size_bytes": null
+    }
+   ],
+   "notes": [
+    "Needed for encrypted Wii U content; Cemu can run unencrypted titles without it."
+   ],
+   "sources": [
+    {
+     "url": "https://cemu.info/",
+     "checked": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "xbox-bios",
+   "platform": "xbox",
+   "label": "Xbox boot ROM and flash",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "xemu"
+   ],
+   "recommended_for": [],
+   "files": [
+    {
+     "name": "mcpx_1.0.bin",
+     "region": "region-free",
+     "size_bytes": 512,
+     "note": "MCPX boot ROM; 512 bytes, not 512 KiB."
+    },
+    {
+     "name": "Complex_4627v1.03.bin",
+     "region": "region-free",
+     "size_bytes": 1048576,
+     "aliases": [
+      "Complex_4627.bin",
+      "Complex_4627v1.00.bin",
+      "Complex_4627v1.02.bin",
+      "Complex_4627v1.04.bin"
+     ]
+    }
+   ],
+   "notes": [
+    "xemu also needs a shared 8 GiB qcow2 hard-drive image (about 4.5 MB on disk). The hard-drive image is not a per-game save file; it is managed separately."
+   ],
+   "sources": [
+    {
+     "url": "https://xemu.app/docs/",
+     "checked": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "ps3-firmware",
+   "platform": "ps3",
+   "label": "PlayStation 3 firmware",
+   "mode": "any_of",
+   "kind": "firmware",
+   "required": true,
+   "required_for": [
+    "rpcs3"
+   ],
+   "recommended_for": [],
+   "files": [
+    {
+     "name": "PS3UPDAT.PUP",
+     "aliases": [
+      "PS3UPDATE.PUP"
+     ],
+     "region": "region-free",
+     "size_bytes": null,
+     "note": "Sony's PS3 system update file. RPCS3 installs it with File -> Install Firmware and unpacks it into dev_flash."
+    },
+    {
+     "name": "dev_flash",
+     "region": "region-free",
+     "match": "dir",
+     "size_bytes": null,
+     "required": false,
+     "note": "The firmware tree RPCS3 creates after installing PS3UPDAT.PUP."
+    }
+   ],
+   "notes": [
+    "Either the PS3UPDAT.PUP you install from or the dev_flash tree RPCS3 unpacks it into satisfies this check: one file before installation, the tree after it.",
+    "Firmware is never copied into the BIOS folder as a boot file. RPCS3 installs it itself; the PUP only has to be somewhere the scan can see it."
+   ],
+   "sources": [
+    {
+     "url": "https://rpcs3.net/quickstart",
+     "checked": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "ps4-firmware",
+   "platform": "ps4",
+   "label": "PlayStation 4 firmware",
+   "mode": "all_of",
+   "kind": "firmware",
+   "required": false,
+   "required_for": [],
+   "recommended_for": [
+    "rpcs4"
+   ],
+   "files": [
+    {
+     "name": "system",
+     "region": "region-free",
+     "match": "dir",
+     "size_bytes": null,
+     "note": "Installed by RPCS4 firmware installer from a PS4UPDATE.PUP file."
+    }
+   ],
+   "notes": [
+    "shadPS5 runs games through its own HLE runtime and needs no firmware files. RPCS4 installs PS4 firmware through File -> Install Firmware; this report checks the system directory only."
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/RPCS4/rpcs4/blob/master/src/gui/dialogs/firmware_install_dialog.cpp",
+     "checked": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "id": "atari5200-bios",
+   "platform": "atari5200",
+   "label": "Atari 5200 BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "5200.rom",
+     "region": "US",
+     "md5": [
+      "281f20ea4320404ec820fb7ec0693b38"
+     ],
+     "size_bytes": 2048
+    }
+   ],
+   "notes": [
+    "The Atari800 libretro core needs this BIOS to start Atari 5200 software."
+   ]
+  },
+  {
+   "id": "3do-bios",
+   "platform": "3do",
+   "label": "3DO BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "panafz1.bin",
+     "region": "US",
+     "md5": [
+      "f47264dd47fe30f73ab3c010015c155b"
+     ],
+     "note": "Panasonic FZ-1"
+    },
+    {
+     "name": "panafz10.bin",
+     "region": "US",
+     "md5": [
+      "51f2f43ae2f3508a14d9f56597e2d3ce"
+     ],
+     "note": "Panasonic FZ-10"
+    },
+    {
+     "name": "panafz10-norsa.bin",
+     "region": "US",
+     "md5": [
+      "1477bda80dc33731a65468c1f5bcbee9"
+     ],
+     "note": "Panasonic FZ-10, RSA patch"
+    },
+    {
+     "name": "goldstar.bin",
+     "region": "US",
+     "md5": [
+      "8639fd5e549bd6238cfee79e3e749114"
+     ],
+     "note": "Goldstar GDO-101M"
+    },
+    {
+     "name": "panafz1j.bin",
+     "region": "JP",
+     "md5": [
+      "a496cfdded3da562759be3561317b605"
+     ],
+     "note": "Panasonic FZ-1J"
+    },
+    {
+     "name": "sanyotry.bin",
+     "region": "JP",
+     "md5": [
+      "35fa1a1ebaaeea286dc5cd15487c13ea"
+     ],
+     "note": "Sanyo IMP-21J TRY"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/opera/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "sega-cd-32x-bios",
+   "platform": "segacd32",
+   "label": "Sega CD 32X BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "bios_CD_U.bin",
+     "region": "US",
+     "md5": [
+      "854b9150240a198070150e4566ae1290"
+     ],
+     "note": "Sega CD US BIOS"
+    },
+    {
+     "name": "bios_CD_E.bin",
+     "region": "EU",
+     "md5": [
+      "e66fa1dc5820d254611fdcdba0662372"
+     ],
+     "note": "Mega-CD EU BIOS"
+    },
+    {
+     "name": "bios_CD_J.bin",
+     "region": "JP",
+     "md5": [
+      "278a9397d192149e84e820ac621a8edd"
+     ],
+     "note": "Mega-CD JP BIOS"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/genesis_plus_gx/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "amiga-kickstart",
+   "platform": "amiga",
+   "label": "Amiga Kickstart ROM",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "kick34005.A500",
+     "region": "EU",
+     "md5": [
+      "82a21c1890cae844b3df741f2762d48d"
+     ],
+     "note": "Kickstart 1.3 rev 34.005 (A500)"
+    },
+    {
+     "name": "kick40063.A600",
+     "region": "EU",
+     "md5": [
+      "e40a5dfb3d017ba8779faba30cbd1c8e"
+     ],
+     "note": "Kickstart 3.1 rev 40.063 (A600)"
+    },
+    {
+     "name": "kick40068.A1200",
+     "region": "EU",
+     "md5": [
+      "646773759326fbac3b2311fd8c8793ee"
+     ],
+     "note": "Kickstart 3.1 rev 40.068 (A1200)"
+    },
+    {
+     "name": "kick40068.A4000",
+     "region": "EU",
+     "md5": [
+      "9bdedde6a4f33555b4a270c8ca53297d"
+     ],
+     "note": "Kickstart 3.1 rev 40.068 (A4000)"
+    },
+    {
+     "name": "kick31034.A1000",
+     "region": "US",
+     "md5": [
+      "0b8442c311caa54fb12ec88eaaa9facf"
+     ],
+     "note": "Kickstart 1.1 rev 31.034 (A1000)"
+    }
+   ],
+   "notes": [
+    "One Kickstart matching the Amiga model is enough; PUAE selects by model."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/puae/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "amiga-cd32-bios",
+   "platform": "amiga-cd32",
+   "label": "Amiga CD32 Kickstart",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "kick40060.CD32",
+     "region": "EU",
+     "md5": [
+      "5f8924d013dd57a89cf349f4cdedc6b1"
+     ],
+     "note": "CD32 Kickstart 3.1"
+    },
+    {
+     "name": "kick40060.CD32.ext",
+     "region": "EU",
+     "md5": [
+      "bb72565701b1b6faece07d68ea5da639"
+     ],
+     "note": "CD32 extended ROM"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/puae/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "cdtv-bios",
+   "platform": "commodore-cdtv",
+   "label": "Commodore CDTV Kickstart",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "kick34005.CDTV",
+     "region": "EU",
+     "md5": [
+      "89da1838a24460e4b93f4f0c5d92d48d"
+     ],
+     "note": "CDTV extended ROM 1.3"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/puae/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "atari800-bios",
+   "platform": "atari800",
+   "label": "Atari 8-bit OS ROM",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "ATARIXL.ROM",
+     "region": "US",
+     "md5": [
+      "06daac977823773a3eea3422fd26a703"
+     ],
+     "note": "XL/XE OS"
+    },
+    {
+     "name": "ATARIOSA.ROM",
+     "region": "EU",
+     "md5": [
+      "eb1f32f5d9f382db1bbfb8d7f9cb343a"
+     ],
+     "note": "400/800 PAL OS"
+    },
+    {
+     "name": "ATARIOSB.ROM",
+     "region": "US",
+     "md5": [
+      "a3e8d617c95d08031fe1b20d541434b2"
+     ],
+     "note": "400/800 NTSC OS"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/atari800/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "atari-xegs-bios",
+   "platform": "atari-xegs",
+   "label": "Atari XE OS ROM",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "ATARIXL.ROM",
+     "region": "US",
+     "md5": [
+      "06daac977823773a3eea3422fd26a703"
+     ],
+     "note": "XL/XE OS"
+    },
+    {
+     "name": "ATARIOSA.ROM",
+     "region": "EU",
+     "md5": [
+      "eb1f32f5d9f382db1bbfb8d7f9cb343a"
+     ],
+     "note": "400/800 PAL OS"
+    },
+    {
+     "name": "ATARIOSB.ROM",
+     "region": "US",
+     "md5": [
+      "a3e8d617c95d08031fe1b20d541434b2"
+     ],
+     "note": "400/800 NTSC OS"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/atari800/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "atari800-basic-bios",
+   "platform": "atari800",
+   "label": "Atari BASIC ROM",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": false,
+   "required_for": [],
+   "recommended_for": [
+    "retroarch"
+   ],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "ATARIBAS.ROM",
+     "region": "US",
+     "md5": [
+      "0bac0c6a50104045d902df4503a4c30b"
+     ],
+     "note": "Atari BASIC"
+    }
+   ],
+   "notes": [
+    "Optional: only needed for BASIC and disk-based software that calls it."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/atari800/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "atari7800-bios",
+   "platform": "atari7800",
+   "label": "Atari 7800 BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": false,
+   "required_for": [],
+   "recommended_for": [
+    "retroarch"
+   ],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "7800 BIOS (U).rom",
+     "region": "US",
+     "md5": [
+      "0763f1ffb006ddbe32e52d497ee848ae"
+     ],
+     "note": "ProSystem boot ROM"
+    }
+   ],
+   "notes": [
+    "Optional: ProSystem can start without it, but some dumps need it."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/prosystem/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "lynx-bios",
+   "platform": "lynx",
+   "label": "Atari Lynx Boot ROM",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "lynxboot.img",
+     "region": "region-free",
+     "md5": [
+      "fcd403db69f54290b51035d82f835e7b"
+     ],
+     "size_bytes": 512
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/handy/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "atari-jaguar-cd-bios",
+   "platform": "atari-jaguar-cd",
+   "label": "Atari Jaguar CD BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": false,
+   "required_for": [],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "[BIOS] Atari Jaguar CD (World).j64",
+     "region": "region-free",
+     "md5": [
+      "77cd95c7ad06a39f4c59995094aa10f9"
+     ],
+     "aliases": [
+      "[BIOS] Atari Jaguar CD (World).rom",
+      "[BIOS] Atari Jaguar CD (World).bin",
+      "jaguarcd_bios.bin",
+      "jagcd_bios.bin",
+      "jaguarcd.bin",
+      "jagcd.bin"
+     ],
+     "note": "Retail CD BIOS override"
+    }
+   ],
+   "notes": [
+    "Virtual Jaguar embeds the Jaguar CD BIOS; this external copy is an optional override."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/virtual_jaguar/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "atari-st-bios",
+   "platform": "atari-st",
+   "label": "Atari ST TOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "tos.img",
+     "region": "region-free",
+     "md5": [
+      "c1c57ce48e8ee4135885cee9e63a68a2"
+     ],
+     "note": "TOS boot image"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/hatari/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "channelf-bios-psu1",
+   "platform": "fairchild-channel-f",
+   "label": "Channel F PSU 1",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "sl31253.bin",
+     "region": "US",
+     "md5": [
+      "ac9804d4c0e9d07e33472e3726ed15c3"
+     ],
+     "note": "Channel F BIOS (PSU 1)"
+    },
+    {
+     "name": "sl90025.bin",
+     "region": "US",
+     "md5": [
+      "95d339631d867c8f1d15a5f2ec26069d"
+     ],
+     "note": "Channel F II BIOS (PSU 1)"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/FreeChaF",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "channelf-bios-psu2",
+   "platform": "fairchild-channel-f",
+   "label": "Channel F PSU 2",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "sl31254.bin",
+     "region": "US",
+     "md5": [
+      "da98f4bb3242ab80d76629021bb27585"
+     ],
+     "note": "Channel F BIOS (PSU 2)"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/FreeChaF",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "colecovision-bios",
+   "platform": "colecovision",
+   "label": "ColecoVision BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "coleco.rom",
+     "region": "US",
+     "md5": [
+      "2c66f5911e5b42b8ebe113403548eee7"
+     ],
+     "aliases": [
+      "colecovision.rom",
+      "BIOS.col"
+     ]
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/smsplus/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "intellivision-bios",
+   "platform": "intellivision",
+   "label": "Intellivision EXEC and GROM",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "exec.bin",
+     "region": "region-free",
+     "md5": [
+      "62e761035cb657903761800f4437b8af"
+     ],
+     "size_bytes": 8192
+    },
+    {
+     "name": "grom.bin",
+     "region": "region-free",
+     "md5": [
+      "0cd5946c6473e42e8e4c2137785e427f"
+     ],
+     "size_bytes": 2048
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/freeintv/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "odyssey-2-bios",
+   "platform": "odyssey-2",
+   "label": "Odyssey 2 BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "o2rom.bin",
+     "region": "US",
+     "md5": [
+      "562d5ebf9e030a40d6fabfc2f33139fd"
+     ],
+     "note": "G7000 model"
+    },
+    {
+     "name": "c52.bin",
+     "region": "FR",
+     "md5": [
+      "f1071cdb0b6b10dde94d3bc8a6146387"
+     ],
+     "note": "Videopac+ French BIOS"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/o2em/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "videopac-g7400-bios",
+   "platform": "videopac-g7400",
+   "label": "Videopac+ G7400 BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "g7400.bin",
+     "region": "EU",
+     "md5": [
+      "c500ff71236068e0dc0d0603d265ae76"
+     ],
+     "note": "Videopac+ European"
+    },
+    {
+     "name": "jopac.bin",
+     "region": "FR",
+     "md5": [
+      "279008e4a0db2dc5f1c048853b033828"
+     ],
+     "note": "Videopac+ French"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/o2em/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "cd-i-bios",
+   "platform": "philips-cd-i",
+   "label": "Philips CD-i BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "cdimono1.zip",
+     "note": "MAME CD-i BIOS set"
+    },
+    {
+     "name": "cdibios.zip",
+     "note": "CD-i 200/220 BIOS set"
+    }
+   ],
+   "notes": [
+    "The core reads the BIOS from the zip; the archive is present-unverified because it is a set, not one dump."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/same_cdi/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "turbografx-cd-bios",
+   "platform": "turbografx-cd",
+   "label": "PC Engine CD System Card",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "syscard3.pce",
+     "region": "JP",
+     "md5": [
+      "38179df8f4ac870017db21ebcbf53114"
+     ],
+     "note": "Super CD-ROM2 System 3.xx"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/beetle_pce_fast/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "pc-fx-bios",
+   "platform": "pc-fx",
+   "label": "PC-FX BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "pcfx.rom",
+     "region": "JP",
+     "md5": [
+      "08e36edbea28a017f79f8d4f7ff9b6d7"
+     ],
+     "note": "PC-FX BIOS 1.00"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/beetle_pc_fx/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "pc-8800-bios",
+   "platform": "pc-8800-series",
+   "label": "PC-8800 ROM Set",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "n88.rom",
+     "region": "JP",
+     "md5": [
+      "4f984e04a99d56c4cfe36115415d6eb8"
+     ],
+     "note": "N88 BASIC ROM"
+    },
+    {
+     "name": "n88_0.rom",
+     "region": "JP",
+     "md5": [
+      "d675a2ca186c6efcd6277b835de4c7e5"
+     ]
+    },
+    {
+     "name": "n88_1.rom",
+     "region": "JP",
+     "md5": [
+      "e844534dfe5744b381444dbe61ef1b66"
+     ]
+    },
+    {
+     "name": "n88_2.rom",
+     "region": "JP",
+     "md5": [
+      "6548fa45061274dee1ea8ae1e9e93910"
+     ]
+    },
+    {
+     "name": "n88_3.rom",
+     "region": "JP",
+     "md5": [
+      "fc4b76a402ba501e6ba6de4b3e8b4273"
+     ]
+    },
+    {
+     "name": "disk.rom",
+     "region": "JP",
+     "md5": [
+      "793f86784e5608352a5d7f03f03e0858"
+     ],
+     "note": "Disk ROM"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/quasi88/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "pc-9800-bios",
+   "platform": "pc-9800-series",
+   "label": "PC-9800 BIOS and Font ROM",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "bios.rom",
+     "region": "JP",
+     "note": "PC-9800 series BIOS"
+    },
+    {
+     "name": "font.rom",
+     "region": "JP",
+     "note": "Kanji font ROM"
+    }
+   ],
+   "notes": [
+    "No public hash table on the core page: files are present-unverified."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/neko_project_ii_kai/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "neogeo-bios",
+   "platform": "neogeoaes",
+   "label": "Neo Geo BIOS Set",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "neogeo.zip",
+     "region": "region-free",
+     "note": "Neo Geo BIOS ROM set (MAME/FBNeo)"
+    }
+   ],
+   "notes": [
+    "FBNeo reads the BIOS from neogeo.zip; the archive is present-unverified because it is a set."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/fbneo/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "neo-geo-cd-bios",
+   "platform": "neo-geo-cd",
+   "label": "Neo Geo CD BIOS",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "neocd.bin",
+     "region": "JP",
+     "md5": [
+      "f39572af7584cb5b3f70ae8cc848aba2"
+     ],
+     "note": "CDZ BIOS (MAME)"
+    },
+    {
+     "name": "neocd_f.rom",
+     "region": "JP",
+     "md5": [
+      "8834880c33164ccbe6476b559f3e37de"
+     ],
+     "note": "Front Loader BIOS"
+    },
+    {
+     "name": "front-sp1.bin",
+     "region": "JP",
+     "md5": [
+      "5c2366f25ff92d71788468ca492ebeca"
+     ],
+     "note": "Front Loader BIOS (MAME)"
+    },
+    {
+     "name": "top-sp1.bin",
+     "region": "JP",
+     "md5": [
+      "122aee210324c72e8a11116e6ef9c0d0"
+     ],
+     "note": "Top Loader BIOS (MAME)"
+    },
+    {
+     "name": "uni-bioscd.rom",
+     "region": "JP",
+     "md5": [
+      "08ca8b2dba6662e8024f9e789711c6fc"
+     ],
+     "note": "Universe BIOS CD 3.3"
+    }
+   ],
+   "notes": [
+    "The core looks for these in a neocd/ folder under RetroArch's system directory."
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/neocd_libretro",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "naomi-bios",
+   "platform": "naomi",
+   "label": "NAOMI BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "flycast"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "naomi.zip",
+     "region": "region-free",
+     "note": "NAOMI BIOS ROM set"
+    }
+   ],
+   "notes": [
+    "Flycast reads naomi.zip from its data directory; the set is present-unverified."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/flycast/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "naomi-2-bios",
+   "platform": "naomi2",
+   "label": "NAOMI 2 BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "flycast"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "naomi.zip",
+     "region": "region-free",
+     "note": "NAOMI BIOS ROM set used by NAOMI 2"
+    }
+   ],
+   "notes": [
+    "Flycast reads naomi.zip from its data directory; the set is present-unverified."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/flycast/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "naomi-gd-bios",
+   "platform": "naomigd",
+   "label": "NAOMI GD-ROM BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "flycast"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "naomi.zip",
+     "region": "region-free",
+     "note": "NAOMI BIOS ROM set"
+    }
+   ],
+   "notes": [
+    "Flycast reads naomi.zip from its data directory; the set is present-unverified."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/flycast/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "atomiswave-bios",
+   "platform": "atomiswave",
+   "label": "Atomiswave BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "flycast"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "awbios.zip",
+     "region": "region-free",
+     "note": "Atomiswave BIOS ROM set"
+    }
+   ],
+   "notes": [
+    "Flycast reads awbios.zip from its data directory; the set is present-unverified."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/flycast/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "fds-bios",
+   "platform": "fds",
+   "label": "Famicom Disk System BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "disksys.rom",
+     "region": "JP",
+     "md5": [
+      "ca30b50f880eb660a320674ed365ef7a"
+     ],
+     "size_bytes": 8192
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/mesen/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "satellaview-bios",
+   "platform": "satellaview",
+   "label": "Satellaview BS-X BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "BS-X.bin",
+     "region": "JP",
+     "md5": [
+      "fed4d8242cfbed61343d53d48432aced"
+     ],
+     "note": "BS-X BIOS"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/snes9x/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "sufi-turbo-bios",
+   "platform": "sufi-turbo",
+   "label": "Sufami Turbo BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "STBIOS.bin",
+     "region": "JP",
+     "md5": [
+      "d3a44ba7d42a74d3ac58cb9c14c6a5ca"
+     ],
+     "note": "Sufami Turbo BIOS"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/snes9x/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "nintendo-dsi-bios",
+   "platform": "nintendo-dsi",
+   "label": "Nintendo DSi System Files",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "bios7.bin",
+     "region": "region-free",
+     "md5": [
+      "df692a80a5b1bc90728bc3dfc76cd948"
+     ],
+     "note": "ARM7 BIOS"
+    },
+    {
+     "name": "bios9.bin",
+     "region": "region-free",
+     "md5": [
+      "a392174eb3e572fed6447e956bde4b25"
+     ],
+     "note": "ARM9 BIOS"
+    },
+    {
+     "name": "firmware.bin",
+     "region": "region-free",
+     "note": "DS/DSi firmware"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/melonds_ds/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "fm-towns-bios",
+   "platform": "fm-towns",
+   "label": "FM Towns ROM Set",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "FMT_SYS.ROM",
+     "region": "JP",
+     "md5": [
+      "feaf8c5675151e00cfe3ad27673bff29"
+     ],
+     "note": "System ROM"
+    },
+    {
+     "name": "FMT_DOS.ROM",
+     "region": "JP",
+     "md5": [
+      "0585b19930d4a7f4c71bcc8a33746588"
+     ],
+     "note": "OS ROM"
+    },
+    {
+     "name": "FMT_FNT.ROM",
+     "region": "JP",
+     "md5": [
+      "eb44f2093f51eb7159f03e170b13af76"
+     ],
+     "note": "Font ROM"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/geartowns/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "msx-bios",
+   "platform": "msx",
+   "label": "MSX BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "MSX.ROM",
+     "region": "JP",
+     "md5": [
+      "364a1a579fe5cb8dba54519bcfcdac0d"
+     ],
+     "note": "MSX BIOS"
+    },
+    {
+     "name": "DISK.ROM",
+     "region": "JP",
+     "md5": [
+      "80dcd1ad1a4cf65d64b7ba10504e8190"
+     ],
+     "note": "Disk ROM, needed for disk software",
+     "required": false
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/fmsx/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "msx2-bios",
+   "platform": "msx2",
+   "label": "MSX2 BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "MSX2.ROM",
+     "region": "JP",
+     "md5": [
+      "ec3a01c91f24fbddcbcab0ad301bc9ef"
+     ],
+     "note": "MSX2 BIOS"
+    },
+    {
+     "name": "MSX2EXT.ROM",
+     "region": "JP",
+     "md5": [
+      "2183c2aff17cf4297bdb496de78c2e8a"
+     ],
+     "note": "MSX2 ExtROM"
+    },
+    {
+     "name": "DISK.ROM",
+     "region": "JP",
+     "md5": [
+      "80dcd1ad1a4cf65d64b7ba10504e8190"
+     ],
+     "note": "Disk ROM",
+     "required": false
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/fmsx/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "msx-turbo-bios",
+   "platform": "msx-turbo",
+   "label": "MSX Turbo R BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "MSX2P.ROM",
+     "region": "JP",
+     "md5": [
+      "847cc025ffae665487940ff2639540e5"
+     ],
+     "note": "MSX2+ BIOS"
+    },
+    {
+     "name": "MSX2PEXT.ROM",
+     "region": "JP",
+     "md5": [
+      "7c8243c71d8f143b2531f01afa6a05dc"
+     ],
+     "note": "MSX2+ ExtROM"
+    },
+    {
+     "name": "DISK.ROM",
+     "region": "JP",
+     "md5": [
+      "80dcd1ad1a4cf65d64b7ba10504e8190"
+     ],
+     "note": "Disk ROM",
+     "required": false
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/fmsx/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "mac-rom",
+   "platform": "mac",
+   "label": "Macintosh ROM",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "MacII.rom",
+     "region": "region-free",
+     "md5": [
+      "66223BE1497460F1E60885EEB35E03CC"
+     ],
+     "note": "Macintosh II ROM"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/minivmac/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "x68000-bios",
+   "platform": "sharp-x68000",
+   "label": "X68000 BIOS and CGROM",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "iplrom.dat",
+     "region": "JP",
+     "md5": [
+      "7fd4caabac1d9169e289f0f7bbf71d8e"
+     ],
+     "expected_subdirs": [
+      "keropi"
+     ],
+     "note": "X68000 IPL ROM"
+    },
+    {
+     "name": "cgrom.dat",
+     "region": "JP",
+     "md5": [
+      "cb0a5cfcf7247a7eab74bb2716260269"
+     ],
+     "expected_subdirs": [
+      "keropi"
+     ],
+     "note": "Character generator ROM"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/px68k/",
+     "checked": "2026-12-03",
+     "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  }
+ ]
 }

@@ -330,7 +330,8 @@ def _satisfied(item: dict[str, Any]) -> bool:
 
 
 def scan_bios(catalog: Catalog, platform_id: str, env: Environment,
-              emulator_id: str | None = None) -> dict[str, Any]:
+              emulator_id: str | None = None,
+              *, extra_dirs: list[str] | tuple[str, ...] = ()) -> dict[str, Any]:
     platform = catalog.platforms.get(platform_id)
     if not platform:
         raise EmuError("PLATFORM_NOT_FOUND", f"unknown platform {platform_id}", http_status=404)
@@ -343,6 +344,21 @@ def scan_bios(catalog: Catalog, platform_id: str, env: Environment,
             raise EmuError("EMULATOR_PLATFORM_MISMATCH", f"{emulator.name} does not emulate {platform.name}", http_status=400)
 
     indexes = _collect_indexes(catalog, platform_id, env, emulator)
+    # An emulator's own configuration can name a firmware folder the catalogue
+    # does not know: a portable RetroArch writes `system_directory = ":\system"`
+    # next to its executable, and its cores then refuse to start without the BIOS
+    # that lives there.  Scan it rather than report a false "ready".
+    known = {str(index.path.resolve(strict=False)) for index in indexes}
+    for root in extra_dirs:
+        path = Path(str(root))
+        if not str(root).strip():
+            continue
+        resolved = str(path.resolve(strict=False))
+        if resolved in known:
+            continue
+        indexes.append(_index_dir(path, "emulator config",
+                                  emulator.id if emulator is not None else None))
+        known.add(resolved)
     groups = catalog.bios_groups_for(platform_id)
     results: list[dict[str, Any]] = []
     ready = True
