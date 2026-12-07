@@ -1601,12 +1601,16 @@
       "settings": {
        "Interface": {
         "SkipNKitWarning": "True"
+       },
+       "Analytics": {
+        "Enabled": "False",
+        "PermissionAsked": "True"
        }
       }
      }
     ]
    },
-   "description": "Dolphin says a word about NKit disc images before every GameCube or Wii launch. This is the setting that turns that dialog off, written before the first launch so Play reaches the game.",
+   "description": "Two dialogs stand between Play and a GameCube or Wii game: the NKit warning for NKit disc images and the usage-statistics question on a fresh install. Both are answered here, before the first launch.",
    "author": "emulibrary",
    "tags": [
     "first-run"
