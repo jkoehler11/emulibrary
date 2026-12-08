@@ -14,6 +14,11 @@ from emulibrary.core.paths import PathContext
 from emulibrary.core.util import CmdResult, run, runtime_path, utc_now, which
 
 TOOL_COMMANDS = ["flatpak", "pacman", "apt-get", "apt", "dnf", "zypper", "nix", "brew", "winget", "sudo"]
+# A tool's --version cannot change while the binary sits still, and the
+# environment snapshot is rebuilt on a 10 s timer: probing every time spawned a
+# process per tool per refresh.  Keyed by (tool, path, mtime) so an upgraded
+# tool is asked again.
+_TOOL_VERSIONS: dict[tuple[str, str, int], str] = {}
 DMI_ROOT = Path("/sys/devices/virtual/dmi/id")
 # A Raspberry Pi has no SMBIOS at all: /sys/devices/virtual/dmi/id does not exist,
 # and the model string lives in the device tree instead.
@@ -249,11 +254,23 @@ def _tool_version(name: str, path: str, path_env: str) -> str | None:
     cmd = commands.get(name)
     if not cmd:
         return None
+    try:
+        stamp = os.stat(path).st_mtime_ns
+    except OSError:
+        stamp = 0
+    key = (name, path, stamp)
+    if key in _TOOL_VERSIONS:
+        return _TOOL_VERSIONS[key] or None
     result = run(cmd, timeout=3, env={**os.environ, "PATH": path_env})
     if not result.ok:
+        _TOOL_VERSIONS[key] = ""
         return None
     first = (result.stdout or result.stderr).splitlines()
-    return first[0].strip()[:160] if first else None
+    version = first[0].strip()[:160] if first else ""
+    if len(_TOOL_VERSIONS) > 64:
+        _TOOL_VERSIONS.clear()
+    _TOOL_VERSIONS[key] = version
+    return version or None
 
 
 def snapshot(path_ctx: PathContext, os_target: OsTarget, catalog: Catalog,

@@ -1,8 +1,14 @@
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 import unittest
+from unittest import mock
 
+from emulibrary.core import detect
 from emulibrary.core.detect import detect_emulator, snapshot
+from emulibrary.core.util import CREATE_NO_WINDOW, CmdResult, quiet_spawn
 from tests.helpers import cleanup, make_context, tempdir, write
 
 
@@ -54,3 +60,63 @@ class ManualBinaryDetectionTests(unittest.TestCase):
         status = self._status("rpcs4")
         self.assertFalse(status.installed)
         self.assertEqual(status.install_state, "manual_required")
+
+
+class ToolVersionProbeTests(unittest.TestCase):
+    """A tool's --version is asked once per binary, not once per snapshot.
+
+    The environment snapshot is rebuilt on a 10 s timer.  Probing on every
+    rebuild spawned a process per tool per refresh -- and a Windows GUI has no
+    console, so each of those processes opened a console window of its own.
+    """
+
+    def setUp(self):
+        detect._TOOL_VERSIONS.clear()
+        self.home = tempdir("probe-")
+        self.tool = write(self.home / "winget", "#!/bin/sh\necho v1.2.3\n")
+        self.tool.chmod(0o755)
+
+    def tearDown(self):
+        detect._TOOL_VERSIONS.clear()
+        cleanup(self.home)
+
+    def _probe(self):
+        return detect._tool_version("winget", str(self.tool), str(self.home))
+
+    @mock.patch("emulibrary.core.detect.run")
+    def test_the_same_binary_is_asked_once(self, run):
+        run.return_value = CmdResult(["winget", "--version"], 0, "v1.2.3\n", "")
+        self.assertEqual(self._probe(), "v1.2.3")
+        self.assertEqual(self._probe(), "v1.2.3")
+        self.assertEqual(run.call_count, 1)
+
+    @mock.patch("emulibrary.core.detect.run")
+    def test_a_replaced_binary_is_asked_again(self, run):
+        run.return_value = CmdResult(["winget", "--version"], 0, "v1.2.3\n", "")
+        self._probe()
+        stamp = os.stat(self.tool).st_mtime_ns
+        os.utime(self.tool, ns=(stamp + 1_000_000, stamp + 1_000_000))
+        self._probe()
+        self.assertEqual(run.call_count, 2)
+
+    @mock.patch("emulibrary.core.detect.run")
+    def test_a_failing_probe_is_not_repeated(self, run):
+        run.return_value = CmdResult(["winget", "--version"], 1, "", "boom")
+        self.assertIsNone(self._probe())
+        self.assertIsNone(self._probe())
+        self.assertEqual(run.call_count, 1)
+
+
+class QuietSpawnTests(unittest.TestCase):
+    """A probe must never open a console window on Windows."""
+
+    @unittest.skipIf(sys.platform == "win32", "POSIX children inherit the parent's terminal")
+    def test_posix_asks_for_nothing(self):
+        self.assertEqual(quiet_spawn(), {})
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows-only")
+    def test_windows_children_get_no_console(self):
+        kwargs = quiet_spawn()
+        self.assertEqual(kwargs["creationflags"], CREATE_NO_WINDOW)
+        hide = getattr(subprocess, "STARTF_USESHOWWINDOW", 0x00000001)
+        self.assertTrue(kwargs["startupinfo"].dwFlags & hide)

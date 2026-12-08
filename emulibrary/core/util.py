@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import unicodedata
@@ -169,6 +170,27 @@ def parse_bool(value: Any, default: bool = False) -> bool:
     return str(value).strip().lower() in {"1", "true", "yes", "on", "y"}
 
 
+# Windows gives every console child a console of its own, and Windows 11 routes
+# those to the default terminal application: a tool's `--version` becomes a
+# Terminal window that takes focus.  Probes run on a timer, so they must never
+# ask for one.
+CREATE_NO_WINDOW = 0x08000000
+
+
+def quiet_spawn() -> dict[str, Any]:
+    """``subprocess`` keywords that keep a child out of sight.
+
+    Empty off Windows: a POSIX child inherits the terminal it was started from
+    and can only be given one by asking for it explicitly.
+    """
+    if sys.platform != "win32":
+        return {}
+    startupinfo = subprocess.STARTUPINFO()
+    startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    startupinfo.wShowWindow = subprocess.SW_HIDE
+    return {"creationflags": CREATE_NO_WINDOW, "startupinfo": startupinfo}
+
+
 @dataclass
 class CmdResult:
     cmd: list[str]
@@ -196,6 +218,7 @@ def run(cmd: Iterable[str], timeout: float = 10.0, env: dict[str, str] | None = 
             cwd=str(cwd) if cwd else None,
             input=stdin_data,
             check=False,
+            **quiet_spawn(),
         )
         return CmdResult(argv, completed.returncode, completed.stdout or "", completed.stderr or "")
     except subprocess.TimeoutExpired as exc:

@@ -28,6 +28,7 @@ from emulibrary.core.detect import Environment
 from emulibrary.core.errors import EmuError
 from emulibrary.core.util import (
     atomic_write_bytes,
+    quiet_spawn,
     safe_component,
     sha256_bytes,
     utc_now,
@@ -948,6 +949,7 @@ def _stream_command(job: Job, argv: list[str], phase: str, env: Environment,
         proc = subprocess.Popen(
             argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
             text=True, bufsize=1, start_new_session=True, env=_run_env(env),
+            **quiet_spawn(),
         )
     except FileNotFoundError:
         return _StreamOutcome("error", 127, ["command not found"])
@@ -1176,7 +1178,7 @@ def _extract_archive(archive: Path, dest: Path, log) -> None:
         raise EmuError("EXTRACTOR_MISSING", "This archive needs bsdtar, which is not on PATH.",
                        http_status=500)
     done = subprocess.run([tar, "-xf", str(archive), "-C", str(dest)],
-                          capture_output=True, text=True, timeout=1800)
+                          capture_output=True, text=True, timeout=1800, **quiet_spawn())
     if done.returncode != 0:
         raise EmuError("EXTRACT_FAILED", (done.stderr or done.stdout or "").strip()[:300],
                        http_status=500)
