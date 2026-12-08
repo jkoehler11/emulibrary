@@ -99,6 +99,35 @@ class ConfigTests(unittest.TestCase):
         self.assertIn("%APPDATA%", gfx["path_display"])
         self.assertIn("InternalResolution = 6", gfx["rendered"])
 
+    def test_windows_config_resolves_on_a_windows_host(self):
+        # The Windows-specific targets used to fall through to the "foreign path"
+        # renderer even on Windows, so %USERPROFILE% was written as text and no
+        # first-run config ever landed (PCSX2 kept opening its setup wizard).
+        from emulibrary.core.osinfo import OsTarget
+        from emulibrary.core.paths import PathContext
+        from emulibrary.core.detect import snapshot
+        from tests.helpers import test_env
+
+        win_home = tempdir("win-home-")
+        env_map = test_env(win_home)
+        env_map.update({
+            "APPDATA": str(win_home / "AppData/Roaming"),
+            "LOCALAPPDATA": str(win_home / "AppData/Local"),
+            "USERPROFILE": str(win_home),
+        })
+        try:
+            ctx = PathContext.create(home=win_home, env=env_map, family="windows")
+            win_os = OsTarget(family="windows", distro="windows", version="11", arch="x86_64")
+            win_env = snapshot(ctx, win_os, self.ctx.catalog, path_env="")
+            config = self.ctx.configs.get_config("pcsx2-first-run")
+            rendered = render_config(config, self.ctx.catalog, win_env)
+            ini = [file for file in rendered["files"] if file["target"] == "pcsx2-ini"][0]
+            self.assertTrue(ini["resolved"], ini)
+            self.assertEqual(ini["path"], str(win_home / "Documents/PCSX2/inis/PCSX2.ini"))
+            self.assertIn("SetupWizardIncomplete = false", ini["rendered"])
+        finally:
+            cleanup(win_home)
+
     def test_ini_merge_preserves_unknown_keys(self):
         target = self.home / ".config/dolphin-emu/GFX.ini"
         write(target, "[Settings]\nUnknownKey = keep-me\nInternalResolution = 1\n")

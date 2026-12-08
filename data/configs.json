@@ -1541,7 +1541,6 @@
         "SetupWizardIncompleteVersion": "1"
        },
        "EmuCore/GS": {
-        "Renderer": "14",
         "upscale_multiplier": "3",
         "AspectRatio": "Auto 4:3/3:2",
         "VsyncEnable": "0",
@@ -1570,6 +1569,7 @@
    },
    "notes": [
     "Applied only when PCSX2 has no configuration yet, or still has SetupWizardIncomplete set.",
+    "Leaves the graphics API on Automatic: forcing Vulkan here makes a fresh install fail with \"Failed to initialize GS\" on a machine without Vulkan. The balanced profiles choose a renderer explicitly.",
     "Every change is backed up."
    ]
   },

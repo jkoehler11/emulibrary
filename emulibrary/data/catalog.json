@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-04",
+ "updated": "2026-12-08",
  "platforms": [
   {
    "id": "nes",
@@ -6168,7 +6168,7 @@
      "format": "gci",
      "scope": "game",
      "mode": "file",
-     "path": "{win_documents}/Dolphin Emulator/GC",
+     "path": "{win_appdata}/Dolphin Emulator/GC",
      "globs": [
       "GC/**/*.gci"
      ],
@@ -6186,7 +6186,7 @@
      "format": "dolphin-state",
      "scope": "game",
      "mode": "file",
-     "path": "{win_documents}/Dolphin Emulator/StateSaves",
+     "path": "{win_appdata}/Dolphin Emulator/StateSaves",
      "globs": [
       "StateSaves/**/*.sav"
      ],
@@ -6204,7 +6204,7 @@
      "format": "wii-save",
      "scope": "game",
      "mode": "file",
-     "path": "{win_documents}/Dolphin Emulator/Wii/title",
+     "path": "{win_appdata}/Dolphin Emulator/Wii/title",
      "globs": [
       "Wii/title/**/*.bin"
      ],
@@ -6215,16 +6215,35 @@
      "rom_key": "none",
      "confidence": "documented",
      "note": "Wii save data is stored as title directories; matching is by title path, not ROM filename."
+    },
+    {
+     "id": "dolphin-gc-memcards-windows",
+     "kind": "memory_card",
+     "format": "gcmemcard",
+     "scope": "card",
+     "mode": "file",
+     "path": "{win_appdata}/Dolphin Emulator/GC",
+     "globs": [
+      "GC/*.raw",
+      "*.raw"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "GameCube raw memory cards such as MemoryCardA.USA.raw in the Dolphin user directory."
     }
    ],
    "bios_dirs": [
     {
-     "path": "{win_documents}/Dolphin Emulator",
+     "path": "{win_appdata}/Dolphin Emulator",
      "variants": [
       "native"
      ],
      "confidence": "documented",
-     "source": null
+     "source": "https://github.com/dolphin-emu/dolphin/wiki/User-and-Data-Folders"
     }
    ],
    "config_targets": [
@@ -6511,6 +6530,25 @@
      "rom_key": "basename",
      "confidence": "documented",
      "note": null
+    },
+    {
+     "id": "pcsx2-memcards-windows",
+     "kind": "memory_card",
+     "format": "ps2-memcard",
+     "scope": "card",
+     "mode": "file",
+     "path": "{win_documents}/PCSX2",
+     "globs": [
+      "memcards/*.ps2",
+      "memcards/*.mcd"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "PCSX2 keeps memcards under Documents\\PCSX2\\memcards on Windows; the state folder already had a Windows location, the memory cards did not."
     }
    ],
    "bios_dirs": [
@@ -7283,13 +7321,6 @@
       "emudeck"
      ],
      "confidence": "community"
-    },
-    {
-     "path": "{config_home}/mgba",
-     "variants": [
-      "native"
-     ],
-     "confidence": "inferred"
     }
    ],
    "config_targets": [
@@ -7318,7 +7349,8 @@
     "install": true
    },
    "notes": [
-    "BIOS files are optional in mGBA; the emulator can boot without them. Save files are ROM-adjacent unless the EmuDeck layout is active."
+    "BIOS files are optional in mGBA; the emulator can boot without them. Save files are ROM-adjacent unless the EmuDeck layout is active.",
+    "mGBA loads a BIOS from the ROM's own directory or from the file chosen in its settings; its config directory is not a BIOS folder."
    ],
    "sources": [
     {
@@ -7780,9 +7812,37 @@
      "confidence": "documented",
      "note": "3DS saves are title-ID directory trees inside the emulated SD card; matching is by title ID, not ROM filename.",
      "game_id_regex": "/title/([0-9a-fA-F]{16})/"
+    },
+    {
+     "id": "azahar-title-saves-windows",
+     "kind": "save",
+     "format": "3ds-title-save",
+     "scope": "game",
+     "mode": "file",
+     "path": "{win_appdata}/Azahar/nand",
+     "globs": [
+      "**/title/**/data/00000001.sav"
+     ],
+     "depth": 9,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "none",
+     "confidence": "documented",
+     "note": "3DS saves are title-ID directory trees inside the emulated NAND in the Azahar user directory.",
+     "game_id_regex": "/title/([0-9a-fA-F]{16})/"
     }
    ],
-   "bios_dirs": [],
+   "bios_dirs": [
+    {
+     "path": "{win_appdata}/Azahar/sysdata",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://azahar-emu.org/ (sysdata holds aes_keys.txt and seeddb.bin)"
+    }
+   ],
    "config_targets": [
     {
      "id": "azahar-qt-config",
@@ -7966,6 +8026,24 @@
      "rom_key": "dirname",
      "confidence": "documented",
      "note": "Each PS3 savedata directory is one title's save set."
+    },
+    {
+     "id": "rpcs3-savedata-windows-portable",
+     "kind": "save",
+     "format": "ps3-savedata",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{win_localappdata}/emulibrary/portable/rpcs3",
+     "globs": [
+      "dev_hdd0/home/*/savedata/*"
+     ],
+     "depth": 5,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "note": "The portable install keeps dev_hdd0 beside rpcs3.exe."
     }
    ],
    "bios_dirs": [
@@ -7989,6 +8067,14 @@
       "emudeck"
      ],
      "confidence": "inferred"
+    },
+    {
+     "path": "{win_localappdata}/emulibrary/portable/rpcs3/dev_flash",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "RPCS3 portable: dev_flash beside rpcs3.exe"
     }
    ],
    "config_targets": [],
@@ -8286,6 +8372,14 @@
       "emudeck"
      ],
      "confidence": "inferred"
+    },
+    {
+     "path": "{win_appdata}/Cemu",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://github.com/cemu-project/Cemu (src/gui/CemuApp.cpp: %APPDATA%\\Cemu unless a portable folder sits beside the exe)"
     }
    ],
    "config_targets": [],
@@ -8729,7 +8823,26 @@
      "note": "Arcade NVRAM is per-machine, not per-ROM-file."
     }
    ],
-   "bios_dirs": [],
+   "bios_dirs": [
+    {
+     "path": "{home}/.mame/roms",
+     "variants": [
+      "native"
+     ],
+     "confidence": "community",
+     "source": "MAME rompath default",
+     "note": "Linux native"
+    },
+    {
+     "path": "{win_localappdata}/emulibrary/winget/mame/roms",
+     "variants": [
+      "native"
+     ],
+     "confidence": "community",
+     "source": "MAME rompath default",
+     "note": "Windows portable install"
+    }
+   ],
    "config_targets": [],
    "retroachievements": {
     "supported": false,
@@ -8978,6 +9091,14 @@
       "emudeck"
      ],
      "confidence": "inferred"
+    },
+    {
+     "path": "{win_appdata}/xemu/xemu",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://github.com/xemu-project/xemu (ui/xemu-settings.cc: SDL pref path %APPDATA%\\xemu\\xemu; BIOS paths are chosen per file in xemu.toml)"
     }
    ],
    "config_targets": [],
