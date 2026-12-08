@@ -53,6 +53,19 @@ class BiosTests(unittest.TestCase):
         self.assertTrue(found["case_mismatch"])
         self.assertIn("BIOS_CASE_MISMATCH", {issue["code"] for issue in result["groups"][0]["issues"]})
 
+    def test_unknown_file_name_is_a_name_not_a_path(self):
+        # A Windows path keeps its backslashes, so splitting on "/" left the whole
+        # path as the "file name": the BIOS dialog showed it and a repair copy
+        # aimed at its own source.  Both shapes must yield the file's name.
+        self.assertEqual(
+            bios._display_name(r"C:\Users\build\EmuLibrary\bios\ps2\SCPH-10000.bin"),
+            "SCPH-10000.bin",
+        )
+        self.assertEqual(
+            bios._display_name("/home/james/EmuLibrary/bios/ps2/scph10000.bin"),
+            "scph10000.bin",
+        )
+
     def test_valid_hash_with_synthetic_catalog(self):
         content = b"SYNTHETIC-BIOS-CONTENT"
         digest = hashlib.md5(content).hexdigest()

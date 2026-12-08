@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import zipfile
 from dataclasses import dataclass, field
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePath, PurePosixPath
 from typing import Any
 
 from emulibrary.core.catalog import BiosFileSpec, BiosGroupSpec, Catalog, EmulatorSpec
@@ -315,6 +315,16 @@ def _pattern_candidates(group: BiosGroupSpec, indexes: list[BiosDirIndex]) -> li
     return found
 
 
+def _display_name(path: Any) -> str:
+    """A discovered file's own name, from a POSIX or a Windows path.
+
+    `Path.name` is host-dependent: on Windows `"C:\\bios\\dc_boot.bin".rsplit("/")`
+    returns the whole string, so the BIOS dialog showed an absolute path as the
+    file name and a repair copy aimed at its own source.
+    """
+    return PurePath(str(path).replace("\\", "/")).name
+
+
 def _group_level(group: BiosGroupSpec, emulator: EmulatorSpec | None) -> str:
     if emulator is None:
         return "required" if group.required else "recommended"
@@ -390,8 +400,11 @@ def scan_bios(catalog: Catalog, platform_id: str, env: Environment,
         if group.allow_unknown and not any(f["status"] in {"valid", "present_unverified"} for f in file_results):
             unknown = _pattern_candidates(group, indexes)
             for item in unknown[:10]:
+                # A Windows path keeps its backslashes: splitting on "/" alone
+                # leaves the whole path as the "file name", which then shows up in
+                # the BIOS dialog and makes a repair copy target the source file.
                 file_results.append({
-                    "name": item["path"].rsplit("/", 1)[-1],
+                    "name": _display_name(item["path"]),
                     "aliases": [],
                     "region": None,
                     "required": True,

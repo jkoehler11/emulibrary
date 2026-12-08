@@ -476,11 +476,11 @@
    "label": "Wii U keys.txt",
    "mode": "any_of",
    "kind": "keys",
-   "required": false,
-   "required_for": [],
-   "recommended_for": [
+   "required": true,
+   "required_for": [
     "cemu"
    ],
+   "recommended_for": [],
    "files": [
     {
      "name": "keys.txt",
@@ -489,7 +489,7 @@
     }
    ],
    "notes": [
-    "Needed for encrypted Wii U content; Cemu can run unencrypted titles without it."
+    "Every retail Wii U title is encrypted: without keys.txt Cemu cannot decrypt one, so this is a required file, not a recommendation. Unencrypted homebrew is the only exception."
    ],
    "sources": [
     {
@@ -2175,6 +2175,42 @@
      "url": "https://docs.libretro.com/library/px68k/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "3ds-sysdata",
+   "platform": "3ds",
+   "label": "Nintendo 3DS sysdata keys",
+   "mode": "any_of",
+   "kind": "keys",
+   "required": false,
+   "required_for": [],
+   "recommended_for": [
+    "azahar"
+   ],
+   "files": [
+    {
+     "name": "aes_keys.txt",
+     "region": "region-free",
+     "size_bytes": null,
+     "note": "Encrypted titles need the AES keys from the console's sysdata."
+    },
+    {
+     "name": "seeddb.bin",
+     "region": "region-free",
+     "size_bytes": null,
+     "required": false,
+     "note": "Required only by titles that use seeds."
+    }
+   ],
+   "notes": [
+    "Azahar reads these from its sysdata folder (%APPDATA%\\Azahar\\sysdata on Windows). Decrypted CIAs and homebrew need neither file, so the group is optional."
+   ],
+   "sources": [
+    {
+     "url": "https://azahar-emu.org/",
+     "checked": "2026-12-08"
     }
    ]
   }

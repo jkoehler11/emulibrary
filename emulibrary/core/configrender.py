@@ -195,7 +195,29 @@ def resolve_target(target: ConfigTargetSpec, emulator: EmulatorSpec,
             "error": f"no path is registered for {os_family}",
         }
     template = paths[key]
-    if os_family == "linux" and env.os.family != "linux":
+    # A target is local when the config names this host's OS family, whatever
+    # that family is: on Windows a `{win_documents}` template must expand to
+    # C:\Users\…\Documents, not be rendered as text.  Only a *foreign* family is
+    # shown as an environment-variable path the user can follow by hand.
+    if os_family != env.os.family:
+        display, remaining = env.path_ctx.foreign_path(template, os_family)
+        return {
+            "target": target.id,
+            "format": target.format,
+            "strategy": target.strategy,
+            "path_key": key,
+            "template": template,
+            "path": display,
+            "path_display": display,
+            "resolved": False,
+            "exists": False,
+            "writable": False,
+            "error": ("unresolved path variables: " + ", ".join(remaining)) if remaining
+                     else f"{os_family} paths are not local to this host",
+            "missing_vars": remaining,
+        }
+    path, missing = env.path_ctx.expand(template, app_id=emulator.flatpak_app_id)
+    if path is None:
         return {
             "target": target.id,
             "format": target.format,
@@ -207,51 +229,20 @@ def resolve_target(target: ConfigTargetSpec, emulator: EmulatorSpec,
             "resolved": False,
             "exists": False,
             "writable": False,
-            "error": "Linux paths are not local to this host",
+            "error": "unresolved path variables: " + ", ".join(missing),
+            "missing_vars": missing,
         }
-    if os_family == "linux":
-        path, missing = env.path_ctx.expand(template, app_id=emulator.flatpak_app_id)
-        if path is None:
-            return {
-                "target": target.id,
-                "format": target.format,
-                "strategy": target.strategy,
-                "path_key": key,
-                "template": template,
-                "path": None,
-                "path_display": None,
-                "resolved": False,
-                "exists": False,
-                "writable": False,
-                "error": "unresolved path variables: " + ", ".join(missing),
-                "missing_vars": missing,
-            }
-        return {
-            "target": target.id,
-            "format": target.format,
-            "strategy": target.strategy,
-            "path_key": key,
-            "template": template,
-            "path": str(path),
-            "path_display": str(path),
-            "resolved": True,
-            "exists": path.is_file(),
-            "writable": path.is_file() and os.access(path, os.W_OK) or (not path.exists() and os.access(path.parent, os.W_OK)),
-        }
-    display, remaining = env.path_ctx.foreign_path(template, os_family)
     return {
         "target": target.id,
         "format": target.format,
         "strategy": target.strategy,
         "path_key": key,
         "template": template,
-        "path": display,
-        "path_display": display,
-        "resolved": False,
-        "exists": False,
-        "writable": False,
-        "error": ("unresolved path variables: " + ", ".join(remaining)) if remaining else "path is not local to this host",
-        "missing_vars": remaining,
+        "path": str(path),
+        "path_display": str(path),
+        "resolved": True,
+        "exists": path.is_file(),
+        "writable": path.is_file() and os.access(path, os.W_OK) or (not path.exists() and os.access(path.parent, os.W_OK)),
     }
 
 
