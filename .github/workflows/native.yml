@@ -14,8 +14,8 @@ jobs:
           - os: ubuntu-latest
             artifact: EmuLibrary-linux-x86_64
             library: build/libemulibrary.so
-          - os: macos-latest
-            artifact: EmuLibrary-macos-arm64
+          - os: macos-15-intel
+            artifact: EmuLibrary-macos-x86_64
             library: build/libemulibrary.dylib
           - os: windows-2022
             artifact: EmuLibrary-windows-x64
