@@ -47,17 +47,27 @@ jobs:
       # runner mislabelled as ARM) cannot ship a library the Pi cannot load.
       # Both Linux legs are checked, not just ARM: an x86 leg that changed
       # architecture would ship a core no desktop can dlopen.
-      - name: Verify the library architecture
+      - name: Verify the library architecture and its ceiling
         if: runner.os == 'Linux'
         shell: bash
         run: |
           readelf -h "${{ matrix.library }}" | grep "Machine:"
           readelf -h "${{ matrix.library }}" | grep -q 'Machine:.*${{ matrix.machine }}'
-          # The symbol-version ceiling the package carries, printed so a tag run
-          # records the floor it produced instead of it being inferred from the
-          # base image later.
-          readelf --version-info "${{ matrix.library }}" \
-            | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
+          # The highest symbol version is what a consumer states as this core's
+          # glibc floor, so it is asserted, not printed: a leg that drifted back
+          # to a newer base image would report 2.39 and stay green, which is how
+          # 2.38 reached a release unremarked.  2.35 is what RomMArcade's
+          # payloads can carry (its bundled python measures 2.35), so a core
+          # above it is a core the desktop app cannot use on Debian 12.
+          ceiling=$(readelf --version-info "${{ matrix.library }}" \
+            | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)
+          echo "ceiling: ${ceiling:-none}"
+          [ -n "$ceiling" ] || { echo "no GLIBC symbol versions in the library" >&2; exit 1; }
+          highest=$(printf '%s\n' "$ceiling" GLIBC_2.35 | sort -uV | tail -1)
+          if [ "$highest" != "GLIBC_2.35" ]; then
+            echo "the core needs $ceiling, above the 2.35 floor its consumers target" >&2
+            exit 1
+          fi
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
       - name: Stage package
