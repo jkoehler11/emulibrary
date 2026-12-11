@@ -11,9 +11,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # 22.04 rather than a newer image on purpose: this shared library is
+          # what RomMArcade vendors, and its glibc floor is the app's floor.
+          # ubuntu-latest is 24.04 (glibc 2.39), so a core built there makes a
+          # 22.04-built AppImage refuse to load it on Debian 12 (2.36) and
+          # Ubuntu 22.04 (2.35); 22.04 builds 2.35, which is what the Pi target
+          # needs too. See jkoehler11/RomMArcade#165.
+          - os: ubuntu-22.04
             artifact: EmuLibrary-linux-x86_64
             library: build/libemulibrary.so
+            machine: X86-64
           - os: macos-15-intel
             artifact: EmuLibrary-macos-x86_64
             library: build/libemulibrary.dylib
@@ -27,6 +34,7 @@ jobs:
           - os: ubuntu-22.04-arm
             artifact: EmuLibrary-linux-aarch64
             library: build/libemulibrary.so
+            machine: AArch64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -37,12 +45,19 @@ jobs:
       # The artifact name alone is not proof: check the binary the runner
       # actually produced, so a leg that silently fell back to x86-64 (or a
       # runner mislabelled as ARM) cannot ship a library the Pi cannot load.
-      - name: Verify aarch64 library
-        if: matrix.os == 'ubuntu-22.04-arm'
+      # Both Linux legs are checked, not just ARM: an x86 leg that changed
+      # architecture would ship a core no desktop can dlopen.
+      - name: Verify the library architecture
+        if: runner.os == 'Linux'
         shell: bash
         run: |
-          readelf -h "${{ matrix.library }}" | grep -q 'Machine:.*AArch64'
-          readelf -h "${{ matrix.library }}" | grep 'Machine:'
+          readelf -h "${{ matrix.library }}" | grep "Machine:"
+          readelf -h "${{ matrix.library }}" | grep -q 'Machine:.*${{ matrix.machine }}'
+          # The symbol-version ceiling the package carries, printed so a tag run
+          # records the floor it produced instead of it being inferred from the
+          # base image later.
+          readelf --version-info "${{ matrix.library }}" \
+            | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
       - name: Stage package
