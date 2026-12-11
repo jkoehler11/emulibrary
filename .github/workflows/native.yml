@@ -20,6 +20,13 @@ jobs:
           - os: windows-2022
             artifact: EmuLibrary-windows-x64
             library: build/Release/emulibrary.dll
+          # Native aarch64 so a Raspberry Pi can load the core. Pin 22.04 rather
+          # than a newer ARM image on purpose: this library ships inside a Pi
+          # target whose glibc floor is 2.35 (Raspberry Pi OS Bookworm is 2.36),
+          # and a 24.04 build would need glibc 2.39 and fail to start there.
+          - os: ubuntu-22.04-arm
+            artifact: EmuLibrary-linux-aarch64
+            library: build/libemulibrary.so
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +34,15 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEMULIBRARY_BUILD_TESTS=ON
       - name: Build
         run: cmake --build build --config Release --parallel
+      # The artifact name alone is not proof: check the binary the runner
+      # actually produced, so a leg that silently fell back to x86-64 (or a
+      # runner mislabelled as ARM) cannot ship a library the Pi cannot load.
+      - name: Verify aarch64 library
+        if: matrix.os == 'ubuntu-22.04-arm'
+        shell: bash
+        run: |
+          readelf -h "${{ matrix.library }}" | grep -q 'Machine:.*AArch64'
+          readelf -h "${{ matrix.library }}" | grep 'Machine:'
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
       - name: Stage package
