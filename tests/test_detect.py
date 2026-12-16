@@ -8,8 +8,8 @@ from unittest import mock
 
 from emulibrary.core import detect
 from emulibrary.core.detect import detect_emulator, snapshot
-from emulibrary.core.util import CREATE_NO_WINDOW, CmdResult, quiet_spawn
-from tests.helpers import cleanup, make_context, tempdir, write
+from emulibrary.core.util import CREATE_NO_WINDOW, CmdResult, host_env, quiet_spawn
+from tests.helpers import cleanup, make_context, make_flatpak, tempdir, write
 
 
 class ManualBinaryDetectionTests(unittest.TestCase):
@@ -105,6 +105,62 @@ class ToolVersionProbeTests(unittest.TestCase):
         self.assertIsNone(self._probe())
         self.assertIsNone(self._probe())
         self.assertEqual(run.call_count, 1)
+
+
+class BundledLauncherEnvironmentTests(unittest.TestCase):
+    """A bundled launcher's loader variables must not leak into host tools.
+
+    The AppImage (and PyInstaller) launcher exports LD_LIBRARY_PATH and
+    PYTHONHOME for its own tree.  A child `flatpak list` then loads the
+    bundle's libraries against the host's ostree and dies with a symbol lookup
+    error, so every Flatpak emulator -- RetroArch included -- reads as not
+    installed in the packaged app while working from a checkout.
+    """
+
+    def setUp(self):
+        self.home = tempdir("bundle-env-")
+        self.ctx = make_context(self.home)
+        self.bin = self.home / "bin"
+        self.bin.mkdir()
+        self.state = self.home / "flatpak.json"
+        write(self.state, '["org.libretro.RetroArch"]')
+        make_flatpak(self.bin, self.state)
+
+    def tearDown(self):
+        self.ctx.close()
+        cleanup(self.home)
+
+    def test_host_env_strips_bundle_vars_and_keeps_user_ones(self):
+        bundled = host_env({
+            "APPDIR": "/tmp/.mount_RomMArcade123/usr",
+            "LD_LIBRARY_PATH": "/tmp/.mount_App/usr/lib:/usr/local/lib",
+            "PYTHONHOME": "/tmp/.mount_App/usr",
+            "PYTHONPATH": "/tmp/.mount_App/usr/pyshared",
+            "HOME": "/home/james",
+        })
+        self.assertNotIn("LD_LIBRARY_PATH", bundled)
+        self.assertNotIn("PYTHONHOME", bundled)
+        self.assertNotIn("PYTHONPATH", bundled)
+        self.assertEqual(bundled["HOME"], "/home/james")
+
+        ordinary = host_env({"LD_LIBRARY_PATH": "/usr/local/lib", "HOME": "/home/james"})
+        self.assertEqual(ordinary["LD_LIBRARY_PATH"], "/usr/local/lib")
+
+    @unittest.skipIf(sys.platform == "win32", "POSIX environment test")
+    def test_flatpak_detection_survives_an_appimage_environment(self):
+        path = os.pathsep.join([str(self.bin), os.environ.get("PATH", "")])
+        with mock.patch.dict(os.environ, {
+            "APPDIR": str(self.home / ".mount_RomMArcade"),
+            "LD_LIBRARY_PATH": str(self.home / ".mount_RomMArcade" / "usr" / "lib"),
+            "PYTHONHOME": str(self.home / ".mount_RomMArcade" / "usr"),
+        }):
+            env = snapshot(self.ctx.path_ctx, self.ctx.os, self.ctx.catalog, path_env=path)
+        self.assertIn("org.libretro.RetroArch", env.flatpak_apps)
+        status = detect_emulator(
+            self.ctx.catalog, self.ctx.catalog.emulators["retroarch"], env,
+        )
+        self.assertTrue(status.installed)
+        self.assertEqual(status.preferred_variant, "flatpak:org.libretro.RetroArch")
 
 
 class QuietSpawnTests(unittest.TestCase):
