@@ -191,6 +191,34 @@ def quiet_spawn() -> dict[str, Any]:
     return {"creationflags": CREATE_NO_WINDOW, "startupinfo": startupinfo}
 
 
+BUNDLE_ENV_VARS = ("LD_LIBRARY_PATH", "PYTHONHOME", "PYTHONPATH")
+
+
+def host_env(env: dict[str, str] | None = None) -> dict[str, str]:
+    """The environment for a host command, without the app bundle's loader vars.
+
+    An AppImage or PyInstaller launcher exports LD_LIBRARY_PATH (and sometimes
+    PYTHONHOME/PYTHONPATH) for its own tree.  Children such as `flatpak` then
+    load the bundle's glib/ostree against the host's installed binaries and
+    die with a symbol lookup error, so every emulator looks absent.  Keep the
+    user's normal loader path untouched; strip only when the environment says
+    it came from a bundle.
+    """
+    out = dict(os.environ if env is None else env)
+    library_path = out.get("LD_LIBRARY_PATH") or ""
+    bundled = bool(out.get("APPDIR") or out.get("APPIMAGE"))
+    if not bundled and library_path:
+        bundled = any(
+            marker in part
+            for part in library_path.split(os.pathsep)
+            for marker in ("/.mount_", "_internal")
+        )
+    if bundled:
+        for name in BUNDLE_ENV_VARS:
+            out.pop(name, None)
+    return out
+
+
 @dataclass
 class CmdResult:
     cmd: list[str]
@@ -214,7 +242,7 @@ def run(cmd: Iterable[str], timeout: float = 10.0, env: dict[str, str] | None = 
             capture_output=True,
             text=True,
             timeout=timeout,
-            env=env,
+            env=host_env(env),
             cwd=str(cwd) if cwd else None,
             input=stdin_data,
             check=False,

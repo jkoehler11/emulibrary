@@ -28,6 +28,7 @@ from emulibrary.core.detect import Environment
 from emulibrary.core.errors import EmuError
 from emulibrary.core.util import (
     atomic_write_bytes,
+    host_env,
     quiet_spawn,
     safe_component,
     sha256_bytes,
@@ -115,7 +116,7 @@ class InstallPlan:
 
 
 def _run_env(env: Environment) -> dict[str, str]:
-    out = dict(os.environ)
+    out = host_env()
     out.update({
         "HOME": str(env.path_ctx.home),
         "XDG_CONFIG_HOME": str(env.path_ctx.config_home),
@@ -1178,7 +1179,8 @@ def _extract_archive(archive: Path, dest: Path, log) -> None:
         raise EmuError("EXTRACTOR_MISSING", "This archive needs bsdtar, which is not on PATH.",
                        http_status=500)
     done = subprocess.run([tar, "-xf", str(archive), "-C", str(dest)],
-                          capture_output=True, text=True, timeout=1800, **quiet_spawn())
+                          capture_output=True, text=True, timeout=1800, env=host_env(),
+                          **quiet_spawn())
     if done.returncode != 0:
         raise EmuError("EXTRACT_FAILED", (done.stderr or done.stdout or "").strip()[:300],
                        http_status=500)
