@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import threading
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath, PurePosixPath
@@ -42,8 +43,97 @@ class BiosDirIndex:
         }
 
 
+# A BIOS tree can hold tens of thousands of files (and thousands of zip
+# archives).  Walking it takes hundreds of milliseconds, and the scanner asks
+# for one platform at a time: opening the home page resolves every platform, so
+# the same tree was walked dozens of times per page load.  Cache the directory
+# index, validated by a cheap stamp of the indexed directories (their mtimes
+# change when files are added or removed) and of the archives it parsed.
+_INDEX_CACHE: dict[str, tuple[tuple[Any, ...], BiosDirIndex]] = {}
+_INDEX_CACHE_LOCK = threading.Lock()
+_INDEX_CACHE_MAX = 128
+
+
+def _dir_stamp(path: Path) -> tuple[tuple[str, int], ...]:
+    """Directory-mtime stamp of the tree an index covers (depth <= 4)."""
+    entries: list[tuple[str, int]] = []
+
+    def visit(directory: Path, relative: str, depth: int) -> None:
+        try:
+            entries.append((relative, directory.stat().st_mtime_ns))
+        except OSError:
+            return
+        if depth >= 4:
+            return
+        try:
+            with os.scandir(directory) as children:
+                for entry in children:
+                    try:
+                        if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):
+                            continue
+                        visit(Path(entry.path), f"{relative}/{entry.name}", depth + 1)
+                    except OSError:
+                        continue
+        except OSError:
+            return
+
+    visit(path, "", 0)
+    return tuple(entries)
+
+
+def _archive_stamp(idx: BiosDirIndex) -> tuple[tuple[str, int, int | None], ...]:
+    archives: list[tuple[str, int, int | None]] = []
+    for archive in idx.archives:
+        try:
+            stat = archive.stat()
+            archives.append((str(archive), stat.st_size, stat.st_mtime_ns))
+        except OSError:
+            archives.append((str(archive), -1, None))
+    return tuple(archives)
+
+
+def _index_stamp(path: Path, idx: BiosDirIndex) -> tuple[Any, ...]:
+    return (_dir_stamp(path), _archive_stamp(idx))
+
+
 def _index_dir(path: Path, source: str, emulator_id: str | None = None,
                variant: str | None = None, subdir: str | None = None) -> BiosDirIndex:
+    if not path.is_dir():
+        return BiosDirIndex(path=path, source=source, emulator_id=emulator_id,
+                            variant=variant, subdir=subdir, exists=False)
+    key = str(path)
+    with _INDEX_CACHE_LOCK:
+        cached = _INDEX_CACHE.get(key)
+    if cached is not None:
+        stamp, idx = cached
+        if stamp == _index_stamp(path, idx):
+            # Same directory listing, possibly a different role in this scan.
+            return BiosDirIndex(
+                path=idx.path, source=source, emulator_id=emulator_id,
+                variant=variant, subdir=subdir, exists=idx.exists,
+                files=idx.files, dirs=idx.dirs, archives=idx.archives,
+                zip_members=idx.zip_members, error=idx.error,
+            )
+    before = _dir_stamp(path)
+    idx = _build_index_dir(path, source, emulator_id, variant, subdir)
+    # Store the stamp taken before the walk: a change that landed during it
+    # makes the next validation miss, so the index cannot stick stale.
+    stamp = (before, _archive_stamp(idx))
+    with _INDEX_CACHE_LOCK:
+        if len(_INDEX_CACHE) >= _INDEX_CACHE_MAX and key not in _INDEX_CACHE:
+            _INDEX_CACHE.pop(next(iter(_INDEX_CACHE)), None)
+        _INDEX_CACHE[key] = (stamp, idx)
+    return idx
+
+
+def clear_index_cache() -> None:
+    """Drop cached BIOS directory indexes (tests, or after a mass file change)."""
+    with _INDEX_CACHE_LOCK:
+        _INDEX_CACHE.clear()
+
+
+def _build_index_dir(path: Path, source: str, emulator_id: str | None = None,
+                     variant: str | None = None, subdir: str | None = None) -> BiosDirIndex:
     idx = BiosDirIndex(path=path, source=source, emulator_id=emulator_id,
                        variant=variant, subdir=subdir, exists=path.is_dir())
     if not idx.exists:
