@@ -249,5 +249,58 @@ class FirmwareInTheEmulatorConfigFolderTests(unittest.TestCase):
         self.assertIn("sega_101.bin", names)
 
 
+class BiosIndexCacheTests(unittest.TestCase):
+    """Repeated scans of one BIOS tree must not re-walk it every time."""
+
+    def setUp(self):
+        bios.clear_index_cache()
+        self.home = tempdir("bios-cache-")
+
+    def tearDown(self):
+        bios.clear_index_cache()
+        cleanup(self.home)
+
+    def test_reuses_the_index_until_the_tree_changes(self):
+        root = self.home / "bios"
+        write(root / "scph5501.bin", b"x")
+        builds: list[Path] = []
+        original = bios._build_index_dir
+
+        def counting(path, *args, **kwargs):
+            builds.append(path)
+            return original(path, *args, **kwargs)
+
+        bios._build_index_dir = counting
+        try:
+            first = bios._index_dir(root, "layout")
+            self.assertEqual(len(builds), 1)
+            self.assertIn("scph5501.bin", first.files)
+            second = bios._index_dir(root, "emudeck", "retroarch")
+            self.assertEqual(len(builds), 1)
+            self.assertEqual(second.source, "emudeck")
+            self.assertEqual(second.emulator_id, "retroarch")
+            self.assertIn("scph5501.bin", second.files)
+            write(root / "added.bin", b"y")
+            third = bios._index_dir(root, "layout")
+            self.assertEqual(len(builds), 2)
+            self.assertIn("added.bin", third.files)
+        finally:
+            bios._build_index_dir = original
+
+    def test_rewritten_archive_is_reindexed(self):
+        root = self.home / "bios"
+        root.mkdir(parents=True)
+        archive = root / "pack.zip"
+        with zipfile.ZipFile(archive, "w") as handle:
+            handle.writestr("a.bin", b"a")
+        first = bios._index_dir(root, "layout")
+        self.assertIn("a.bin", first.zip_members)
+        with zipfile.ZipFile(archive, "w") as handle:
+            handle.writestr("b.bin", b"longer")
+        second = bios._index_dir(root, "layout")
+        self.assertIn("b.bin", second.zip_members)
+        self.assertNotIn("a.bin", second.zip_members)
+
+
 if __name__ == "__main__":
     unittest.main()
