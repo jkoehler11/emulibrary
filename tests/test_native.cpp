@@ -425,6 +425,41 @@ int main() {
     }
 #endif
 
+    // Mac apps are bundles: Dolphin.app runs the CFBundleExecutable its
+    // Info.plist names (DolphinQt). Bundles only count on a Mac.
+    {
+        const std::string apps = home + "/MacApplications";
+        const std::string macos_dir = apps + "/Dolphin.app/Contents/MacOS";
+        std::filesystem::create_directories(macos_dir);
+        { std::ofstream f(macos_dir + "/DolphinQt"); f << "#!/bin/sh\nexit 0\n"; }
+        std::filesystem::permissions(macos_dir + "/DolphinQt", std::filesystem::perms::owner_all,
+                                     std::filesystem::perm_options::add);
+        {
+            std::ofstream plist(apps + "/Dolphin.app/Contents/Info.plist");
+            plist << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict>\n"
+                     "\t<key>CFBundleExecutable</key>\n\t<string>DolphinQt</string>\n</dict></plist>\n";
+        }
+#if defined(_WIN32)
+        _putenv_s("EMULIBRARY_MAC_APP_DIRS", apps.c_str());
+#else
+        setenv("EMULIBRARY_MAC_APP_DIRS", apps.c_str(), 1);
+#endif
+        const std::string gc = call(handle, "emulators", "{\"platform\":\"gc\"}");
+        const bool found = gc.find("Dolphin.app/Contents/MacOS/DolphinQt") != std::string::npos;
+#if defined(__APPLE__)
+        assert(found);
+        assert(gc.find("\"evidence\":\"app bundle\"") != std::string::npos);
+#else
+        assert(!found);
+#endif
+#if defined(_WIN32)
+        _putenv_s("EMULIBRARY_MAC_APP_DIRS", "");
+#else
+        unsetenv("EMULIBRARY_MAC_APP_DIRS");
+#endif
+        std::filesystem::remove_all(apps);
+    }
+
     // macOS rows ({mac_appsupport} and friends) are scanned on a Mac and
     // stay unresolved everywhere else.
     {

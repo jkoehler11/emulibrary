@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import fnmatch
 import os
+import plistlib
 import re
 import threading
 import time
@@ -273,6 +275,58 @@ def _tool_version(name: str, path: str, path_env: str) -> str | None:
     return version or None
 
 
+def mac_app_dirs(path_ctx: PathContext) -> list[Path]:
+    """Where a Mac keeps applications.
+
+    EMULIBRARY_MAC_APP_DIRS (an os.pathsep list) replaces the two standard
+    folders, so tests never see the host's own apps.
+    """
+    override = path_ctx.env.get("EMULIBRARY_MAC_APP_DIRS")
+    if override is not None:
+        return [Path(item) for item in override.split(os.pathsep) if item]
+    return [path_ctx.home / "Applications", Path("/Applications")]
+
+
+def bundle_executable(bundle: Path) -> Path | None:
+    """The executable a bundle runs: Info.plist's CFBundleExecutable, else
+    Contents/MacOS/<bundle name>.  (Dolphin.app runs DolphinQt.)"""
+    names: list[str] = []
+    try:
+        with (bundle / "Contents" / "Info.plist").open("rb") as handle:
+            value = plistlib.load(handle).get("CFBundleExecutable")
+        if isinstance(value, str) and value.strip() and "/" not in value:
+            names.append(value.strip())
+    except Exception:  # missing or unreadable plist: fall back to the bundle name
+        pass
+    names.append(bundle.stem)
+    for name in names:
+        candidate = bundle / "Contents" / "MacOS" / name
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
+def find_mac_apps(patterns: list[str], path_ctx: PathContext) -> list[tuple[Path, Path]]:
+    """(bundle, executable) for each installed bundle matching the patterns."""
+    found: list[tuple[Path, Path]] = []
+    if not patterns:
+        return found
+    for directory in mac_app_dirs(path_ctx):
+        try:
+            bundles = sorted(entry for entry in directory.iterdir()
+                             if entry.suffix.lower() == ".app" and entry.is_dir())
+        except OSError:
+            continue
+        for pattern in patterns:
+            for bundle in bundles:
+                if not fnmatch.fnmatchcase(bundle.name.lower(), pattern.lower()):
+                    continue
+                executable = bundle_executable(bundle)
+                if executable and all(executable != item[1] for item in found):
+                    found.append((bundle, executable))
+    return found
+
+
 def snapshot(path_ctx: PathContext, os_target: OsTarget, catalog: Catalog,
              *, dmi_root: Path | None = None, path_env: str | None = None,
              os_data: dict[str, Any] | None = None) -> Environment:
@@ -510,6 +564,24 @@ def detect_emulator(catalog: Catalog, emulator: EmulatorSpec, env: Environment) 
                 "scope": "system",
                 "path": str(path),
                 "evidence": "installer path",
+            })
+    # A Mac app is a bundle dragged into /Applications or ~/Applications; it is
+    # never on PATH. The catalogue names the bundles ("PCSX2*.app" covers
+    # PCSX2's versioned release name) and the install is the executable inside.
+    if (env.os.family or "").lower() == "macos":
+        for bundle, executable in find_mac_apps(emulator.apps_macos, env.path_ctx):
+            if any(existing.get("path") == str(executable) for existing in installs):
+                continue
+            installs.append({
+                "variant": "native",
+                "kind": "native",
+                "app_id": None,
+                "version": None,
+                "branch": None,
+                "scope": "user" if bundle.is_relative_to(env.path_ctx.home) else "system",
+                "path": str(executable),
+                "bundle": str(bundle),
+                "evidence": "app bundle",
             })
     for item in _scan_appimages(emulator, env.path_ctx):
         if not any(existing.get("path") == item["path"] for existing in installs):

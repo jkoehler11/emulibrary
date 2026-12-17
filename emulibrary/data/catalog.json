@@ -5926,6 +5926,9 @@
    "binaries_windows": [
     "C:/RetroArch-Win64/retroarch.exe",
     "{win_localappdata}/Microsoft/WinGet/Links/retroarch.exe"
+   ],
+   "apps_macos": [
+    "RetroArch.app"
    ]
   },
   {
@@ -6461,6 +6464,9 @@
    ],
    "binaries_windows": [
     "{win_localappdata}/emulibrary/portable/dolphin/Dolphin.exe"
+   ],
+   "apps_macos": [
+    "Dolphin.app"
    ]
   },
   {
@@ -6830,6 +6836,9 @@
    ],
    "binaries_windows": [
     "{program_files}/PCSX2/pcsx2-qt.exe"
+   ],
+   "apps_macos": [
+    "PCSX2*.app"
    ]
   },
   {
@@ -7158,6 +7167,9 @@
    "binaries_windows": [
     "{win_localappdata}/Microsoft/WinGet/Links/DuckStation.exe",
     "{win_localappdata}/Microsoft/WinGet/Links/duckstation-qt-x64-ReleaseLTCG.exe"
+   ],
+   "apps_macos": [
+    "DuckStation.app"
    ]
   },
   {
@@ -7402,6 +7414,9 @@
    "binaries_windows": [
     "{program_files}/PPSSPP/PPSSPPWindows64.exe",
     "{program_files}/PPSSPP/PPSSPPWindows.exe"
+   ],
+   "apps_macos": [
+    "PPSSPPSDL.app"
    ]
   },
   {
@@ -7596,6 +7611,9 @@
    ],
    "binaries_windows": [
     "{program_files}/mGBA/mGBA.exe"
+   ],
+   "apps_macos": [
+    "mGBA.app"
    ]
   },
   {
@@ -7944,6 +7962,9 @@
    ],
    "binaries_windows": [
     "{win_localappdata}/Microsoft/WinGet/Links/melonDS.exe"
+   ],
+   "apps_macos": [
+    "melonDS.app"
    ]
   },
   {
@@ -8198,6 +8219,9 @@
    ],
    "binaries_windows": [
     "{program_files}/Azahar/azahar.exe"
+   ],
+   "apps_macos": [
+    "Azahar.app"
    ]
   },
   {
@@ -8445,6 +8469,9 @@
    ],
    "binaries_windows": [
     "{win_localappdata}/emulibrary/portable/rpcs3/rpcs3.exe"
+   ],
+   "apps_macos": [
+    "RPCS3.app"
    ]
   },
   {
@@ -8762,6 +8789,9 @@
    ],
    "binaries_windows": [
     "{win_localappdata}/Microsoft/WinGet/Links/Cemu.exe"
+   ],
+   "apps_macos": [
+    "Cemu.app"
    ]
   },
   {
@@ -9042,6 +9072,9 @@
    ],
    "binaries_windows": [
     "{win_localappdata}/emulibrary/portable/flycast/flycast.exe"
+   ],
+   "apps_macos": [
+    "Flycast.app"
    ]
   },
   {
@@ -9515,6 +9548,9 @@
    ],
    "binaries_windows": [
     "{win_localappdata}/Microsoft/WinGet/Links/xemu.exe"
+   ],
+   "apps_macos": [
+    "xemu.app"
    ]
   },
   {
@@ -9704,6 +9740,9 @@
    ],
    "binaries_windows": [
     "{win_localappdata}/Microsoft/WinGet/Links/ares.exe"
+   ],
+   "apps_macos": [
+    "ares.app"
    ]
   },
   {
