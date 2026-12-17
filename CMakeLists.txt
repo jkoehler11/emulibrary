@@ -18,6 +18,8 @@ target_include_directories(emulibrary
 target_compile_definitions(emulibrary PRIVATE EMULIBRARY_VERSION="${PROJECT_VERSION}")
 if (WIN32)
     target_compile_definitions(emulibrary PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    # RegGetValueW, the fallback when RtlGetVersion is unavailable.
+    target_link_libraries(emulibrary PRIVATE advapi32)
 else ()
     target_compile_options(emulibrary PRIVATE -Wall -Wextra -Wpedantic)
 endif ()

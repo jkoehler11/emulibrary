@@ -268,6 +268,25 @@ fs::path locate_data_dir(const std::string &configured) {
     return canonical_path(lib / "data");
 }
 
+std::string normalize_version(const std::string &raw) {
+    std::string text = lower(trim(raw));
+    if (text.empty() || text == "any" || text == "*") return {};
+    if (text == "rolling" || text == "latest") return "rolling";
+    if (text[0] == 'v') text.erase(0, 1);
+    return text;
+}
+
+// Same rule as osinfo.version_matches: "3.9" matches 3.9 and 3.9.8, and an
+// unversioned query or a rolling release matches anything.
+bool version_matches(const std::string &query, const std::string &actual) {
+    const std::string q = normalize_version(query);
+    const std::string a = normalize_version(actual);
+    if (q.empty()) return true;
+    if (a.empty()) return q == "rolling";
+    if (q == "rolling" || a == "rolling" || q == a) return true;
+    return starts_with(a, q + ".") || starts_with(q, a + ".");
+}
+
 struct OsInfo {
     std::string family = "linux";
     std::string distro = "unknown";
@@ -317,18 +336,79 @@ std::map<std::string, std::string> parse_os_release() {
     return values;
 }
 
+#if defined(_WIN32)
+// Windows 11 still reports NT 10.0; only the build tells it apart (22000 is
+// the first Windows 11 build). Same rule as osinfo.py.
+std::string windows_version_for_build(unsigned long build) {
+    return build >= 22000 ? "11" : "10";
+}
+
+struct WindowsBuild {
+    unsigned long major = 0;
+    unsigned long minor = 0;
+    unsigned long build = 0;
+    std::string source;
+};
+
+// GetVersionEx is deprecated and, in a process without a compatibility
+// manifest (which a DLL cannot count on), reports 6.2 whatever the host runs.
+// RtlGetVersion is not shimmed; the registry is the fallback.
+WindowsBuild windows_build() {
+    WindowsBuild out;
+    const char *override_build = std::getenv("EMULIBRARY_WINDOWS_BUILD");
+    if (override_build && *override_build) {
+        out.major = 10;
+        out.build = std::strtoul(override_build, nullptr, 10);
+        out.source = "EMULIBRARY_WINDOWS_BUILD";
+        return out;
+    }
+    using RtlGetVersionFn = LONG(WINAPI *)(PRTL_OSVERSIONINFOW);
+    if (HMODULE ntdll = GetModuleHandleW(L"ntdll.dll")) {
+        const auto rtl_get_version =
+            reinterpret_cast<RtlGetVersionFn>(reinterpret_cast<void *>(GetProcAddress(ntdll, "RtlGetVersion")));
+        RTL_OSVERSIONINFOW info{};
+        info.dwOSVersionInfoSize = sizeof(info);
+        if (rtl_get_version && rtl_get_version(&info) == 0 && info.dwBuildNumber > 0) {
+            out.major = info.dwMajorVersion;
+            out.minor = info.dwMinorVersion;
+            out.build = info.dwBuildNumber;
+            out.source = "RtlGetVersion";
+            return out;
+        }
+    }
+    wchar_t value[32]{};
+    DWORD size = sizeof(value);
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+                     L"CurrentBuildNumber", RRF_RT_REG_SZ, nullptr, value, &size) == ERROR_SUCCESS) {
+        out.major = 10;
+        out.build = std::wcstoul(value, nullptr, 10);
+        out.source = "registry";
+    }
+    return out;
+}
+#endif
+
 OsInfo detect_os() {
     OsInfo os;
     std::string machine;
 #if defined(_WIN32)
     os.family = "windows";
     os.distro = "windows";
-    os.source = "GetVersionEx";
     os.arch = sizeof(void *) == 8 ? "x86_64" : "x86";
-    os.version_full = "10";
-    os.version = "10";
-    os.label = "Windows";
-    os.pretty = "Windows";
+    const WindowsBuild build = windows_build();
+    if (build.build > 0) {
+        os.source = build.source;
+        os.version = windows_version_for_build(build.build);
+        os.version_full = std::to_string(build.major) + "." + std::to_string(build.minor) + "." +
+                          std::to_string(build.build);
+    } else {
+        // Neither source answered: keep the old default rather than guess 11.
+        os.source = "default";
+        os.version = "10";
+        os.version_full = "10";
+    }
+    os.label = "Windows " + os.version;
+    os.pretty = os.label;
 #elif defined(__APPLE__)
     os.family = "macos";
     os.distro = "macos";
@@ -1650,10 +1730,10 @@ private:
                     {"display", json::object()}, {"notes", json::array()}};
     }
 
-    // The Python reference's os_spec_matches, minus versions: each list is
-    // any-of. Versions are not compared here because detect_os reports every
-    // Windows host as "10" (Python reads the build number to tell 11 apart),
-    // so a version check would hide the Windows 11 configs on Windows 11.
+    // The Python reference's os_spec_matches: each list is any-of, and a
+    // version matches itself, its point releases, or "rolling". Windows is
+    // compared by its marketing version ("10"/"11", from the build number),
+    // Linux by the full VERSION_ID.
     bool os_matches(const json &os) const {
         if (!os.is_object()) return true;
         auto listed = [&](const char *key) {
@@ -1677,6 +1757,15 @@ private:
         if (!families.empty() && !contains(families, os_.family)) return false;
         if (!distros.empty() && !contains(distros, os_.distro)) return false;
         if (!excludes.empty() && contains(excludes, os_.distro)) return false;
+        const auto versions = listed("versions");
+        if (!versions.empty()) {
+            const std::string actual =
+                os_.family == "linux" && !os_.version_full.empty() ? os_.version_full : os_.version;
+            const bool any = std::any_of(versions.begin(), versions.end(), [&](const std::string &query) {
+                return version_matches(query, actual);
+            });
+            if (!any) return false;
+        }
         return true;
     }
 
