@@ -7621,6 +7621,45 @@
      "rom_key": "basename",
      "confidence": "documented",
      "note": null
+    },
+    {
+     "id": "duckstation-memcards-android",
+     "kind": "memory_card",
+     "format": "psx-memcard",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/com.github.stenzek.duckstation/files",
+     "globs": [
+      "memcards/*.mcd",
+      "memcards/*.mcr"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:com.github.stenzek.duckstation"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "android_access": "app_data",
+     "note": "DuckStation's user folder on Android (checked on Android 17 with the Play build); other apps cannot read it on Android 11 and later."
+    },
+    {
+     "id": "duckstation-states-android",
+     "kind": "state",
+     "format": "duckstation-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/com.github.stenzek.duckstation/files",
+     "globs": [
+      "savestates/*.sav"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:com.github.stenzek.duckstation"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "android_access": "app_data",
+     "note": "DuckStation's user folder on Android (checked on Android 17 with the Play build); other apps cannot read it on Android 11 and later."
     }
    ],
    "bios_dirs": [
@@ -7670,6 +7709,14 @@
      ],
      "confidence": "documented",
      "source": null
+    },
+    {
+     "path": "{android_storage}/Android/data/com.github.stenzek.duckstation/files/bios",
+     "variants": [
+      "android:com.github.stenzek.duckstation"
+     ],
+     "confidence": "documented",
+     "android_access": "app_data"
     }
    ],
    "config_targets": [

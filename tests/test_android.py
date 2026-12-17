@@ -154,6 +154,12 @@ class AndroidHostTests(unittest.TestCase):
         self.assertTrue(any(item["path"].endswith("PPSSPP/PSP/SAVEDATA/ULES00151") for item in result["saves"]),
                         [item["path"] for item in result["saves"]])
 
+    def test_duckstation_keeps_its_user_folder_in_android_data(self):
+        write(self.storage / "Android/data/com.github.stenzek.duckstation/files/memcards/shared_card_1.mcd", b"\0" * 8)
+        on_10 = self.found(self.env(29), "psx", "duckstation")
+        self.assertIn("Android/data/com.github.stenzek.duckstation/files/memcards/shared_card_1.mcd", on_10)
+        self.assertEqual(self.found(self.env(37), "psx", "duckstation"), {})
+
     def test_android_rows_are_inert_off_android(self):
         write(self.storage / "RetroArch/saves/Game (USA).srm", b"\0" * 8)
         linux_ctx = PathContext.create(home=self.home, env={"PATH": "", "EXTERNAL_STORAGE": str(self.storage)},
