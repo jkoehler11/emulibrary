@@ -56,7 +56,9 @@ class MacPathTests(unittest.TestCase):
         card = write(self.home / "Library/Application Support/PCSX2/memcards/Mcd001.ps2", b"\0" * 64)
         srm = write(self.home / "Documents/RetroArch/saves/Game (USA).srm", b"\0" * 64)
         gc = write(self.home / "Library/Application Support/Dolphin/GC/MemoryCardA.USA.raw", b"\0" * 64)
+        dsv = write(self.home / "Library/Application Support/DeSmuME/0.9.13/Battery/Game (USA).dsv", b"\0" * 64)
         found = {
+            ("nds", "desmume"): dsv,
             ("ps2", "pcsx2"): card,
             ("snes", "retroarch"): srm,
             ("gc", "dolphin"): gc,
@@ -73,9 +75,8 @@ class MacPathTests(unittest.TestCase):
             ("pcsx2", "pcsx2-ini"): "Library/Application Support/PCSX2/inis/PCSX2.ini",
             ("duckstation", "duckstation-settings"): "Library/Application Support/DuckStation/settings.ini",
             ("ppsspp", "ppsspp-ini"): ".config/ppsspp/PSP/SYSTEM/ppsspp.ini",
-            ("retroarch", "retroarch-cfg"): "Library/Application Support/RetroArch/retroarch.cfg",
+            ("retroarch", "retroarch-cfg"): "Library/Application Support/RetroArch/config/retroarch.cfg",
             ("dolphin", "dolphin-gfx"): "Library/Application Support/Dolphin/Config/GFX.ini",
-            ("melonds", "melonds-ini"): "Library/Preferences/melonDS/melonDS.ini",
             ("azahar", "azahar-qt-config"): "Library/Application Support/Azahar/config/qt-config.ini",
             ("flycast", "flycast-cfg"): "Library/Application Support/Flycast/emu.cfg",
         }
@@ -87,6 +88,10 @@ class MacPathTests(unittest.TestCase):
                 self.assertEqual(item["path_key"], "macos")
                 self.assertTrue(item["resolved"], item)
                 self.assertEqual(item["path"], str(self.home / relative))
+
+    def test_melonds_has_no_ini_target(self):
+        # melonDS 1.x reads melonDS.toml everywhere; there is no TOML writer yet.
+        self.assertNotIn("melonds-ini", self.ctx.catalog.emulators["melonds"].config_targets)
 
     def test_retroarch_finds_cores_in_application_support(self):
         spec = load_specs(self.ctx.catalog, "macos")["retroarch"]

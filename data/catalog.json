@@ -5669,7 +5669,7 @@
       "linux-flatpak": "{flatpak_config}/retroarch/retroarch.cfg",
       "linux-native": "{config_home}/retroarch/retroarch.cfg",
       "windows": "{win_appdata}/RetroArch/retroarch.cfg",
-      "macos": "{mac_appsupport}/RetroArch/retroarch.cfg"
+      "macos": "{mac_appsupport}/RetroArch/config/retroarch.cfg"
      },
      "note": "Only keys in the selected named config are changed; all other keys and comments are preserved."
     }
@@ -7921,20 +7921,7 @@
      "confidence": "community"
     }
    ],
-   "config_targets": [
-    {
-     "id": "melonds-ini",
-     "name": "melonDS.ini",
-     "format": "ini",
-     "strategy": "merge",
-     "paths": {
-      "linux-flatpak": "{flatpak_config}/melonDS/melonDS.ini",
-      "linux-native": "{config_home}/melonDS/melonDS.ini",
-      "windows": "{win_appdata}/melonDS/melonDS.ini",
-      "macos": "{mac_library}/Preferences/melonDS/melonDS.ini"
-     }
-    }
-   ],
+   "config_targets": [],
    "retroachievements": {
     "supported": false,
     "reason": "melonDS's desktop build has no RetroAchievements support; the melonDS libretro core does.",
@@ -9297,6 +9284,9 @@
     "snes9x-gtk",
     "snes9x"
    ],
+   "apps_macos": [
+    "Snes9x.app"
+   ],
    "launcher_ids": [
     "snes9x"
    ],
@@ -9757,6 +9747,9 @@
     "desmume",
     "desmume-cli"
    ],
+   "apps_macos": [
+    "DeSmuME.app"
+   ],
    "launcher_ids": [
     "desmume"
    ],
@@ -9844,6 +9837,24 @@
      ],
      "rom_key": "basename",
      "confidence": "community"
+    },
+    {
+     "id": "desmume-saves-macos",
+     "kind": "save",
+     "format": "desmume-sav",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/DeSmuME",
+     "globs": [
+      "*.dsv"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "The macOS app keeps battery saves in a folder per version, such as 0.9.13/Battery."
     },
     {
      "id": "desmume-saves-emudeck",
