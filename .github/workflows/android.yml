@@ -1,0 +1,108 @@
+name: android
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # The library for an Android app, built with the NDK for the two ABIs that
+  # matter: arm64-v8a (phones, handhelds) and x86_64 (Chromebooks, emulators).
+  # android-26 (8.0) is the floor the catalogue documents.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        run: |
+          for abi in arm64-v8a x86_64; do
+            cmake -S . -B "build-$abi" -DCMAKE_BUILD_TYPE=Release -DEMULIBRARY_BUILD_TESTS=ON \
+              -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake" \
+              -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-26
+            cmake --build "build-$abi" --parallel
+          done
+      # Android 15+ devices may use 16 KB pages: every LOAD segment of the
+      # library must be 16 KB aligned or it will not load there. Asserted, not
+      # assumed, for the same reason the glibc ceiling is on Linux.
+      - name: Verify 16 KB page alignment
+        shell: bash
+        run: |
+          readelf="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          for abi in arm64-v8a x86_64; do
+            lib="build-$abi/libemulibrary.so"
+            aligns=$("$readelf" -lW "$lib" | awk '$1 == "LOAD" {print $NF}' | sort -u)
+            echo "$abi LOAD align: $aligns"
+            for align in $aligns; do
+              if [ $((align)) -lt 16384 ]; then
+                echo "$abi: a LOAD segment is aligned to $align, below 16 KB" >&2
+                exit 1
+              fi
+            done
+          done
+      - name: Stage package
+        shell: bash
+        run: |
+          mkdir -p package/include/emulibrary package/bindings/python package/data tests
+          cp include/emulibrary/emulibrary.h package/include/emulibrary/
+          cp bindings/python/emulibrary_native.py package/bindings/python/
+          cp data/*.json package/data/
+          for abi in arm64-v8a x86_64; do
+            mkdir -p "package/jniLibs/$abi" "tests/$abi"
+            cp "build-$abi/libemulibrary.so" "package/jniLibs/$abi/"
+            cp "build-$abi/libemulibrary.so" "build-$abi/emulibrary_tests" "tests/$abi/"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EmuLibrary-android
+          path: package
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-tests
+          path: tests
+          if-no-files-found: error
+
+  # The native tests on a real Android system, one emulator per release whose
+  # storage or launch rules changed: 8 (floor), 10 (scoped storage), 11
+  # (Android/data private), 13 (media permissions), 15 (16 KB pages), 16 and 17
+  # (published as 37.0), plus a 16 KB page image, where a 4 KB-aligned library
+  # would fail to load.
+  device:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: ["26", "29", "30", "33", "35", "36", "37.0"]
+        target: [google_apis]
+        include:
+          - api-level: "36"
+            target: google_apis_ps16k
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-tests
+          path: android-tests
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the native tests on Android ${{ matrix.api-level }} (${{ matrix.target }})
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            [ "${{ matrix.target }}" != google_apis_ps16k ] || [ "$(adb shell getconf PAGESIZE | tr -d '\r')" = 16384 ]
+            adb shell rm -rf /data/local/tmp/emulibrary
+            adb shell mkdir -p /data/local/tmp/emulibrary/data /data/local/tmp/emulibrary/home
+            adb push android-tests/x86_64/. /data/local/tmp/emulibrary/
+            adb push data/. /data/local/tmp/emulibrary/data/
+            adb shell "cd /data/local/tmp/emulibrary && chmod 755 emulibrary_tests && LD_LIBRARY_PATH=. EMULIBRARY_TEST_HOME=/data/local/tmp/emulibrary/home EMULIBRARY_TEST_DATA=/data/local/tmp/emulibrary/data ./emulibrary_tests; echo exit=\$?" | tee device.log
+            grep -q '^exit=0' device.log

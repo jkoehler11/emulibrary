@@ -28,8 +28,15 @@ BASE_TEMPLATE_VARS = {
     "state_home", "cache_home", "flatpak_config", "flatpak_data", "flatpak_cache",
     "emulation_root", "emudeck_roms", "emudeck_bios", "emudeck_saves", "emudeck_tools",
     "win_appdata", "win_localappdata", "win_documents", "win_userprofile",
-    "mac_library", "mac_appsupport", "mac_documents",
+    "mac_library", "mac_appsupport", "mac_documents", "android_storage",
 }
+
+# Who may read an Android row's folder.  "shared": shared storage, readable by
+# another app with legacy storage (Android 10 and earlier) or All files access
+# (11+).  "app_data": another app's Android/data folder, which Android 11+
+# keeps private even from All files access and the Storage Access Framework.
+ANDROID_ACCESS = {"shared", "app_data"}
+ANDROID_APP_DATA_MIN_PRIVATE_API = 30
 
 
 def _as_list(value: Any) -> list[Any]:
@@ -130,6 +137,10 @@ class LocationSpec:
     # A binary index that maps a save directory's numeric id to its title id
     # (Ryujinx's imkvdb.arc).  Empty when the location names no such index.
     game_ids: str | None = None
+    # Android only: the API levels a row applies to (an emulator's folder moved
+    # between versions) and who may read it; see ANDROID_ACCESS.
+    android_api: tuple[int | None, int | None] = (None, None)
+    android_access: str | None = None
 
 
 @dataclass(frozen=True)
@@ -140,6 +151,8 @@ class BiosDirSpec:
     subdir: str | None
     confidence: str
     source: str | None
+    android_api: tuple[int | None, int | None] = (None, None)
+    android_access: str | None = None
 
 
 @dataclass(frozen=True)
@@ -166,6 +179,7 @@ class EmulatorSpec:
     # Each entry is a catalogue template: {program_files}..., {win_localappdata}...
     binaries_windows: list[str]
     apps_macos: list[str]
+    android_packages: list[str]
     locations: list[LocationSpec]
     bios_dirs: list[BiosDirSpec]
     config_targets: dict[str, ConfigTargetSpec]
@@ -372,6 +386,8 @@ class Catalog:
                     game_id_regex=raw_loc.get("game_id_regex"),
                     dir_glob=raw_loc.get("dir_glob"),
                     game_ids=raw_loc.get("game_ids"),
+                    android_api=_android_api(raw_loc),
+                    android_access=raw_loc.get("android_access"),
                 ))
             bios_dirs = [
                 BiosDirSpec(
@@ -381,6 +397,8 @@ class Catalog:
                     subdir=item.get("subdir"),
                     confidence=item.get("confidence", "community"),
                     source=item.get("source"),
+                    android_api=_android_api(item),
+                    android_access=item.get("android_access"),
                 )
                 for item in raw.get("bios_dirs", [])
             ]
@@ -404,6 +422,7 @@ class Catalog:
                 launcher_ids=[str(l) for l in raw.get("launcher_ids", [])],
                 binaries_windows=[str(b) for b in raw.get("binaries_windows", [])],
                 apps_macos=[str(b) for b in raw.get("apps_macos", [])],
+                android_packages=[str(b) for b in raw.get("android_packages", [])],
                 install_methods=methods,
                 locations=locations,
                 bios_dirs=bios_dirs,
@@ -572,8 +591,12 @@ class Catalog:
                 for variant in loc.variants:
                     if variant.startswith("flatpak:") and variant.split(":", 1)[1] not in flatpak_ids:
                         issue("error", "LOCATION_VARIANT", f"{emu.id}/{loc.id}: variant {variant} has no matching flatpak method", emu.id)
-                    elif variant not in {"native", "emudeck"} and not variant.startswith("flatpak:"):
+                    elif variant.startswith("android:") and variant.split(":", 1)[1] not in emu.android_packages:
+                        issue("error", "LOCATION_VARIANT", f"{emu.id}/{loc.id}: variant {variant} is not one of its android_packages", emu.id)
+                    elif variant not in {"native", "emudeck"} and not variant.startswith(("flatpak:", "android:")):
                         issue("error", "LOCATION_VARIANT", f"{emu.id}/{loc.id}: unknown variant {variant}", emu.id)
+                if "{android_storage}" in loc.path_template and loc.android_access not in ANDROID_ACCESS:
+                    issue("error", "LOCATION_ANDROID_ACCESS", f"{emu.id}/{loc.id}: an Android row needs android_access (shared or app_data)", emu.id)
                 if loc.game_id_regex:
                     try:
                         re.compile(loc.game_id_regex)
@@ -813,6 +836,32 @@ def _os_spec_to_string(spec: Any) -> str:
     version = versions[0] if versions else None
     parts = [p for p in (family, distro, version) if p]
     return "/".join(str(p) for p in parts)
+
+
+def _android_api(raw: dict[str, Any]) -> tuple[int | None, int | None]:
+    spec = raw.get("android_api") or {}
+    low, high = spec.get("min"), spec.get("max")
+    return (int(low) if low is not None else None, int(high) if high is not None else None)
+
+
+def android_row_state(api_range: tuple[int | None, int | None], access: str | None,
+                      target: OsTarget, env: Any = None) -> str:
+    """How an Android row stands on this host: "applies", "other_version" (the
+    emulator does not use this folder on this API level) or "app_private"
+    (another app's Android/data on Android 11+).  Rows of other families, and
+    hosts that are not Android, always "apply" here; their templates decide.
+    EMULIBRARY_ANDROID_FULL_ACCESS=1 (root, or adb shell) reads private rows."""
+    if target.family != "android" or (access is None and api_range == (None, None)):
+        return "applies"
+    api = target.api_level
+    low, high = api_range
+    if api is not None and ((low is not None and api < low) or (high is not None and api > high)):
+        return "other_version"
+    if access == "app_data" and api is not None and api >= ANDROID_APP_DATA_MIN_PRIVATE_API:
+        full = (env or {}).get("EMULIBRARY_ANDROID_FULL_ACCESS", "") if hasattr(env, "get") else ""
+        if full not in {"1", "true", "yes"}:
+            return "app_private"
+    return "applies"
 
 
 def os_spec_matches(spec: Any, target: OsTarget) -> bool:

@@ -80,8 +80,11 @@ class Environment:
     def __init__(self, os_target: OsTarget, device: DeviceInfo, path_ctx: PathContext,
                  tools: dict[str, dict[str, Any]], flatpak_apps: dict[str, dict[str, Any]],
                  flatpak_remotes: list[dict[str, Any]], os_known: bool,
-                 warnings: list[str] | None = None, path_env: str | None = None):
+                 warnings: list[str] | None = None, path_env: str | None = None,
+                 android_packages: dict[str, str] | None = None):
         self.os = os_target
+        # Android: installed package -> where that was learned.  None off Android.
+        self.android_packages = android_packages
         self.device = device
         self.path_ctx = path_ctx
         self.tools = tools
@@ -107,6 +110,10 @@ class Environment:
                 "remotes": self.flatpak_remotes,
             },
             "emudeck": self.path_ctx.emudeck.to_dict(),
+            "android": None if self.android_packages is None else {
+                "api_level": self.os.api_level,
+                "packages": sorted(self.android_packages),
+            },
             "paths": self.path_ctx.describe(),
             "warnings": self.warnings,
             "generated_at": self.generated_at,
@@ -356,8 +363,14 @@ def snapshot(path_ctx: PathContext, os_target: OsTarget, catalog: Catalog,
         flatpak_remotes = _parse_flatpak_remotes(remotes_result)
         if not remotes_result.ok:
             warnings.append(f"flatpak remotes failed: {remotes_result.stderr.strip()[:200] or remotes_result.error}")
-    else:
+    elif os_target.family != "android":
         warnings.append("flatpak is not installed; Flatpak installs and Flatpak app detection are unavailable")
+
+    android_packages = None
+    if os_target.family == "android":
+        android_packages, android_warning = android_installed_packages({**env_map, **path_ctx.env})
+        if android_warning:
+            warnings.append(android_warning)
 
     os_data = os_data or load_os_catalog(catalog.data_dir)
     device = detect_device(catalog, os_target, dmi_root=dmi_root)
@@ -371,6 +384,7 @@ def snapshot(path_ctx: PathContext, os_target: OsTarget, catalog: Catalog,
         os_known=host_os_known(os_target, os_data),
         warnings=warnings,
         path_env=path_env,
+        android_packages=android_packages,
     )
 
 
@@ -443,6 +457,24 @@ def _system_manager(method: InstallMethodSpec, env: Environment) -> str | None:
     return None
 
 
+def android_installed_packages(env_map: dict[str, str]) -> tuple[dict[str, str], str | None]:
+    """Installed Android packages.  A front-end app passes its own list in
+    EMULIBRARY_ANDROID_PACKAGES (comma-separated): an app targeting Android 11+
+    sees only the packages its manifest <queries> names, so it is the one that
+    knows.  Otherwise ask the package manager, as Termux or adb shell can."""
+    given = env_map.get("EMULIBRARY_ANDROID_PACKAGES")
+    if given is not None:
+        return {p.strip(): "caller" for p in given.split(",") if p.strip()}, None
+    for argv in (["cmd", "package", "list", "packages"], ["pm", "list", "packages"]):
+        result = run(argv, timeout=8, env=env_map)
+        if result.ok:
+            found = {line.split(":", 1)[1].strip(): "package manager"
+                     for line in result.stdout.splitlines() if line.startswith("package:")}
+            return found, None
+    return {}, ("the Android package list is unavailable; set EMULIBRARY_ANDROID_PACKAGES "
+                "to the emulator packages the app can see")
+
+
 def _scan_appimages(emulator: EmulatorSpec, path_ctx: PathContext) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     needles = {emulator.name.lower(), emulator.id.lower(), *(b.lower() for b in emulator.binaries)}
@@ -508,6 +540,20 @@ def _emudeck_launcher(emulator: EmulatorSpec, env: Environment) -> dict[str, Any
 def detect_emulator(catalog: Catalog, emulator: EmulatorSpec, env: Environment) -> EmulatorStatus:
     installs: list[dict[str, Any]] = []
     binaries: list[dict[str, Any]] = []
+    # Android: an emulator is an app package; there is no binary to run.
+    if env.os.family == "android" and env.android_packages is not None:
+        for package in emulator.android_packages:
+            if package in env.android_packages:
+                installs.append({
+                    "variant": f"android:{package}",
+                    "kind": "android",
+                    "app_id": package,
+                    "version": None,
+                    "branch": None,
+                    "scope": "user",
+                    "path": None,
+                    "evidence": env.android_packages[package],
+                })
     for method in emulator.install_methods:
         if not method.applies_to(env.os):
             continue

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePath, PurePosixPath
 from typing import Any
 
-from emulibrary.core.catalog import BiosFileSpec, BiosGroupSpec, Catalog, EmulatorSpec
+from emulibrary.core.catalog import BiosFileSpec, BiosGroupSpec, Catalog, EmulatorSpec, android_row_state
 from emulibrary.core.detect import Environment
 from emulibrary.core.errors import EmuError
 from emulibrary.core.util import md5_file, sha1_file, utc_now
@@ -188,6 +188,10 @@ def _collect_indexes(catalog: Catalog, platform_id: str, env: Environment,
     for emu in emulators:
         assert emu is not None
         for spec in catalog.bios_dirs_for(emu.id, platform_id):
+            # Another Android version's folder, or another app's private
+            # Android/data on 11+: neither can hold a BIOS this host can use.
+            if android_row_state(spec.android_api, spec.android_access, env.os, env.path_ctx.env) != "applies":
+                continue
             app_id = None
             for variant in spec.variants:
                 if variant.startswith("flatpak:"):

@@ -305,7 +305,7 @@ def cmd_launch(args) -> int:
     try:
         result = build_launch_plan(
             context.catalog, context.env(), args.platform, args.emulator,
-            args.rom, core=args.core,
+            args.rom, core=args.core, rom_uri=getattr(args, "rom_uri", None),
         )
         _print(result)
         return 0 if result.get("available") else 1
@@ -445,6 +445,8 @@ def build_parser() -> argparse.ArgumentParser:
     launch.add_argument("--rom", required=True)
     launch.add_argument("--emulator")
     launch.add_argument("--core")
+    launch.add_argument("--rom-uri", dest="rom_uri",
+                        help="Android: the game's content:// URI, for emulators that open games through SAF")
     launch.set_defaults(func=cmd_launch)
 
     catalog = sub.add_parser("catalog", help="dump or validate the catalogue")

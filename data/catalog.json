@@ -5296,6 +5296,21 @@
      "notes": [
       "Install this emulator by hand from its own site; emulibrary detects the installer's binary afterwards."
      ]
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "retroarch.com's own builds (com.retroarch.aarch64, com.retroarch.ra32) are detected too."
+     ],
+     "source": "https://play.google.com/store/apps/details?id=com.retroarch"
     }
    ],
    "locations": [
@@ -5618,6 +5633,307 @@
      "rom_key": "basename",
      "confidence": "documented",
      "note": "Save states are listed separately from battery saves."
+    },
+    {
+     "id": "retroarch-saves-android",
+     "kind": "save",
+     "format": "auto",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/RetroArch/saves",
+     "globs": [
+      "*.srm",
+      "*.sav",
+      "*.eep",
+      "*.sra",
+      "*.fla",
+      "*.dsv"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch",
+      "android:com.retroarch.aarch64",
+      "android:com.retroarch.ra32"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 10 and earlier, or 11 and later when RetroArch has All files access.",
+     "android_access": "shared"
+    },
+    {
+     "id": "retroarch-saves-android-media-play",
+     "kind": "save",
+     "format": "auto",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch/RetroArch/saves",
+     "globs": [
+      "*.srm",
+      "*.sav",
+      "*.eep",
+      "*.sra",
+      "*.fla",
+      "*.dsv"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "id": "retroarch-saves-android-media-aarch64",
+     "kind": "save",
+     "format": "auto",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch.aarch64/RetroArch/saves",
+     "globs": [
+      "*.srm",
+      "*.sav",
+      "*.eep",
+      "*.sra",
+      "*.fla",
+      "*.dsv"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch.aarch64"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "id": "retroarch-saves-android-media-ra32",
+     "kind": "save",
+     "format": "auto",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch.ra32/RetroArch/saves",
+     "globs": [
+      "*.srm",
+      "*.sav",
+      "*.eep",
+      "*.sra",
+      "*.fla",
+      "*.dsv"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch.ra32"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "id": "retroarch-memcards-android",
+     "kind": "memory_card",
+     "format": "auto",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/RetroArch/saves",
+     "globs": [
+      "*.mcd",
+      "*.mcr",
+      "*.vmu",
+      "*.mpk"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:com.retroarch",
+      "android:com.retroarch.aarch64",
+      "android:com.retroarch.ra32"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 10 and earlier, or 11 and later when RetroArch has All files access.",
+     "android_access": "shared"
+    },
+    {
+     "id": "retroarch-memcards-android-media-play",
+     "kind": "memory_card",
+     "format": "auto",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch/RetroArch/saves",
+     "globs": [
+      "*.mcd",
+      "*.mcr",
+      "*.vmu",
+      "*.mpk"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:com.retroarch"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "id": "retroarch-memcards-android-media-aarch64",
+     "kind": "memory_card",
+     "format": "auto",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch.aarch64/RetroArch/saves",
+     "globs": [
+      "*.mcd",
+      "*.mcr",
+      "*.vmu",
+      "*.mpk"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:com.retroarch.aarch64"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "id": "retroarch-memcards-android-media-ra32",
+     "kind": "memory_card",
+     "format": "auto",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch.ra32/RetroArch/saves",
+     "globs": [
+      "*.mcd",
+      "*.mcr",
+      "*.vmu",
+      "*.mpk"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:com.retroarch.ra32"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "id": "retroarch-states-android",
+     "kind": "state",
+     "format": "retroarch-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/RetroArch/states",
+     "globs": [
+      "*.state",
+      "*.state[0-9]",
+      "*.state.auto"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch",
+      "android:com.retroarch.aarch64",
+      "android:com.retroarch.ra32"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 10 and earlier, or 11 and later when RetroArch has All files access.",
+     "android_access": "shared"
+    },
+    {
+     "id": "retroarch-states-android-media-play",
+     "kind": "state",
+     "format": "retroarch-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch/RetroArch/states",
+     "globs": [
+      "*.state",
+      "*.state[0-9]",
+      "*.state.auto"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "id": "retroarch-states-android-media-aarch64",
+     "kind": "state",
+     "format": "retroarch-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch.aarch64/RetroArch/states",
+     "globs": [
+      "*.state",
+      "*.state[0-9]",
+      "*.state.auto"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch.aarch64"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "id": "retroarch-states-android-media-ra32",
+     "kind": "state",
+     "format": "retroarch-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch.ra32/RetroArch/states",
+     "globs": [
+      "*.state",
+      "*.state[0-9]",
+      "*.state.auto"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch.ra32"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
     }
    ],
    "bios_dirs": [
@@ -5657,6 +5973,49 @@
      ],
      "confidence": "community",
      "source": "https://emudeck.github.io/"
+    },
+    {
+     "path": "{android_storage}/RetroArch/system",
+     "variants": [
+      "android:com.retroarch",
+      "android:com.retroarch.aarch64",
+      "android:com.retroarch.ra32"
+     ],
+     "confidence": "documented",
+     "android_access": "shared"
+    },
+    {
+     "path": "{android_storage}/Android/media/com.retroarch/RetroArch/system",
+     "variants": [
+      "android:com.retroarch"
+     ],
+     "confidence": "documented",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "path": "{android_storage}/Android/media/com.retroarch.aarch64/RetroArch/system",
+     "variants": [
+      "android:com.retroarch.aarch64"
+     ],
+     "confidence": "documented",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "path": "{android_storage}/Android/media/com.retroarch.ra32/RetroArch/system",
+     "variants": [
+      "android:com.retroarch.ra32"
+     ],
+     "confidence": "documented",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
     }
    ],
    "config_targets": [
@@ -5929,6 +6288,11 @@
    ],
    "apps_macos": [
     "RetroArch.app"
+   ],
+   "android_packages": [
+    "com.retroarch",
+    "com.retroarch.aarch64",
+    "com.retroarch.ra32"
    ]
   },
   {
@@ -6020,6 +6384,19 @@
       "winget's Dolphin package is 5.0 (2016) and its download currently 403s; use the dev build from dolphin-emu.org."
      ],
      "source": "https://dolphin-emu.org/download/"
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [],
+     "source": "https://play.google.com/store/apps/details?id=org.dolphinemu.dolphinemu"
     }
    ],
    "locations": [
@@ -6379,6 +6756,170 @@
      "rom_key": "basename",
      "confidence": "documented",
      "note": "GameCube raw memory cards such as MemoryCardA.USA.raw in the Dolphin user directory."
+    },
+    {
+     "id": "dolphin-gc-memcards-android-legacy",
+     "kind": "memory_card",
+     "format": "gcmemcard",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/dolphin-emu",
+     "globs": [
+      "GC/*.raw"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:org.dolphinemu.dolphinemu"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Dolphin keeps an existing dolphin-emu folder only with legacy storage (Android 10 and earlier).",
+     "android_access": "shared",
+     "android_api": {
+      "max": 29
+     }
+    },
+    {
+     "id": "dolphin-gc-memcards-android",
+     "kind": "memory_card",
+     "format": "gcmemcard",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/org.dolphinemu.dolphinemu/files",
+     "globs": [
+      "GC/*.raw"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:org.dolphinemu.dolphinemu"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Dolphin's user folder on Android; other apps cannot read it on Android 11 and later.",
+     "android_access": "app_data"
+    },
+    {
+     "id": "dolphin-gc-gci-android-legacy",
+     "kind": "save",
+     "format": "gci",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/dolphin-emu",
+     "globs": [
+      "GC/**/*.gci"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:org.dolphinemu.dolphinemu"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Dolphin keeps an existing dolphin-emu folder only with legacy storage (Android 10 and earlier).",
+     "android_access": "shared",
+     "android_api": {
+      "max": 29
+     }
+    },
+    {
+     "id": "dolphin-gc-gci-android",
+     "kind": "save",
+     "format": "gci",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/org.dolphinemu.dolphinemu/files",
+     "globs": [
+      "GC/**/*.gci"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:org.dolphinemu.dolphinemu"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Dolphin's user folder on Android; other apps cannot read it on Android 11 and later.",
+     "android_access": "app_data"
+    },
+    {
+     "id": "dolphin-states-android-legacy",
+     "kind": "state",
+     "format": "dolphin-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/dolphin-emu",
+     "globs": [
+      "StateSaves/**/*.sav"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:org.dolphinemu.dolphinemu"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "android_access": "shared",
+     "android_api": {
+      "max": 29
+     },
+     "note": "Dolphin keeps an existing dolphin-emu folder only with legacy storage (Android 10 and earlier)."
+    },
+    {
+     "id": "dolphin-states-android",
+     "kind": "state",
+     "format": "dolphin-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/org.dolphinemu.dolphinemu/files",
+     "globs": [
+      "StateSaves/**/*.sav"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:org.dolphinemu.dolphinemu"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "android_access": "app_data",
+     "note": "Dolphin's user folder on Android; other apps cannot read it on Android 11 and later."
+    },
+    {
+     "id": "dolphin-wii-saves-android-legacy",
+     "kind": "save",
+     "format": "wii-save",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/dolphin-emu",
+     "globs": [
+      "Wii/title/**/*.bin"
+     ],
+     "depth": 6,
+     "variants": [
+      "android:org.dolphinemu.dolphinemu"
+     ],
+     "rom_key": "none",
+     "confidence": "documented",
+     "note": "Dolphin keeps an existing dolphin-emu folder only with legacy storage (Android 10 and earlier).",
+     "android_access": "shared",
+     "android_api": {
+      "max": 29
+     }
+    },
+    {
+     "id": "dolphin-wii-saves-android",
+     "kind": "save",
+     "format": "wii-save",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/org.dolphinemu.dolphinemu/files",
+     "globs": [
+      "Wii/title/**/*.bin"
+     ],
+     "depth": 6,
+     "variants": [
+      "android:org.dolphinemu.dolphinemu"
+     ],
+     "rom_key": "none",
+     "confidence": "documented",
+     "note": "Dolphin's user folder on Android; other apps cannot read it on Android 11 and later.",
+     "android_access": "app_data"
     }
    ],
    "bios_dirs": [
@@ -6467,6 +7008,9 @@
    ],
    "apps_macos": [
     "Dolphin.app"
+   ],
+   "android_packages": [
+    "org.dolphinemu.dolphinemu"
    ]
   },
   {
@@ -6904,6 +7448,19 @@
      "notes": [
       "Install this emulator by hand from its own site; emulibrary detects the installer's binary afterwards."
      ]
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [],
+     "source": "https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation"
     }
    ],
    "locations": [
@@ -7064,6 +7621,45 @@
      "rom_key": "basename",
      "confidence": "documented",
      "note": null
+    },
+    {
+     "id": "duckstation-memcards-android",
+     "kind": "memory_card",
+     "format": "psx-memcard",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/com.github.stenzek.duckstation/files",
+     "globs": [
+      "memcards/*.mcd",
+      "memcards/*.mcr"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:com.github.stenzek.duckstation"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "android_access": "app_data",
+     "note": "DuckStation's user folder on Android (checked on Android 17 with the Play build); other apps cannot read it on Android 11 and later."
+    },
+    {
+     "id": "duckstation-states-android",
+     "kind": "state",
+     "format": "duckstation-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/com.github.stenzek.duckstation/files",
+     "globs": [
+      "savestates/*.sav"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:com.github.stenzek.duckstation"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "android_access": "app_data",
+     "note": "DuckStation's user folder on Android (checked on Android 17 with the Play build); other apps cannot read it on Android 11 and later."
     }
    ],
    "bios_dirs": [
@@ -7113,6 +7709,14 @@
      ],
      "confidence": "documented",
      "source": null
+    },
+    {
+     "path": "{android_storage}/Android/data/com.github.stenzek.duckstation/files/bios",
+     "variants": [
+      "android:com.github.stenzek.duckstation"
+     ],
+     "confidence": "documented",
+     "android_access": "app_data"
     }
    ],
    "config_targets": [
@@ -7170,6 +7774,9 @@
    ],
    "apps_macos": [
     "DuckStation.app"
+   ],
+   "android_packages": [
+    "com.github.stenzek.duckstation"
    ]
   },
   {
@@ -7252,6 +7859,21 @@
      "notes": [
       "Install this emulator by hand from its own site; emulibrary detects the installer's binary afterwards."
      ]
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "PPSSPP Gold is detected too."
+     ],
+     "source": "https://play.google.com/store/apps/details?id=org.ppsspp.ppsspp"
     }
    ],
    "locations": [
@@ -7358,6 +7980,122 @@
      ],
      "rom_key": "basename",
      "confidence": "community"
+    },
+    {
+     "id": "ppsspp-savedata-android",
+     "kind": "save",
+     "format": "psp-savedata",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{android_storage}",
+     "globs": [
+      "PSP/SAVEDATA/*"
+     ],
+     "depth": 4,
+     "variants": [
+      "android:org.ppsspp.ppsspp",
+      "android:org.ppsspp.ppssppgold"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "note": "PSP/ at the storage root: Android 10 and earlier, or an install upgraded from one. A fresh install on 11 and later asks for a folder (the storage root cannot be picked) and builds <folder>/PSP there: pass <folder>/PSP/SAVEDATA in extra_dirs. Checked on Android 17 with PPSSPP 2.0.1.",
+     "android_access": "shared"
+    },
+    {
+     "id": "ppsspp-savedata-android-private",
+     "kind": "save",
+     "format": "psp-savedata",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{android_storage}/Android/data/org.ppsspp.ppsspp/files",
+     "globs": [
+      "PSP/SAVEDATA/*"
+     ],
+     "depth": 4,
+     "variants": [
+      "android:org.ppsspp.ppsspp"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "note": "\"Skip for now (Use App Private Data)\" on first run keeps the memory stick here; other apps cannot read it on Android 11 and later.",
+     "android_access": "app_data"
+    },
+    {
+     "id": "ppsspp-savedata-android-private-gold",
+     "kind": "save",
+     "format": "psp-savedata",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{android_storage}/Android/data/org.ppsspp.ppssppgold/files",
+     "globs": [
+      "PSP/SAVEDATA/*"
+     ],
+     "depth": 4,
+     "variants": [
+      "android:org.ppsspp.ppssppgold"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "note": "\"Skip for now (Use App Private Data)\" on first run keeps the memory stick here; other apps cannot read it on Android 11 and later.",
+     "android_access": "app_data"
+    },
+    {
+     "id": "ppsspp-states-android",
+     "kind": "state",
+     "format": "ppsspp-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/PSP",
+     "globs": [
+      "PPSSPP_STATE/*.ppst"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:org.ppsspp.ppsspp",
+      "android:org.ppsspp.ppssppgold"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "android_access": "shared",
+     "note": "PSP/ at the storage root: Android 10 and earlier, or an install upgraded from one. A fresh install on 11 and later asks for a folder (the storage root cannot be picked) and builds <folder>/PSP there: pass <folder>/PSP/SAVEDATA in extra_dirs. Checked on Android 17 with PPSSPP 2.0.1."
+    },
+    {
+     "id": "ppsspp-states-android-private",
+     "kind": "state",
+     "format": "ppsspp-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/org.ppsspp.ppsspp/files/PSP",
+     "globs": [
+      "PPSSPP_STATE/*.ppst"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:org.ppsspp.ppsspp"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "android_access": "app_data",
+     "note": "\"Skip for now (Use App Private Data)\" on first run keeps the memory stick here; other apps cannot read it on Android 11 and later."
+    },
+    {
+     "id": "ppsspp-states-android-private-gold",
+     "kind": "state",
+     "format": "ppsspp-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/org.ppsspp.ppssppgold/files/PSP",
+     "globs": [
+      "PPSSPP_STATE/*.ppst"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:org.ppsspp.ppssppgold"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "android_access": "app_data",
+     "note": "\"Skip for now (Use App Private Data)\" on first run keeps the memory stick here; other apps cannot read it on Android 11 and later."
     }
    ],
    "bios_dirs": [],
@@ -7417,6 +8155,10 @@
    ],
    "apps_macos": [
     "PPSSPPSDL.app"
+   ],
+   "android_packages": [
+    "org.ppsspp.ppsspp",
+    "org.ppsspp.ppssppgold"
    ]
   },
   {
@@ -7698,6 +8440,21 @@
      "notes": [
       "Install this emulator by hand from its own site; emulibrary detects the installer's binary afterwards."
      ]
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "melonDS on Android is rafaelvcaetano's port (me.magnum.melonds)."
+     ],
+     "source": "https://github.com/rafaelvcaetano/melonDS-android/releases"
     }
    ],
    "locations": [
@@ -7952,6 +8709,9 @@
    ],
    "apps_macos": [
     "melonDS.app"
+   ],
+   "android_packages": [
+    "me.magnum.melonds"
    ]
   },
   {
@@ -8018,6 +8778,21 @@
      "notes": [
       "Install this emulator by hand from its own site; emulibrary detects the installer's binary afterwards."
      ]
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The Play Store build keeps Lime3DS's package id, io.github.lime3ds.android."
+     ],
+     "source": "https://github.com/azahar-emu/azahar/releases"
     }
    ],
    "locations": [
@@ -8209,6 +8984,10 @@
    ],
    "apps_macos": [
     "Azahar.app"
+   ],
+   "android_packages": [
+    "org.azahar_emu.azahar",
+    "io.github.lime3ds.android"
    ]
   },
   {
@@ -8853,6 +9632,19 @@
       "Flycast publishes no winget manifest; download the Windows zip."
      ],
      "source": "https://github.com/flyinghead/flycast/releases"
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [],
+     "source": "https://play.google.com/store/apps/details?id=com.flycast.emulator"
     }
    ],
    "locations": [
@@ -8955,6 +9747,27 @@
      "rom_key": "basename",
      "confidence": "community",
      "note": "VMU files can sit beside the ROM or in Flycast's data directory."
+    },
+    {
+     "id": "flycast-vmu-android",
+     "kind": "memory_card",
+     "format": "vmu",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/com.flycast.emulator/files/data",
+     "globs": [
+      "*.vmu",
+      "*.vmi",
+      "*_vmu_save_*.bin"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:com.flycast.emulator"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Flycast's default home folder; other apps cannot read it on Android 11 and later.",
+     "android_access": "app_data"
     }
    ],
    "bios_dirs": [
@@ -9008,6 +9821,14 @@
       "emudeck"
      ],
      "confidence": "community"
+    },
+    {
+     "path": "{android_storage}/Android/data/com.flycast.emulator/files/data",
+     "variants": [
+      "android:com.flycast.emulator"
+     ],
+     "confidence": "documented",
+     "android_access": "app_data"
     }
    ],
    "config_targets": [
@@ -9062,6 +9883,9 @@
    ],
    "apps_macos": [
     "Flycast.app"
+   ],
+   "android_packages": [
+    "com.flycast.emulator"
    ]
   },
   {
@@ -10222,6 +11046,9 @@
     "lichii",
     "orchid"
    ],
+   "android_packages": [
+    "dev.eden.eden_emulator"
+   ],
    "launcher_ids": [
     "eden"
    ],
@@ -10278,10 +11105,52 @@
       "Eden publishes no winget manifest; the Switch 2 builds are its forks."
      ],
      "source": "https://eden-emu.dev/"
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [],
+     "source": "https://eden-emu.dev/"
     }
    ],
-   "locations": [],
-   "bios_dirs": [],
+   "locations": [
+    {
+     "id": "eden-title-saves-android",
+     "kind": "save",
+     "format": "switch-title-save",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{android_storage}/Android/data/dev.eden.eden_emulator/files/nand/user/save/0000000000000000",
+     "globs": [
+      "*/*"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:dev.eden.eden_emulator"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "android_access": "app_data",
+     "note": "Per-user title saves (<user id>/<title id>); other apps cannot read them on Android 11 and later."
+    }
+   ],
+   "bios_dirs": [
+    {
+     "path": "{android_storage}/Android/data/dev.eden.eden_emulator/files/keys",
+     "variants": [
+      "android:dev.eden.eden_emulator"
+     ],
+     "confidence": "documented",
+     "android_access": "app_data"
+    }
+   ],
    "config_targets": [],
    "retroachievements": {
     "supported": false,

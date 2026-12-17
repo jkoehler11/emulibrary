@@ -19,7 +19,10 @@ FAMILY_ALIASES = {
     "osx": "macos",
     "darwin": "macos",
     "mac": "macos",
+    "android": "android",
 }
+
+FAMILIES = {"linux", "windows", "macos", "android"}
 
 KNOWN_DISTROS: dict[str, str] = {
     "arch": "arch",
@@ -41,14 +44,28 @@ KNOWN_DISTROS: dict[str, str] = {
     "nixos": "nixos",
     "windows": "windows",
     "macos": "macos",
+    "android": "android",
 }
 
 DISTRO_FAMILY = {
     "arch": "linux", "manjaro": "linux", "endeavouros": "linux",
     "debian": "linux", "ubuntu": "linux", "pop": "linux", "mint": "linux",
     "fedora": "linux", "steamos": "linux", "bazzite": "linux", "opensuse": "linux", "nixos": "linux",
-    "windows": "windows", "macos": "macos",
+    "windows": "windows", "macos": "macos", "android": "android",
 }
+
+# Android's API level names the platform behaviour (storage, package
+# visibility, intents); the marketing version is what people say. 8 and 12
+# each span two API levels (8.1 = 27, 12L = 32).
+ANDROID_API_VERSIONS = {26: "8", 27: "8", 28: "9", 29: "10", 30: "11", 31: "12", 32: "12",
+                        33: "13", 34: "14", 35: "15", 36: "16", 37: "17"}
+
+
+def android_version_for_api(api: int) -> str:
+    if api in ANDROID_API_VERSIONS:
+        return ANDROID_API_VERSIONS[api]
+    # From 13 (API 33) on, each version is one API level: 18 is expected at 38.
+    return str(api - 20) if api > 37 else str(api)
 
 # Distros whose root filesystem is read-only and replaced by every update:
 # a package-manager install fails or disappears, so emulators come from Flatpak.
@@ -104,6 +121,7 @@ class OsTarget:
     build: str | None = None
     pretty: str | None = None
     source: str | None = None
+    api_level: int | None = None
     extra: dict[str, Any] = field(default_factory=dict, compare=False, hash=False)
 
     @property
@@ -119,8 +137,9 @@ class OsTarget:
     def label(self) -> str:
         if self.pretty:
             return self.pretty
-        family = {"linux": "Linux", "windows": "Windows", "macos": "macOS"}.get(self.family, self.family.title())
-        if self.distro and self.distro not in {"linux", "windows", "macos"}:
+        family = {"linux": "Linux", "windows": "Windows", "macos": "macOS",
+                  "android": "Android"}.get(self.family, self.family.title())
+        if self.distro and self.distro not in FAMILIES:
             family = f"{family} / {self.distro.title()}"
         if self.version:
             family = f"{family} {self.version}"
@@ -149,6 +168,7 @@ class OsTarget:
             "label": self.label,
             "pretty": self.pretty,
             "source": self.source,
+            "api_level": self.api_level,
         }
 
 
@@ -183,7 +203,7 @@ def parse_os_string(value: str | None, family: str | None = None,
             token = parts[0]
             token_family = normalize_family(token)
             token_distro = normalize_distro(token)
-            if token_family in {"linux", "windows", "macos"}:
+            if token_family in FAMILIES:
                 fam = fam or token_family
             elif token_distro and token_distro in DISTRO_FAMILY:
                 dist = dist or token_distro
@@ -197,7 +217,7 @@ def parse_os_string(value: str | None, family: str | None = None,
             first = parts[0]
             first_family = normalize_family(first)
             first_distro = normalize_distro(first)
-            if first_family in {"linux", "windows", "macos"}:
+            if first_family in FAMILIES:
                 fam = fam or first_family
             elif first_distro and first_distro in DISTRO_FAMILY:
                 dist = dist or first_distro
@@ -230,6 +250,8 @@ def parse_os_string(value: str | None, family: str | None = None,
             pass
     elif fam == "macos":
         dist = dist or "macos"
+    elif fam == "android":
+        dist = dist or "android"
     elif fam == "linux" and dist is None:
         dist = None
 
@@ -270,6 +292,10 @@ def detect_os(root: Path | None = None, platform_module: Any = None) -> OsTarget
     plat = platform_module or platform
     system = plat.system()
     machine = _normalize_arch(plat.machine())
+
+    android = _detect_android(Path(root or "/"), plat, system, machine)
+    if android is not None:
+        return android
 
     if system == "Linux":
         release_path = Path(root or "/") / "etc/os-release"
@@ -348,10 +374,57 @@ def detect_os(root: Path | None = None, platform_module: Any = None) -> OsTarget
     )
 
 
+def _read_build_prop(path: Path) -> dict[str, str]:
+    try:
+        return _parse_os_release(path.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        return {}
+
+
+def _detect_android(root: Path, plat: Any, system: str, machine: str | None) -> OsTarget | None:
+    """Android, from the API level: CPython 3.13+ reports system() == "Android"
+    with android_ver(); Termux's Python reports Linux, so /system/build.prop
+    decides there.  EMULIBRARY_ANDROID_SDK stands in for a device in tests, as
+    EMULIBRARY_OS_RELEASE does for os-release."""
+    import os
+
+    api: int | None = None
+    release = ""
+    source = None
+    hook = os.environ.get("EMULIBRARY_ANDROID_SDK", "").strip()
+    hook_api, _, hook_release = hook.partition(":")
+    if hook_api.isdigit():
+        api, release, source = int(hook_api), hook_release.strip(), "EMULIBRARY_ANDROID_SDK"
+    elif system == "Android" and hasattr(plat, "android_ver"):
+        info = plat.android_ver()
+        release, api, source = str(info.release or ""), int(info.api_level or 0) or None, "platform.android_ver"
+    elif system == "Linux" and (root / "system/build.prop").is_file():
+        props = _read_build_prop(root / "system/build.prop")
+        sdk = props.get("ro.build.version.sdk", "")
+        api = int(sdk) if sdk.isdigit() else None
+        release, source = props.get("ro.build.version.release", ""), str(root / "system/build.prop")
+    if api is None:
+        return None
+    # The version comes from the API level, as in the native core: a release
+    # string may be "12L", "8.1.0" or a preview codename ("Baklava").
+    major = android_version_for_api(api)
+    return OsTarget(
+        family="android",
+        distro="android",
+        version=major,
+        version_full=release or major,
+        build=str(api),
+        arch=machine,
+        pretty=f"Android {release or major} (API {api})",
+        source=source,
+        api_level=api,
+    )
+
+
 def host_os_known(target: OsTarget, os_data: dict[str, Any] | None = None) -> bool:
     """Whether the detected distro/version appears in the shipped OS catalogue."""
     if not os_data:
-        return target.family in {"linux", "windows", "macos"}
+        return target.family in FAMILIES
     family = os_data.get("families", {}).get(target.family)
     if not family:
         return False

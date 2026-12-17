@@ -539,8 +539,10 @@ def build_plan(catalog: Catalog, emulator: EmulatorSpec, method: InstallMethodSp
         return InstallPlan(
             emulator.id, method.id, "manual", scope or "user", False,
             "MANUAL_INSTALL_REQUIRED", False, [],
-            remediation="Install this emulator manually; emulibrary detects it afterwards.",
+            remediation="Install this emulator manually; emulibrary detects it afterwards."
+                        + (f" Get it from {method.source}" if method.source else ""),
             notes=method.notes,
+            provider_data={"source": method.source} if method.source else {},
         )
     if method.type == "flatpak":
         return build_flatpak_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)

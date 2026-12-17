@@ -79,6 +79,14 @@ Bazzite as on SteamOS, when the device is a Deck. Both cores resolve distro ids 
 os-release `ID` through one alias table (`linuxmint` -> `mint`), else the first known `ID_LIKE`
 entry (CachyOS -> `arch`), else the raw `ID`.
 
+Android is detected before Linux (Android is a Linux kernel with no os-release). The native
+core reads `ro.build.version.sdk` and `ro.build.version.release` with
+`__system_property_get`; the Python core uses `platform.android_ver()` (Python 3.13+) or,
+under Termux's Python (which reports Linux), `/system/build.prop`. Both report
+`android/android/<release>` with `api_level`, and decide storage and launch rules by API level,
+not by release name: 12 and 12L are both "12" but API 31 and 32. `EMULIBRARY_ANDROID_SDK`
+(`34`, or `34:14`) stands in for a device on Linux, in both cores' tests.
+
 ## Directory layouts
 
 `PathContext` owns a resolved `Layout`: `preset`, `root`, `naming`, `roms_root`, `bios_root`,

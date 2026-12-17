@@ -98,6 +98,19 @@
       "notes": [
         "Supported floor for a cabinet: 1080p, 2 GB or more. Pi 3 and Zero are not supported (the webview, not the emulator, is the limit)."
       ]
+    },
+    {
+      "id": "android-device",
+      "label": "Android phone, tablet or handheld",
+      "os_family": "android",
+      "match": {},
+      "display": {},
+      "default_for": [
+        "android"
+      ],
+      "notes": [
+        "Generic Android device; the API level is reported with the OS."
+      ]
     }
   ]
 }
