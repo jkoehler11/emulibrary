@@ -141,6 +141,19 @@ class AndroidHostTests(unittest.TestCase):
         rooted = self.found(self.env(34, EMULIBRARY_ANDROID_FULL_ACCESS="1"), "gc", "dolphin")
         self.assertIn("Android/data/org.dolphinemu.dolphinemu/files/GC/MemoryCardB.USA.raw", rooted)
 
+    def test_ppsspp_private_data_and_a_picked_folder(self):
+        # Checked on Android 17: "Skip" keeps the memory stick in Android/data,
+        # a picked folder gets <folder>/PSP.
+        write(self.storage / "Android/data/org.ppsspp.ppsspp/files/PSP/SAVEDATA/ULUS10041/PARAM.SFO", b"x")
+        write(self.storage / "PPSSPP/PSP/SAVEDATA/ULES00151/PARAM.SFO", b"x")
+        rooted = self.found(self.env(37, EMULIBRARY_ANDROID_FULL_ACCESS="1"), "psp", "ppsspp")
+        self.assertIn("Android/data/org.ppsspp.ppsspp/files/PSP/SAVEDATA/ULUS10041", rooted)
+        env = self.env(37)
+        result = saves.scan_saves(self.ctx.catalog, "psp", "ppsspp", env,
+                                  extra_dirs=[str(self.storage / "PPSSPP/PSP/SAVEDATA")])
+        self.assertTrue(any(item["path"].endswith("PPSSPP/PSP/SAVEDATA/ULES00151") for item in result["saves"]),
+                        [item["path"] for item in result["saves"]])
+
     def test_android_rows_are_inert_off_android(self):
         write(self.storage / "RetroArch/saves/Game (USA).srm", b"\0" * 8)
         linux_ctx = PathContext.create(home=self.home, env={"PATH": "", "EXTERNAL_STORAGE": str(self.storage)},

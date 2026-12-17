@@ -150,13 +150,22 @@ rather than scanned, since Android 11 keeps it private even from All files acces
 | --- | --- | --- |
 | RetroArch | `RetroArch/{saves,states,system}`; `Android/media/<package>/RetroArch/...` from 11 without All files access | config in `Android/data/<package>/files` |
 | Dolphin | `dolphin-emu` (10 and earlier, kept only with legacy storage) | `Android/data/org.dolphinemu.dolphinemu/files` |
-| PPSSPP | `PSP/` (the storage root as memory stick; a fresh 11+ install asks for a folder) | |
+| PPSSPP | `PSP/` at the storage root (10 and earlier); a fresh 11+ install builds `<picked folder>/PSP` | `Android/data/org.ppsspp.ppsspp/files/PSP` ("Skip" on first run) |
 | Flycast | | `Android/data/com.flycast.emulator/files/data` |
 | Eden | | `Android/data/dev.eden.eden_emulator/files/nand`, `keys` |
 
 melonDS (`me.magnum.melonds`), Azahar and DuckStation keep their folders where the user
 points them with the Storage Access Framework, so they have packages and launch rows but no
-fixed folders. The folders were read from each emulator's source (RetroArch `platform_unix.c`, Dolphin
+fixed folders. A front-end that knows such a folder (PPSSPP's `<folder>/PSP/SAVEDATA`, say)
+passes it to the save scan in `extra_dirs`.
+
+These rows were checked on a Pixel 8a running Android 17 (API 37) by installing each emulator
+and starting it once: RetroArch 1.22 (Play build) wrote `Android/media/com.retroarch/RetroArch/
+{saves,states,system}` into its `retroarch.cfg` in `Android/data/com.retroarch/files`;
+Dolphin, Flycast and Eden 0.2.1 created their `Android/data/<package>/files` folders; PPSSPP
+2.0.1 offered a picked folder (it built `<folder>/PSP/{SAVEDATA,PPSSPP_STATE,SYSTEM}`) or
+"Skip" to app-private data; melonDS 2.0.1 and Azahar 2127.1.1 created no folders until given
+one (Azahar then put `config/` and `log/` there). The folders were read from each emulator's source (RetroArch `platform_unix.c`, Dolphin
 `DirectoryInitialization.kt`, Flycast `getExternalFilesDir`).
 
 An Android launch row in `launch.json` (`android`) is an intent, not an argv: `activity`

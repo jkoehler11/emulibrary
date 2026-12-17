@@ -65,14 +65,20 @@ jobs:
 
   # The native tests on a real Android system, one emulator per release whose
   # storage or launch rules changed: 8 (floor), 10 (scoped storage), 11
-  # (Android/data private), 13 (media permissions), 15 (16 KB pages), 16 and 17.
+  # (Android/data private), 13 (media permissions), 15 (16 KB pages), 16 and 17
+  # (published as 37.0), plus a 16 KB page image, where a 4 KB-aligned library
+  # would fail to load.
   device:
     needs: build
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        api-level: [26, 29, 30, 33, 35, 36, 37]
+        api-level: ["26", "29", "30", "33", "35", "36", "37.0"]
+        target: [google_apis]
+        include:
+          - api-level: "36"
+            target: google_apis_ps16k
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -84,15 +90,16 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run the native tests on Android ${{ matrix.api-level }}
+      - name: Run the native tests on Android ${{ matrix.api-level }} (${{ matrix.target }})
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
-          target: google_apis
+          target: ${{ matrix.target }}
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
+            adb shell getconf PAGESIZE
             adb shell rm -rf /data/local/tmp/emulibrary
             adb shell mkdir -p /data/local/tmp/emulibrary/data /data/local/tmp/emulibrary/home
             adb push android-tests/x86_64/. /data/local/tmp/emulibrary/

@@ -5681,7 +5681,7 @@
      ],
      "rom_key": "basename",
      "confidence": "documented",
-     "note": "Android 11 and later without All files access: RetroArch keeps its folders in its media directory.",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
      "android_access": "shared",
      "android_api": {
       "min": 30
@@ -5708,7 +5708,7 @@
      ],
      "rom_key": "basename",
      "confidence": "documented",
-     "note": "Android 11 and later without All files access: RetroArch keeps its folders in its media directory.",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
      "android_access": "shared",
      "android_api": {
       "min": 30
@@ -5735,7 +5735,7 @@
      ],
      "rom_key": "basename",
      "confidence": "documented",
-     "note": "Android 11 and later without All files access: RetroArch keeps its folders in its media directory.",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
      "android_access": "shared",
      "android_api": {
       "min": 30
@@ -5784,7 +5784,7 @@
      ],
      "rom_key": "basename",
      "confidence": "documented",
-     "note": "Android 11 and later without All files access: RetroArch keeps its folders in its media directory.",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
      "android_access": "shared",
      "android_api": {
       "min": 30
@@ -5809,7 +5809,7 @@
      ],
      "rom_key": "basename",
      "confidence": "documented",
-     "note": "Android 11 and later without All files access: RetroArch keeps its folders in its media directory.",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
      "android_access": "shared",
      "android_api": {
       "min": 30
@@ -5834,7 +5834,7 @@
      ],
      "rom_key": "basename",
      "confidence": "documented",
-     "note": "Android 11 and later without All files access: RetroArch keeps its folders in its media directory.",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
      "android_access": "shared",
      "android_api": {
       "min": 30
@@ -5881,7 +5881,7 @@
      ],
      "rom_key": "basename",
      "confidence": "documented",
-     "note": "Android 11 and later without All files access: RetroArch keeps its folders in its media directory.",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
      "android_access": "shared",
      "android_api": {
       "min": 30
@@ -5905,7 +5905,7 @@
      ],
      "rom_key": "basename",
      "confidence": "documented",
-     "note": "Android 11 and later without All files access: RetroArch keeps its folders in its media directory.",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
      "android_access": "shared",
      "android_api": {
       "min": 30
@@ -5929,7 +5929,7 @@
      ],
      "rom_key": "basename",
      "confidence": "documented",
-     "note": "Android 11 and later without All files access: RetroArch keeps its folders in its media directory.",
+     "note": "Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
      "android_access": "shared",
      "android_api": {
       "min": 30
@@ -7951,8 +7951,46 @@
      ],
      "rom_key": "dirname",
      "confidence": "documented",
-     "note": "The memory stick is the storage root on Android 10 and earlier; a fresh install on 11 and later asks for a folder, often this one.",
+     "note": "PSP/ at the storage root: Android 10 and earlier, or an install upgraded from one. A fresh install on 11 and later asks for a folder (the storage root cannot be picked) and builds <folder>/PSP there: pass <folder>/PSP/SAVEDATA in extra_dirs. Checked on Android 17 with PPSSPP 2.0.1.",
      "android_access": "shared"
+    },
+    {
+     "id": "ppsspp-savedata-android-private",
+     "kind": "save",
+     "format": "psp-savedata",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{android_storage}/Android/data/org.ppsspp.ppsspp/files",
+     "globs": [
+      "PSP/SAVEDATA/*"
+     ],
+     "depth": 4,
+     "variants": [
+      "android:org.ppsspp.ppsspp"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "note": "\"Skip for now (Use App Private Data)\" on first run keeps the memory stick here; other apps cannot read it on Android 11 and later.",
+     "android_access": "app_data"
+    },
+    {
+     "id": "ppsspp-savedata-android-private-gold",
+     "kind": "save",
+     "format": "psp-savedata",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{android_storage}/Android/data/org.ppsspp.ppssppgold/files",
+     "globs": [
+      "PSP/SAVEDATA/*"
+     ],
+     "depth": 4,
+     "variants": [
+      "android:org.ppsspp.ppssppgold"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "note": "\"Skip for now (Use App Private Data)\" on first run keeps the memory stick here; other apps cannot read it on Android 11 and later.",
+     "android_access": "app_data"
     },
     {
      "id": "ppsspp-states-android",
@@ -7972,7 +8010,45 @@
      "rom_key": "basename",
      "confidence": "documented",
      "android_access": "shared",
-     "note": "The memory stick is the storage root on Android 10 and earlier; a fresh install on 11 and later asks for a folder, often this one."
+     "note": "PSP/ at the storage root: Android 10 and earlier, or an install upgraded from one. A fresh install on 11 and later asks for a folder (the storage root cannot be picked) and builds <folder>/PSP there: pass <folder>/PSP/SAVEDATA in extra_dirs. Checked on Android 17 with PPSSPP 2.0.1."
+    },
+    {
+     "id": "ppsspp-states-android-private",
+     "kind": "state",
+     "format": "ppsspp-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/org.ppsspp.ppsspp/files/PSP",
+     "globs": [
+      "PPSSPP_STATE/*.ppst"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:org.ppsspp.ppsspp"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "android_access": "app_data",
+     "note": "\"Skip for now (Use App Private Data)\" on first run keeps the memory stick here; other apps cannot read it on Android 11 and later."
+    },
+    {
+     "id": "ppsspp-states-android-private-gold",
+     "kind": "state",
+     "format": "ppsspp-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{android_storage}/Android/data/org.ppsspp.ppssppgold/files/PSP",
+     "globs": [
+      "PPSSPP_STATE/*.ppst"
+     ],
+     "depth": 2,
+     "variants": [
+      "android:org.ppsspp.ppssppgold"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "android_access": "app_data",
+     "note": "\"Skip for now (Use App Private Data)\" on first run keeps the memory stick here; other apps cannot read it on Android 11 and later."
     }
    ],
    "bios_dirs": [],
