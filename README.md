@@ -46,12 +46,16 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
+On macOS, add `"-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"` to the first command for the
+universal library CI ships. The library targets macOS 11 or later whichever Mac builds it
+(`CMAKE_OSX_DEPLOYMENT_TARGET`).
+
 Outputs:
 
 | Host | Library | Package artifact |
 | --- | --- | --- |
 | Linux | `build/libemulibrary.so` | `EmuLibrary-linux-x86_64` |
-| macOS | `build/libemulibrary.dylib` | `EmuLibrary-macos-x86_64` |
+| macOS | `build/libemulibrary.dylib` (universal: arm64 + x86_64, macOS 11+) | `EmuLibrary-macos-universal` (also published as `EmuLibrary-macos-x86_64`) |
 | Windows | `build/Release/emulibrary.dll` + `.lib` | `EmuLibrary-windows-x64` |
 
 The GitHub Actions workflow `.github/workflows/native.yml` builds and tests all
