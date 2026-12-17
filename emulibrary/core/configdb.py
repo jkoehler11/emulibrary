@@ -11,7 +11,7 @@ from typing import Any
 
 from emulibrary.core.catalog import Catalog, os_spec_matches
 from emulibrary.core.errors import EmuError
-from emulibrary.core.osinfo import DISTRO_FAMILY, OsTarget, parse_os_string, version_matches
+from emulibrary.core.osinfo import DISTRO_FAMILY, FAMILIES, OsTarget, parse_os_string, version_matches
 from emulibrary.core.util import utc_now
 
 STATUSES = {"builtin", "pending", "approved", "rejected"}
@@ -110,14 +110,16 @@ def normalize_os_spec(spec: Any, catalog: Catalog, errors: list[str], warnings: 
         if len(distros) == 1 and distros[0] in DISTRO_FAMILY:
             families = [DISTRO_FAMILY[distros[0]]]
         else:
-            errors.append("os must name at least one family (linux, windows, or macos)")
+            errors.append("os must name at least one family (linux, windows, macos or android)")
     for family in families:
-        if family not in {"linux", "windows", "macos"}:
+        if family not in FAMILIES:
             errors.append(f"os family '{family}' is not supported")
     if "windows" in families and not distros:
         distros = ["windows"]
     if "macos" in families and not distros:
         distros = ["macos"]
+    if "android" in families and not distros:
+        distros = ["android"]
     os_data = catalog.os_data.get("families", {})
     for distro in distros:
         family = next((f for f in families if distro in {str(d.get("id")) for d in (os_data.get(f, {}) or {}).get("distros", [])}), None)

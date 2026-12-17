@@ -203,6 +203,91 @@
           "notes": "Version is the major Darwin/macOS release."
         }
       ]
+    },
+    "android": {
+      "label": "Android",
+      "distros": [
+        {
+          "id": "android",
+          "label": "Android",
+          "versions": [
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "package_managers": [
+            "android"
+          ],
+          "api_levels": {
+            "8": [
+              26,
+              27
+            ],
+            "9": [
+              28
+            ],
+            "10": [
+              29
+            ],
+            "11": [
+              30
+            ],
+            "12": [
+              31,
+              32
+            ],
+            "13": [
+              33
+            ],
+            "14": [
+              34
+            ],
+            "15": [
+              35
+            ],
+            "16": [
+              36
+            ]
+          },
+          "changes": {
+            "10": [
+              "Scoped storage for apps targeting Android 10; requestLegacyExternalStorage still opts out.",
+              "Apps may no longer start activities from the background: launch an emulator from the foreground.",
+              "https://developer.android.com/about/versions/10/privacy/changes"
+            ],
+            "11": [
+              "Apps can no longer read another app's Android/data or Android/obb folder, even with All files access (MANAGE_EXTERNAL_STORAGE); the Storage Access Framework cannot grant them either.",
+              "requestLegacyExternalStorage is ignored once an app targets Android 11; non-media files in shared storage need All files access or a SAF grant.",
+              "Apps targeting Android 11 see only the packages their manifest <queries> names.",
+              "https://developer.android.com/about/versions/11/privacy/storage",
+              "https://developer.android.com/training/package-visibility"
+            ],
+            "13": [
+              "READ_EXTERNAL_STORAGE gives way to READ_MEDIA_IMAGES/VIDEO/AUDIO for apps targeting 13; saves and ROMs are not media and still need All files access or SAF.",
+              "https://developer.android.com/about/versions/13/behavior-changes-13"
+            ],
+            "14": [
+              "Implicit intents reach only exported components for apps targeting 14; launch plans use explicit components.",
+              "https://developer.android.com/about/versions/14/behavior-changes-14"
+            ],
+            "15": [
+              "Devices may use 16 KB memory pages; native libraries must be 16 KB aligned (the EmuLibrary .so is).",
+              "https://developer.android.com/guide/practices/page-sizes"
+            ],
+            "16": [
+              "Apps may require explicit intents to match their intent filters (intentMatchingFlags); 4 KB-aligned native libraries run in a compatibility mode on 16 KB devices.",
+              "https://developer.android.com/about/versions/16/behavior-changes-all"
+            ]
+          },
+          "notes": "Version is the Android release; api_level (ro.build.version.sdk) decides storage, package visibility and intent behaviour. Emulators are app packages, detected by package id."
+        }
+      ]
     }
   }
 }

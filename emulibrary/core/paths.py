@@ -260,6 +260,13 @@ class PathContext:
             data["mac_appsupport"] = str(self.home / "Library" / "Application Support")
             data["mac_documents"] = str(self.home / "Documents")
 
+        # Android's shared storage (/storage/emulated/0, as EXTERNAL_STORAGE
+        # names it), only on Android, so the catalogue's Android rows stay
+        # unresolved everywhere else.  Other apps' Android/data folders sit
+        # under it too; whether one may be read depends on the API level.
+        if self.family == "android":
+            data["android_storage"] = self.env.get("EXTERNAL_STORAGE") or "/storage/emulated/0"
+
         if self.emudeck.active_root:
             data["emulation_root"] = str(self.emudeck.active_root)
         else:
@@ -308,7 +315,7 @@ class PathContext:
     def all_variables(self) -> list[str]:
         names = set(self.variables("app.example.App"))
         names.update({"win_appdata", "win_localappdata", "win_documents", "win_userprofile",
-                      "mac_library", "mac_appsupport", "mac_documents"})
+                      "mac_library", "mac_appsupport", "mac_documents", "android_storage"})
         return sorted(names)
 
     def foreign_path(self, template: str, family: str) -> tuple[str | None, list[str]]:
@@ -330,6 +337,7 @@ class PathContext:
                 "{config_home}": "~/.config",
                 "{data_home}": "~/.local/share",
             },
+            "android": {"{android_storage}": "/storage/emulated/0"},
         }.get(family, {})
         text = template
         for key, value in replacements.items():

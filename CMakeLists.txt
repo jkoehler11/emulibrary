@@ -30,6 +30,12 @@ if (WIN32)
 else ()
     target_compile_options(emulibrary PRIVATE -Wall -Wextra -Wpedantic)
 endif ()
+# Android 15 devices may use 16 KB pages, and a library whose LOAD segments are
+# 4 KB aligned will not load there (Android 16 runs it in a compatibility mode
+# at best). NDK r28 aligns to 16 KB by default; say so for older NDKs too.
+if (ANDROID)
+    target_link_options(emulibrary PRIVATE "-Wl,-z,max-page-size=16384")
+endif ()
 
 include(GNUInstallDirs)
 # Where `cmake --install` puts the catalogue, as a lookup fallback when the

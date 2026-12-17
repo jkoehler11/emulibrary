@@ -18,8 +18,129 @@ static std::string call(EmuLibraryHandle* h, const char* method, const char* pay
     return result;
 }
 
+static bool has(const std::string &text, const std::string &needle) {
+    return text.find(needle) != std::string::npos;
+}
+
+static void put(const std::string &path, const std::string &body) {
+    std::filesystem::create_directories(std::filesystem::path(path).parent_path());
+    std::ofstream file(path, std::ios::binary);
+    file << body;
+}
+
+#if !defined(_WIN32) && !defined(__APPLE__)
+// Android, by API level. On Linux EMULIBRARY_ANDROID_SDK stands in for a
+// device; on an Android emulator the same checks run against the real system
+// properties first, then the per-version matrix through the same hook.
+static void android_tests(const std::string &home, const std::string &config) {
+    using nlohmann::json;
+    const std::string storage = home + "/storage";
+    setenv("EXTERNAL_STORAGE", storage.c_str(), 1);
+    setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch.aarch64,org.ppsspp.ppsspp,org.dolphinemu.dolphinemu", 1);
+    put(storage + "/RetroArch/saves/Shared (USA).srm", "save");
+    put(storage + "/Android/media/com.retroarch.aarch64/RetroArch/saves/Media (USA).srm", "save");
+    put(storage + "/dolphin-emu/GC/MemoryCardA.USA.raw", "card");
+    put(storage + "/Android/data/org.dolphinemu.dolphinemu/files/GC/MemoryCardB.USA.raw", "card");
+
+    auto open = [&](const char *sdk) {
+        if (sdk) setenv("EMULIBRARY_ANDROID_SDK", sdk, 1); else unsetenv("EMULIBRARY_ANDROID_SDK");
+        EmuLibraryHandle *h = emulibrary_create(config.c_str());
+        assert(h != nullptr);
+        return h;
+    };
+#if defined(__ANDROID__)
+    {
+        // The real device: system properties, and the real package manager.
+        unsetenv("EMULIBRARY_ANDROID_PACKAGES");
+        EmuLibraryHandle *h = open(nullptr);
+        const json status = json::parse(call(h, "status"))["data"];
+        assert(status["os"]["family"] == "android");
+        assert(status["os"]["api_level"].get<int>() >= 26);
+        assert(status["os"]["source"] == "system properties");
+        bool settings = false;
+        for (const auto &package : status["android"]["packages"]) if (package == "com.android.settings") settings = true;
+        assert(settings);
+        std::cout << "device: " << status["os"]["pretty"].get<std::string>() << "\n";
+        emulibrary_destroy(h);
+        setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch.aarch64,org.ppsspp.ppsspp,org.dolphinemu.dolphinemu", 1);
+    }
+#endif
+    {
+        EmuLibraryHandle *h = open("29:10");
+        const std::string status = call(h, "status");
+        assert(has(status, "\"canonical\":\"android/android/10\""));
+        assert(has(status, "\"api_level\":29"));
+        assert(!has(status, "flatpak is not installed"));
+        const std::string snes = call(h, "saves", "{\"platform\":\"snes\",\"emulator\":\"retroarch\"}");
+        assert(has(snes, "RetroArch/saves/Shared (USA).srm"));
+        assert(!has(snes, "Media (USA).srm"));               // media folder is Android 11+
+        const std::string gc = call(h, "saves", "{\"platform\":\"gc\",\"emulator\":\"dolphin\"}");
+        assert(has(gc, "dolphin-emu/GC/MemoryCardA.USA.raw"));
+        assert(has(gc, "MemoryCardB.USA.raw"));              // Android/data still readable on 10
+        emulibrary_destroy(h);
+    }
+    {
+        EmuLibraryHandle *h = open("34");
+        const json status = json::parse(call(h, "status"))["data"];
+        assert(status["os"]["version"] == "14");
+        assert(status["os"]["pretty"] == "Android 14 (API 34)");
+        const std::string snes = call(h, "saves", "{\"platform\":\"snes\",\"emulator\":\"retroarch\"}");
+        assert(has(snes, "Shared (USA).srm") && has(snes, "Media (USA).srm"));
+        const json gc = json::parse(call(h, "saves", "{\"platform\":\"gc\",\"emulator\":\"dolphin\"}"))["data"];
+        assert(gc["count"] == 0);                             // legacy unused, Android/data private
+        assert(gc["location_summary"]["android_private"].get<int>() > 0);
+
+        const json emulators = json::parse(call(h, "emulators", "{\"platform\":\"nes\"}"))["data"];
+        bool retroarch = false;
+        for (const auto &item : emulators["emulators"]) {
+            if (item["id"] == "retroarch") {
+                retroarch = item["installed"].get<bool>();
+                assert(item["preferred_variant"] == "android:com.retroarch.aarch64");
+            }
+        }
+        assert(retroarch);
+
+        const json plan = json::parse(call(h, "launch_plan",
+            "{\"platform\":\"nes\",\"emulator\":\"retroarch\",\"rom_path\":\"/storage/emulated/0/ROMs/Game.nes\"}"))["data"];
+        assert(plan["available"] == true);
+        assert(plan["intent"]["component"] == "com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture");
+        assert(plan["intent"]["extras"]["LIBRETRO"] == "/data/data/com.retroarch.aarch64/cores/mesen_libretro_android.so");
+        assert(plan["intent"]["extras"]["CONFIGFILE"] == storage + "/Android/data/com.retroarch.aarch64/files/retroarch.cfg");
+        assert(plan["command"][0] == "am" && plan["command"][3] == plan["intent"]["component"]);
+
+        const json refused = json::parse(call(h, "launch_plan",
+            "{\"platform\":\"psp\",\"emulator\":\"ppsspp\",\"rom_path\":\"/sdcard/Game.iso\"}"))["data"];
+        assert(refused["reason"] == "ROM_URI_REQUIRED");
+        const json psp = json::parse(call(h, "launch_plan",
+            "{\"platform\":\"psp\",\"emulator\":\"ppsspp\",\"rom_path\":\"/sdcard/Game.iso\","
+            "\"rom_uri\":\"content://com.android.externalstorage.documents/document/primary%3AGame.iso\"}"))["data"];
+        assert(psp["intent"]["action"] == "android.intent.action.VIEW");
+        assert(psp["intent"]["data"] == "content://com.android.externalstorage.documents/document/primary%3AGame.iso");
+
+        const json ps2 = json::parse(call(h, "launch_plan",
+            "{\"platform\":\"ps2\",\"emulator\":\"pcsx2\",\"rom_path\":\"/sdcard/Game.iso\"}"))["data"];
+        assert(ps2["reason"] == "LAUNCH_NOT_SUPPORTED");     // no desktop argv on Android
+        emulibrary_destroy(h);
+    }
+    {
+        setenv("EMULIBRARY_ANDROID_FULL_ACCESS", "1", 1);
+        EmuLibraryHandle *h = open("35");
+        assert(has(call(h, "saves", "{\"platform\":\"gc\",\"emulator\":\"dolphin\"}"), "MemoryCardB.USA.raw"));
+        emulibrary_destroy(h);
+        unsetenv("EMULIBRARY_ANDROID_FULL_ACCESS");
+    }
+    unsetenv("EMULIBRARY_ANDROID_SDK");
+    unsetenv("EMULIBRARY_ANDROID_PACKAGES");
+    unsetenv("EXTERNAL_STORAGE");
+    std::filesystem::remove_all(storage);
+}
+#endif
+
 int main() {
-    const std::string home = EMULIBRARY_TEST_HOME;
+    const char *home_override = std::getenv("EMULIBRARY_TEST_HOME");
+    const char *data_override = std::getenv("EMULIBRARY_TEST_DATA");
+    const std::string home = home_override && *home_override ? home_override : EMULIBRARY_TEST_HOME;
+    const std::string test_data = data_override && *data_override ? data_override : EMULIBRARY_TEST_DATA;
     std::filesystem::create_directories(home + "/EmuLibrary");
     // The core reads XDG_CONFIG_HOME/APPDATA from the environment. A CI runner
     // exports its own, so a test that only writes into the fake home passes on
@@ -41,8 +162,15 @@ int main() {
     const std::string config_home = home + "/.config";
 #endif
     const std::string config = std::string("{\"home\":\"") + home +
-        "\",\"data_dir\":\"" + EMULIBRARY_TEST_DATA +
+        "\",\"data_dir\":\"" + test_data +
         "\",\"config_file\":\"" + home + "/config.json\",\"state_dir\":\"" + home + "/state\"}";
+#if defined(__ANDROID__)
+    // On a device the desktop checks below (fake dolphin-emu scripts, Steam
+    // Deck DMI) do not apply: run the Android suite alone.
+    android_tests(home, config);
+    std::cout << "native tests passed (android)\n";
+    return 0;
+#endif
     EmuLibraryHandle* handle = emulibrary_create(config.c_str());
     if (!handle) {
         std::cerr << "create failed: " << emulibrary_last_error() << "\n";
@@ -501,6 +629,10 @@ int main() {
 #endif
         std::filesystem::remove_all(home + "/Library");
     }
+
+#if !defined(_WIN32) && !defined(__APPLE__)
+    android_tests(home, config);
+#endif
 
     emulibrary_destroy(handle);
     std::cout << "native tests passed\n";

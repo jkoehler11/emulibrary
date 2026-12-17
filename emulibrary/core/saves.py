@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
 
-from emulibrary.core.catalog import Catalog, EmulatorSpec, LocationSpec
+from emulibrary.core.catalog import Catalog, EmulatorSpec, LocationSpec, android_row_state
 from emulibrary.core.detect import Environment
 from emulibrary.core.errors import EmuError
 from emulibrary.core.util import (
@@ -161,6 +161,10 @@ def _location_app_id(emulator: EmulatorSpec, location: LocationSpec) -> str | No
         if variant.startswith("flatpak:"):
             return variant.split(":", 1)[1]
     return emulator.flatpak_app_id
+
+
+def _android_state(location: LocationSpec, env: Environment) -> str:
+    return android_row_state(location.android_api, location.android_access, env.os, env.path_ctx.env)
 
 
 def _location_status(emulator_id: str, location: LocationSpec, path: Path | None,
@@ -352,6 +356,16 @@ def _scan_location(catalog: Catalog, emulator: EmulatorSpec, platform_id: str,
             reason="unresolved path variables: " + ", ".join(missing),
             missing_vars=missing,
         )
+    if _android_state(location, env) == "app_private":
+        # Not "missing": the folder is there, but Android 11+ lets only its
+        # owner read another app's Android/data.
+        status = _location_status(
+            emulator.id, location, path, False, False,
+            reason="ANDROID_APP_PRIVATE: Android 11 and later keep another app's Android/data folder "
+                   "private, even with All files access",
+        )
+        status["android_access"] = location.android_access
+        return artifacts, status
     exists = path.is_dir()
     if not exists:
         return artifacts, _location_status(emulator.id, location, path, False, False, reason="directory does not exist")
@@ -448,6 +462,8 @@ def scan_saves(catalog: Catalog, platform_id: str, emulator_id: str, env: Enviro
         if location.kind not in kinds:
             continue
         if location.platforms and platform_id not in location.platforms:
+            continue
+        if _android_state(location, env) == "other_version":
             continue
         found, status = _scan_location(
             catalog, emulator, platform_id, location, env,
@@ -619,6 +635,8 @@ def _target_candidates(catalog: Catalog, emulator: EmulatorSpec, platform_id: st
             continue
         if location.mode == "rom_adjacent":
             continue
+        if _android_state(location, env) != "applies":
+            continue  # another Android version's folder, or one this app may not write
         base, missing = env.path_ctx.expand(location.path_template, app_id=_location_app_id(emulator, location))
         if base is None:
             continue

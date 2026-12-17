@@ -50,6 +50,10 @@
 #  include <sys/sysctl.h>
 #endif
 
+#if defined(__ANDROID__)
+#  include <sys/system_properties.h>
+#endif
+
 namespace fs = std::filesystem;
 using json = nlohmann::ordered_json;
 
@@ -296,6 +300,7 @@ struct OsInfo {
     std::string label;
     std::string pretty;
     std::string source;
+    int api_level = 0;  // Android only: ro.build.version.sdk
 
     std::string canonical() const {
         if (distro.empty() || distro == "unknown") return family;
@@ -307,9 +312,84 @@ struct OsInfo {
         return json{{"family", family}, {"distro", distro}, {"version", version},
                     {"version_full", version_full}, {"arch", arch},
                     {"canonical", canonical()}, {"label", label.empty() ? canonical() : label},
-                    {"pretty", pretty.empty() ? label : pretty}, {"source", source}};
+                    {"pretty", pretty.empty() ? label : pretty}, {"source", source},
+                    {"api_level", api_level > 0 ? json(api_level) : json(nullptr)}};
     }
 };
+
+// How an Android catalogue row stands on this host, as catalog.android_row_state
+// has it: "other_version" when the emulator does not use that folder at this API
+// level, "app_private" for another app's Android/data on Android 11+ (unless
+// EMULIBRARY_ANDROID_FULL_ACCESS says this process may read it), else "applies".
+std::string android_row_state(const json &row, const OsInfo &os) {
+    if (os.family != "android" || !row.is_object()) return "applies";
+    const std::string access = row.value("android_access", std::string());
+    const json api = row.value("android_api", json::object());
+    if (os.api_level > 0 && api.is_object()) {
+        if (api.contains("min") && api["min"].is_number_integer() && os.api_level < api["min"].get<int>()) return "other_version";
+        if (api.contains("max") && api["max"].is_number_integer() && os.api_level > api["max"].get<int>()) return "other_version";
+    }
+    if (access == "app_data" && os.api_level >= 30) {
+        const char *full = std::getenv("EMULIBRARY_ANDROID_FULL_ACCESS");
+        const std::string value = full ? full : "";
+        if (value != "1" && value != "true" && value != "yes") return "app_private";
+    }
+    return "applies";
+}
+
+// Android releases by API level, as osinfo.ANDROID_API_VERSIONS has them. A
+// level past the table is assumed to be one release per level.
+std::string android_version_for_api(int api) {
+    static const std::map<int, std::string> versions = {
+        {26, "8"}, {27, "8"}, {28, "9"}, {29, "10"}, {30, "11"}, {31, "12"},
+        {32, "12"}, {33, "13"}, {34, "14"}, {35, "15"}, {36, "16"}};
+    const auto found = versions.find(api);
+    if (found != versions.end()) return found->second;
+    if (api > 36) return std::to_string(api - 20);
+    return std::to_string(api);
+}
+
+// Android, if this is Android: from the system properties on a device, or from
+// EMULIBRARY_ANDROID_SDK ("34" or "34:14") so tests on Linux can stand in for a
+// device, as EMULIBRARY_OS_RELEASE stands in for SteamOS.
+bool detect_android(OsInfo &os) {
+    std::string sdk;
+    std::string release;
+    const char *hook = std::getenv("EMULIBRARY_ANDROID_SDK");
+    if (hook && *hook) {
+        sdk = hook;
+        const auto colon = sdk.find(':');
+        if (colon != std::string::npos) {
+            release = sdk.substr(colon + 1);
+            sdk = sdk.substr(0, colon);
+        }
+        os.source = "EMULIBRARY_ANDROID_SDK";
+    }
+#if defined(__ANDROID__)
+    else {
+        char value[PROP_VALUE_MAX]{};
+        if (__system_property_get("ro.build.version.sdk", value) > 0) sdk = value;
+        char rel[PROP_VALUE_MAX]{};
+        if (__system_property_get("ro.build.version.release", rel) > 0) release = rel;
+        os.source = "system properties";
+    }
+#endif
+    int api = 0;
+    try {
+        api = sdk.empty() ? 0 : std::stoi(sdk);
+    } catch (...) {
+        api = 0;
+    }
+    if (api <= 0) return false;
+    os.family = "android";
+    os.distro = "android";
+    os.api_level = api;
+    os.version = android_version_for_api(api);
+    os.version_full = release.empty() ? os.version : release;
+    os.label = "Android";
+    os.pretty = "Android " + os.version_full + " (API " + std::to_string(api) + ")";
+    return true;
+}
 
 // EMULIBRARY_OS_RELEASE points at another os-release file, as
 // EMULIBRARY_DMI_ROOT does for DMI: tests use it to stand in for SteamOS.
@@ -451,6 +531,14 @@ OsInfo detect_os() {
     os.label = "macOS";
     os.pretty = os.version_full.empty() ? "macOS" : "macOS " + os.version_full;
 #else
+    {
+        utsname info{};
+        if (uname(&info) == 0) machine = info.machine;
+    }
+    if (detect_android(os)) {
+        os.arch = machine.empty() ? (sizeof(void *) == 8 ? "aarch64" : "armv7l") : machine;
+        return os;
+    }
     const auto release = parse_os_release();
     os.family = "linux";
     os.distro = linux_distro(release);
@@ -921,6 +1009,12 @@ struct PathContext {
         }
         // macOS roots: only on a Mac, so the catalogue's macOS rows stay
         // unresolved (and unscanned) everywhere else.
+        // Android shared storage: only on Android, like the macOS roots.
+        if (name == "android_storage") {
+            if (family != "android") return {};
+            const std::string storage = env_value("EXTERNAL_STORAGE");
+            return storage.empty() ? std::string("/storage/emulated/0") : storage;
+        }
         if (starts_with(name, "mac_")) {
             if (family != "macos") return {};
             if (name == "mac_library") return path_string(home / "Library");
@@ -1054,6 +1148,31 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
     (void)catalog;
     const std::string id = get_string(emulator, "id");
     json installs = json::array();
+    if (ctx.family == "android") {
+        // An emulator is an app package here; flatpak_apps holds the packages.
+        for (const auto &package : emulator.value("android_packages", json::array())) {
+            if (!package.is_string()) continue;
+            const std::string name = package.get<std::string>();
+            if (std::find(flatpak_apps.begin(), flatpak_apps.end(), name) == flatpak_apps.end()) continue;
+            installs.push_back({{"kind", "android"}, {"variant", "android:" + name},
+                                {"app_id", name}, {"path", ""}, {"scope", "user"}});
+        }
+        const bool installed = !installs.empty();
+        bool manual = false;
+        for (const auto &method : emulator.value("install_methods", json::array())) {
+            const json families = method.value("os", json::object()).value("families", json::array());
+            for (const auto &family : families) if (family == "android") manual = true;
+        }
+        return json{{"id", id}, {"name", get_string(emulator, "name", id)},
+                    {"platforms", emulator.value("platforms", json::array())},
+                    {"homepage", get_string(emulator, "homepage")},
+                    {"capabilities", emulator.value("capabilities", json::object())},
+                    {"launcher_ids", emulator.value("launcher_ids", json::array())},
+                    {"installed", installed},
+                    {"install_state", installed ? "installed" : (manual ? "manual_required" : "unsupported_os")},
+                    {"preferred_variant", installed ? installs.front().value("variant", "") : ""},
+                    {"installs", installs}, {"install_methods", emulator.value("install_methods", json::array())}};
+    }
     for (const auto &method : emulator.value("install_methods", json::array())) {
         if (lower(get_string(method, "type")) != "flatpak") continue;
         const std::string app_id = get_string(method, "app_id");
@@ -1236,10 +1355,12 @@ public:
         const std::vector<std::string> apps = flatpak_apps();
         const json summary = catalog_summary();
         std::vector<std::string> warnings;
-        if (!command_exists("flatpak")) warnings.push_back("flatpak is not installed; Flatpak installs and Flatpak app detection are unavailable");
+        if (os_.family != "android" && !command_exists("flatpak")) warnings.push_back("flatpak is not installed; Flatpak installs and Flatpak app detection are unavailable");
         json layout = layout_json();
+        json android = nullptr;
+        if (os_.family == "android") android = {{"api_level", os_.api_level}, {"packages", apps}};
         return json{{"available", true}, {"version", EMULIBRARY_VERSION}, {"os", os_.to_json()},
-                    {"device", device_json()}, {"catalog", summary},
+                    {"device", device_json()}, {"catalog", summary}, {"android", android},
                     {"emudeck", emudeck_.to_json()}, {"layout", layout},
                     {"warnings", warnings}, {"generated_at", now_iso()}};
     }
@@ -1344,6 +1465,120 @@ public:
         return result;
     }
 
+    // An intent, not a process, as launch._android_plan builds it: a front-end
+    // app sends it with startActivity; `am start` serves Termux or adb shell.
+    json android_launch_plan(const json &payload, const std::string &id, const json &platform,
+                             const json &chosen, const json &status, const json &spec) const {
+        const std::string emulator_id = get_string(chosen, "id");
+        const std::string name = get_string(chosen, "name", emulator_id);
+        json base = {{"platform", id}, {"platform_name", get_string(platform, "name", id)},
+                     {"emulator", emulator_id}, {"emulator_name", name}};
+        std::string package;
+        for (const auto &wanted : chosen.value("android_packages", json::array())) {
+            for (const auto &item : status.value("installs", json::array())) {
+                if (item.value("app_id", "") == wanted) { package = wanted.get<std::string>(); break; }
+            }
+            if (!package.empty()) break;
+        }
+        auto refuse = [&](const std::string &reason, const std::string &message) {
+            json out = base;
+            out["available"] = false;
+            out["reason"] = reason;
+            out["message"] = message;
+            if (!package.empty()) out["package"] = package;
+            return out;
+        };
+        if (package.empty()) {
+            json out = refuse("EMULATOR_NOT_INSTALLED", "no " + name + " package is installed");
+            out["android_packages"] = chosen.value("android_packages", json::array());
+            out["install_state"] = status.value("install_state", "not_installed");
+            return out;
+        }
+        const std::string rom_path = get_string(payload, "rom_path");
+        const std::string rom_uri = get_string(payload, "rom_uri");
+        const std::string rom_kind = get_string(spec, "rom", "uri");
+        json notes = spec.value("notes", json::array());
+        if (rom_kind == "uri") {
+            if (!starts_with(rom_uri, "content://")) {
+                return refuse("ROM_URI_REQUIRED", name + " for Android opens games through the Storage Access Framework: "
+                              "pass rom_uri, a content:// URI the front-end holds a grant for");
+            }
+        } else {
+            if (rom_path.empty() || rom_path.front() != '/') return refuse("ROM_PATH_NOT_ABSOLUTE", "rom_path must be an absolute path on this device");
+            if (os_.api_level >= 30) notes.push_back("On Android 11 and later " + name + " needs All files access to open a file path.");
+        }
+        std::string core;
+        const json core_spec = spec.value("core", json::object());
+        if (core_spec.value("required", false)) {
+            core = get_string(payload, "core");
+            if (core.empty()) {
+                const json cores = core_spec.value("platform_cores", json::object()).value(id, json::array());
+                if (!cores.empty() && cores.front().is_string()) core = cores.front().get<std::string>();
+            }
+            if (core.empty()) return refuse("CORE_REQUIRED", "no " + name + " core is listed for " + get_string(platform, "name", id));
+        }
+        const PathContext ctx = path_context();
+        const std::map<std::string, std::string> mapping = {
+            {"{rom_path}", rom_path}, {"{rom_uri}", rom_uri}, {"{package}", package}, {"{core}", core},
+            {"{android_storage}", ctx.variable("android_storage")}};
+        auto sub = [&](std::string text) {
+            for (const auto &[key, value] : mapping) {
+                for (size_t at = text.find(key); at != std::string::npos; at = text.find(key, at + value.size())) {
+                    text.replace(at, key.size(), value);
+                }
+            }
+            return text;
+        };
+        const std::string component = package + "/" + sub(get_string(spec, "activity"));
+        std::vector<std::string> command = {"am", "start", "-n", component};
+        json intent = {{"package", package}, {"component", component}, {"action", nullptr}, {"data", nullptr},
+                       {"categories", json::array()}, {"extras", json::object()}, {"extras_bool", json::object()},
+                       {"flags", spec.value("flags", json::array())}};
+        if (!get_string(spec, "action").empty()) {
+            intent["action"] = sub(get_string(spec, "action"));
+            command.insert(command.end(), {"-a", intent["action"].get<std::string>()});
+        }
+        for (const auto &category : spec.value("categories", json::array())) {
+            intent["categories"].push_back(sub(category.get<std::string>()));
+            command.insert(command.end(), {"-c", intent["categories"].back().get<std::string>()});
+        }
+        if (!get_string(spec, "data").empty()) {
+            intent["data"] = sub(get_string(spec, "data"));
+            command.insert(command.end(), {"-d", intent["data"].get<std::string>()});
+        }
+        static const std::map<std::string, std::string> am_flags = {
+            {"ACTIVITY_CLEAR_TASK", "--activity-clear-task"}, {"ACTIVITY_CLEAR_TOP", "--activity-clear-top"},
+            {"ACTIVITY_NEW_TASK", "--activity-new-task"}};
+        for (const auto &flag : spec.value("flags", json::array())) {
+            const auto found = am_flags.find(flag.get<std::string>());
+            if (found != am_flags.end()) command.push_back(found->second);
+        }
+        const json extras_spec = spec.value("extras", json::object());
+        for (const auto &[key, value] : extras_spec.items()) {
+            intent["extras"][key] = sub(value.get<std::string>());
+            command.insert(command.end(), {"-e", key, intent["extras"][key].get<std::string>()});
+        }
+        const json extras_bool_spec = spec.value("extras_bool", json::object());
+        for (const auto &[key, value] : extras_bool_spec.items()) {
+            intent["extras_bool"][key] = value.get<bool>();
+            command.insert(command.end(), {"--ez", key, value.get<bool>() ? "true" : "false"});
+        }
+        if (os_.api_level >= 29) {
+            notes.push_back("Android 10 and later only let an app start another app's activity while it is in the foreground.");
+        }
+        json plan = base;
+        plan["available"] = true;
+        plan["launch"] = "android_intent";
+        plan["package"] = package;
+        plan["intent"] = intent;
+        plan["command"] = command;
+        plan["rom"] = {{"kind", rom_kind}, {"path", rom_path}, {"uri", rom_uri.empty() ? json(nullptr) : json(rom_uri)}};
+        plan["api_level"] = os_.api_level;
+        plan["notes"] = notes;
+        if (!core.empty()) plan["core"] = {{"name", core}, {"verified", false}};
+        return plan;
+    }
+
     json launch_plan(const json &payload) {
         const std::string platform_id = get_string(payload, "platform");
         const std::string rom_path = get_string(payload, "rom_path");
@@ -1408,6 +1643,7 @@ public:
         if (spec.is_null()) return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
                                         {"reason", "LAUNCH_NOT_SUPPORTED"},
                                         {"message", "no launch contract for " + get_string(chosen, "name", emulator_id)}};
+        if (get_string(spec, "kind") == "android") return android_launch_plan(payload, id, *platform, chosen, chosen_status, spec);
         const json installs = chosen_status.value("installs", json::array());
         json variant;
         for (const auto &kind : {"flatpak", "appimage", "native"}) {
@@ -1721,12 +1957,32 @@ private:
     // The flatpak list is asked once every few seconds, not once per process: a
     // person who installs an emulator from the app and comes back to the page
     // must not see "not installed" until the next restart.
+    // On Android the same list holds installed packages instead: the caller's
+    // EMULIBRARY_ANDROID_PACKAGES (an app targeting Android 11+ sees only what
+    // its <queries> names), else the package manager, as Termux or adb shell can.
     std::vector<std::string> flatpak_apps() const {
         const auto now = std::chrono::steady_clock::now();
         if (flatpak_cache_ && now - flatpak_cache_at_ < std::chrono::seconds(5)) return *flatpak_cache_;
         std::vector<std::string> apps;
 #if !defined(_WIN32)
-        if (command_exists("flatpak")) {
+        if (os_.family == "android") {
+            const char *given = std::getenv("EMULIBRARY_ANDROID_PACKAGES");
+            std::string output;
+            if (given) {
+                output = given;
+                std::replace(output.begin(), output.end(), ',', '\n');
+            } else {
+                output = run_command("cmd package list packages 2>/dev/null");
+                if (output.find("package:") == std::string::npos) output = run_command("pm list packages 2>/dev/null");
+            }
+            std::istringstream stream(output);
+            std::string line;
+            while (std::getline(stream, line)) {
+                line = trim(line);
+                if (starts_with(line, "package:")) line = trim(line.substr(8));
+                if (!line.empty()) apps.push_back(line);
+            }
+        } else if (command_exists("flatpak")) {
             const std::string output = run_command("flatpak list --app --columns=application 2>/dev/null");
             std::istringstream stream(output);
             std::string line;
@@ -1882,6 +2138,14 @@ private:
         if (!emulators.contains(emulator_id)) return nullptr;
         const json item = emulators[emulator_id];
         if (get_string(item, "runtime_support", "supported") != "supported") return nullptr;
+        // Android starts an app with an intent; no desktop argv falls back to it.
+        if (os_.family == "android") {
+            const json row = item.value("android", json());
+            if (!row.is_object()) return nullptr;
+            json spec = row;
+            spec["kind"] = "android";
+            return spec;
+        }
         // The same keys as launch.load_specs: linux, windows, macos.
         const std::string host_key = os_.family == "macos" ? "macos"
                                    : os_.family == "windows" ? "windows" : "linux";
@@ -2042,6 +2306,7 @@ private:
                     }
                     if (!matches) continue;
                 }
+                if (android_row_state(dir, os_) != "applies") continue;
                 const std::string pattern = get_string(dir, "path");
                 if (pattern.empty()) continue;
                 const auto expanded = ctx.expand(pattern);
@@ -2072,6 +2337,7 @@ private:
         const PathContext ctx = path_context();
         int total_locations = 0;
         int existing_locations = 0;
+        int private_locations = 0;
         for (const auto &candidate : catalog_.emulators_for_platform(platform)) {
             const std::string emulator_id = get_string(candidate, "id");
             if (!emulator.empty() && emulator_id != emulator) continue;
@@ -2085,6 +2351,8 @@ private:
                     for (const auto &item : location_platforms) if (item.is_string() && item.get<std::string>() == platform) match = true;
                     if (!match) continue;
                 }
+                const std::string android_state = android_row_state(location, os_);
+                if (android_state == "other_version") continue;
                 std::string app_id = get_string(candidate, "flatpak_app_id");
                 for (const auto &variant : location.value("variants", json::array())) {
                     if (variant.is_string() && starts_with(variant.get<std::string>(), "flatpak:")) {
@@ -2095,6 +2363,10 @@ private:
                 const auto expanded = ctx.expand(get_string(location, "path"), app_id);
                 if (!expanded) continue;
                 total_locations++;
+                if (android_state == "app_private") {
+                    private_locations++;
+                    continue;
+                }
                 if (!fs::exists(*expanded)) continue;
                 existing_locations++;
                 const int depth = location.value("depth", 3);
@@ -2168,7 +2440,8 @@ private:
         return json{{"platform", platform}, {"platform_name", get_string(*platform_value, "name")},
                     {"count", saves.size()}, {"saves", saves}, {"by_emulator", by_emulator},
                     {"kinds", json::array({"memory_card", "save"})},
-                    {"location_summary", {{"total", total_locations}, {"existing", existing_locations}}},
+                    {"location_summary", {{"total", total_locations}, {"existing", existing_locations},
+                                          {"android_private", private_locations}}},
                     {"generated_at", now_iso()}};
     }
 };

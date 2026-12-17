@@ -119,6 +119,56 @@ path. Every macOS row was read from the emulator's own source (for example Retro
 saves, states and `system/` under `~/Documents/RetroArch`, but its config and cores under
 `~/Library/Application Support/RetroArch`).
 
+### Android
+
+Android is its own family (`android/android/<release>`), and its rows are split by API level,
+because the folders an emulator can use, and whether another app may read them, changed from
+release to release. `os.json` lists each release's API levels and the changes that matter
+here, with links: scoped storage (10), private `Android/data` and package visibility (11),
+media permissions (13), explicit intents (14), 16 KB pages (15) and intent matching (16).
+
+An emulator's `android_packages` lists its package ids, first preferred (RetroArch's Play
+build, then its own `aarch64` and `ra32` builds). Its `android` install method is `manual`
+with the store or release page as `source`. Detection matches the packages against
+`EMULIBRARY_ANDROID_PACKAGES`, a comma list the front-end app passes (an app targeting 11+
+sees only the packages its manifest `<queries>` names), or `cmd package list packages`.
+
+Android rows use `{android_storage}` (`$EXTERNAL_STORAGE`, else `/storage/emulated/0`),
+resolved only on Android, a variant per package (`android:com.retroarch`), and:
+
+| Field | Meaning |
+| --- | --- |
+| `android_access` | `shared`: shared storage, readable with legacy storage (10 and earlier) or All files access (11+). `app_data`: the emulator's own `Android/data` folder. |
+| `android_api` | `{"min": 30}` / `{"max": 29}`: the API levels at which the emulator uses this folder. |
+
+Both cores skip a row outside its API range. On API 30+ an `app_data` row is reported as
+`ANDROID_APP_PRIVATE` (Python) and counted in `location_summary.android_private` (native)
+rather than scanned, since Android 11 keeps it private even from All files access and SAF;
+`EMULIBRARY_ANDROID_FULL_ACCESS=1` (root, adb shell) scans it anyway.
+
+| Emulator | Shared storage | App data |
+| --- | --- | --- |
+| RetroArch | `RetroArch/{saves,states,system}`; `Android/media/<package>/RetroArch/...` from 11 without All files access | config in `Android/data/<package>/files` |
+| Dolphin | `dolphin-emu` (10 and earlier, kept only with legacy storage) | `Android/data/org.dolphinemu.dolphinemu/files` |
+| PPSSPP | `PSP/` (the storage root as memory stick; a fresh 11+ install asks for a folder) | |
+| Flycast | | `Android/data/com.flycast.emulator/files/data` |
+| Eden | | `Android/data/dev.eden.eden_emulator/files/nand`, `keys` |
+
+melonDS (`me.magnum.melonds`), Azahar and DuckStation keep their folders where the user
+points them with the Storage Access Framework, so they have packages and launch rows but no
+fixed folders. The folders were read from each emulator's source (RetroArch `platform_unix.c`, Dolphin
+`DirectoryInitialization.kt`, Flycast `getExternalFilesDir`).
+
+An Android launch row in `launch.json` (`android`) is an intent, not an argv: `activity`
+(relative to the package), `action`, `categories`, `data`, `extras`, `extras_bool`, `flags`
+and `rom` (`path` or `uri`). A plan returns `intent` for `startActivity` and the same intent
+as an `am start` command. Emulators that open games through SAF (all but RetroArch) need a
+`rom_uri` (`content://...`) or the plan is refused with `ROM_URI_REQUIRED`; RetroArch takes a
+path plus `LIBRETRO=/data/data/<package>/cores/<core>_libretro_android.so`, which no other app
+can verify, so the plan says `"verified": false`. An emulator without an `android` row has no
+Android launch; the desktop argv is never used there. The activity names follow ES-DE's
+Android rules.
+
 ## BIOS entry
 
 ```json

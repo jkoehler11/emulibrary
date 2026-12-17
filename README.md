@@ -3,14 +3,14 @@
 <p align="center">
   <a href="https://github.com/jkoehler11/emulibrary/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/jkoehler11/emulibrary?style=flat-square&amp;color=55f2a4"></a>
   <a href="https://github.com/jkoehler11/emulibrary/actions/workflows/native.yml"><img alt="Native build" src="https://img.shields.io/github/actions/workflow/status/jkoehler11/emulibrary/native.yml?branch=main&amp;label=native&amp;style=flat-square"></a>
-  <img alt="Linux, macOS and Windows" src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-39e6ff?style=flat-square">
+  <img alt="Linux, macOS, Windows and Android" src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20Android-39e6ff?style=flat-square">
   <img alt="C++17 core with a stable C ABI" src="https://img.shields.io/badge/core-C%2B%2B17%20%2B%20C%20ABI-00599C?logo=cplusplus&amp;logoColor=white&amp;style=flat-square">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
   <a href="https://chat.koehlerkilleen.org/signup_user_complete/?id=1yx14gk13t8ktjocjauyfrfbqa"><img alt="Join the Mattermost team" src="https://img.shields.io/badge/Mattermost-Join%20the%20team-0058CC?logo=mattermost&amp;logoColor=white&amp;style=flat-square"></a>
 </p>
 
 EmuLibrary is a cross-platform emulator, BIOS, save, configuration, layout and
-launch manager for Linux, macOS and Windows. The core is a C++17 shared library
+launch manager for Linux, macOS, Windows and Android (8 and later). The core is a C++17 shared library
 with a small, stable C ABI and JSON messages; C, C++, C#, Python, Rust and other
 front-ends can embed it without running a web service.
 
@@ -57,6 +57,11 @@ Outputs:
 | Linux | `build/libemulibrary.so` | `EmuLibrary-linux-x86_64` |
 | macOS | `build/libemulibrary.dylib` (universal: arm64 + x86_64, macOS 11+) | `EmuLibrary-macos-universal` (also published as `EmuLibrary-macos-x86_64`) |
 | Windows | `build/Release/emulibrary.dll` + `.lib` | `EmuLibrary-windows-x64` |
+| Android | `jniLibs/<abi>/libemulibrary.so` (arm64-v8a, x86_64; API 26+, 16 KB aligned) | `EmuLibrary-android` |
+
+The Android build uses the NDK toolchain (`-DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake
+-DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26`); `.github/workflows/android.yml` builds
+both ABIs and runs the native tests on Android 8, 10, 11, 13, 15 and 16 emulators.
 
 The GitHub Actions workflow `.github/workflows/native.yml` builds and tests all
 three platforms and uploads one package per platform. Each package contains the

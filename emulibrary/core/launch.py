@@ -38,6 +38,8 @@ class LaunchSpec:
     cwd: str = ""
     runtime_support: str = "supported"
     notes: list[str] = field(default_factory=list)
+    # Android: the activity to start and what it is given (see _android_plan).
+    android: dict[str, Any] | None = None
 
 
 def load_specs(catalog: Catalog, family: str = "linux") -> dict[str, LaunchSpec]:
@@ -52,6 +54,10 @@ def load_specs(catalog: Catalog, family: str = "linux") -> dict[str, LaunchSpec]
     out: dict[str, LaunchSpec] = {}
     for emulator_id, item in (raw.get("emulators") or {}).items():
         block = item.get(family)
+        # Android starts an app with an intent; a desktop argv means nothing
+        # there, so an emulator with no "android" row has no Android launch.
+        if family == "android" and not isinstance(block, dict):
+            continue
         if not isinstance(block, dict):
             block = item.get("linux")
         linux = block or {}
@@ -79,8 +85,109 @@ def load_specs(catalog: Catalog, family: str = "linux") -> dict[str, LaunchSpec]
             cwd=str(linux.get("cwd") or ""),
             runtime_support=str(item.get("runtime_support") or "supported"),
             notes=[str(value) for value in (linux.get("notes") or [])],
+            android=linux if family == "android" else None,
         )
     return out
+
+
+# am start options for the intent flags a launch row may name.
+_AM_FLAGS = {
+    "ACTIVITY_CLEAR_TASK": "--activity-clear-task",
+    "ACTIVITY_CLEAR_TOP": "--activity-clear-top",
+    "ACTIVITY_NEW_TASK": "--activity-new-task",
+}
+
+
+def _android_plan(chosen: EmulatorSpec, status: Any, spec: LaunchSpec, platform_id: str,
+                  platform_name: str, rom_path: str | Path, rom_uri: str | None,
+                  core: str | None, env: Environment) -> dict[str, Any]:
+    """An intent, not a process: a front-end app sends it with startActivity,
+    and the equivalent `am start` command serves Termux or adb shell."""
+    row = spec.android or {}
+    base = {"platform": platform_id, "platform_name": platform_name,
+            "emulator": chosen.id, "emulator_name": chosen.name}
+    installs = [i for i in (status.installs or []) if i.get("kind") == "android" and i.get("app_id")]
+    order = {package: index for index, package in enumerate(chosen.android_packages)}
+    installs.sort(key=lambda item: order.get(item["app_id"], 99))
+    if not installs:
+        return {**base, "available": False, "reason": "EMULATOR_NOT_INSTALLED",
+                "message": f"no {chosen.name} package is installed",
+                "android_packages": list(chosen.android_packages),
+                "install_state": status.install_state}
+    package = installs[0]["app_id"]
+    rom_kind = str(row.get("rom") or "uri")
+    notes = [str(n) for n in (row.get("notes") or [])]
+    if rom_kind == "uri":
+        if not rom_uri or not str(rom_uri).startswith("content://"):
+            return {**base, "available": False, "reason": "ROM_URI_REQUIRED",
+                    "message": f"{chosen.name} for Android opens games through the Storage Access Framework: "
+                               "pass rom_uri, a content:// URI the front-end holds a grant for",
+                    "package": package}
+    else:
+        if not Path(str(rom_path)).is_absolute():
+            return {**base, "available": False, "reason": "ROM_PATH_NOT_ABSOLUTE",
+                    "message": "rom_path must be an absolute path on this device", "package": package}
+        if (env.os.api_level or 0) >= 30:
+            notes.append(f"On Android 11 and later {chosen.name} needs All files access to open a file path.")
+    core_name = ""
+    if spec.core_required:
+        wanted = [core] if core else spec.platform_cores.get(platform_id, [])
+        if not wanted:
+            return {**base, "available": False, "reason": "CORE_REQUIRED",
+                    "message": f"no {chosen.name} core is listed for {platform_name}", "package": package}
+        core_name = wanted[0]
+    mapping = {
+        "rom_path": str(rom_path), "rom_uri": str(rom_uri or ""), "package": package, "core": core_name,
+        "android_storage": env.path_ctx.variables().get("android_storage", "/storage/emulated/0"),
+    }
+
+    def sub(value: Any) -> str:
+        text = str(value)
+        for key, replacement in mapping.items():
+            text = text.replace("{" + key + "}", replacement)
+        return text
+
+    activity = sub(row.get("activity", ""))
+    component = f"{package}/{activity}"
+    action = sub(row["action"]) if row.get("action") else None
+    categories = [sub(c) for c in (row.get("categories") or [])]
+    data = sub(row["data"]) if row.get("data") else None
+    extras = {str(k): sub(v) for k, v in (row.get("extras") or {}).items()}
+    extras_bool = {str(k): bool(v) for k, v in (row.get("extras_bool") or {}).items()}
+    flags = [str(f) for f in (row.get("flags") or [])]
+    command = ["am", "start", "-n", component]
+    if action:
+        command += ["-a", action]
+    for category in categories:
+        command += ["-c", category]
+    if data:
+        command += ["-d", data]
+    command += [_AM_FLAGS[f] for f in flags if f in _AM_FLAGS]
+    for key, value in extras.items():
+        command += ["-e", key, value]
+    for key, value in extras_bool.items():
+        command += ["--ez", key, "true" if value else "false"]
+    if (env.os.api_level or 0) >= 29:
+        notes.append("Android 10 and later only let an app start another app's activity while it is in "
+                     "the foreground.")
+    plan = {
+        **base,
+        "available": True,
+        "launch": "android_intent",
+        "package": package,
+        "intent": {"package": package, "component": component, "action": action,
+                   "categories": categories, "data": data, "extras": extras,
+                   "extras_bool": extras_bool, "flags": flags},
+        "command": command,
+        "rom": {"kind": rom_kind, "path": str(rom_path), "uri": rom_uri},
+        "api_level": env.os.api_level,
+        "notes": notes,
+    }
+    if core_name:
+        # A core lives in the emulator's internal storage, which no other app
+        # can list: the plan names it, RetroArch reports if it is missing.
+        plan["core"] = {"name": core_name, "verified": False}
+    return plan
 
 
 def _expand(env: Environment, template: str, app_id: str | None) -> Path | None:
@@ -202,7 +309,7 @@ def _substitute(values: list[str], mapping: dict[str, str]) -> list[str]:
 def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
                       emulator_id: str | None, rom_path: str | Path,
                       *, core: str | None = None, target: OsTarget | None = None,
-                      check_bios: bool = False) -> dict[str, Any]:
+                      check_bios: bool = False, rom_uri: str | None = None) -> dict[str, Any]:
     target = target or env.os
     platform = catalog.platforms.get(platform_id)
     if platform is None:
@@ -264,6 +371,8 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
     if spec.runtime_support != "supported":
         return {"platform": platform_id, "emulator": chosen.id, "available": False,
                 "reason": "OS_NOT_SUPPORTED_YET", "message": spec.runtime_support}
+    if env.os.family == "android":
+        return _android_plan(chosen, status, spec, platform_id, platform.name, rom_path, rom_uri, core, env)
     variant = _installed_variant(status, env)
     if variant is None:
         return {
