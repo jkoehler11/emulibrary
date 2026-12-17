@@ -112,9 +112,19 @@ int main() {
             assert(missing.find("PLATFORM_NOT_FOUND") != std::string::npos);
         }
 
+        // Every count comes from the loaded data files, and `status` reports
+        // the same numbers (catalog.summary used to hard-code four zeros).
         const std::string summary = call(handle, "catalog.summary");
         assert(summary.find("\"platforms\":") != std::string::npos);
         assert(summary.find("\"emulators\":") != std::string::npos);
+        for (const char *key : {"bios_groups", "devices", "os_families", "builtin_configs"}) {
+            const std::string zero = std::string("\"") + key + "\":0";
+            assert(summary.find(zero) == std::string::npos);
+        }
+        const std::string data_prefix = "{\"ok\":true,\"data\":";
+        assert(summary.rfind(data_prefix, 0) == 0);
+        const std::string summary_body = summary.substr(data_prefix.size(), summary.size() - data_prefix.size() - 1);
+        assert(call(handle, "status").find("\"catalog\":" + summary_body) != std::string::npos);
 
         const std::string configs = call(handle, "configs", "{\"emulator\":\"retroarch\"}");
         assert(configs.find("retroarch-linux-desktop-balanced") != std::string::npos);

@@ -1197,16 +1197,6 @@
    },
    "runtime_support": "supported"
   },
-  "shadps4": {
-   "runtime_support": "supported",
-   "windows": {
-    "args": [
-     "-g",
-     "{rom_path}"
-    ],
-    "select": "eboot"
-   }
-  },
   "xenia": {
    "runtime_support": "supported",
    "windows": {

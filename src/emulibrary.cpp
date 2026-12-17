@@ -727,7 +727,7 @@ struct Catalog {
         return json{{"schema", raw.value("schema", 0)}, {"updated", raw.value("updated", "")},
                     {"platforms", platforms.size()}, {"emulators", emulators.size()},
                     {"bios_groups", 0}, {"devices", 0}, {"os_families", 0},
-                    {"builtin_configs", 0}};
+                    {"builtin_configs", 0}};  // filled by Library::catalog_summary()
     }
 };
 
@@ -977,18 +977,26 @@ public:
         }
     }
 
+    // catalog.json alone knows platforms and emulators; the other counts come
+    // from the sibling data files this handle loaded. Both `status` and
+    // `catalog.summary` report this, so they cannot disagree.
+    json catalog_summary() const {
+        json summary = catalog_.summary();
+        summary["bios_groups"] = bios_data_.value("groups", json::array()).size();
+        summary["builtin_configs"] = configs_data_.value("configs", json::array()).size();
+        summary["devices"] = devices_data_.value("devices", json::array()).size();
+        summary["os_families"] = os_data_.value("families", json::array()).size();
+        return summary;
+    }
+
     json status() {
         const std::vector<std::string> apps = flatpak_apps();
-        json catalog_summary = catalog_.summary();
-        catalog_summary["bios_groups"] = bios_data_.value("groups", json::array()).size();
-        catalog_summary["builtin_configs"] = configs_data_.value("configs", json::array()).size();
-        catalog_summary["devices"] = devices_data_.value("devices", json::array()).size();
-        catalog_summary["os_families"] = os_data_.value("families", json::array()).size();
+        const json summary = catalog_summary();
         std::vector<std::string> warnings;
         if (!command_exists("flatpak")) warnings.push_back("flatpak is not installed; Flatpak installs and Flatpak app detection are unavailable");
         json layout = layout_json();
         return json{{"available", true}, {"version", EMULIBRARY_VERSION}, {"os", os_.to_json()},
-                    {"device", device_json()}, {"catalog", catalog_summary},
+                    {"device", device_json()}, {"catalog", summary},
                     {"emudeck", emudeck_.to_json()}, {"layout", layout},
                     {"warnings", warnings}, {"generated_at", now_iso()}};
     }
@@ -1414,7 +1422,7 @@ public:
         if (method == "bios") return bios(payload);
         if (method == "saves") return saves(payload);
         if (method == "catalog") return catalog_.raw;
-        if (method == "catalog.summary") return catalog_.summary();
+        if (method == "catalog.summary") return catalog_summary();
         throw DomainError("METHOD_NOT_FOUND", "unknown method " + method);
     }
 
