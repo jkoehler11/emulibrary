@@ -982,6 +982,46 @@ bool command_exists(const std::string &name, std::string *path_out = nullptr,
     return false;
 }
 
+bool glob_match(const std::string &relative, const std::string &pattern);
+
+// Where a Mac keeps applications. EMULIBRARY_MAC_APP_DIRS (a ':' list)
+// replaces the two standard folders, so tests never see the host's apps.
+std::vector<fs::path> mac_app_dirs(const fs::path &home) {
+    const char *override_dirs = std::getenv("EMULIBRARY_MAC_APP_DIRS");
+    if (!override_dirs) return {home / "Applications", fs::path("/Applications")};
+    std::vector<fs::path> dirs;
+    std::stringstream list(override_dirs);
+    std::string item;
+    while (std::getline(list, item, ':')) if (!item.empty()) dirs.emplace_back(item);
+    return dirs;
+}
+
+// The executable a bundle runs: Info.plist's CFBundleExecutable when the plist
+// is XML, else Contents/MacOS/<bundle name>. (Dolphin.app runs DolphinQt.)
+std::optional<fs::path> bundle_executable(const fs::path &bundle) {
+    const fs::path macos = bundle / "Contents" / "MacOS";
+    std::vector<std::string> names;
+    std::ifstream plist(bundle / "Contents" / "Info.plist", std::ios::binary);
+    if (plist) {
+        const std::string text((std::istreambuf_iterator<char>(plist)), std::istreambuf_iterator<char>());
+        static const std::regex key(R"(<key>\s*CFBundleExecutable\s*</key>\s*<string>\s*([^<]+?)\s*</string>)");
+        std::smatch match;
+        if (std::regex_search(text, match, key) && match[1].str().find('/') == std::string::npos) {
+            names.push_back(match[1].str());
+        }
+    }
+    names.push_back(bundle.stem().string());
+    for (const auto &name : names) {
+        std::error_code ec;
+        const fs::path candidate = macos / name;
+        if (!fs::is_regular_file(candidate, ec)) continue;
+        const auto perms = fs::status(candidate, ec).permissions();
+        if ((perms & (fs::perms::owner_exec | fs::perms::group_exec | fs::perms::others_exec)) == fs::perms::none) continue;
+        return candidate;
+    }
+    return std::nullopt;
+}
+
 json detect_emulator(const Catalog &catalog, const json &emulator, const PathContext &ctx,
                      const std::vector<std::string> &flatpak_apps) {
     (void)catalog;
@@ -1018,6 +1058,37 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
             if (seen) continue;
             installs.push_back({{"kind", "native"}, {"variant", "native"}, {"app_id", ""},
                                 {"path", found}, {"scope", "system"}, {"evidence", "installer path"}});
+        }
+    }
+    // A Mac app is a bundle dragged into /Applications or ~/Applications; it
+    // is never on PATH. The catalogue names the bundles ("PCSX2*.app" covers
+    // PCSX2's versioned release name) and the install is the executable inside.
+    if (ctx.family == "macos") {
+        const auto patterns = string_list(emulator, "apps_macos");
+        for (const auto &dir : patterns.empty() ? std::vector<fs::path>{} : mac_app_dirs(ctx.home)) {
+            std::error_code ec;
+            if (!fs::is_directory(dir, ec)) continue;
+            std::vector<fs::path> bundles;
+            for (const auto &entry : fs::directory_iterator(dir, fs::directory_options::skip_permission_denied, ec)) {
+                if (lower(entry.path().extension().string()) == ".app" && entry.is_directory(ec)) bundles.push_back(entry.path());
+            }
+            std::sort(bundles.begin(), bundles.end());
+            for (const auto &pattern : patterns) {
+                for (const auto &bundle : bundles) {
+                    if (!glob_match(bundle.filename().string(), pattern)) continue;
+                    const auto exe = bundle_executable(bundle);
+                    if (!exe) continue;
+                    const std::string found = path_string(*exe);
+                    const bool seen = std::any_of(installs.begin(), installs.end(), [&](const json &item) {
+                        return item.value("path", "") == found;
+                    });
+                    if (seen) continue;
+                    const bool user = starts_with(path_string(bundle), path_string(ctx.home) + "/");
+                    installs.push_back({{"kind", "native"}, {"variant", "native"}, {"app_id", ""},
+                                        {"path", found}, {"bundle", path_string(bundle)},
+                                        {"scope", user ? "user" : "system"}, {"evidence", "app bundle"}});
+                }
+            }
         }
     }
     // AppImages live in a few conventional places; matching by binary/id is

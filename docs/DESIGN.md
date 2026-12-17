@@ -64,7 +64,8 @@ The native core reads the Windows build with `RtlGetVersion` (not `GetVersionEx`
 6.2 to a process without a compatibility manifest), falling back to the registry's
 `CurrentBuildNumber`. It reports `version` `10`/`11` and `version_full` `10.0.<build>`; Windows
 Server follows the same build rule. `EMULIBRARY_OS_RELEASE`, `EMULIBRARY_WINDOWS_BUILD`,
-`EMULIBRARY_DMI_ROOT` and `EMULIBRARY_DEVICE_TREE` point the native detector at fixture values.
+`EMULIBRARY_DMI_ROOT`, `EMULIBRARY_DEVICE_TREE` and `EMULIBRARY_MAC_APP_DIRS` point the native
+detector at fixture values.
 
 On SteamOS a `system` (package-manager) install plan is refused with `SYSTEM_READ_ONLY`: pacman
 is present, but the root filesystem is read-only and every update replaces it. Flatpak is the

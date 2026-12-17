@@ -98,6 +98,16 @@ resolve only on a macOS host (so the rows are inert elsewhere):
 | `{mac_appsupport}` | `~/Library/Application Support` |
 | `{mac_documents}` | `~/Documents` |
 
+An emulator's `apps_macos` lists the names of the app bundles its macOS release
+ships (`Dolphin.app`; a `*` glob covers versioned names such as PCSX2's
+`PCSX2-v2.9.239.app`). On a macOS host both cores look for them in
+`~/Applications` and `/Applications`, which `EMULIBRARY_MAC_APP_DIRS` (a path
+list) replaces in tests. The install's `path` is the executable the bundle runs,
+`Contents/MacOS/<CFBundleExecutable>` from its `Info.plist` (Dolphin's is
+`DolphinQt`), falling back to `Contents/MacOS/<bundle name>`; the bundle itself
+is reported as `bundle`, with `"evidence": "app bundle"`. The native core reads
+XML plists only, and uses the fallback for a binary one.
+
 A config target's `macos` path is the one used on a Mac; a target without one has no macOS
 path. Every macOS row was read from the emulator's own source (for example RetroArch keeps
 saves, states and `system/` under `~/Documents/RetroArch`, but its config and cores under

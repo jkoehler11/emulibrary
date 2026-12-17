@@ -7,11 +7,14 @@ which resolve only on a Mac.
 """
 from __future__ import annotations
 
+import os
+import plistlib
 import unittest
+from pathlib import Path
 
 from emulibrary.core import saves
 from emulibrary.core.configrender import resolve_target
-from emulibrary.core.detect import snapshot
+from emulibrary.core.detect import detect_emulator, snapshot
 from emulibrary.core.launch import load_specs
 from emulibrary.core.osinfo import parse_os_string
 from emulibrary.core.paths import PathContext
@@ -90,6 +93,83 @@ class MacPathTests(unittest.TestCase):
         self.assertEqual(spec.core_dirs, ["{mac_appsupport}/RetroArch/cores"])
         self.assertTrue(spec.core_required)
         self.assertEqual(spec.platform_cores, load_specs(self.ctx.catalog, "linux")["retroarch"].platform_cores)
+
+
+def make_bundle(apps: Path, name: str, executable: str, *, plist: str | None = "xml") -> Path:
+    """A minimal .app: Contents/Info.plist naming Contents/MacOS/<executable>."""
+    bundle = apps / name
+    exe = write(bundle / "Contents" / "MacOS" / executable, "#!/bin/sh\nexit 0\n")
+    exe.chmod(0o755)
+    if plist:
+        fmt = plistlib.FMT_XML if plist == "xml" else plistlib.FMT_BINARY
+        write(bundle / "Contents" / "Info.plist",
+              plistlib.dumps({"CFBundleExecutable": executable, "CFBundleName": name[:-4]}, fmt=fmt))
+    return bundle
+
+
+class MacAppBundleTests(unittest.TestCase):
+    """Mac apps are bundles in /Applications; detection finds the executable inside."""
+
+    def setUp(self):
+        self.home = tempdir("macos-apps-")
+        self.ctx = make_context(self.home)
+        self.apps = self.home / "Applications"
+        self.system_apps = tempdir("macos-system-apps-")  # stands in for /Applications
+        app_dirs = os.pathsep.join([str(self.apps), str(self.system_apps)])
+        self.mac = PathContext.create(home=self.home, env={"PATH": "", "EMULIBRARY_MAC_APP_DIRS": app_dirs},
+                                      family="macos")
+        self.env = snapshot(self.mac, parse_os_string("macos/26"), self.ctx.catalog, path_env=host_path())
+
+    def tearDown(self):
+        self.ctx.close()
+        cleanup(self.home)
+        cleanup(self.system_apps)
+
+    def _status(self, emulator_id: str, env=None):
+        return detect_emulator(self.ctx.catalog, self.ctx.catalog.emulators[emulator_id], env or self.env)
+
+    def test_the_executable_named_by_info_plist_is_the_install(self):
+        # Dolphin.app runs Contents/MacOS/DolphinQt, not "Dolphin".
+        bundle = make_bundle(self.system_apps, "Dolphin.app", "DolphinQt")
+        status = self._status("dolphin")
+        self.assertTrue(status.installed, status.to_dict())
+        install = status.installs[0]
+        self.assertEqual(install["path"], str(bundle / "Contents" / "MacOS" / "DolphinQt"))
+        self.assertEqual(install["bundle"], str(bundle))
+        self.assertEqual(install["evidence"], "app bundle")
+        self.assertEqual(install["scope"], "system")
+
+    def test_versioned_bundle_names_and_binary_plists(self):
+        # PCSX2's tagged releases ship as PCSX2-v<version>.app; Xcode writes binary plists.
+        bundle = make_bundle(self.apps, "PCSX2-v2.9.239.app", "PCSX2", plist="binary")
+        status = self._status("pcsx2")
+        self.assertTrue(status.installed, status.to_dict())
+        self.assertEqual(status.installs[0]["path"], str(bundle / "Contents" / "MacOS" / "PCSX2"))
+        self.assertEqual(status.installs[0]["scope"], "user")
+
+    def test_bundle_without_plist_falls_back_to_its_name(self):
+        bundle = make_bundle(self.apps, "RetroArch.app", "RetroArch", plist=None)
+        status = self._status("retroarch")
+        self.assertEqual(status.installs[0]["path"], str(bundle / "Contents" / "MacOS" / "RetroArch"))
+
+    def test_a_bundle_with_nothing_to_run_is_not_an_install(self):
+        write(self.apps / "DuckStation.app" / "Contents" / "Info.plist",
+              plistlib.dumps({"CFBundleExecutable": "DuckStation"}))
+        self.assertFalse(self._status("duckstation").installed)
+
+    def test_bundles_count_only_on_a_mac(self):
+        make_bundle(self.apps, "Dolphin.app", "DolphinQt")
+        linux = PathContext.create(home=self.home, env=dict(self.mac.env), family="posix")
+        env = snapshot(linux, parse_os_string("linux/arch"), self.ctx.catalog, path_env=host_path())
+        self.assertFalse(self._status("dolphin", env).installed)
+
+    def test_catalogue_bundles_belong_to_mac_builds(self):
+        with_apps = {e.id for e in self.ctx.catalog.emulators.values() if e.apps_macos}
+        self.assertLessEqual({"retroarch", "dolphin", "pcsx2", "duckstation", "ppsspp"}, with_apps)
+        for emulator_id in with_apps:
+            for pattern in self.ctx.catalog.emulators[emulator_id].apps_macos:
+                self.assertTrue(pattern.endswith(".app"), (emulator_id, pattern))
+                self.assertNotIn("/", pattern)
 
 
 if __name__ == "__main__":

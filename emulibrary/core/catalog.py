@@ -165,6 +165,7 @@ class EmulatorSpec:
     # Real binary paths for OSes whose installers never touch PATH (Windows).
     # Each entry is a catalogue template: {program_files}..., {win_localappdata}...
     binaries_windows: list[str]
+    apps_macos: list[str]
     locations: list[LocationSpec]
     bios_dirs: list[BiosDirSpec]
     config_targets: dict[str, ConfigTargetSpec]
@@ -402,6 +403,7 @@ class Catalog:
                 binaries=[str(b) for b in raw.get("binaries", [])],
                 launcher_ids=[str(l) for l in raw.get("launcher_ids", [])],
                 binaries_windows=[str(b) for b in raw.get("binaries_windows", [])],
+                apps_macos=[str(b) for b in raw.get("apps_macos", [])],
                 install_methods=methods,
                 locations=locations,
                 bios_dirs=bios_dirs,
