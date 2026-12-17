@@ -413,6 +413,24 @@ int main() {
     }
 #endif
 
+    // macOS rows ({mac_appsupport} and friends) are scanned on a Mac and
+    // stay unresolved everywhere else.
+    {
+        const std::string dir = home + "/Library/Application Support/PCSX2/memcards";
+        std::filesystem::create_directories(dir);
+        { std::ofstream f(dir + "/Mcd001.ps2", std::ios::binary); f << std::string(64, '\0'); }
+        const std::string ps2 = call(handle, "saves", "{\"platform\":\"ps2\"}");
+        const bool found = ps2.find("Library/Application Support/PCSX2/memcards/Mcd001.ps2") != std::string::npos;
+#if defined(__APPLE__)
+        assert(found);
+        const std::string status = call(handle, "status");
+        assert(status.find("\"family\":\"macos\"") != std::string::npos);
+#else
+        assert(!found);
+#endif
+        std::filesystem::remove_all(home + "/Library");
+    }
+
     emulibrary_destroy(handle);
     std::cout << "native tests passed\n";
     return 0;
