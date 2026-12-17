@@ -77,6 +77,33 @@ class ConfigTests(unittest.TestCase):
                     self.assertTrue(rendered["matches_host"], config["slug"])
                     self.assertTrue(rendered["applicable_on_this_host"], config["slug"])
 
+    def test_steamdeck_configs_apply_on_bazzite_deck_edition(self):
+        # Bazzite on a Deck runs the same Flatpaks; the device (by DMI) decides,
+        # so a Bazzite desktop does not get the Deck configs.
+        import copy
+        from emulibrary.core.detect import DeviceInfo
+        from emulibrary.core.osinfo import parse_os_string
+        listed = self.ctx.configs.list_configs(os_value="linux/bazzite/45", limit=100)
+        steamdeck = [c for c in listed["items"] if "steamdeck" in c["slug"]]
+        self.assertEqual(len(steamdeck), 6)
+        deck = DeviceInfo("steamdeck", "Steam Deck", "linux", True, "high",
+                          {"product_name": "Jupiter", "sys_vendor": "Valve"}, {}, [])
+        desktop = DeviceInfo("linux-desktop", "Linux desktop", "linux", False, "low", {}, {}, [])
+        for device, expected in ((deck, True), (desktop, False)):
+            env = copy.copy(self.env)
+            env.os = parse_os_string("linux/bazzite/45")
+            env.device = device
+            for config in steamdeck:
+                with self.subTest(device=device.device_id, config=config["slug"]):
+                    rendered = render_config(self.ctx.configs.get_config(config["slug"]), self.ctx.catalog, env)
+                    self.assertEqual(rendered["applicable_on_this_host"], expected)
+                    if expected:
+                        # Flatpak-first, wherever the target has a Flatpak path.
+                        emulator = self.ctx.catalog.emulators[config["emulator"]]
+                        for item in rendered["files"]:
+                            if "linux-flatpak" in emulator.config_targets[item["target"]].paths:
+                                self.assertEqual(item["path_key"], "linux-flatpak", item["target"])
+
     def test_render_steamdeck_flatpak_path_and_values(self):
         import copy
         from emulibrary.core.detect import DeviceInfo

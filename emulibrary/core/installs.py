@@ -26,6 +26,7 @@ from typing import Any
 from emulibrary.core.catalog import Catalog, EmulatorSpec, InstallMethodSpec
 from emulibrary.core.detect import Environment
 from emulibrary.core.errors import EmuError
+from emulibrary.core.osinfo import READ_ONLY_DISTROS
 from emulibrary.core.util import (
     atomic_write_bytes,
     host_env,
@@ -231,14 +232,13 @@ def build_flatpak_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: E
 
 def build_system_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: Environment,
                       *, scope: str | None, allow_sudo: bool) -> InstallPlan:
-    # SteamOS ships pacman, but its root filesystem is read-only and every
-    # system update replaces it: a package install fails, or vanishes with the
-    # next update. Say so, rather than "no package name for steamos".
-    if (env.os.distro or "").lower() == "steamos":
+    # SteamOS ships pacman and Bazzite ships dnf, but both root filesystems are
+    # read-only and replaced by every update: a package install fails, or
+    # vanishes with the next update. Say so, rather than "no package name".
+    read_only = READ_ONLY_DISTROS.get((env.os.distro or "").lower())
+    if read_only:
         return InstallPlan(emulator.id, method.id, "system", "system", False,
-                           "SYSTEM_READ_ONLY", False, [],
-                           remediation="SteamOS keeps its system partition read-only and replaces it on "
-                                       "every update; install the Flatpak instead.")
+                           "SYSTEM_READ_ONLY", False, [], remediation=read_only)
     package = method.package_for(env.os)
     if not package:
         return InstallPlan(emulator.id, method.id, "system", "system", False,

@@ -336,6 +336,33 @@ std::map<std::string, std::string> parse_os_release() {
     return values;
 }
 
+#if !defined(_WIN32) && !defined(__APPLE__)
+// The distro id both cores report: os-release's ID through the same alias
+// table as osinfo.KNOWN_DISTROS, else the first known ID_LIKE entry, else the
+// raw ID. (linuxmint -> mint; CachyOS, ID_LIKE=arch -> arch; bazzite stays
+// bazzite, because it is read-only and Flatpak-first unlike plain Fedora.)
+std::string linux_distro(const std::map<std::string, std::string> &release) {
+    static const std::map<std::string, std::string> known = {
+        {"arch", "arch"}, {"archlinux", "arch"}, {"manjaro", "manjaro"}, {"endeavouros", "endeavouros"},
+        {"debian", "debian"}, {"raspbian", "debian"}, {"ubuntu", "ubuntu"}, {"pop", "pop"},
+        {"popos", "pop"}, {"linuxmint", "mint"}, {"mint", "mint"}, {"fedora", "fedora"},
+        {"steamos", "steamos"}, {"bazzite", "bazzite"}, {"opensuse", "opensuse"},
+        {"opensuse-tumbleweed", "opensuse"}, {"nixos", "nixos"},
+    };
+    const auto value = [&](const char *key) {
+        const auto it = release.find(key);
+        return it == release.end() ? std::string() : lower(trim(it->second));
+    };
+    const std::string id = value("ID");
+    if (const auto it = known.find(id); it != known.end()) return it->second;
+    std::istringstream like(value("ID_LIKE"));
+    for (std::string token; like >> token;) {
+        if (const auto it = known.find(token); it != known.end()) return it->second;
+    }
+    return id.empty() ? "linux" : id;
+}
+#endif
+
 #if defined(_WIN32)
 // Windows 11 still reports NT 10.0; only the build tells it apart (22000 is
 // the first Windows 11 build). Same rule as osinfo.py.
@@ -426,7 +453,7 @@ OsInfo detect_os() {
 #else
     const auto release = parse_os_release();
     os.family = "linux";
-    os.distro = lower(release.count("ID") ? release.at("ID") : "linux");
+    os.distro = linux_distro(release);
     os.version_full = release.count("VERSION_ID") ? release.at("VERSION_ID") : "";
     os.version = os.version_full;
     const auto dash = os.version.find('.');

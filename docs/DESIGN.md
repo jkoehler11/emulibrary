@@ -67,9 +67,17 @@ Server follows the same build rule. `EMULIBRARY_OS_RELEASE`, `EMULIBRARY_WINDOWS
 `EMULIBRARY_DMI_ROOT`, `EMULIBRARY_DEVICE_TREE` and `EMULIBRARY_MAC_APP_DIRS` point the native
 detector at fixture values.
 
-On SteamOS a `system` (package-manager) install plan is refused with `SYSTEM_READ_ONLY`: pacman
-is present, but the root filesystem is read-only and every update replaces it. Flatpak is the
-install path there.
+On SteamOS and Bazzite a `system` (package-manager) install plan is refused with
+`SYSTEM_READ_ONLY`: pacman (SteamOS) or dnf (Bazzite) is present, but the root filesystem is
+read-only and every update replaces it. Flatpak is the install path there, and config previews
+prefer an emulator's Flatpak path.
+
+Bazzite reports `ID=bazzite` with `ID_LIKE=fedora`; both cores report it as `bazzite`, not
+`fedora`, and its version is the Fedora base (`linux/bazzite/45`). `VARIANT_ID` (`bazzite-deck`,
+`bazzite-gnome`, ...) is kept in the Python core's `extra`. The Steam Deck configs apply on
+Bazzite as on SteamOS, when the device is a Deck. Both cores resolve distro ids the same way:
+os-release `ID` through one alias table (`linuxmint` -> `mint`), else the first known `ID_LIKE`
+entry (CachyOS -> `arch`), else the raw `ID`.
 
 ## Directory layouts
 

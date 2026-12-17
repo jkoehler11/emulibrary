@@ -27,7 +27,8 @@
      "linux"
     ],
     "distros": [
-     "steamos"
+     "steamos",
+     "bazzite"
     ]
    },
    "device": "steamdeck",
@@ -279,7 +280,8 @@
      "linux"
     ],
     "distros": [
-     "steamos"
+     "steamos",
+     "bazzite"
     ]
    },
    "device": "steamdeck",
@@ -577,7 +579,8 @@
      "linux"
     ],
     "distros": [
-     "steamos"
+     "steamos",
+     "bazzite"
     ]
    },
    "device": "steamdeck",
@@ -808,7 +811,8 @@
      "linux"
     ],
     "distros": [
-     "steamos"
+     "steamos",
+     "bazzite"
     ]
    },
    "device": "steamdeck",
@@ -1059,7 +1063,8 @@
      "linux"
     ],
     "distros": [
-     "steamos"
+     "steamos",
+     "bazzite"
     ]
    },
    "device": "steamdeck",
@@ -1360,7 +1365,8 @@
      "linux"
     ],
     "distros": [
-     "steamos"
+     "steamos",
+     "bazzite"
     ]
    },
    "description": "Vulkan backend, native resolution, shader cache and PTC on for Ryujinx in handheld mode.",

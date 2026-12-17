@@ -10,7 +10,7 @@ from typing import Any
 from emulibrary.core.catalog import Catalog, ConfigTargetSpec, EmulatorSpec, os_spec_matches
 from emulibrary.core.detect import Environment
 from emulibrary.core.errors import EmuError
-from emulibrary.core.osinfo import OsTarget
+from emulibrary.core.osinfo import READ_ONLY_DISTROS, OsTarget
 from emulibrary.core.util import atomic_write_text, backup_path, sha256_bytes, utc_now
 
 
@@ -166,9 +166,9 @@ def resolve_target(target: ConfigTargetSpec, emulator: EmulatorSpec,
     key = None
     if os_family == "linux":
         flatpak_installed = bool(emulator.flatpak_app_id and emulator.flatpak_app_id in env.flatpak_apps)
-        # SteamOS is Flatpak-first even when this preview is being rendered on a
-        # non-Deck Linux host that has no Flatpak app installed yet.
-        prefer_flatpak = flatpak_installed or bool(target_os and target_os.distro == "steamos")
+        # SteamOS and Bazzite are Flatpak-first even when this preview is being
+        # rendered on a host that has no Flatpak app installed yet.
+        prefer_flatpak = flatpak_installed or bool(target_os and target_os.distro in READ_ONLY_DISTROS)
         if prefer_flatpak and "linux-flatpak" in paths:
             key = "linux-flatpak"
         elif "linux-native" in paths:

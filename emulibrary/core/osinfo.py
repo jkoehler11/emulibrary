@@ -35,6 +35,7 @@ KNOWN_DISTROS: dict[str, str] = {
     "mint": "mint",
     "fedora": "fedora",
     "steamos": "steamos",
+    "bazzite": "bazzite",      # Fedora Atomic (ID_LIKE=fedora), but read-only and Flatpak-first
     "opensuse": "opensuse",
     "opensuse-tumbleweed": "opensuse",
     "nixos": "nixos",
@@ -45,8 +46,17 @@ KNOWN_DISTROS: dict[str, str] = {
 DISTRO_FAMILY = {
     "arch": "linux", "manjaro": "linux", "endeavouros": "linux",
     "debian": "linux", "ubuntu": "linux", "pop": "linux", "mint": "linux",
-    "fedora": "linux", "steamos": "linux", "opensuse": "linux", "nixos": "linux",
+    "fedora": "linux", "steamos": "linux", "bazzite": "linux", "opensuse": "linux", "nixos": "linux",
     "windows": "windows", "macos": "macos",
+}
+
+# Distros whose root filesystem is read-only and replaced by every update:
+# a package-manager install fails or disappears, so emulators come from Flatpak.
+READ_ONLY_DISTROS = {
+    "steamos": "SteamOS keeps its system partition read-only and replaces it on every update; "
+               "install the Flatpak instead.",
+    "bazzite": "Bazzite is an atomic (rpm-ostree) system: its root filesystem is read-only and "
+               "dnf cannot install into it; install the Flatpak instead.",
 }
 
 _VERSION_RE = re.compile(r"^v?\d+(?:[._-]\d+)*$")
@@ -293,7 +303,7 @@ def detect_os(root: Path | None = None, platform_module: Any = None) -> OsTarget
             arch=machine,
             pretty=data.get("PRETTY_NAME") or data.get("NAME") or "Linux",
             source=str(release_path),
-            extra={"id": ident, "id_like": id_like},
+            extra={"id": ident, "id_like": id_like, "variant_id": data.get("VARIANT_ID") or None},
         )
 
     if system == "Windows":
