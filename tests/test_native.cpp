@@ -236,16 +236,28 @@ int main() {
                                      std::filesystem::perms::group_exec |
                                      std::filesystem::perms::others_exec,
                                      std::filesystem::perm_options::add);
+        const std::string rom = home + "/game.nes";
+        { std::ofstream file(rom); file << "rom"; }
+        const std::string payload = std::string("{\"platform\":\"nes\",\"rom_path\":\"") + rom + "\"}";
+#if defined(__APPLE__)
+        // macOS RetroArch keeps cores in Application Support (its online
+        // updater installs them there), not in a distribution directory.
+        const std::string cores = home + "/Library/Application Support/RetroArch/cores";
+        std::filesystem::create_directories(cores);
+        { std::ofstream core(cores + "/mesen_libretro.dylib"); core << "core"; }
+        const std::string plan = call(handle, "launch_plan", payload.c_str());
+        assert(plan.find("\"available\":true") != std::string::npos);
+        assert(plan.find("RetroArch/cores/mesen_libretro.dylib") != std::string::npos);
+        std::filesystem::remove_all(home + "/Library");
+#else
         const std::string cores = home + "/usr-libretro";
         std::filesystem::create_directories(cores);
         { std::ofstream core(cores + "/mesen_libretro.so"); core << "core"; }
         setenv("EMULIBRARY_LIBRETRO_DIR", cores.c_str(), 1);
-        const std::string rom = home + "/game.nes";
-        { std::ofstream file(rom); file << "rom"; }
-        const std::string payload = std::string("{\"platform\":\"nes\",\"rom_path\":\"") + rom + "\"}";
         const std::string plan = call(handle, "launch_plan", payload.c_str());
         assert(plan.find("\"available\":true") != std::string::npos);
         assert(plan.find("mesen_libretro.so") != std::string::npos);
+#endif
     }
 
     // A core for a different console must not be accepted for this one: with only
@@ -412,6 +424,24 @@ int main() {
         _putenv_s("EMULIBRARY_WINDOWS_BUILD", "");
     }
 #endif
+
+    // macOS rows ({mac_appsupport} and friends) are scanned on a Mac and
+    // stay unresolved everywhere else.
+    {
+        const std::string dir = home + "/Library/Application Support/PCSX2/memcards";
+        std::filesystem::create_directories(dir);
+        { std::ofstream f(dir + "/Mcd001.ps2", std::ios::binary); f << std::string(64, '\0'); }
+        const std::string ps2 = call(handle, "saves", "{\"platform\":\"ps2\"}");
+        const bool found = ps2.find("Library/Application Support/PCSX2/memcards/Mcd001.ps2") != std::string::npos;
+#if defined(__APPLE__)
+        assert(found);
+        const std::string status = call(handle, "status");
+        assert(status.find("\"family\":\"macos\"") != std::string::npos);
+#else
+        assert(!found);
+#endif
+        std::filesystem::remove_all(home + "/Library");
+    }
 
     emulibrary_destroy(handle);
     std::cout << "native tests passed\n";

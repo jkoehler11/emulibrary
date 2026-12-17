@@ -5346,6 +5346,29 @@
      "note": "RetroArch may sort saves into per-core subdirectories; the parent folder is reported as core."
     },
     {
+     "id": "retroarch-saves-macos",
+     "kind": "save",
+     "format": "auto",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_documents}/RetroArch/saves",
+     "globs": [
+      "*.srm",
+      "*.sav",
+      "*.eep",
+      "*.sra",
+      "*.fla",
+      "*.dsv"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "RetroArch may sort saves into per-core subdirectories; the parent folder is reported as core."
+    },
+    {
      "id": "retroarch-saves-legacy",
      "kind": "save",
      "format": "auto",
@@ -5419,6 +5442,27 @@
      "scope": "card",
      "mode": "file",
      "path": "{config_home}/retroarch/saves",
+     "globs": [
+      "*.mcd",
+      "*.mcr",
+      "*.vmu",
+      "*.mpk"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Shared or per-game memory cards and VMU files."
+    },
+    {
+     "id": "retroarch-memcards-macos",
+     "kind": "memory_card",
+     "format": "auto",
+     "scope": "card",
+     "mode": "file",
+     "path": "{mac_documents}/RetroArch/saves",
      "globs": [
       "*.mcd",
       "*.mcr",
@@ -5516,6 +5560,26 @@
      "note": "Save states are listed separately from battery saves."
     },
     {
+     "id": "retroarch-states-macos",
+     "kind": "state",
+     "format": "retroarch-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_documents}/RetroArch/states",
+     "globs": [
+      "*.state",
+      "*.state[0-9]",
+      "*.state.auto"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Save states are listed separately from battery saves."
+    },
+    {
      "id": "retroarch-states-legacy",
      "kind": "state",
      "format": "retroarch-state",
@@ -5567,6 +5631,13 @@
     },
     {
      "path": "{config_home}/retroarch/system",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented"
+    },
+    {
+     "path": "{mac_documents}/RetroArch/system",
      "variants": [
       "native"
      ],
@@ -5986,6 +6057,24 @@
      "note": "GameCube raw memory cards such as MemoryCardA.USA.raw."
     },
     {
+     "id": "dolphin-gc-memcards-macos",
+     "kind": "memory_card",
+     "format": "gcmemcard",
+     "scope": "card",
+     "mode": "file",
+     "path": "{mac_appsupport}/Dolphin",
+     "globs": [
+      "GC/*.raw"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "GameCube raw memory cards such as MemoryCardA.USA.raw."
+    },
+    {
      "id": "dolphin-gc-memcards-emudeck",
      "kind": "memory_card",
      "format": "gcmemcard",
@@ -6028,6 +6117,24 @@
      "scope": "game",
      "mode": "file",
      "path": "{data_home}/dolphin-emu",
+     "globs": [
+      "GC/**/*.gci"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Per-game GCI folder saves."
+    },
+    {
+     "id": "dolphin-gc-gci-macos",
+     "kind": "save",
+     "format": "gci",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/Dolphin",
      "globs": [
       "GC/**/*.gci"
      ],
@@ -6092,6 +6199,23 @@
      "confidence": "documented"
     },
     {
+     "id": "dolphin-states-macos",
+     "kind": "state",
+     "format": "dolphin-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/Dolphin",
+     "globs": [
+      "StateSaves/**/*.sav"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented"
+    },
+    {
      "id": "dolphin-states-emudeck",
      "kind": "state",
      "format": "dolphin-state",
@@ -6133,6 +6257,24 @@
      "scope": "game",
      "mode": "file",
      "path": "{data_home}/dolphin-emu",
+     "globs": [
+      "Wii/title/**/*.bin"
+     ],
+     "depth": 6,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "none",
+     "confidence": "documented",
+     "note": "Wii save data is stored as title directories; matching is by title path, not ROM filename."
+    },
+    {
+     "id": "dolphin-wii-saves-macos",
+     "kind": "save",
+     "format": "wii-save",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/Dolphin",
      "globs": [
       "Wii/title/**/*.bin"
      ],
@@ -6444,6 +6586,25 @@
      "note": "PS2 memory cards contain saves for multiple games and are treated as card-scoped artifacts."
     },
     {
+     "id": "pcsx2-memcards-macos",
+     "kind": "memory_card",
+     "format": "ps2-memcard",
+     "scope": "card",
+     "mode": "file",
+     "path": "{mac_appsupport}/PCSX2",
+     "globs": [
+      "memcards/*.ps2",
+      "memcards/*.mcd"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "PS2 memory cards contain saves for multiple games and are treated as card-scoped artifacts."
+    },
+    {
      "id": "pcsx2-memcards-emudeck",
      "kind": "memory_card",
      "format": "ps2-memcard",
@@ -6486,6 +6647,23 @@
      "scope": "game",
      "mode": "file",
      "path": "{config_home}/PCSX2",
+     "globs": [
+      "sstates/**/*.p2s"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented"
+    },
+    {
+     "id": "pcsx2-states-macos",
+     "kind": "state",
+     "format": "pcsx2-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/PCSX2",
      "globs": [
       "sstates/**/*.p2s"
      ],
@@ -6568,6 +6746,13 @@
      "confidence": "documented"
     },
     {
+     "path": "{mac_appsupport}/PCSX2/bios",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented"
+    },
+    {
      "path": "{emudeck_bios}",
      "variants": [
       "emudeck"
@@ -6600,7 +6785,8 @@
      "paths": {
       "linux-flatpak": "{flatpak_config}/PCSX2/inis/PCSX2.ini",
       "linux-native": "{config_home}/PCSX2/inis/PCSX2.ini",
-      "windows": "{win_documents}/PCSX2/inis/PCSX2.ini"
+      "windows": "{win_documents}/PCSX2/inis/PCSX2.ini",
+      "macos": "{mac_appsupport}/PCSX2/inis/PCSX2.ini"
      }
     }
    ],
@@ -6749,6 +6935,24 @@
      "confidence": "documented"
     },
     {
+     "id": "duckstation-memcards-macos",
+     "kind": "memory_card",
+     "format": "psx-memcard",
+     "scope": "card",
+     "mode": "file",
+     "path": "{mac_appsupport}/DuckStation",
+     "globs": [
+      "memcards/*.mcd",
+      "memcards/*.mcr"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented"
+    },
+    {
      "id": "duckstation-memcards-emudeck",
      "kind": "memory_card",
      "format": "psx-memcard",
@@ -6790,6 +6994,23 @@
      "scope": "game",
      "mode": "file",
      "path": "{data_home}/duckstation",
+     "globs": [
+      "savestates/*.sav"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented"
+    },
+    {
+     "id": "duckstation-states-macos",
+     "kind": "state",
+     "format": "duckstation-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/DuckStation",
      "globs": [
       "savestates/*.sav"
      ],
@@ -6854,6 +7075,14 @@
      "source": "https://github.com/stenzek/duckstation"
     },
     {
+     "path": "{mac_appsupport}/DuckStation/bios",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://github.com/stenzek/duckstation"
+    },
+    {
      "path": "{emudeck_bios}",
      "variants": [
       "emudeck"
@@ -6886,7 +7115,8 @@
      "paths": {
       "linux-flatpak": "{flatpak_config}/duckstation/settings.ini",
       "linux-native": "{data_home}/duckstation/settings.ini",
-      "windows": "{win_localappdata}/DuckStation/settings.ini"
+      "windows": "{win_localappdata}/DuckStation/settings.ini",
+      "macos": "{mac_appsupport}/DuckStation/settings.ini"
      }
     }
    ],
@@ -7128,7 +7358,8 @@
      "paths": {
       "linux-flatpak": "{flatpak_config}/ppsspp/PSP/SYSTEM/ppsspp.ini",
       "linux-native": "{config_home}/ppsspp/PSP/SYSTEM/ppsspp.ini",
-      "windows": "{win_documents}/PPSSPP/PSP/SYSTEM/ppsspp.ini"
+      "windows": "{win_documents}/PPSSPP/PSP/SYSTEM/ppsspp.ini",
+      "macos": "{home}/.config/ppsspp/PSP/SYSTEM/ppsspp.ini"
      }
     }
    ],
@@ -7332,7 +7563,8 @@
      "paths": {
       "linux-flatpak": "{flatpak_config}/mgba/config.ini",
       "linux-native": "{config_home}/mgba/config.ini",
-      "windows": "{win_appdata}/mGBA/config.ini"
+      "windows": "{win_appdata}/mGBA/config.ini",
+      "macos": "{config_home}/mgba/config.ini"
      }
     }
    ],
@@ -7488,6 +7720,24 @@
      "confidence": "documented"
     },
     {
+     "id": "melonDS-saves-macos",
+     "kind": "save",
+     "format": "nds-save",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_library}/Preferences/melonDS",
+     "globs": [
+      "saves/*.sav",
+      "saves/*.srm"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented"
+    },
+    {
      "id": "melonDS-saves-data",
      "kind": "save",
      "format": "nds-save",
@@ -7560,6 +7810,24 @@
      "confidence": "documented"
     },
     {
+     "id": "melonDS-states-macos",
+     "kind": "state",
+     "format": "melonDS-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_library}/Preferences/melonDS",
+     "globs": [
+      "states/*.mln",
+      "states/*.state"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented"
+    },
+    {
      "id": "melonDS-states-data",
      "kind": "state",
      "format": "melonDS-state",
@@ -7613,6 +7881,13 @@
      "confidence": "documented"
     },
     {
+     "path": "{mac_library}/Preferences/melonDS",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented"
+    },
+    {
      "path": "{emudeck_bios}",
      "variants": [
       "emudeck"
@@ -7637,7 +7912,8 @@
      "paths": {
       "linux-flatpak": "{flatpak_config}/melonDS/melonDS.ini",
       "linux-native": "{config_home}/melonDS/melonDS.ini",
-      "windows": "{win_appdata}/melonDS/melonDS.ini"
+      "windows": "{win_appdata}/melonDS/melonDS.ini",
+      "macos": "{mac_library}/Preferences/melonDS/melonDS.ini"
      }
     }
    ],
@@ -7776,12 +8052,50 @@
      "game_id_regex": "/title/([0-9a-fA-F]{16})/"
     },
     {
+     "id": "azahar-title-saves-macos",
+     "kind": "save",
+     "format": "3ds-title-save",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/Azahar/sdmc",
+     "globs": [
+      "**/title/**/data/00000001.sav"
+     ],
+     "depth": 9,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "none",
+     "confidence": "documented",
+     "note": "3DS saves are title-ID directory trees inside the emulated SD card; matching is by title ID, not ROM filename.",
+     "game_id_regex": "/title/([0-9a-fA-F]{16})/"
+    },
+    {
      "id": "azahar-title-saves-citra",
      "kind": "save",
      "format": "3ds-title-save",
      "scope": "game",
      "mode": "file",
      "path": "{data_home}/citra-emu/sdmc",
+     "globs": [
+      "**/title/**/data/00000001.sav"
+     ],
+     "depth": 9,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "none",
+     "confidence": "documented",
+     "note": "3DS saves are title-ID directory trees inside the emulated SD card; matching is by title ID, not ROM filename.",
+     "game_id_regex": "/title/([0-9a-fA-F]{16})/"
+    },
+    {
+     "id": "azahar-title-saves-citra-macos",
+     "kind": "save",
+     "format": "3ds-title-save",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/Citra/sdmc",
      "globs": [
       "**/title/**/data/00000001.sav"
      ],
@@ -7852,7 +8166,8 @@
      "paths": {
       "linux-flatpak": "{flatpak_config}/azahar-emu/qt-config.ini",
       "linux-native": "{config_home}/azahar-emu/qt-config.ini",
-      "windows": "{win_appdata}/Azahar/qt-config.ini"
+      "windows": "{win_appdata}/Azahar/qt-config.ini",
+      "macos": "{mac_appsupport}/Azahar/config/qt-config.ini"
      }
     }
    ],
@@ -7992,6 +8307,24 @@
      "note": "Each PS3 savedata directory is one title's save set."
     },
     {
+     "id": "rpcs3-savedata-macos",
+     "kind": "save",
+     "format": "ps3-savedata",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{mac_appsupport}/rpcs3",
+     "globs": [
+      "dev_hdd0/home/*/savedata/*"
+     ],
+     "depth": 5,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "note": "Each PS3 savedata directory is one title's save set."
+    },
+    {
      "id": "rpcs3-savedata-emudeck",
      "kind": "save",
      "format": "ps3-savedata",
@@ -8056,6 +8389,13 @@
     },
     {
      "path": "{config_home}/rpcs3/dev_flash",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented"
+    },
+    {
+     "path": "{mac_appsupport}/rpcs3/dev_flash",
      "variants": [
       "native"
      ],
@@ -8372,6 +8712,13 @@
      "confidence": "community"
     },
     {
+     "path": "{mac_appsupport}/Cemu",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented"
+    },
+    {
      "path": "{emudeck_saves}/cemu",
      "variants": [
       "emudeck"
@@ -8533,6 +8880,26 @@
      "note": "VMU files can sit beside the ROM or in Flycast's data directory."
     },
     {
+     "id": "flycast-vmu-macos",
+     "kind": "memory_card",
+     "format": "vmu",
+     "scope": "card",
+     "mode": "file",
+     "path": "{mac_appsupport}/Flycast/data",
+     "globs": [
+      "*.vmu",
+      "*.vmi",
+      "*_vmu_save_*.bin"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "community",
+     "note": "VMU files can sit beside the ROM or in Flycast's data directory."
+    },
+    {
      "id": "flycast-vmu-config",
      "kind": "memory_card",
      "format": "vmu",
@@ -8589,6 +8956,13 @@
      "confidence": "community"
     },
     {
+     "path": "{mac_appsupport}/Flycast/data",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented"
+    },
+    {
      "path": "{config_home}/flycast",
      "variants": [
       "native"
@@ -8628,7 +9002,7 @@
      "paths": {
       "linux-flatpak": "{flatpak_config}/flycast/emu.cfg",
       "linux-native": "{config_home}/flycast/emu.cfg",
-      "macos": "{home}/.flycast/emu.cfg"
+      "macos": "{mac_appsupport}/Flycast/emu.cfg"
      }
     }
    ],
@@ -9091,6 +9465,13 @@
      "confidence": "documented"
     },
     {
+     "path": "{mac_appsupport}/xemu/xemu",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented"
+    },
+    {
      "path": "{win_documents}/xemu",
      "variants": [
       "emudeck"
@@ -9244,6 +9625,25 @@
      "rom_key": "basename",
      "confidence": "community",
      "note": "ares groups saves by system folder under its data directory."
+    },
+    {
+     "id": "ares-saves-macos",
+     "kind": "save",
+     "format": "auto",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/ares",
+     "globs": [
+      "**/*.srm",
+      "**/*.sav"
+     ],
+     "depth": 4,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "community",
+     "note": "ares groups saves by system folder under its data directory."
     }
    ],
    "bios_dirs": [
@@ -9260,6 +9660,13 @@
       "native"
      ],
      "confidence": "community"
+    },
+    {
+     "path": "{mac_appsupport}/ares",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented"
     },
     {
      "path": "{emudeck_bios}",
@@ -9539,6 +9946,25 @@
      "scope": "game",
      "mode": "file",
      "path": "{data_home}/lime3ds/sdmc",
+     "globs": [
+      "**/title/**/data/00000001.sav"
+     ],
+     "depth": 9,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "none",
+     "confidence": "documented",
+     "note": "3DS saves are title-ID directory trees inside the emulated SD card.",
+     "game_id_regex": "/title/([0-9a-fA-F]{16})/"
+    },
+    {
+     "id": "lime3ds-title-saves-macos",
+     "kind": "save",
+     "format": "3ds-title-save",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/Lime3DS/sdmc",
      "globs": [
       "**/title/**/data/00000001.sav"
      ],

@@ -892,6 +892,15 @@ struct PathContext {
             if (name == "program_files_x86") return first_env({"ProgramFiles(x86)", "PROGRAMFILES(X86)"});
             if (name == "program_data") return first_env({"ProgramData", "PROGRAMDATA"});
         }
+        // macOS roots: only on a Mac, so the catalogue's macOS rows stay
+        // unresolved (and unscanned) everywhere else.
+        if (starts_with(name, "mac_")) {
+            if (family != "macos") return {};
+            if (name == "mac_library") return path_string(home / "Library");
+            if (name == "mac_appsupport") return path_string(home / "Library" / "Application Support");
+            if (name == "mac_documents") return path_string(home / "Documents");
+            return {};
+        }
         if (starts_with(name, "flatpak_") && !app_id.empty()) {
             const fs::path base = home / ".var/app" / app_id;
             if (name == "flatpak_config") return path_string(base / "config");
@@ -1593,13 +1602,14 @@ private:
             ctx.data_home = env_value("LOCALAPPDATA").empty() ? config_.home / "AppData" / "Local" : fs::path(env_value("LOCALAPPDATA"));
             ctx.state_home = ctx.data_home / "emulibrary";
             ctx.cache_home = ctx.data_home / "emulibrary" / "cache";
-        } else if (os_.family == "darwin") {
-            ctx.mac_appsupport = config_.home / "Library" / "Application Support";
-            ctx.config_home = ctx.mac_appsupport;
-            ctx.data_home = ctx.mac_appsupport;
-            ctx.state_home = ctx.mac_appsupport / "emulibrary" / "state";
-            ctx.cache_home = config_.home / "Library" / "Caches" / "emulibrary";
         } else {
+            // macOS keeps the XDG roots on purpose: mGBA and PPSSPP really do
+            // use ~/.config there, and the catalogue's {config_home} rows are
+            // written that way. Emulators that use ~/Library get their own
+            // rows through {mac_library}/{mac_appsupport}/{mac_documents}.
+            // (This branch used to test for "darwin", which detect_os never
+            // reports, so its Application Support mapping never ran.)
+            if (os_.family == "macos") ctx.mac_appsupport = config_.home / "Library" / "Application Support";
             ctx.config_home = env_value("XDG_CONFIG_HOME").empty() ? config_.home / ".config" : fs::path(env_value("XDG_CONFIG_HOME"));
             ctx.data_home = env_value("XDG_DATA_HOME").empty() ? config_.home / ".local/share" : fs::path(env_value("XDG_DATA_HOME"));
             ctx.state_home = env_value("XDG_STATE_HOME").empty() ? config_.home / ".local/state" : fs::path(env_value("XDG_STATE_HOME"));
@@ -1774,7 +1784,8 @@ private:
         if (!emulators.contains(emulator_id)) return nullptr;
         const json item = emulators[emulator_id];
         if (get_string(item, "runtime_support", "supported") != "supported") return nullptr;
-        const std::string host_key = os_.family == "darwin" ? "darwin"
+        // The same keys as launch.load_specs: linux, windows, macos.
+        const std::string host_key = os_.family == "macos" ? "macos"
                                    : os_.family == "windows" ? "windows" : "linux";
         json host = item.value(host_key, json::object());
         if (host.empty() && host_key != "linux") {

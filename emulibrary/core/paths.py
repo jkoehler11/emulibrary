@@ -251,6 +251,15 @@ class PathContext:
         if "win_userprofile" in data and "win_documents" not in data:
             data["win_documents"] = str(Path(data["win_userprofile"]) / "Documents")
 
+        # macOS roots, only on a Mac, so the catalogue's macOS rows stay
+        # unresolved everywhere else. {config_home} stays XDG on a Mac (mGBA and
+        # PPSSPP use ~/.config there); emulators that use ~/Library get rows of
+        # their own through these.
+        if self.family == "macos":
+            data["mac_library"] = str(self.home / "Library")
+            data["mac_appsupport"] = str(self.home / "Library" / "Application Support")
+            data["mac_documents"] = str(self.home / "Documents")
+
         if self.emudeck.active_root:
             data["emulation_root"] = str(self.emudeck.active_root)
         else:
@@ -298,7 +307,8 @@ class PathContext:
 
     def all_variables(self) -> list[str]:
         names = set(self.variables("app.example.App"))
-        names.update({"win_appdata", "win_localappdata", "win_documents", "win_userprofile", "mac_appsupport"})
+        names.update({"win_appdata", "win_localappdata", "win_documents", "win_userprofile",
+                      "mac_library", "mac_appsupport", "mac_documents"})
         return sorted(names)
 
     def foreign_path(self, template: str, family: str) -> tuple[str | None, list[str]]:
@@ -310,11 +320,15 @@ class PathContext:
                 "{win_userprofile}": "%USERPROFILE%",
                 "{home}": "%USERPROFILE%",
             },
+            # What a Mac resolves locally: XDG roots for {config_home} and
+            # {data_home}, ~/Library for the mac_ variables.
             "macos": {
                 "{mac_appsupport}": "~/Library/Application Support",
+                "{mac_library}": "~/Library",
+                "{mac_documents}": "~/Documents",
                 "{home}": "~",
-                "{config_home}": "~/Library/Application Support",
-                "{data_home}": "~/Library/Application Support",
+                "{config_home}": "~/.config",
+                "{data_home}": "~/.local/share",
             },
         }.get(family, {})
         text = template

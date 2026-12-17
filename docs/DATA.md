@@ -85,6 +85,24 @@ a documented hand install) leaves the executable at, as templates. Installers do
 not add themselves to `PATH`, so on a Windows host detection checks these paths
 as well as `PATH`, and reports a hit with `"evidence": "installer path"`.
 
+### macOS path variables
+
+`{config_home}` and `{data_home}` stay XDG on a Mac (`~/.config`, `~/.local/share`):
+mGBA and PPSSPP really do keep their files there. Emulators that use `~/Library` or
+`~/Documents` get macOS rows of their own, written with these variables, which both cores
+resolve only on a macOS host (so the rows are inert elsewhere):
+
+| Variable | Path |
+| --- | --- |
+| `{mac_library}` | `~/Library` |
+| `{mac_appsupport}` | `~/Library/Application Support` |
+| `{mac_documents}` | `~/Documents` |
+
+A config target's `macos` path is the one used on a Mac; a target without one has no macOS
+path. Every macOS row was read from the emulator's own source (for example RetroArch keeps
+saves, states and `system/` under `~/Documents/RetroArch`, but its config and cores under
+`~/Library/Application Support/RetroArch`).
+
 ## BIOS entry
 
 ```json

@@ -27,7 +27,8 @@ BASE_TEMPLATE_VARS = {
     "home", "config_home", "xdg_config", "data_home", "xdg_data",
     "state_home", "cache_home", "flatpak_config", "flatpak_data", "flatpak_cache",
     "emulation_root", "emudeck_roms", "emudeck_bios", "emudeck_saves", "emudeck_tools",
-    "win_appdata", "win_localappdata", "win_documents", "win_userprofile", "mac_appsupport",
+    "win_appdata", "win_localappdata", "win_documents", "win_userprofile",
+    "mac_library", "mac_appsupport", "mac_documents",
 }
 
 
