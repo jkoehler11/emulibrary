@@ -160,6 +160,25 @@ class InstallTests(unittest.TestCase):
         self.assertFalse(plan.applicable)
         self.assertEqual(plan.reason, "NEEDS_SUDO")
 
+    def test_steamos_refuses_a_system_install(self):
+        # SteamOS has pacman, but its root filesystem is read-only and replaced
+        # on every update; the plan must say that, even when sudo is allowed.
+        from emulibrary.core.osinfo import parse_os_string
+        env = self._env(with_flatpak=False)
+        env.os = parse_os_string("linux/steamos/3.9")
+        emulator = self.ctx.catalog.emulators["dolphin"]
+        method = InstallMethodSpec(
+            id="system", type="system", os_spec={"families": ["linux"]},
+            manager="pacman", package="dolphin-emu", requires_root=True,
+        )
+        with mock.patch("emulibrary.core.installs._package_available", return_value=True), \
+             mock.patch("emulibrary.core.installs._root_prefix", return_value=(["sudo"], None)):
+            plan = build_plan(self.ctx.catalog, emulator, method, env, allow_sudo=True)
+        self.assertFalse(plan.applicable)
+        self.assertEqual(plan.reason, "SYSTEM_READ_ONLY")
+        self.assertIn("Flatpak", plan.remediation)
+        self.assertEqual(plan.steps, [])
+
 
 class WingetTests(unittest.TestCase):
     """Windows installs through App Installer.

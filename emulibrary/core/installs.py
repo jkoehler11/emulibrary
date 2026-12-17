@@ -231,6 +231,14 @@ def build_flatpak_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: E
 
 def build_system_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: Environment,
                       *, scope: str | None, allow_sudo: bool) -> InstallPlan:
+    # SteamOS ships pacman, but its root filesystem is read-only and every
+    # system update replaces it: a package install fails, or vanishes with the
+    # next update. Say so, rather than "no package name for steamos".
+    if (env.os.distro or "").lower() == "steamos":
+        return InstallPlan(emulator.id, method.id, "system", "system", False,
+                           "SYSTEM_READ_ONLY", False, [],
+                           remediation="SteamOS keeps its system partition read-only and replaces it on "
+                                       "every update; install the Flatpak instead.")
     package = method.package_for(env.os)
     if not package:
         return InstallPlan(emulator.id, method.id, "system", "system", False,

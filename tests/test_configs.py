@@ -55,6 +55,28 @@ class ConfigTests(unittest.TestCase):
                          "a setting the config does not own is preserved")
         self.assertEqual(data["version"], 73)
 
+    def test_steamdeck_configs_match_current_steamos(self):
+        # The Deck configs set emulator options, not anything tied to a
+        # SteamOS release; pinned to 3.5-3.7 they refused every Deck on 3.8+.
+        import copy
+        from emulibrary.core.detect import DeviceInfo
+        from emulibrary.core.osinfo import parse_os_string
+        for version in ("3.6", "3.9.8", "3.10"):
+            with self.subTest(steamos=version):
+                listed = self.ctx.configs.list_configs(os_value=f"linux/steamos/{version}", limit=100)
+                steamdeck = [c for c in listed["items"] if "steamdeck" in c["slug"]]
+                self.assertEqual(len(steamdeck), 6)
+                env = copy.copy(self.env)
+                env.os = parse_os_string(f"linux/steamos/{version}")
+                env.device = DeviceInfo(
+                    "steamdeck", "Steam Deck", "linux", True, "high",
+                    {"product_name": "Galileo", "sys_vendor": "Valve"}, {}, [],
+                )
+                for config in steamdeck:
+                    rendered = render_config(self.ctx.configs.get_config(config["slug"]), self.ctx.catalog, env)
+                    self.assertTrue(rendered["matches_host"], config["slug"])
+                    self.assertTrue(rendered["applicable_on_this_host"], config["slug"])
+
     def test_render_steamdeck_flatpak_path_and_values(self):
         import copy
         from emulibrary.core.detect import DeviceInfo

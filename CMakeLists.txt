@@ -43,7 +43,7 @@ if (EMULIBRARY_BUILD_TESTS)
     enable_testing()
     add_executable(emulibrary_tests tests/test_native.cpp)
     target_link_libraries(emulibrary_tests PRIVATE emulibrary)
-    target_include_directories(emulibrary_tests PRIVATE include)
+    target_include_directories(emulibrary_tests PRIVATE include third_party)
     target_compile_definitions(emulibrary_tests PRIVATE
         EMULIBRARY_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data"
         EMULIBRARY_TEST_HOME="${CMAKE_CURRENT_BINARY_DIR}/test-home")
