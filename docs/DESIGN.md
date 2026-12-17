@@ -45,7 +45,9 @@ Matching has three distinct uses:
 
 - **Catalogue/config matching**: a config with `families: ["linux"]` matches every Linux distro;
   one with `distros: ["steamos"], versions: ["3.6"]` is exact. Listings return `os_match` so a
-  client can prefer exact over family fallback.
+  client can prefer exact over family fallback. Pin a version only when the settings differ by
+  release (Windows 10 vs 11). The Steam Deck configs pin `distros: ["steamos"]` and
+  `device: "steamdeck"` but no version, so they keep matching as SteamOS updates.
 - **Local scan**: `saves` and `bios` bind to the host. A different distro/version is rejected
   with `OS_MISMATCH` rather than silently reading the host's files under another OS's label.
 - **Install preflight**: plans are host-only. `install-options` for another OS reports catalogue
@@ -55,7 +57,14 @@ Matching has three distinct uses:
 Detection reads `/etc/os-release` (SteamOS `3.6.20` normalises to `3.6`; Arch is `rolling`), the
 Windows NT build (`>= 22000` is Windows 11), or the macOS major release. Device detection reads
 DMI product/vendor (`Jupiter`/`Galileo` + `Valve` → Steam Deck) and falls back to the family's
-default device.
+default device. A config with a `device` only applies on that device, in both cores. The native
+core's config check compares family, distro and device, not version: it reports every Windows
+host as `10`. `EMULIBRARY_OS_RELEASE`, `EMULIBRARY_DMI_ROOT` and `EMULIBRARY_DEVICE_TREE` point
+the native detector at fixture files.
+
+On SteamOS a `system` (package-manager) install plan is refused with `SYSTEM_READ_ONLY`: pacman
+is present, but the root filesystem is read-only and every update replaces it. Flatpak is the
+install path there.
 
 ## Directory layouts
 
@@ -235,7 +244,7 @@ HTTP errors use the same envelope with `ok: false` and a `status` object contain
 `PLATFORM_NOT_FOUND`, `EMULATOR_NOT_FOUND`, `EMULATOR_PLATFORM_MISMATCH`, `OS_MISMATCH`,
 `OS_NOT_SUPPORTED_YET`, `READ_ONLY`, `SAVE_TARGET_MISSING`, `SAVE_FORMAT_MISMATCH`,
 `SAVE_EXISTS`, `BIOS_*`, `CONFIG_INVALID`, `CONFIG_OS_MISMATCH`, `FLATPAK_NOT_AVAILABLE`,
-`NEEDS_SUDO`, `UNVERIFIED_DOWNLOAD_REFUSED`, `CHECKSUM_MISMATCH`, `INSTALL_CANCELLED`.
+`NEEDS_SUDO`, `SYSTEM_READ_ONLY`, `UNVERIFIED_DOWNLOAD_REFUSED`, `CHECKSUM_MISMATCH`, `INSTALL_CANCELLED`.
 
 ## Testing
 

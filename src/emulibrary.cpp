@@ -292,9 +292,16 @@ struct OsInfo {
     }
 };
 
+// EMULIBRARY_OS_RELEASE points at another os-release file, as
+// EMULIBRARY_DMI_ROOT does for DMI: tests use it to stand in for SteamOS.
+fs::path os_release_path() {
+    const char *override_path = std::getenv("EMULIBRARY_OS_RELEASE");
+    return (override_path && *override_path) ? fs::path(override_path) : fs::path("/etc/os-release");
+}
+
 std::map<std::string, std::string> parse_os_release() {
     std::map<std::string, std::string> values;
-    std::istringstream stream(read_file("/etc/os-release"));
+    std::istringstream stream(read_file(os_release_path()));
     std::string line;
     while (std::getline(stream, line)) {
         const auto equal = line.find('=');
@@ -346,7 +353,7 @@ OsInfo detect_os() {
     if (dash != std::string::npos) os.version = os.version.substr(0, dash);
     os.label = release.count("PRETTY_NAME") ? release.at("PRETTY_NAME") : "Linux";
     os.pretty = os.label;
-    os.source = "/etc/os-release";
+    os.source = path_string(os_release_path());
     utsname info{};
     if (uname(&info) == 0) {
         machine = info.machine;
@@ -1418,6 +1425,9 @@ public:
         const std::string emulator = get_string(payload, "emulator");
         const std::string platform = get_string(payload, "platform");
         json items = json::array();
+        // A device-specific config (the Steam Deck ones) only applies on that
+        // device, exactly as the Python renderer decides it.
+        const std::string device_id = get_string(device_json(), "id");
         for (const auto &config : configs_data_.value("configs", json::array())) {
             if (!emulator.empty() && get_string(config, "emulator") != emulator) continue;
             if (!platform.empty()) {
@@ -1426,7 +1436,9 @@ public:
                 if (!found) continue;
             }
             json copy = config;
-            copy["applicable_on_this_host"] = os_matches(config.value("os", json::object()));
+            const std::string device = get_string(config, "device");
+            copy["applicable_on_this_host"] = os_matches(config.value("os", json::object())) &&
+                                              (device.empty() || device == device_id);
             items.push_back(copy);
         }
         return json{{"configs", items}, {"items", items}, {"total", items.size()}, {"limit", 50}, {"offset", 0}};
@@ -1638,14 +1650,33 @@ private:
                     {"display", json::object()}, {"notes", json::array()}};
     }
 
+    // The Python reference's os_spec_matches, minus versions: each list is
+    // any-of. Versions are not compared here because detect_os reports every
+    // Windows host as "10" (Python reads the build number to tell 11 apart),
+    // so a version check would hide the Windows 11 configs on Windows 11.
     bool os_matches(const json &os) const {
         if (!os.is_object()) return true;
-        for (const auto &family : os.value("families", json::array())) {
-            if (family.is_string() && lower(family.get<std::string>()) != os_.family) return false;
-        }
-        for (const auto &distro : os.value("distros", json::array())) {
-            if (distro.is_string() && lower(distro.get<std::string>()) != os_.distro) return false;
-        }
+        auto listed = [&](const char *key) {
+            std::vector<std::string> out;
+            const json value = os.value(key, json::array());
+            if (value.is_string()) out.push_back(lower(value.get<std::string>()));
+            if (value.is_array()) {
+                for (const auto &item : value) {
+                    if (item.is_string()) out.push_back(lower(item.get<std::string>()));
+                    else if (item.is_number()) out.push_back(item.dump());
+                }
+            }
+            return out;
+        };
+        auto contains = [](const std::vector<std::string> &items, const std::string &value) {
+            return std::find(items.begin(), items.end(), value) != items.end();
+        };
+        const auto families = listed("families");
+        const auto distros = listed("distros");
+        const auto excludes = listed("exclude_distros");
+        if (!families.empty() && !contains(families, os_.family)) return false;
+        if (!distros.empty() && !contains(distros, os_.distro)) return false;
+        if (!excludes.empty() && contains(excludes, os_.distro)) return false;
         return true;
     }
 

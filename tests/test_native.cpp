@@ -1,4 +1,5 @@
 #include "emulibrary/emulibrary.h"
+#include "nlohmann/json.hpp"
 
 #include <cassert>
 #include <cstdlib>
@@ -6,6 +7,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <string>
 
 static std::string call(EmuLibraryHandle* h, const char* method, const char* payload = "{}") {
@@ -327,6 +329,54 @@ int main() {
 #endif
         std::filesystem::remove_all(exe_dir);
     }
+
+#if defined(__linux__)
+    // Steam Deck: a Deck config applies on a Deck running any SteamOS release,
+    // and only there. Generic Linux desktop configs do not apply on a Deck.
+    {
+        const std::string release = home + "/os-release-steamos";
+        { std::ofstream f(release); f << "ID=steamos\nID_LIKE=arch\nVERSION_ID=3.9.8\nPRETTY_NAME=\"SteamOS\"\n"; }
+        const std::string dmi = home + "/dmi-galileo";
+        std::filesystem::create_directories(dmi);
+        { std::ofstream f(dmi + "/sys_vendor"); f << "Valve\n"; }
+        { std::ofstream f(dmi + "/product_name"); f << "Galileo\n"; }
+        setenv("EMULIBRARY_OS_RELEASE", release.c_str(), 1);
+        setenv("EMULIBRARY_DMI_ROOT", dmi.c_str(), 1);
+
+        auto applicable = [&](EmuLibraryHandle *h) {
+            std::map<std::string, bool> out;
+            const auto reply = nlohmann::json::parse(call(h, "configs", "{\"emulator\":\"dolphin\"}"));
+            assert(reply.at("ok").get<bool>());
+            for (const auto &item : reply.at("data").at("items")) {
+                out[item.at("slug").get<std::string>()] = item.at("applicable_on_this_host").get<bool>();
+            }
+            return out;
+        };
+
+        EmuLibraryHandle *deck = emulibrary_create(config.c_str());
+        assert(deck != nullptr);
+        const auto status = nlohmann::json::parse(call(deck, "status")).at("data");
+        assert(status.at("os").at("distro") == "steamos");
+        assert(status.at("device").at("id") == "steamdeck");
+        auto on_deck = applicable(deck);
+        assert(on_deck.at("dolphin-steamdeck-balanced"));
+        assert(!on_deck.at("dolphin-linux-desktop-balanced"));
+        assert(!on_deck.at("dolphin-windows11-balanced"));
+        emulibrary_destroy(deck);
+
+        // Not a Deck: SteamOS alone (a desktop running it) is not enough.
+        unsetenv("EMULIBRARY_DMI_ROOT");
+        setenv("EMULIBRARY_DMI_ROOT", (home + "/dmi-unknown").c_str(), 1);
+        EmuLibraryHandle *desktop = emulibrary_create(config.c_str());
+        assert(desktop != nullptr);
+        auto off_deck = applicable(desktop);
+        assert(!off_deck.at("dolphin-steamdeck-balanced"));
+        emulibrary_destroy(desktop);
+
+        unsetenv("EMULIBRARY_OS_RELEASE");
+        unsetenv("EMULIBRARY_DMI_ROOT");
+    }
+#endif
 
     emulibrary_destroy(handle);
     std::cout << "native tests passed\n";
