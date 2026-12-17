@@ -14,7 +14,7 @@ from emulibrary.core.detect import detect_emulator, snapshot
 from emulibrary.core.installs import build_plan, resolve_plan
 from emulibrary.core.osinfo import OsTarget
 from tests.helpers import (
-    cleanup, make_context, make_env, make_flatpak, make_winget, tempdir, wait_job, write,
+    cleanup, host_path, make_context, make_env, make_flatpak, make_winget, tempdir, wait_job, write,
 )
 
 
@@ -45,7 +45,7 @@ class InstallTests(unittest.TestCase):
         cleanup(self.home)
 
     def _env(self, with_flatpak=True):
-        path = str(self.bin) + os.pathsep + os.environ.get("PATH", "")
+        path = host_path(self.bin)
         if with_flatpak:
             make_flatpak(self.bin, self.state)
         return snapshot(self.ctx.path_ctx, self.ctx.os, self.ctx.catalog, path_env=path)
@@ -182,7 +182,7 @@ class WingetTests(unittest.TestCase):
         cleanup(self.home)
 
     def _env(self, *, with_winget=True):
-        path = str(self.bin) + os.pathsep + os.environ.get("PATH", "")
+        path = host_path(self.bin)
         if with_winget:
             make_winget(self.bin, self.state)
         return snapshot(self.ctx.path_ctx, self.win_os, self.ctx.catalog, path_env=path)
@@ -325,7 +325,7 @@ class PortableZipTests(unittest.TestCase):
 
     def _env(self):
         env = snapshot(self.ctx.path_ctx, self.win_os, self.ctx.catalog,
-                       path_env=os.environ.get("PATH", ""))
+                       path_env=host_path())
         # A Windows target without LOCALAPPDATA cannot resolve {win_localappdata}.
         env.path_ctx.env["LOCALAPPDATA"] = str(self.home / "AppData" / "Local")
         return env

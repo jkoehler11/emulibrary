@@ -22,18 +22,22 @@ else ()
     target_compile_options(emulibrary PRIVATE -Wall -Wextra -Wpedantic)
 endif ()
 
+include(GNUInstallDirs)
+# Where `cmake --install` puts the catalogue, as a lookup fallback when the
+# library and data do not keep the lib/../share relationship.
+target_compile_definitions(emulibrary PRIVATE
+    EMULIBRARY_INSTALL_DATADIR="${CMAKE_INSTALL_FULL_DATADIR}/emulibrary/data")
+
 # The JSON catalogue is runtime data, not compiled in. Install it beside the
 # library so a package manager can place both under one prefix.
 install(TARGETS emulibrary
-    RUNTIME DESTINATION bin
-    LIBRARY DESTINATION lib
-    ARCHIVE DESTINATION lib
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
-install(DIRECTORY data/ DESTINATION share/emulibrary/data)
-install(DIRECTORY include/ DESTINATION include)
-install(DIRECTORY bindings/ DESTINATION share/emulibrary/bindings)
-
-include(GNUInstallDirs)
+install(DIRECTORY data/ DESTINATION ${CMAKE_INSTALL_DATADIR}/emulibrary/data)
+install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(DIRECTORY bindings/ DESTINATION ${CMAKE_INSTALL_DATADIR}/emulibrary/bindings)
 
 if (EMULIBRARY_BUILD_TESTS)
     enable_testing()

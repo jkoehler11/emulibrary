@@ -153,6 +153,9 @@ document.
 
 ### `cheevos`
 
+> Python/CLI only for now: `emulibrary_call` answers `cheevos.*` with
+> `METHOD_NOT_FOUND`. Use the Python layer or the `emulibrary cheevos` CLI.
+
 RetroAchievements accounts live in each emulator's own configuration file. The
 catalogue's `retroachievements` block says which file and which keys, so the
 library can read and write the account without a per-emulator branch in a client.
