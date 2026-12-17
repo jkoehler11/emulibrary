@@ -9,7 +9,7 @@ from unittest import mock
 from emulibrary.core import detect
 from emulibrary.core.detect import detect_emulator, snapshot
 from emulibrary.core.util import CREATE_NO_WINDOW, CmdResult, host_env, quiet_spawn
-from tests.helpers import cleanup, make_context, make_flatpak, tempdir, write
+from tests.helpers import cleanup, host_path, make_context, make_flatpak, tempdir, write
 
 
 class ManualBinaryDetectionTests(unittest.TestCase):
@@ -148,7 +148,7 @@ class BundledLauncherEnvironmentTests(unittest.TestCase):
 
     @unittest.skipIf(sys.platform == "win32", "POSIX environment test")
     def test_flatpak_detection_survives_an_appimage_environment(self):
-        path = os.pathsep.join([str(self.bin), os.environ.get("PATH", "")])
+        path = host_path(self.bin)
         with mock.patch.dict(os.environ, {
             "APPDIR": str(self.home / ".mount_RomMArcade"),
             "LD_LIBRARY_PATH": str(self.home / ".mount_RomMArcade" / "usr" / "lib"),

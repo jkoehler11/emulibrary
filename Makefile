@@ -1,13 +1,10 @@
 PYTHON ?= python3
 export PYTHONPATH := .
 
-.PHONY: test serve check
+.PHONY: test check
 
 test:
 	$(PYTHON) -m unittest discover -v
-
-serve:
-	$(PYTHON) -m emulibrary serve
 
 check:
 	$(PYTHON) -m compileall -q emulibrary

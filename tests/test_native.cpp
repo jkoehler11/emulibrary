@@ -80,6 +80,64 @@ int main() {
     const std::string bad_layout = call(handle, "layout.set", "{\"preset\":\"custom\"}");
     assert(bad_layout.find("LAYOUT_CUSTOM_ROOTS_REQUIRED") != std::string::npos);
 
+    // The ABI's error contract: every failure is ok:false with a stable code,
+    // and the handle stays usable afterwards.
+    {
+        assert(emulibrary_abi_version() >= 1);
+        assert(std::strlen(emulibrary_version()) > 0);
+
+        const std::string unknown = call(handle, "no.such.method");
+        assert(unknown.find("\"ok\":false") != std::string::npos);
+        assert(unknown.find("METHOD_NOT_FOUND") != std::string::npos);
+        assert(std::string(emulibrary_last_error()).find("no.such.method") != std::string::npos);
+
+        // RetroAchievements is Python/CLI only; the README says the native
+        // library answers METHOD_NOT_FOUND, so a native cheevos lands here first.
+        const std::string cheevos = call(handle, "cheevos.status");
+        assert(cheevos.find("METHOD_NOT_FOUND") != std::string::npos);
+
+        const std::string malformed = call(handle, "status", "{not json");
+        assert(malformed.find("\"ok\":false") != std::string::npos);
+
+        // An empty payload is the same as {}.
+        assert(call(handle, "catalog.summary", "").find("\"ok\":true") != std::string::npos);
+
+        char *no_handle = emulibrary_call(nullptr, "status", "{}");
+        assert(no_handle != nullptr);
+        assert(std::string(no_handle).find("\"ok\":false") != std::string::npos);
+        emulibrary_free_string(no_handle);
+
+        for (const char *method : {"bios", "saves", "platform_mapping"}) {
+            const std::string missing = call(handle, method, "{\"platform\":\"no-such-platform\"}");
+            assert(missing.find("PLATFORM_NOT_FOUND") != std::string::npos);
+        }
+
+        const std::string summary = call(handle, "catalog.summary");
+        assert(summary.find("\"platforms\":") != std::string::npos);
+        assert(summary.find("\"emulators\":") != std::string::npos);
+
+        const std::string configs = call(handle, "configs", "{\"emulator\":\"retroarch\"}");
+        assert(configs.find("retroarch-linux-desktop-balanced") != std::string::npos);
+        const std::string one = call(handle, "config", "{\"slug\":\"retroarch-linux-desktop-balanced\"}");
+        assert(one.find("\"ok\":true") != std::string::npos);
+        assert(call(handle, "config", "{\"slug\":\"no-such-config\"}").find("CONFIG_NOT_FOUND") != std::string::npos);
+
+        const std::string saves = call(handle, "saves", "{\"platform\":\"snes\"}");
+        assert(saves.find("\"ok\":true") != std::string::npos);
+
+        assert(call(handle, "layout.set", "{\"preset\":\"bogus\"}").find("LAYOUT_PRESET_UNKNOWN") != std::string::npos);
+        assert(call(handle, "layout.set", "{\"preset\":\"custom\",\"root\":\"relative/games\"}")
+                   .find("LAYOUT_PATH_NOT_ABSOLUTE") != std::string::npos);
+#if !defined(_WIN32)
+        assert(call(handle, "layout.set", "{\"preset\":\"custom\",\"root\":\"/\"}")
+                   .find("LAYOUT_PATH_UNSAFE") != std::string::npos);
+#endif
+        // None of the refusals replaced the layout set above.
+        assert(call(handle, "layout").find("\"preset\":\"portable\"") != std::string::npos);
+
+        assert(call(handle, "status").find("\"ok\":true") != std::string::npos);
+    }
+
 #if !defined(_WIN32)
     // Detection and launch planning use the same catalogue and path context.
     const std::string bin = home + "/bin";

@@ -51,7 +51,7 @@ Outputs:
 | Host | Library | Package artifact |
 | --- | --- | --- |
 | Linux | `build/libemulibrary.so` | `EmuLibrary-linux-x86_64` |
-| macOS | `build/libemulibrary.dylib` | `EmuLibrary-macos-arm64` |
+| macOS | `build/libemulibrary.dylib` | `EmuLibrary-macos-x86_64` |
 | Windows | `build/Release/emulibrary.dll` + `.lib` | `EmuLibrary-windows-x64` |
 
 The GitHub Actions workflow `.github/workflows/native.yml` builds and tests all
@@ -106,9 +106,6 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 | `saves` | `{"platform":"snes"}` | Save and memory-card inventory. |
 | `configs` | `{"emulator":"retroarch"}` | Built-in configuration documents. |
 | `config` | `{"slug":"retroarch-crt"}` | One configuration document. |
-| `cheevos.status` | `{}` | Installed emulators that keep a RetroAchievements account, the account each holds, the ones with no support, and the platforms/cores each can report. |
-| `cheevos.login` | `{"emulator":"retroarch","username":"me","token":"…"}` | Merge the account into that emulator's own settings; `--all` writes every installed emulator that supports it. |
-| `cheevos.logout` | `{"emulator":"retroarch"}` | Clear the account keys and disable achievements in that emulator. |
 
 `launch_plan` also accepts `emulator` and `core` overrides. It returns
 `available:false` with a stable `reason` (`EMULATOR_NOT_INSTALLED`,
@@ -116,6 +113,17 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 caller must install or select something first. On a foreign-OS target the
 library returns `OS_MISMATCH`/`OS_NOT_SUPPORTED_YET` rather than touching the
 local filesystem.
+
+The RetroAchievements account calls are not native methods yet: they live in the
+Python layer and the `emulibrary cheevos` CLI (see
+[RetroAchievements](#retroachievements)). The native library answers them with
+`METHOD_NOT_FOUND`.
+
+| Python/CLI only | Payload | Returns |
+| --- | --- | --- |
+| `cheevos.status` | `{}` | Installed emulators that keep a RetroAchievements account, the account each holds, the ones with no support, and the platforms/cores each can report. |
+| `cheevos.login` | `{"emulator":"retroarch","username":"me","token":"…"}` | Merge the account into that emulator's own settings; `--all` writes every installed emulator that supports it. |
+| `cheevos.logout` | `{"emulator":"retroarch"}` | Clear the account keys and disable achievements in that emulator. |
 
 ## RetroAchievements
 
@@ -154,10 +162,10 @@ Web API key. `--password` is sent to `dorequest.php?r=login2` once; the token
 that call returns is what gets written, and the password is never stored.
 `--token` skips the exchange and writes an existing login token (checked with
 the same endpoint unless `--no-verify` is passed). A wrong password is a 401,
-not four broken configs.
+not six broken configs.
 
-Only emulators whose keys are verified are listed: RetroArch, Dolphin, PCSX2 and
-PPSSPP today. An installed emulator with no block is reported as unsupported
+Only emulators whose keys are verified are listed: RetroArch, Dolphin, PCSX2,
+DuckStation, PPSSPP and Flycast today. An installed emulator with no block is reported as unsupported
 instead of being guessed at.
 
 ## Python binding
@@ -197,6 +205,7 @@ data/                   Runtime catalogue
 tests/                  C++ tests plus the Python compatibility test suite
 emulibrary/             Python compatibility core (no HTTP server)
 docs/                   API and design notes
+tools/                  One-off catalogue patch scripts
 ```
 
 ## Safety

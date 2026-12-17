@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import functools
 import os
 import shutil
+import sys
 import tempfile
 import textwrap
 import time
@@ -13,8 +15,29 @@ from emulibrary.core.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "emulibrary" / "data"
-SCRATCH = Path(os.environ.get("EMULIB_TEST_TMP", "/opt/data/cache/scratch"))
+SCRATCH = Path(os.environ.get("EMULIB_TEST_TMP")
+               or Path(tempfile.gettempdir()) / "emulibrary-tests")
 SCRATCH.mkdir(parents=True, exist_ok=True)
+
+
+def host_path(*dirs: Path | str) -> str:
+    """A PATH holding the given directories and nothing of the host's but python3.
+
+    Appending the real PATH lets the host's own tools answer: a machine with
+    Flatpak and Dolphin installed then fails every "not installed" assertion.
+    The fake tools are Python scripts started through ``/usr/bin/env python3``,
+    so python3 is the one host binary they need.
+    """
+    if os.name == "nt":
+        return os.pathsep.join([*map(str, dirs), os.environ.get("PATH", "")])
+    return os.pathsep.join([*map(str, dirs), str(_hostbin())])
+
+
+@functools.cache
+def _hostbin() -> Path:
+    hostbin = Path(tempfile.mkdtemp(prefix="hostbin-", dir=str(SCRATCH)))
+    (hostbin / "python3").symlink_to(shutil.which("python3") or sys.executable)
+    return hostbin
 
 
 def tempdir(prefix: str = "emulibrary-test-") -> Path:
@@ -64,7 +87,7 @@ def make_context(home: Path, *, rom_dirs: list[Path] | None = None,
 
 def make_env(context: AppContext, *, path_env: str | None = None) -> Environment:
     return snapshot(context.path_ctx, context.os, context.catalog,
-                    path_env=path_env or os.environ.get("PATH", ""))
+                    path_env=path_env or host_path())
 
 
 def make_flatpak(bin_dir: Path, state_file: Path) -> Path:

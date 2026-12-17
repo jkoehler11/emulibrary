@@ -251,8 +251,13 @@ fs::path locate_data_dir(const std::string &configured) {
     const std::vector<fs::path> candidates = {
         lib / "data",
         lib / "../share/emulibrary/data",
+        // Multiarch libdirs (lib/x86_64-linux-gnu) sit one level deeper.
+        lib / "../../share/emulibrary/data",
         lib / "../Resources/emulibrary/data",
         lib / "../../emulibrary/data",
+#ifdef EMULIBRARY_INSTALL_DATADIR
+        fs::path(EMULIBRARY_INSTALL_DATADIR),
+#endif
         fs::current_path() / "emulibrary/data",
         fs::current_path() / "data",
     };

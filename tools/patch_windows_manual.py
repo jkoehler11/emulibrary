@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-ROOT = Path("/opt/data/workspace/emulibrary")
+ROOT = Path(__file__).resolve().parents[1]
 COPIES = [ROOT / "data" / "catalog.json", ROOT / "emulibrary" / "data" / "catalog.json"]
 
 MANUAL: dict[str, tuple[list[str], str, str]] = {

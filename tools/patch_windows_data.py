@@ -12,7 +12,7 @@ import json
 import shutil
 from pathlib import Path
 
-ROOT = Path("/opt/data/workspace/emulibrary")
+ROOT = Path(__file__).resolve().parents[1]
 CATALOG_COPIES = [ROOT / "data" / "catalog.json", ROOT / "emulibrary" / "data" / "catalog.json"]
 LAUNCH_COPIES = [ROOT / "data" / "launch.json", ROOT / "emulibrary" / "data" / "launch.json"]
 

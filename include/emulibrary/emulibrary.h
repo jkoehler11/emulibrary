@@ -27,7 +27,7 @@ EMULIB_EXPORT const char *emulibrary_version(void);
  * Create a library handle.
  *
  * config_json may be NULL or a JSON object with:
- *   home, data_dir, state_dir, config_file, emulation_root
+ *   home, data_dir, state_dir, config_file, emulation_root, create_layout
  * Relative/missing values are derived from the host.
  * Returns NULL on failure; emulibrary_last_error() has the reason.
  */
