@@ -219,7 +219,8 @@
             "13",
             "14",
             "15",
-            "16"
+            "16",
+            "17"
           ],
           "package_managers": [
             "android"
@@ -253,6 +254,9 @@
             ],
             "16": [
               36
+            ],
+            "17": [
+              37
             ]
           },
           "changes": {
@@ -283,6 +287,12 @@
             "16": [
               "Apps may require explicit intents to match their intent filters (intentMatchingFlags); 4 KB-aligned native libraries run in a compatibility mode on 16 KB devices.",
               "https://developer.android.com/about/versions/16/behavior-changes-all"
+            ],
+            "17": [
+              "Apps targeting Android 17 may System.load() a native library only from a read-only file: an app that downloads libemulibrary.so must make it read-only before loading it.",
+              "Background activity start limits now cover IntentSender too: start an emulator from the foreground.",
+              "No storage or package-visibility changes.",
+              "https://developer.android.com/about/versions/17/behavior-changes-17"
             ]
           },
           "notes": "Version is the Android release; api_level (ro.build.version.sdk) decides storage, package visibility and intent behaviour. Emulators are app packages, detected by package id."

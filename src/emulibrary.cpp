@@ -342,10 +342,10 @@ std::string android_row_state(const json &row, const OsInfo &os) {
 std::string android_version_for_api(int api) {
     static const std::map<int, std::string> versions = {
         {26, "8"}, {27, "8"}, {28, "9"}, {29, "10"}, {30, "11"}, {31, "12"},
-        {32, "12"}, {33, "13"}, {34, "14"}, {35, "15"}, {36, "16"}};
+        {32, "12"}, {33, "13"}, {34, "14"}, {35, "15"}, {36, "16"}, {37, "17"}};
     const auto found = versions.find(api);
     if (found != versions.end()) return found->second;
-    if (api > 36) return std::to_string(api - 20);
+    if (api > 37) return std::to_string(api - 20);
     return std::to_string(api);
 }
 

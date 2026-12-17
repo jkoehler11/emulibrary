@@ -61,7 +61,7 @@ Outputs:
 
 The Android build uses the NDK toolchain (`-DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake
 -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26`); `.github/workflows/android.yml` builds
-both ABIs and runs the native tests on Android 8, 10, 11, 13, 15 and 16 emulators.
+both ABIs and runs the native tests on Android 8, 10, 11, 13, 15, 16 and 17 emulators.
 
 The GitHub Actions workflow `.github/workflows/native.yml` builds and tests all
 three platforms and uploads one package per platform. Each package contains the

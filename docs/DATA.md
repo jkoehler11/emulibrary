@@ -125,7 +125,7 @@ Android is its own family (`android/android/<release>`), and its rows are split 
 because the folders an emulator can use, and whether another app may read them, changed from
 release to release. `os.json` lists each release's API levels and the changes that matter
 here, with links: scoped storage (10), private `Android/data` and package visibility (11),
-media permissions (13), explicit intents (14), 16 KB pages (15) and intent matching (16).
+media permissions (13), explicit intents (14), 16 KB pages (15), intent matching (16) and read-only native libraries (17).
 
 An emulator's `android_packages` lists its package ids, first preferred (RetroArch's Play
 build, then its own `aarch64` and `ra32` builds). Its `android` install method is `manual`

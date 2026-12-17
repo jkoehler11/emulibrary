@@ -58,14 +58,14 @@ DISTRO_FAMILY = {
 # visibility, intents); the marketing version is what people say. 8 and 12
 # each span two API levels (8.1 = 27, 12L = 32).
 ANDROID_API_VERSIONS = {26: "8", 27: "8", 28: "9", 29: "10", 30: "11", 31: "12", 32: "12",
-                        33: "13", 34: "14", 35: "15", 36: "16"}
+                        33: "13", 34: "14", 35: "15", 36: "16", 37: "17"}
 
 
 def android_version_for_api(api: int) -> str:
     if api in ANDROID_API_VERSIONS:
         return ANDROID_API_VERSIONS[api]
-    # From 13 (API 33) on, each version is one API level: 17 is expected at 37.
-    return str(api - 20) if api > 36 else str(api)
+    # From 13 (API 33) on, each version is one API level: 18 is expected at 38.
+    return str(api - 20) if api > 37 else str(api)
 
 # Distros whose root filesystem is read-only and replaced by every update:
 # a package-manager install fails or disappears, so emulators come from Flatpak.

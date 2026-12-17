@@ -65,14 +65,14 @@ jobs:
 
   # The native tests on a real Android system, one emulator per release whose
   # storage or launch rules changed: 8 (floor), 10 (scoped storage), 11
-  # (Android/data private), 13 (media permissions), 15 (16 KB pages) and 16.
+  # (Android/data private), 13 (media permissions), 15 (16 KB pages), 16 and 17.
   device:
     needs: build
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        api-level: [26, 29, 30, 33, 35, 36]
+        api-level: [26, 29, 30, 33, 35, 36, 37]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

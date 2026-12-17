@@ -62,8 +62,8 @@ class AndroidDetectionTests(unittest.TestCase):
             cleanup(root)
 
     def test_api_levels_name_the_versions(self):
-        self.assertEqual([android_version_for_api(a) for a in (26, 27, 29, 30, 32, 33, 36, 37)],
-                         ["8", "8", "10", "11", "12", "13", "16", "17"])
+        self.assertEqual([android_version_for_api(a) for a in (26, 27, 29, 30, 32, 33, 36, 37, 38)],
+                         ["8", "8", "10", "11", "12", "13", "16", "17", "18"])
         self.assertEqual(parse_os_string("android/14").family, "android")
         self.assertEqual(parse_os_string("android").distro, "android")
 
@@ -72,11 +72,18 @@ class AndroidDetectionTests(unittest.TestCase):
             target = detect_os(platform_module=FakeLinuxPlatform())
         self.assertEqual((target.version, target.api_level, target.canonical), ("12", 32, "android/android/12"))
 
+    def test_android_17_is_a_known_os(self):
+        from emulibrary.core.osinfo import host_os_known
+        from pathlib import Path
+        os_data = read_json(Path("data/os.json"))
+        self.assertTrue(host_os_known(android(37), os_data))
+        self.assertFalse(host_os_known(android(38), os_data))
+
     def test_os_catalogue_gives_every_version_its_api_levels(self):
         from pathlib import Path
         distro = read_json(Path("data/os.json"))["families"]["android"]["distros"][0]
         self.assertEqual(sorted(distro["api_levels"], key=int), distro["versions"])
-        for version in ("10", "11", "13", "14", "15", "16"):
+        for version in ("10", "11", "13", "14", "15", "16", "17"):
             self.assertTrue(distro["changes"][version], version)
 
 
