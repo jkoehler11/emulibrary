@@ -64,6 +64,21 @@ class OsParsingTests(unittest.TestCase):
         finally:
             cleanup(root)
 
+    def test_bazzite_is_its_own_distro_not_fedora(self):
+        # What Bazzite's image-info.sh writes: ID_LIKE=fedora would otherwise
+        # make it Fedora, whose dnf installs do not work on an atomic system.
+        root = tempdir("os-release-")
+        try:
+            write(root / "etc/os-release",
+                  'NAME="Bazzite"\nVERSION="45.20261210 (Kinoite)"\nID=bazzite\nID_LIKE="fedora"\n'
+                  'VERSION_ID=45\nPRETTY_NAME="Bazzite"\nVARIANT_ID=bazzite-deck\n')
+            target = detect_os(root, platform_module=FakePlatform("Linux", machine="x86_64"))
+            self.assertEqual(target.canonical, "linux/bazzite/45")
+            self.assertEqual(target.extra["variant_id"], "bazzite-deck")
+            self.assertFalse(target.matches(parse_os_string("linux/fedora")))
+        finally:
+            cleanup(root)
+
     def test_raspberry_pi_os_resolves_to_debian_packages(self):
         """Old Pi OS images say ID=raspbian; the catalog's packages say debian.
 

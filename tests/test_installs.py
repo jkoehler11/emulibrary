@@ -179,6 +179,24 @@ class InstallTests(unittest.TestCase):
         self.assertIn("Flatpak", plan.remediation)
         self.assertEqual(plan.steps, [])
 
+    def test_bazzite_refuses_a_system_install(self):
+        # Bazzite has dnf, but it is an atomic system: dnf cannot install into
+        # its read-only root, so the plan points at Flatpak.
+        from emulibrary.core.osinfo import parse_os_string
+        env = self._env(with_flatpak=False)
+        env.os = parse_os_string("linux/bazzite/45")
+        method = InstallMethodSpec(
+            id="system", type="system", os_spec={"families": ["linux"]},
+            manager="dnf", package="dolphin-emu", requires_root=True,
+        )
+        with mock.patch("emulibrary.core.installs._package_available", return_value=True), \
+             mock.patch("emulibrary.core.installs._root_prefix", return_value=(["sudo"], None)):
+            plan = build_plan(self.ctx.catalog, self.ctx.catalog.emulators["dolphin"], method, env,
+                              allow_sudo=True)
+        self.assertEqual(plan.reason, "SYSTEM_READ_ONLY")
+        self.assertIn("Bazzite", plan.remediation)
+        self.assertIn("Flatpak", plan.remediation)
+
 
 class WingetTests(unittest.TestCase):
     """Windows installs through App Installer.

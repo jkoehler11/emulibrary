@@ -33,6 +33,20 @@
           "notes": "Valve's Arch-based Steam Deck OS."
         },
         {
+          "id": "bazzite",
+          "label": "Bazzite",
+          "versions": [
+            "43",
+            "44",
+            "45"
+          ],
+          "package_managers": [
+            "flatpak",
+            "rpm-ostree"
+          ],
+          "notes": "Universal Blue's Fedora Atomic gaming image, desktop and Steam Deck editions. os-release has ID=bazzite and ID_LIKE=fedora; VERSION_ID is the Fedora base and VARIANT_ID the image (bazzite, bazzite-deck, bazzite-gnome, ...). The root filesystem is read-only, so emulators come from Flatpak."
+        },
+        {
           "id": "manjaro",
           "label": "Manjaro",
           "versions": [

@@ -385,6 +385,30 @@ int main() {
         assert(!off_deck.at("dolphin-steamdeck-balanced"));
         emulibrary_destroy(desktop);
 
+        // Bazzite's Deck edition on a Deck gets the Deck configs too.
+        const std::string bazzite = home + "/os-release-bazzite";
+        { std::ofstream f(bazzite); f << "ID=bazzite\nID_LIKE=\"fedora\"\nVERSION_ID=45\nVARIANT_ID=bazzite-deck\nPRETTY_NAME=\"Bazzite\"\n"; }
+        setenv("EMULIBRARY_OS_RELEASE", bazzite.c_str(), 1);
+        setenv("EMULIBRARY_DMI_ROOT", dmi.c_str(), 1);
+        EmuLibraryHandle *bazzite_deck = emulibrary_create(config.c_str());
+        assert(bazzite_deck != nullptr);
+        assert(nlohmann::json::parse(call(bazzite_deck, "status")).at("data").at("os").at("distro") == "bazzite");
+        assert(applicable(bazzite_deck).at("dolphin-steamdeck-balanced"));
+        emulibrary_destroy(bazzite_deck);
+
+        // Distro ids match the Python core: aliases, then ID_LIKE.
+        const std::pair<const char *, const char *> distros[] = {
+            {"ID=linuxmint\nID_LIKE=\"ubuntu debian\"\nVERSION_ID=\"22\"\n", "mint"},
+            {"ID=cachyos\nID_LIKE=arch\n", "arch"},
+            {"ID=somethingnew\n", "somethingnew"},
+        };
+        for (const auto &[text, expected] : distros) {
+            { std::ofstream f(bazzite); f << text; }
+            EmuLibraryHandle *h = emulibrary_create(config.c_str());
+            assert(nlohmann::json::parse(call(h, "status")).at("data").at("os").at("distro") == expected);
+            emulibrary_destroy(h);
+        }
+
         unsetenv("EMULIBRARY_OS_RELEASE");
         unsetenv("EMULIBRARY_DMI_ROOT");
     }
