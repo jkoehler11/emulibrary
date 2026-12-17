@@ -99,7 +99,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
-            adb shell getconf PAGESIZE
+            [ "${{ matrix.target }}" != google_apis_ps16k ] || [ "$(adb shell getconf PAGESIZE | tr -d '\r')" = 16384 ]
             adb shell rm -rf /data/local/tmp/emulibrary
             adb shell mkdir -p /data/local/tmp/emulibrary/data /data/local/tmp/emulibrary/home
             adb push android-tests/x86_64/. /data/local/tmp/emulibrary/
