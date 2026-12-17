@@ -21,9 +21,15 @@ jobs:
             artifact: EmuLibrary-linux-x86_64
             library: build/libemulibrary.so
             machine: X86-64
-          - os: macos-15-intel
-            artifact: EmuLibrary-macos-x86_64
+          # One universal library (arm64 + x86_64) built on the Apple silicon
+          # runner. It loads in today's Intel apps (natively or under Rosetta)
+          # and in native Apple silicon apps. Intel-only was a dead end: macOS
+          # 28 ends general Rosetta support and GitHub retires the last Intel
+          # runner (macos-15-intel) in fall 2027.
+          - os: macos-15
+            artifact: EmuLibrary-macos-universal
             library: build/libemulibrary.dylib
+            osx_architectures: arm64;x86_64
           - os: windows-2022
             artifact: EmuLibrary-windows-x64
             library: build/Release/emulibrary.dll
@@ -39,7 +45,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
+        if: runner.os != 'macOS'
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEMULIBRARY_BUILD_TESTS=ON
+      - name: Configure (macOS universal)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: >-
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DEMULIBRARY_BUILD_TESTS=ON
+          "-DCMAKE_OSX_ARCHITECTURES=${{ matrix.osx_architectures }}"
       - name: Build
         run: cmake --build build --config Release --parallel
       # The artifact name alone is not proof: check the binary the runner
@@ -68,8 +81,33 @@ jobs:
             echo "the core needs $ceiling, above the 2.35 floor its consumers target" >&2
             exit 1
           fi
+      # Both slices, and the floor, are asserted rather than assumed: a
+      # universal build that silently lost a slice, or a floor that drifted to
+      # the runner's macOS, would still pass the tests on the runner.
+      - name: Verify the library slices and its macOS floor
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          lib="${{ matrix.library }}"
+          archs=$(lipo -archs "$lib")
+          echo "slices: $archs"
+          for arch in arm64 x86_64; do
+            case " $archs " in *" $arch "*) ;; *) echo "missing the $arch slice" >&2; exit 1 ;; esac
+            minos=$(vtool -arch "$arch" -show-build "$lib" | awk '/minos/ {print $2}')
+            echo "$arch minos: ${minos:-none}"
+            if [ "$minos" != "11.0" ]; then
+              echo "the $arch slice needs macOS ${minos:-?}, not the 11.0 floor" >&2
+              exit 1
+            fi
+          done
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
+      # ctest runs the arm64 slice; run the same tests on the x86_64 slice
+      # under Rosetta, which is what an Intel app loads.
+      - name: Test the x86_64 slice
+        if: runner.os == 'macOS'
+        shell: bash
+        run: arch -x86_64 build/emulibrary_tests
       - name: Stage package
         shell: bash
         run: |
@@ -82,5 +120,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
+          path: package
+          if-no-files-found: error
+      # The macOS package used to be EmuLibrary-macos-x86_64. Keep that name
+      # for consumers that download it by name; the universal library inside
+      # loads in their Intel builds unchanged.
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: EmuLibrary-macos-x86_64
           path: package
           if-no-files-found: error
