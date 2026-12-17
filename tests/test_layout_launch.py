@@ -257,6 +257,18 @@ class LaunchTests(unittest.TestCase):
         self.assertTrue(plan["available"], plan)
         self.assertEqual(plan["command"], [str(bindir / "eden"), str(rom)])
 
+    def test_shadps5_windows_contract_matches_linux(self):
+        # shadPS5 parses `-g,--game` the same way on every OS (CLI11 in
+        # src/command_line.cpp), so Windows inherits the Linux row.
+        from emulibrary.core.launch import load_specs
+        ctx = self._context()
+        linux = load_specs(ctx.catalog, "linux")["shadps5"]
+        windows = load_specs(ctx.catalog, "windows")["shadps5"]
+        self.assertEqual(windows.args, ["-g", "{rom_path}"])
+        self.assertEqual(windows.select, "eboot")
+        self.assertEqual(windows.cwd, "{data_home}/shadps5")
+        self.assertEqual((windows.args, windows.select, windows.cwd), (linux.args, linux.select, linux.cwd))
+
     def test_shadps5_refuses_a_pkg(self):
         """A PKG is not a game shadPS5 can open; say so instead of failing later."""
         ctx = self._context()

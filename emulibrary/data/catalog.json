@@ -8120,6 +8120,10 @@
     "shadPS5",
     "shadps5"
    ],
+   "binaries_windows": [
+    "{win_localappdata}/shadPS5/shadPS5.exe",
+    "C:/shadPS5/shadPS5.exe"
+   ],
    "launcher_ids": [],
    "install_methods": [
     {
@@ -8148,7 +8152,8 @@
      "runtime_support": "manual",
      "confidence": "documented",
      "notes": [
-      "Download the build for this OS from shadps5.com. emulibrary does not download or install it."
+      "Download the build for this OS from shadps5.com (or shadps5-win64-*.zip / shadps5-macos-*.zip on GitHub). emulibrary does not download or install it.",
+      "On Windows, extract it to %LOCALAPPDATA%\\shadPS5 or C:\\shadPS5, or put shadPS5.exe on PATH; those are the places emulibrary looks."
      ]
     }
    ],

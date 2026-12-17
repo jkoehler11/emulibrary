@@ -27,5 +27,17 @@ class DataSyncTests(unittest.TestCase):
                                  "copy the edited one over the other")
 
 
+class DataConsistencyTests(unittest.TestCase):
+    def test_every_launch_row_belongs_to_a_catalogue_emulator(self):
+        # A row keyed by an id the catalogue lacks is never read: a Windows
+        # `shadps4` contract sat unused while the emulator was `shadps5`.
+        import json
+        catalog = json.loads((NATIVE / "catalog.json").read_text(encoding="utf-8"))
+        launch = json.loads((NATIVE / "launch.json").read_text(encoding="utf-8"))
+        known = {emulator["id"] for emulator in catalog["emulators"]}
+        self.assertEqual(sorted(set(launch["emulators"]) - known), [])
+        self.assertEqual(sorted(known - set(launch["emulators"])), [])
+
+
 if __name__ == "__main__":
     unittest.main()

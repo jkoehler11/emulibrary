@@ -33,7 +33,6 @@ WINGET: dict[str, tuple[str, list[str], dict]] = {
     "xemu": ("xemu-project.xemu", [f"{LINKS}/xemu.exe"], {}),
     "ares": ("ares-emulator.ares", [f"{LINKS}/ares.exe"], {}),
     "desmume": ("DeSmuMETeam.DeSmuME", [f"{LINKS}/DeSmuME.exe"], {}),
-    "shadps4": ("shadps4-emu.shadPS4", [f"{LINKS}/shadPS4.exe"], {}),
     # MAME's winget manifest is a portable zip that refuses to install without a
     # location, so the plan passes one it owns.
     "mame": ("MAMEdev.MAME", ["{win_localappdata}/emulibrary/winget/mame/mame.exe"],
@@ -71,7 +70,6 @@ LAUNCH_WINDOWS: dict[str, dict] = {
     "flycast": {"args": ["{rom_path}"]},
     "snes9x": {"args": ["{rom_path}"]},
     "lime3ds": {"args": ["{rom_path}"]},
-    "shadps4": {"args": ["-g", "{rom_path}"], "select": "eboot"},
     "xenia": {"args": ["{rom_path}"], "notes": ["Xenia Canary opens a .iso/.xex directly."]},
 }
 
@@ -155,8 +153,15 @@ def patch_catalog(path: Path) -> list[str]:
 def patch_launch(path: Path) -> list[str]:
     data = json.loads(path.read_text(encoding="utf-8"))
     emulators = data["emulators"]
+    # A launch row is only reachable through a catalogue emulator. Creating one
+    # for an id the catalogue lacks is how an orphan `shadps4` row (the
+    # catalogue's PS4 emulator is shadPS5) shipped unnoticed.
+    known = {e["id"] for e in json.loads(CATALOG_COPIES[0].read_text(encoding="utf-8"))["emulators"]}
     changed: list[str] = []
     for emu_id, block in LAUNCH_WINDOWS.items():
+        if emu_id not in known:
+            print(f"skipping launch row for {emu_id}: not in the catalogue")
+            continue
         row = emulators.get(emu_id)
         if row is None:
             row = emulators[emu_id] = {"runtime_support": "supported"}
