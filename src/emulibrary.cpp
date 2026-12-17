@@ -9,6 +9,7 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <initializer_list>
 #include <array>
 #include <chrono>
 #include <cctype>
@@ -740,6 +741,7 @@ struct PathContext {
     fs::path win_appdata;
     fs::path win_documents;
     fs::path mac_appsupport;
+    std::string family;
     Layout layout;
     EmuDeckInfo emudeck;
 
@@ -771,6 +773,38 @@ struct PathContext {
         if (name == "emudeck_bios" && !emudeck.bios.empty()) return path_string(emudeck.bios);
         if (name == "emudeck_saves" && !emudeck.saves.empty()) return path_string(emudeck.saves);
         if (name == "emudeck_tools" && !emudeck.tools.empty()) return path_string(emudeck.tools);
+        // Windows roots, read from the environment as the Python reference
+        // does: an installer puts the emulator under Program Files or
+        // %LOCALAPPDATA% and its saves under %APPDATA% or Documents, and the
+        // catalogue names those places with these tokens. Left unresolved,
+        // every such row was silently skipped by the native core.
+        if (starts_with(name, "win_") || starts_with(name, "program_")) {
+            const auto first_env = [](std::initializer_list<const char *> names) {
+                for (const char *key : names) {
+                    const std::string value = env_value(key);
+                    if (!value.empty()) return value;
+                }
+                return std::string();
+            };
+            if (name == "win_userprofile") return first_env({"USERPROFILE"});
+            if (name == "win_appdata") {
+                const std::string value = first_env({"APPDATA"});
+                return !value.empty() || win_appdata.empty() ? value : path_string(win_appdata);
+            }
+            if (name == "win_localappdata") {
+                const std::string value = first_env({"LOCALAPPDATA"});
+                if (!value.empty() || family != "windows") return value;
+                return path_string(home / "AppData" / "Local");
+            }
+            if (name == "win_documents") {
+                const std::string profile = first_env({"USERPROFILE"});
+                if (!profile.empty()) return path_string(fs::path(profile) / "Documents");
+                return win_documents.empty() ? std::string() : path_string(win_documents);
+            }
+            if (name == "program_files") return first_env({"ProgramFiles", "PROGRAMFILES"});
+            if (name == "program_files_x86") return first_env({"ProgramFiles(x86)", "PROGRAMFILES(X86)"});
+            if (name == "program_data") return first_env({"ProgramData", "PROGRAMDATA"});
+        }
         if (starts_with(name, "flatpak_") && !app_id.empty()) {
             const fs::path base = home / ".var/app" / app_id;
             if (name == "flatpak_config") return path_string(base / "config");
@@ -873,6 +907,21 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
             installs.push_back({{"kind", "native"}, {"variant", "native"}, {"app_id", ""},
                                 {"path", native_path}, {"scope", "native"}});
             break;
+        }
+    }
+    // Windows installers land in Program Files or %LOCALAPPDATA% and never add
+    // themselves to PATH, so the row carries its real binary paths as templates.
+    if (ctx.family == "windows") {
+        for (const auto &binary_template : string_list(emulator, "binaries_windows")) {
+            const auto path = ctx.expand(binary_template);
+            if (!path || !fs::is_regular_file(*path)) continue;
+            const std::string found = path_string(*path);
+            const bool seen = std::any_of(installs.begin(), installs.end(), [&](const json &item) {
+                return item.value("path", "") == found;
+            });
+            if (seen) continue;
+            installs.push_back({{"kind", "native"}, {"variant", "native"}, {"app_id", ""},
+                                {"path", found}, {"scope", "system"}, {"evidence", "installer path"}});
         }
     }
     // AppImages live in a few conventional places; matching by binary/id is
@@ -1444,6 +1493,7 @@ private:
     PathContext path_context() const {
         PathContext ctx;
         ctx.home = config_.home;
+        ctx.family = os_.family;
         if (os_.family == "windows") {
             ctx.win_appdata = env_value("APPDATA").empty() ? config_.home / "AppData" / "Roaming" : fs::path(env_value("APPDATA"));
             ctx.win_documents = config_.home / "Documents";
