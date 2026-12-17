@@ -1,4 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
+
+# Without this the compiler targets the build machine's own macOS, and the
+# library then refuses to load on anything older. 11.0 is the oldest macOS
+# that runs on Apple silicon, so one floor covers both slices of a universal
+# build. Must be set before project().
+set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS the library loads on")
+
 project(emulibrary VERSION 1.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
