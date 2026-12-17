@@ -65,6 +65,26 @@ integrity errors.
   matched save with the title id it finds there.
 - `confidence`: `documented`, `community`, or `inferred`.
 
+### Windows path variables and `binaries_windows`
+
+Both cores resolve these from the environment; a variable whose source is unset
+stays unresolved and its row is skipped:
+
+| Variable | Source |
+| --- | --- |
+| `{win_userprofile}` | `USERPROFILE` |
+| `{win_appdata}` | `APPDATA` |
+| `{win_localappdata}` | `LOCALAPPDATA` (the native core falls back to `<home>/AppData/Local` on a Windows host) |
+| `{win_documents}` | `USERPROFILE\Documents` |
+| `{program_files}` | `ProgramFiles` |
+| `{program_files_x86}` | `ProgramFiles(x86)` |
+| `{program_data}` | `ProgramData` |
+
+An emulator's `binaries_windows` lists the full paths its Windows installer (or
+a documented hand install) leaves the executable at, as templates. Installers do
+not add themselves to `PATH`, so on a Windows host detection checks these paths
+as well as `PATH`, and reports a hit with `"evidence": "installer path"`.
+
 ## BIOS entry
 
 ```json

@@ -303,6 +303,31 @@ int main() {
         unsetenv("EMULIBRARY_DEVICE_TREE");
     }
 #endif
+    // Windows installs are found at the catalogue's binaries_windows paths,
+    // which name %LOCALAPPDATA% and Program Files; an installer never puts the
+    // emulator on PATH. Those paths only count on a Windows host.
+    {
+        const std::string local = home + "/AppData/Local";
+        const std::string exe_dir = local + "/shadPS5";
+        std::filesystem::create_directories(exe_dir);
+        { std::ofstream f(exe_dir + "/shadPS5.exe"); f << "MZ"; }
+#if defined(_WIN32)
+        _putenv_s("LOCALAPPDATA", local.c_str());
+#else
+        setenv("LOCALAPPDATA", local.c_str(), 1);
+#endif
+        const std::string ps4 = call(handle, "emulators", "{\"platform\":\"ps4\"}");
+        const bool found = ps4.find("AppData/Local/shadPS5/shadPS5.exe") != std::string::npos;
+#if defined(_WIN32)
+        assert(found);
+        assert(ps4.find("\"evidence\":\"installer path\"") != std::string::npos);
+#else
+        assert(!found);
+        unsetenv("LOCALAPPDATA");
+#endif
+        std::filesystem::remove_all(exe_dir);
+    }
+
     emulibrary_destroy(handle);
     std::cout << "native tests passed\n";
     return 0;
