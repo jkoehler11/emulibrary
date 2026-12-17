@@ -57,10 +57,14 @@ Matching has three distinct uses:
 Detection reads `/etc/os-release` (SteamOS `3.6.20` normalises to `3.6`; Arch is `rolling`), the
 Windows NT build (`>= 22000` is Windows 11), or the macOS major release. Device detection reads
 DMI product/vendor (`Jupiter`/`Galileo` + `Valve` → Steam Deck) and falls back to the family's
-default device. A config with a `device` only applies on that device, in both cores. The native
-core's config check compares family, distro and device, not version: it reports every Windows
-host as `10`. `EMULIBRARY_OS_RELEASE`, `EMULIBRARY_DMI_ROOT` and `EMULIBRARY_DEVICE_TREE` point
-the native detector at fixture files.
+default device. A config with a `device` only applies on that device, in both cores, and both
+compare family, distro and version the same way.
+
+The native core reads the Windows build with `RtlGetVersion` (not `GetVersionEx`, which reports
+6.2 to a process without a compatibility manifest), falling back to the registry's
+`CurrentBuildNumber`. It reports `version` `10`/`11` and `version_full` `10.0.<build>`; Windows
+Server follows the same build rule. `EMULIBRARY_OS_RELEASE`, `EMULIBRARY_WINDOWS_BUILD`,
+`EMULIBRARY_DMI_ROOT` and `EMULIBRARY_DEVICE_TREE` point the native detector at fixture values.
 
 On SteamOS a `system` (package-manager) install plan is refused with `SYSTEM_READ_ONLY`: pacman
 is present, but the root filesystem is read-only and every update replaces it. Flatpak is the

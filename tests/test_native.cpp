@@ -378,6 +378,41 @@ int main() {
     }
 #endif
 
+#if defined(_WIN32)
+    // Windows 11 reports NT 10.0; the build number (>= 22000) tells it apart.
+    {
+        const auto real = nlohmann::json::parse(call(handle, "status")).at("data").at("os");
+        const std::string version = real.at("version").get<std::string>();
+        assert(version == "10" || version == "11");
+        assert(real.at("version_full").get<std::string>().rfind("10.0.", 0) == 0);
+        assert(real.at("source") == "RtlGetVersion");
+
+        struct Case { const char *build; const char *version; };
+        for (const Case &c : {Case{"19045", "10"}, Case{"21999", "10"}, Case{"22000", "11"}, Case{"22631", "11"}}) {
+            _putenv_s("EMULIBRARY_WINDOWS_BUILD", c.build);
+            EmuLibraryHandle *h = emulibrary_create(config.c_str());
+            assert(h != nullptr);
+            const auto os = nlohmann::json::parse(call(h, "status")).at("data").at("os");
+            assert(os.at("version") == c.version);
+            assert(os.at("version_full") == std::string("10.0.") + c.build);
+            assert(os.at("label") == std::string("Windows ") + c.version);
+
+            // Named configs pinned to a Windows version apply only on it.
+            const auto reply = nlohmann::json::parse(call(h, "configs", "{\"emulator\":\"dolphin\"}"));
+            std::map<std::string, bool> applicable;
+            for (const auto &item : reply.at("data").at("items")) {
+                applicable[item.at("slug").get<std::string>()] = item.at("applicable_on_this_host").get<bool>();
+            }
+            const bool eleven = std::string(c.version) == "11";
+            assert(applicable.at("dolphin-windows11-balanced") == eleven);
+            assert(applicable.at("dolphin-windows10-balanced") == !eleven);
+            assert(!applicable.at("dolphin-steamdeck-balanced"));
+            emulibrary_destroy(h);
+        }
+        _putenv_s("EMULIBRARY_WINDOWS_BUILD", "");
+    }
+#endif
+
     emulibrary_destroy(handle);
     std::cout << "native tests passed\n";
     return 0;
