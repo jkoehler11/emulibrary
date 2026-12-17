@@ -108,6 +108,12 @@ list) replaces in tests. The install's `path` is the executable the bundle runs,
 is reported as `bundle`, with `"evidence": "app bundle"`. The native core reads
 XML plists only, and uses the fallback for a binary one.
 
+The macOS rows were checked by installing each emulator's official macOS release on
+macOS 26.7.4 and launching it once (RetroArch 1.22.2, Dolphin 2609b, PCSX2 2.9.239,
+DuckStation, melonDS 1.1, Azahar, RPCS3, mGBA 0.10.5, Cemu 2.6, Flycast 2.7, xemu 0.8.141,
+ares, DeSmuME 0.9.13, Snes9x 1.63). Note that RetroArch's `retroarch.cfg` is in
+`Application Support/RetroArch/config/`, and that DeSmuME nests its folders by version.
+
 A config target's `macos` path is the one used on a Mac; a target without one has no macOS
 path. Every macOS row was read from the emulator's own source (for example RetroArch keeps
 saves, states and `system/` under `~/Documents/RetroArch`, but its config and cores under
