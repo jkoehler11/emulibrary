@@ -9,6 +9,9 @@
 #include <iostream>
 #include <map>
 #include <string>
+#if !defined(_WIN32)
+#include <unistd.h>
+#endif
 
 static std::string call(EmuLibraryHandle* h, const char* method, const char* payload = "{}") {
     char* raw = emulibrary_call(h, method, payload);
@@ -32,6 +35,16 @@ static void put(const std::string &path, const std::string &body) {
 // Android, by API level. On Linux EMULIBRARY_ANDROID_SDK stands in for a
 // device; on an Android emulator the same checks run against the real system
 // properties first, then the per-version matrix through the same hook.
+static nlohmann::json data_of(EmuLibraryHandle *h, const char *method, const char *payload = "{}") {
+    const std::string raw = call(h, method, payload);
+    const nlohmann::json reply = nlohmann::json::parse(raw);
+    if (!reply.value("ok", false)) {
+        std::cerr << method << " failed: " << raw << "\n";
+        std::abort();
+    }
+    return reply["data"];
+}
+
 static void android_tests(const std::string &home, const std::string &config) {
     using nlohmann::json;
     const std::string storage = home + "/storage";
@@ -53,7 +66,7 @@ static void android_tests(const std::string &home, const std::string &config) {
         // The real device: system properties, and the real package manager.
         unsetenv("EMULIBRARY_ANDROID_PACKAGES");
         EmuLibraryHandle *h = open(nullptr);
-        const json status = json::parse(call(h, "status"))["data"];
+        const json status = data_of(h, "status");
         assert(status["os"]["family"] == "android");
         assert(status["os"]["api_level"].get<int>() >= 26);
         assert(status["os"]["source"] == "system properties");
@@ -81,16 +94,16 @@ static void android_tests(const std::string &home, const std::string &config) {
     }
     {
         EmuLibraryHandle *h = open("34");
-        const json status = json::parse(call(h, "status"))["data"];
+        const json status = data_of(h, "status");
         assert(status["os"]["version"] == "14");
         assert(status["os"]["pretty"] == "Android 14 (API 34)");
         const std::string snes = call(h, "saves", "{\"platform\":\"snes\",\"emulator\":\"retroarch\"}");
         assert(has(snes, "Shared (USA).srm") && has(snes, "Media (USA).srm"));
-        const json gc = json::parse(call(h, "saves", "{\"platform\":\"gc\",\"emulator\":\"dolphin\"}"))["data"];
+        const json gc = data_of(h, "saves", "{\"platform\":\"gc\",\"emulator\":\"dolphin\"}");
         assert(gc["count"] == 0);                             // legacy unused, Android/data private
         assert(gc["location_summary"]["android_private"].get<int>() > 0);
 
-        const json emulators = json::parse(call(h, "emulators", "{\"platform\":\"nes\"}"))["data"];
+        const json emulators = data_of(h, "emulators", "{\"platform\":\"nes\"}");
         bool retroarch = false;
         for (const auto &item : emulators["emulators"]) {
             if (item["id"] == "retroarch") {
@@ -100,25 +113,25 @@ static void android_tests(const std::string &home, const std::string &config) {
         }
         assert(retroarch);
 
-        const json plan = json::parse(call(h, "launch_plan",
-            "{\"platform\":\"nes\",\"emulator\":\"retroarch\",\"rom_path\":\"/storage/emulated/0/ROMs/Game.nes\"}"))["data"];
+        const json plan = data_of(h, "launch_plan",
+            "{\"platform\":\"nes\",\"emulator\":\"retroarch\",\"rom_path\":\"/storage/emulated/0/ROMs/Game.nes\"}");
         assert(plan["available"] == true);
         assert(plan["intent"]["component"] == "com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture");
         assert(plan["intent"]["extras"]["LIBRETRO"] == "/data/data/com.retroarch.aarch64/cores/mesen_libretro_android.so");
         assert(plan["intent"]["extras"]["CONFIGFILE"] == storage + "/Android/data/com.retroarch.aarch64/files/retroarch.cfg");
         assert(plan["command"][0] == "am" && plan["command"][3] == plan["intent"]["component"]);
 
-        const json refused = json::parse(call(h, "launch_plan",
-            "{\"platform\":\"psp\",\"emulator\":\"ppsspp\",\"rom_path\":\"/sdcard/Game.iso\"}"))["data"];
+        const json refused = data_of(h, "launch_plan",
+            "{\"platform\":\"psp\",\"emulator\":\"ppsspp\",\"rom_path\":\"/sdcard/Game.iso\"}");
         assert(refused["reason"] == "ROM_URI_REQUIRED");
-        const json psp = json::parse(call(h, "launch_plan",
+        const json psp = data_of(h, "launch_plan",
             "{\"platform\":\"psp\",\"emulator\":\"ppsspp\",\"rom_path\":\"/sdcard/Game.iso\","
-            "\"rom_uri\":\"content://com.android.externalstorage.documents/document/primary%3AGame.iso\"}"))["data"];
+            "\"rom_uri\":\"content://com.android.externalstorage.documents/document/primary%3AGame.iso\"}");
         assert(psp["intent"]["action"] == "android.intent.action.VIEW");
         assert(psp["intent"]["data"] == "content://com.android.externalstorage.documents/document/primary%3AGame.iso");
 
-        const json ps2 = json::parse(call(h, "launch_plan",
-            "{\"platform\":\"ps2\",\"emulator\":\"pcsx2\",\"rom_path\":\"/sdcard/Game.iso\"}"))["data"];
+        const json ps2 = data_of(h, "launch_plan",
+            "{\"platform\":\"ps2\",\"emulator\":\"pcsx2\",\"rom_path\":\"/sdcard/Game.iso\"}");
         assert(ps2["reason"] == "LAUNCH_NOT_SUPPORTED");     // no desktop argv on Android
         emulibrary_destroy(h);
     }
@@ -129,6 +142,24 @@ static void android_tests(const std::string &home, const std::string &config) {
         emulibrary_destroy(h);
         unsetenv("EMULIBRARY_ANDROID_FULL_ACCESS");
     }
+#if !defined(__ANDROID__)
+    if (geteuid() != 0) {
+        // SELinux on Android 10+ denies /sys/class/dmi and /proc/device-tree:
+        // a folder this user may not enter stands in for that.
+        const std::string denied = home + "/denied-dmi";
+        std::filesystem::create_directories(denied);
+        std::filesystem::permissions(denied, std::filesystem::perms::none);
+        setenv("EMULIBRARY_DMI_ROOT", denied.c_str(), 1);
+        setenv("EMULIBRARY_DEVICE_TREE", (denied + "/model").c_str(), 1);
+        EmuLibraryHandle *h = open("34");
+        assert(data_of(h, "status")["os"]["family"] == "android");
+        emulibrary_destroy(h);
+        unsetenv("EMULIBRARY_DMI_ROOT");
+        unsetenv("EMULIBRARY_DEVICE_TREE");
+        std::filesystem::permissions(denied, std::filesystem::perms::owner_all);
+        std::filesystem::remove_all(denied);
+    }
+#endif
     unsetenv("EMULIBRARY_ANDROID_SDK");
     unsetenv("EMULIBRARY_ANDROID_PACKAGES");
     unsetenv("EXTERNAL_STORAGE");

@@ -2008,10 +2008,17 @@ private:
                                                                 : fs::path("/proc/device-tree/model");
 
         std::string product, vendor, board, model;
-        if (fs::is_regular_file(dmi / "product_name")) product = trim(read_file(dmi / "product_name"));
-        if (fs::is_regular_file(dmi / "sys_vendor")) vendor = trim(read_file(dmi / "sys_vendor"));
-        if (fs::is_regular_file(dmi / "board_name")) board = trim(read_file(dmi / "board_name"));
-        if (product.empty() && fs::is_regular_file(tree)) {
+        // The error_code form: Android's SELinux denies /sys/class/dmi and
+        // /proc/device-tree to apps and the shell, and the throwing form turned
+        // that "permission denied" into a failed status call.
+        auto is_file = [](const fs::path &path) {
+            std::error_code ec;
+            return fs::is_regular_file(path, ec);
+        };
+        if (is_file(dmi / "product_name")) product = trim(read_file(dmi / "product_name"));
+        if (is_file(dmi / "sys_vendor")) vendor = trim(read_file(dmi / "sys_vendor"));
+        if (is_file(dmi / "board_name")) board = trim(read_file(dmi / "board_name"));
+        if (product.empty() && is_file(tree)) {
             model = read_file(tree);
             while (!model.empty() && (model.back() == '\0' || model.back() == '\n' || model.back() == ' ')) {
                 model.pop_back();
