@@ -140,6 +140,9 @@ class LocationSpec:
     # Android only: the API levels a row applies to (an emulator's folder moved
     # between versions) and who may read it; see ANDROID_ACCESS.
     android_api: tuple[int | None, int | None] = (None, None)
+    # True when the folder came from the emulator's own configuration file
+    # rather than from the catalogue defaults; it outranks those defaults.
+    configured: bool = False
     android_access: str | None = None
 
 
