@@ -177,6 +177,7 @@ def _location_status(emulator_id: str, location: LocationSpec, path: Path | None
         "path": str(path) if path else None,
         "exists": exists,
         "writable": writable,
+        "configured": location.configured,
         "confidence": location.confidence,
         "note": location.note,
         "reason": reason,
@@ -415,7 +416,110 @@ def _configured_location(root: str, kind: str = "save") -> LocationSpec:
         rom_key="basename",
         confidence="documented",
         note="Folder taken from the emulator's own configuration file.",
+        configured=True,
     )
+
+
+def _ini_last_value(text: str, section: str, key: str) -> str:
+    """The last value of one INI key in one section (PCSX2's parser keeps it)."""
+    current = ""
+    value = ""
+    wanted_section = section.casefold()
+    wanted_key = key.casefold()
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith((";", "#")):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            current = line[1:-1].strip()
+            continue
+        if current.casefold() != wanted_section or "=" not in line:
+            continue
+        name, _, found = line.partition("=")
+        if name.strip().casefold() == wanted_key:
+            value = found.strip().strip('"')
+    return value
+
+
+def _pcsx2_config_path(emulator: EmulatorSpec, env: Environment) -> str:
+    """The PCSX2.ini this machine's PCSX2 actually loads, or ""."""
+    target = emulator.config_targets.get("pcsx2-ini")
+    if target is None:
+        return ""
+    candidates: list[str] = []
+    try:
+        from emulibrary.core.configrender import resolve_target
+
+        resolved = resolve_target(target, emulator, env) or {}
+        if resolved.get("path"):
+            candidates.append(str(resolved["path"]))
+    except Exception:  # noqa: BLE001 - fall back to the raw templates
+        pass
+    for template in target.paths.values():
+        try:
+            path, _missing = env.path_ctx.expand(template, app_id=emulator.flatpak_app_id)
+        except Exception:  # noqa: BLE001 - a foreign OS template does not expand
+            continue
+        if path is not None and str(path) not in candidates:
+            candidates.append(str(path))
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return candidate
+    return candidates[0] if candidates else ""
+
+
+def _pcsx2_memcard_dir(emulator: EmulatorSpec, env: Environment) -> str:
+    """The folder PCSX2's own PCSX2.ini says it keeps memory cards in.
+
+    PCSX2 keeps `Folders/MemoryCards` outranked by nothing: EmuDeck and custom
+    setups move it to `<Emulation>/saves/pcsx2/saves`, a sibling of the folder
+    the catalogue's EmuDeck row names (`memcards/`).  Reading the config is the
+    only way to know which one PCSX2 will actually open.  Relative values are
+    resolved against PCSX2's data root, the parent of the `inis/` folder.
+    """
+    cfg = _pcsx2_config_path(emulator, env)
+    if not cfg:
+        return ""
+    try:
+        with open(cfg, "r", encoding="utf-8", errors="replace") as handle:
+            text = handle.read()
+    except OSError:
+        return ""
+    value = _ini_last_value(text, "Folders", "MemoryCards")
+    if not value:
+        return ""
+    value = os.path.expandvars(os.path.expanduser(value))
+    if not os.path.isabs(value):
+        value = os.path.join(os.path.dirname(os.path.dirname(cfg)), value)
+    return os.path.normpath(value)
+
+
+def _configured_locations(emulator: EmulatorSpec,
+                          env: Environment) -> list[LocationSpec]:
+    """Emulator-specific folders its own config names, ahead of the catalogue."""
+    if emulator.id != "pcsx2":
+        return []
+    folder = _pcsx2_memcard_dir(emulator, env)
+    if not folder:
+        return []
+    return [
+        LocationSpec(
+            id="pcsx2-memcards-configured",
+            kind="memory_card",
+            format="ps2-memcard",
+            scope="card",
+            mode="file",
+            path_template=folder,
+            globs=("*.ps2", "*.mcd"),
+            depth=1,
+            variants=(),
+            platforms=(),
+            rom_key="basename",
+            confidence="documented",
+            note="Folder taken from PCSX2's own configuration file (Folders/MemoryCards).",
+            configured=True,
+        )
+    ]
 
 
 def scan_saves(catalog: Catalog, platform_id: str, emulator_id: str, env: Environment,
@@ -441,9 +545,11 @@ def scan_saves(catalog: Catalog, platform_id: str, emulator_id: str, env: Enviro
     artifacts: list[dict[str, Any]] = []
     locations: list[dict[str, Any]] = []
     seen_paths: set[str] = set()
-    scanned = list(emulator.locations) + [
-        _configured_location(str(root), kind) for root in extra_dirs for kind in ("save",)
-    ]
+    scanned = (
+        _configured_locations(emulator, env)
+        + list(emulator.locations)
+        + [_configured_location(str(root), kind) for root in extra_dirs for kind in ("save",)]
+    )
     for location in scanned:
         if location.kind not in kinds:
             continue
@@ -555,7 +661,8 @@ def get_save(catalog: Catalog, save_id: str, env: Environment, *, checksum: bool
     emulator = catalog.emulators.get(emulator_id)
     if not emulator:
         raise EmuError("EMULATOR_NOT_FOUND", f"unknown emulator {emulator_id}", http_status=404)
-    location = next((loc for loc in emulator.locations if loc.id == location_id), None)
+    locations = list(emulator.locations) + _configured_locations(emulator, env)
+    location = next((loc for loc in locations if loc.id == location_id), None)
     if not location:
         raise EmuError("LOCATION_NOT_FOUND", f"unknown save location {location_id}", http_status=404)
     if platform_id not in emulator.platforms:
@@ -608,7 +715,7 @@ def _target_subdir(location: LocationSpec) -> Path:
 def _target_candidates(catalog: Catalog, emulator: EmulatorSpec, platform_id: str,
                        env: Environment, kind: str, location_id: str | None) -> list[tuple[LocationSpec, Path, Path]]:
     candidates: list[tuple[LocationSpec, Path, Path]] = []
-    for location in emulator.locations:
+    for location in list(emulator.locations) + _configured_locations(emulator, env):
         if location.kind != kind:
             continue
         if location.mode != "file":
@@ -626,6 +733,8 @@ def _target_candidates(catalog: Catalog, emulator: EmulatorSpec, platform_id: st
         candidates.append((location, base, target))
 
     def variant_rank(loc: LocationSpec) -> int:
+        if loc.configured:
+            return -1
         variant = loc.variants[0] if loc.variants else ""
         if variant.startswith("flatpak:"):
             return 0

@@ -129,6 +129,9 @@ class LocationSpec:
     # A binary index that maps a save directory's numeric id to its title id
     # (Ryujinx's imkvdb.arc).  Empty when the location names no such index.
     game_ids: str | None = None
+    # True when the folder came from the emulator's own configuration file
+    # rather than from the catalogue defaults; it outranks those defaults.
+    configured: bool = False
 
 
 @dataclass(frozen=True)

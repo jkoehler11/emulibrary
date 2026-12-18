@@ -235,6 +235,53 @@ class SaveTests(unittest.TestCase):
         names = {Path(item["path"]).name for item in result["saves"]}
         self.assertIn("Fire Emblem (USA).srm", names)
 
+    def test_pcsx2_memory_cards_come_from_its_configured_folder(self):
+        # EmuDeck points PCSX2's Folders/MemoryCards at `saves/pcsx2/saves`,
+        # not the `memcards/` the catalogue's EmuDeck row expects.  Only the
+        # emulator's own config says which folder it will open.
+        cards = self.active / "saves" / "pcsx2" / "saves"
+        write(cards / "Mcd001.ps2", b"CARD")
+        write(
+            self.home / ".config/PCSX2/inis/PCSX2.ini",
+            "[Folders]\nMemoryCards = %s\n" % cards,
+        )
+        result = saves.list_saves_for_platform(
+            self.ctx.catalog, "ps2", self.env, emulator_id="pcsx2", include_locations=True,
+        )
+        self.assertEqual(result["count"], 1)
+        card = result["saves"][0]
+        self.assertEqual(card["kind"], "memory_card")
+        self.assertEqual(card["filename"], "Mcd001.ps2")
+        self.assertEqual(Path(card["path"]), cards / "Mcd001.ps2")
+        configured = [loc for loc in result["by_emulator"][0]["locations"]
+                      if loc.get("id") == "pcsx2-memcards-configured"]
+        self.assertEqual(len(configured), 1)
+        self.assertTrue(configured[0]["configured"])
+        self.assertEqual(Path(configured[0]["path"]), cards)
+        fetched = saves.get_save(self.ctx.catalog, card["id"], self.env)
+        self.assertEqual(Path(fetched["path"]), cards / "Mcd001.ps2")
+
+    def test_pcsx2_relative_memory_card_folder_is_under_its_data_root(self):
+        cards = self.home / ".config/PCSX2/cards"
+        write(cards / "Mcd002.mcd", b"CARD2")
+        write(
+            self.home / ".config/PCSX2/inis/PCSX2.ini",
+            "[Folders]\nMemoryCards = cards\n",
+        )
+        result = saves.list_saves_for_platform(
+            self.ctx.catalog, "ps2", self.env, emulator_id="pcsx2",
+        )
+        self.assertEqual([item["filename"] for item in result["saves"]], ["Mcd002.mcd"])
+
+    def test_pcsx2_without_a_configured_folder_keeps_the_catalogue_locations(self):
+        result = saves.list_saves_for_platform(
+            self.ctx.catalog, "ps2", self.env, emulator_id="pcsx2", include_locations=True,
+        )
+        self.assertEqual(result["count"], 0)
+        ids = {loc["id"] for loc in result["by_emulator"][0]["locations"]}
+        self.assertIn("pcsx2-memcards-native", ids)
+        self.assertNotIn("pcsx2-memcards-configured", ids)
+
 
 if __name__ == "__main__":
     unittest.main()
