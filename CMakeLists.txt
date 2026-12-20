@@ -21,6 +21,7 @@ add_library(emulibrary SHARED
     src/hash.cpp
     src/installs.cpp
     src/process.cpp
+    src/saves.cpp
     src/settings.cpp
     src/tokenbox.cpp
 )
