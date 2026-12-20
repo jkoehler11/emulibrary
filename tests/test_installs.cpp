@@ -101,6 +101,8 @@ int fake_program(int argc, char **argv) {
     if (name != "flatpak" && name != "winget" && name != "curl") return -1;
     const std::vector<std::string> args(argv + 1, argv + argc);
     const fs::path state = env_of("FAKE_STATE");
+    // The host's programs die on an AppImage's libraries.
+    if (env_of("LD_LIBRARY_PATH").find("/.mount_") != std::string::npos) return 127;
     std::string line = name;
     for (const auto &arg : args) line += " " + arg;
     std::ofstream(state / "log", std::ios::app) << line << "\n";
@@ -181,6 +183,7 @@ int install_tests(const std::string &self, const std::string &root) {
     }
     const std::string path_before = env_of("PATH"), token_before = env_of("GITHUB_TOKEN");
     set_env("FAKE_STATE", state.string());
+    set_env("LD_LIBRARY_PATH", "/tmp/.mount_RomMArcade/usr/lib");
     set_env("PATH", bin.string() + kSeparator + fs::absolute(fs::path(self)).parent_path().string() + kSeparator + path_before);
 
     // SHA-256 of "hello": the published value, not one this code worked out.
@@ -367,6 +370,7 @@ int install_tests(const std::string &self, const std::string &root) {
 
     // With EMULIBRARY_TEST_REAL_INSTALL, one real emulator from its real
     // release: curl, GitHub's answer, the hash and the host's own tar.
+    set_env("LD_LIBRARY_PATH", "");
     set_env("PATH", path_before);
     set_env("GITHUB_TOKEN", token_before);
     const std::string real = env_of("EMULIBRARY_TEST_REAL_INSTALL");
