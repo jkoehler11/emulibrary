@@ -1,0 +1,356 @@
+// Installs, updates, removals and their jobs, against stand-in host programs:
+// this test binary, copied under the names `flatpak`, `winget` and `curl`.
+
+#include "emulibrary/emulibrary.h"
+#include "nlohmann/json.hpp"
+
+#include <cassert>
+#include <chrono>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+namespace fs = std::filesystem;
+using nlohmann::json;
+
+namespace {
+
+#if defined(_WIN32)
+const char kSeparator = ';';
+const std::string kExe = ".exe";
+void set_env(const char *name, const std::string &value) { _putenv_s(name, value.c_str()); }
+#else
+const char kSeparator = ':';
+const std::string kExe;
+void set_env(const char *name, const std::string &value) {
+    if (value.empty()) unsetenv(name); else setenv(name, value.c_str(), 1);
+}
+#endif
+
+std::string env_of(const char *name) {
+    const char *value = std::getenv(name);
+    return value ? value : "";
+}
+
+std::string slurp(const fs::path &path) {
+    std::ifstream file(path, std::ios::binary);
+    std::ostringstream out;
+    out << file.rdbuf();
+    return out.str();
+}
+
+void write(const fs::path &path, const std::string &text) {
+    fs::create_directories(path.parent_path());
+    std::ofstream(path, std::ios::binary) << text;
+}
+
+json reply(EmuLibraryHandle *h, const std::string &method, const json &payload) {
+    char *raw = emulibrary_call(h, method.c_str(), payload.dump().c_str());
+    const json out = json::parse(raw);
+    emulibrary_free_string(raw);
+    return out;
+}
+
+json data(EmuLibraryHandle *h, const std::string &method, const json &payload = json::object()) {
+    const json out = reply(h, method, payload);
+    if (!out.value("ok", false)) {
+        std::cerr << method << " failed: " << out << "\n";
+        std::abort();
+    }
+    return out["data"];
+}
+
+std::string refusal(EmuLibraryHandle *h, const std::string &method, const json &payload) {
+    const json out = reply(h, method, payload);
+    if (out.value("ok", true)) {
+        std::cerr << method << " should have been refused: " << out << "\n";
+        std::abort();
+    }
+    return out["error"]["code"];
+}
+
+json finished(EmuLibraryHandle *h, const json &job) {
+    for (int i = 0; i < 1200; ++i) {
+        const json now = data(h, "job", {{"id", job["id"]}});
+        const std::string state = now["state"];
+        if (state != "queued" && state != "running" && state != "cancelling") return now;
+        std::this_thread::sleep_for(std::chrono::milliseconds(25));
+    }
+    std::cerr << "the job never ended: " << data(h, "job", {{"id", job["id"]}}) << "\n";
+    std::abort();
+}
+
+void expect(const json &actual, const json &wanted, const json &whole, int line) {
+    if (actual == wanted) return;
+    std::cerr << "test_installs.cpp:" << line << ": got " << actual << ", wanted " << wanted << "\nin " << whole.dump(1) << "\n";
+    std::abort();
+}
+#define EXPECT(actual, wanted, whole) expect((actual), (wanted), (whole), __LINE__)
+
+}  // namespace
+
+// What the stand-ins do. State lives in FAKE_STATE: a file per installed
+// package, and `log` with every command line. -1: not a stand-in.
+int fake_program(int argc, char **argv) {
+    const std::string name = fs::path(argv[0]).stem().string();
+    if (name != "flatpak" && name != "winget" && name != "curl") return -1;
+    const std::vector<std::string> args(argv + 1, argv + argc);
+    const fs::path state = env_of("FAKE_STATE");
+    std::string line = name;
+    for (const auto &arg : args) line += " " + arg;
+    std::ofstream(state / "log", std::ios::app) << line << "\n";
+    const auto after = [&](const std::string &flag) {
+        for (size_t i = 0; i + 1 < args.size(); ++i) if (args[i] == flag) return args[i + 1];
+        return std::string();
+    };
+    const auto mode = env_of("FAKE_MODE");
+    if (name == "curl") {
+        if (mode == "offline") {
+            std::cout << "curl: (6) Could not resolve host\n";
+            return 6;
+        }
+        std::ostringstream input;
+        if (after("--config") == "-") input << std::cin.rdbuf();
+        std::ofstream(state / "config", std::ios::app) << input.str();
+        const std::string body = slurp(state / fs::path(args.back()).filename());
+        if (!after("--dump-header").empty()) write(after("--dump-header"), "HTTP/2 302\r\ncontent-length: 5\r\n\r\nHTTP/2 200\r\nContent-Length: " + std::to_string(body.size()) + "\r\n\r\n");
+        write(after("--output"), body);
+        if (!after("--write-out").empty()) std::cout << "\nstatus:" << (body.empty() ? 404 : 200);
+        return 0;
+    }
+    const std::string package = name == "winget" ? after("--id") : args.back();
+    const fs::path mark = state / ("installed-" + package);
+    if (args[0] == "remotes") {
+        if (fs::exists(state / "remote")) std::cout << "flathub\n";
+    } else if (args[0] == "remote-add") {
+        write(state / "remote", "");
+    } else if (args[0] == "install" || args[0] == "update" || args[0] == "upgrade") {
+        std::cout << "Installing 1/1\xff\r" << std::flush;  // not UTF-8, on purpose
+        if (mode == "slow") std::this_thread::sleep_for(std::chrono::seconds(60));
+        if (mode == "fail") return 3;
+        if (mode == "elevation") {
+            std::cout << "You cancelled the installation.\n";
+            return 5;
+        }
+        write(mark, args[0] == "install" ? "1.2.3" : "1.3.0");
+        std::cout << "Installation complete.\n";
+        if (mode == "odd-exit") return 43;
+    } else if (args[0] == "uninstall") {
+        fs::remove(mark);
+    } else if (args[0] == "info") {
+        if (!fs::exists(mark)) return 1;
+        std::cout << "ID: " << package << "\nVersion: " << slurp(mark) << "\n";
+    } else if (args[0] == "list" && name == "winget") {
+        if (fs::exists(mark)) std::cout << "Name      Id      Version\n----\nEmu 64 2.0  " << package << "  " << slurp(mark) << "  winget\n";
+        else std::cout << "No installed package found matching input criteria.\n";
+    } else if (args[0] == "list") {
+        const bool scopes = line.find("installation") != std::string::npos;
+        for (const auto &entry : fs::directory_iterator(state)) {
+            const std::string file = entry.path().filename().string();
+            if (file.rfind("installed-", 0) != 0) continue;
+            std::cout << file.substr(10) << (scopes ? (mode == "system" ? "\tsystem" : "\tuser") : "") << "\n";
+        }
+    }
+    return 0;
+}
+
+int install_tests(const std::string &self, const std::string &root) {
+#if defined(__ANDROID__)
+    (void)self, (void)root;
+    return 0;  // nothing here installs on Android
+#else
+    const fs::path base = fs::absolute(fs::path(root)) / "installs";
+    fs::remove_all(base);
+    const fs::path home = base / "home", bin = base / "bin", state = base / "fake", catalog = base / "data";
+    for (const auto &dir : {home, bin, state, catalog}) fs::create_directories(dir);
+    for (const char *name : {"flatpak", "winget", "curl"}) {
+        fs::copy_file(fs::absolute(fs::path(self)), bin / (name + kExe), fs::copy_options::overwrite_existing);
+    }
+    const std::string path_before = env_of("PATH"), token_before = env_of("GITHUB_TOKEN");
+    set_env("FAKE_STATE", state.string());
+    set_env("PATH", bin.string() + kSeparator + fs::absolute(fs::path(self)).parent_path().string() + kSeparator + path_before);
+
+    // SHA-256 of "hello": the published value, not one this code worked out.
+    const std::string hello = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824";
+    write(state / "Tool.AppImage", "hello");
+    const auto emulator = [](const std::string &id, const json &methods) {
+        return json{{"id", id}, {"name", "Emu " + id}, {"platforms", json::array({"snes"})}, {"binaries", json::array()}, {"install_methods", methods}};
+    };
+    write(catalog / "catalog.json", json{{"schema", 1}, {"platforms", json::array({{{"id", "snes"}, {"name", "SNES"}}})}, {"emulators", json::array({
+        emulator("flat", json::array({{{"id", "manual"}, {"type", "manual"}, {"source", "https://example.org"}},
+                                      {{"id", "flatpak"}, {"type", "flatpak"}, {"app_id", "org.example.Flat"}}})),
+        emulator("win", json::array({{{"id", "winget"}, {"type", "winget"}, {"package", "Example.Win"}}})),
+        emulator("image", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}, {"sha256", hello}}})),
+        emulator("forged", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}, {"sha256", std::string(64, '0')}}})),
+        emulator("unpinned", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}}})),
+        emulator("zip", json::array({{{"id", "portable"}, {"type", "portable_zip"}, {"repo", "example/zip"}, {"asset", "^tool-.*\\.zip$"},
+                                      {"dest", "{home}/portable/zip"}, {"binaries", json::array({"tool.exe"})}}})),
+        emulator("elsewhere", json::array({{{"id", "x"}, {"type", "flatpak"}, {"app_id", "x"}, {"os", {{"families", json::array({"amiga"})}}}}})),
+    })}}.dump());
+    const std::string config = json{{"home", home.string()}, {"data_dir", catalog.string()}, {"state_dir", (base / "state").string()}}.dump();
+    EmuLibraryHandle *h = emulibrary_create(config.c_str());
+    assert(h);
+
+    // Nothing runs unless it was asked to.
+    json job = data(h, "install", {{"emulator", "flat"}});
+    EXPECT(job["state"], "planned", job);
+    EXPECT(job["plan"]["method"], "flatpak", job);
+    EXPECT(job["plan"]["steps"][0]["id"], "ensure-remote", job);
+    EXPECT(job["plan"]["steps"][1]["command_display"], "flatpak install --user --noninteractive flathub org.example.Flat", job);
+    assert(slurp(state / "log").find("install --user") == std::string::npos);
+
+    job = finished(h, data(h, "install", {{"emulator", "flat"}, {"dry_run", false}}));
+    EXPECT(job["state"], "succeeded", job);
+    EXPECT(job["result"]["version"], "1.2.3", job);
+    EXPECT(job["progress"], 100, job);
+    assert(!job.contains("pid"));
+    job = data(h, "install", {{"emulator", "flat"}, {"dry_run", false}});
+#if defined(_WIN32)
+    EXPECT(job["state"], "queued", job);  // Flatpak apps are only looked for off Windows
+    finished(h, job);
+#else
+    EXPECT(job["result"]["already_installed"], true, job);
+    // The job's end is seen at once, not when the Flatpak list next expires.
+    EXPECT(data(h, "emulators")["emulators"][0]["installed"], true, data(h, "emulators"));
+
+    job = finished(h, data(h, "update", {{"emulator", "flat"}, {"kind", "flatpak"}, {"app_id", "org.example.Flat"}, {"dry_run", false}}));
+    EXPECT(job["result"]["version"], "1.3.0", job);
+    set_env("FAKE_MODE", "system");
+    EXPECT(refusal(h, "update", {{"emulator", "flat"}, {"kind", "flatpak"}, {"app_id", "org.example.Flat"}}), "UPDATE_SYSTEM_MANAGED", nullptr);
+    EXPECT(refusal(h, "uninstall", {{"emulator", "flat"}, {"dry_run", false}}), "UNINSTALL_SYSTEM_MANAGED", nullptr);
+    set_env("FAKE_MODE", "");
+    EXPECT(data(h, "uninstall", {{"emulator", "flat"}}).contains("removed"), false, nullptr);
+    EXPECT(data(h, "uninstall", {{"emulator", "flat"}, {"dry_run", false}})["removed"], true, nullptr);
+    EXPECT(refusal(h, "uninstall", {{"emulator", "flat"}}), "EMULATOR_NOT_INSTALLED", nullptr);
+
+    // A cancel ends the program, and other calls answer meanwhile.
+    set_env("FAKE_MODE", "slow");
+    const auto started = std::chrono::steady_clock::now();
+    job = data(h, "install", {{"emulator", "flat"}, {"dry_run", false}});
+    EXPECT(refusal(h, "install", {{"emulator", "flat"}, {"dry_run", false}}), "JOB_ACTIVE", nullptr);
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    data(h, "status");
+    EXPECT(data(h, "job.cancel", {{"id", job["id"]}})["cancel_requested"], true, job);
+    EXPECT(finished(h, job)["state"], "cancelled", job);
+    assert(std::chrono::steady_clock::now() - started < std::chrono::seconds(20));
+    EXPECT(refusal(h, "job.cancel", {{"id", job["id"]}}), "JOB_TERMINAL", nullptr);
+    set_env("FAKE_MODE", "fail");
+    job = finished(h, data(h, "install", {{"emulator", "flat"}, {"dry_run", false}}));
+    EXPECT(job["error"]["code"], "INSTALL_COMMAND_FAILED", job);
+    set_env("FAKE_MODE", "");
+#endif
+
+    // winget: its list decides, not its exit code.
+    set_env("FAKE_MODE", "elevation");
+    job = finished(h, data(h, "install", {{"emulator", "win"}, {"dry_run", false}}));
+    EXPECT(job["error"]["code"], "INSTALL_NEEDS_ELEVATION", job);
+    set_env("FAKE_MODE", "odd-exit");
+    job = finished(h, data(h, "install", {{"emulator", "win"}, {"dry_run", false}}));
+    EXPECT(job["state"], "succeeded", job);
+    EXPECT(job["result"]["version"], "1.2.3", job);
+    set_env("FAKE_MODE", "fail");
+    job = finished(h, data(h, "update", {{"emulator", "win"}, {"kind", "winget"}, {"package_id", "Example.Win"}, {"dry_run", false}}));
+    EXPECT(job["state"], "failed", job);  // the old version being there is no success
+    set_env("FAKE_MODE", "");
+
+    // AppImage: verified, then put in place in one step.
+    job = finished(h, data(h, "install", {{"emulator", "image"}, {"dry_run", false}}));
+    EXPECT(job["state"], "succeeded", job);
+    const fs::path installed = job["result"]["path"].get<std::string>();
+    assert(slurp(installed) == "hello");
+    job = finished(h, data(h, "install", {{"emulator", "forged"}, {"dry_run", false}}));
+    EXPECT(job["error"]["code"], "CHECKSUM_MISMATCH", job);
+    assert(fs::is_empty(installed.parent_path().parent_path() / "forged"));
+    job = data(h, "install", {{"emulator", "unpinned"}, {"dry_run", false}});
+    EXPECT(job["error"]["code"], "UNVERIFIED_DOWNLOAD_REFUSED", job);
+    fs::remove_all(installed.parent_path().parent_path());
+    set_env("FAKE_MODE", "offline");
+    job = finished(h, data(h, "install", {{"emulator", "image"}, {"dry_run", false}}));
+    EXPECT(job["error"]["code"], "DOWNLOAD_FAILED", job);
+    EXPECT(job["error"]["message"], "curl: (6) Could not resolve host", job);
+    set_env("FAKE_MODE", "");
+
+    // An update only replaces, and a removal only deletes, what is known here.
+    const fs::path mine = home / "Applications" / "Image.AppImage", other = home / "Documents" / "Image.AppImage";
+    write(mine, "old");
+    write(other, "old");
+    const json update = {{"emulator", "image"}, {"kind", "appimage"}, {"url", "https://example.org/Tool.AppImage"}, {"sha256", hello}, {"dry_run", false}};
+    json wrong = update;
+    wrong["path"] = other.string();
+    EXPECT(refusal(h, "update", wrong), "UPDATE_NOT_OWNED", nullptr);
+    json right = update;
+    right["path"] = mine.string();
+    EXPECT(finished(h, data(h, "update", right))["state"], "succeeded", nullptr);
+    assert(slurp(mine) == "hello");
+    EXPECT(data(h, "uninstall", {{"emulator", "image"}, {"dry_run", false}})["removed"], true, nullptr);
+    assert(!fs::exists(mine) && fs::exists(other));
+
+    // A release archive: GitHub's digest is required, and the token stays off
+    // the command line.
+    set_env("GITHUB_TOKEN", "s3cret");
+    set_env("EMULIBRARY_GITHUB_API", "https://one.example");
+    const auto release = [&](const json &digest) {
+        write(state / "latest", json{{"tag_name", "v9"}, {"assets", json::array({{{"name", "tool-9.zip"}, {"browser_download_url", "https://example.org/tool-9.zip"}, {"digest", digest}}})}}.dump());
+    };
+    release(nullptr);
+    job = data(h, "install", {{"emulator", "zip"}});
+    EXPECT(job["plan"]["reason"], "UNVERIFIED_DOWNLOAD_REFUSED", job);
+    set_env("EMULIBRARY_GITHUB_API", "https://two.example");
+    release("sha256:" + hello);
+    write(state / "tool-9.zip", "hello");
+    job = data(h, "install", {{"emulator", "zip"}});
+    EXPECT(job["plan"]["applicable"], true, job);
+    EXPECT(job["plan"]["notes"][0], "Installs from example/zip release v9.", job);
+    job = finished(h, data(h, "install", {{"emulator", "zip"}, {"dry_run", false}}));
+    EXPECT(job["error"]["code"], "EXTRACT_FAILED", job);  // "hello" is no archive
+    for (const auto &entry : fs::recursive_directory_iterator(home / "portable")) assert(!entry.is_regular_file());
+    assert(slurp(state / "log").find("s3cret") == std::string::npos);
+    assert(slurp(state / "config").find("Bearer s3cret") != std::string::npos);
+    set_env("GITHUB_TOKEN", "");
+    set_env("EMULIBRARY_GITHUB_API", "");
+
+    EXPECT(refusal(h, "install", {{"emulator", "nope"}}), "EMULATOR_NOT_FOUND", nullptr);
+    EXPECT(refusal(h, "install", {{"emulator", "elsewhere"}}), "NO_INSTALL_METHOD", nullptr);
+    EXPECT(refusal(h, "install", {{"emulator", "flat"}, {"method", "nope"}}), "INSTALL_METHOD_NOT_FOUND", nullptr);
+    EXPECT(refusal(h, "job", {{"id", "nope"}}), "JOB_NOT_FOUND", nullptr);
+
+    // Another run sees the same history, and a job nobody runs any more as cut off.
+    const json jobs = data(h, "jobs", {{"limit", 200}});
+    const std::string last = jobs["jobs"][0]["id"];
+    EXPECT(data(h, "jobs", {{"limit", 2}})["count"], 2, jobs);
+    EXPECT(data(h, "jobs", {{"emulator", "zip"}})["jobs"][0]["emulator"], "zip", jobs);
+    emulibrary_destroy(h);
+    json orphan = json::parse(slurp(base / "state" / "jobs" / (last + ".json")));
+    orphan["id"] = "job_orphan";
+    orphan["state"] = "running";
+    orphan["created_at"] = "2999-01-01T00:00:00Z";
+    orphan["pid"] = 0;
+    write(base / "state" / "jobs" / "job_orphan.json", orphan.dump());
+    h = emulibrary_create(config.c_str());
+    const json again = data(h, "jobs", {{"limit", 200}});
+    EXPECT(again["count"], jobs["count"].get<int>() + 1, again);
+    EXPECT(again["jobs"][0]["error"]["code"], "JOB_INTERRUPTED", again["jobs"][0]);
+    emulibrary_destroy(h);
+
+    // With EMULIBRARY_TEST_REAL_INSTALL, one real emulator from its real
+    // release: curl, GitHub's answer, the hash and the host's own tar.
+    set_env("PATH", path_before);
+    set_env("GITHUB_TOKEN", token_before);
+    const std::string real = env_of("EMULIBRARY_TEST_REAL_INSTALL");
+    if (!real.empty()) {
+        h = emulibrary_create(json{{"home", home.string()}, {"data_dir", EMULIBRARY_TEST_DATA}, {"state_dir", (base / "real").string()}}.dump().c_str());
+        job = finished(h, data(h, "install", {{"emulator", real}, {"method", "portable"}, {"dry_run", false}}));
+        std::cout << "real install of " << real << ": " << job["result"] << job["error"] << "\n";
+        EXPECT(job["state"], "succeeded", job);
+        assert(fs::is_regular_file(fs::u8path(job["result"]["path"].get<std::string>())));
+        emulibrary_destroy(h);
+    }
+    fs::remove_all(base);
+    return 0;
+#endif
+}

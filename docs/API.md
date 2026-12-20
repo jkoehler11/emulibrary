@@ -20,7 +20,8 @@ const char  *emulibrary_last_error(void);
 ```
 
 `emulibrary_call` returns a heap-allocated UTF-8 JSON string. Free it with
-`emulibrary_free_string`. The handle is thread-safe; calls serialize internally.
+`emulibrary_free_string`. The handle is thread-safe; calls serialize internally,
+except the install and job calls (see [Threading](#threading-and-lifetime)).
 
 ## Envelope
 
@@ -37,7 +38,8 @@ Failure:
 ```
 
 `emulibrary_last_error()` returns the most recent error message on the calling
-thread. Error codes are stable; messages are diagnostic and may improve.
+thread. Some errors also carry `remediation`, what the user can do about it.
+Error codes are stable; messages are diagnostic and may improve.
 
 ## Configuration
 
@@ -184,9 +186,61 @@ library can read and write the account without a per-emulator branch in a client
 Return the full catalogue or just counts. These are useful for diagnostics and
 for checking that a packaged data directory loaded.
 
+### `install`, `update` and `uninstall`
+
+All three take `dry_run`, which defaults to **true**: nothing is changed unless
+the caller passes `false`.
+
+`install` takes `emulator`, and optionally `method` (an id from the catalogue's
+`install_methods`), `scope` (`user` or `system`) and `allow_sudo`. Without a
+method, the first one that can run on this host is used, in the order Flatpak,
+system package, winget, portable archive, AppImage. It returns a job:
+
+```json
+{"id": "job_1f2e3d4c5b6a", "emulator": "dolphin", "method": "flatpak",
+ "state": "running", "phase": "installing", "progress": 40,
+ "plan": {"applicable": true, "steps": [], "warnings": [], "notes": []},
+ "messages": [{"at": "…", "level": "info", "code": "COMMAND", "message": "flatpak install …"}],
+ "result": null, "error": null, "cancel_requested": false}
+```
+
+`state` is `planned` (a dry run), `queued`, `running`, `cancelling`,
+`succeeded`, `failed` or `cancelled`. A plan that cannot run gives a `failed`
+job whose `error.code` is the plan's `reason`, such as `FLATPAK_NOT_AVAILABLE`,
+`NEEDS_SUDO` or `MANUAL_INSTALL_REQUIRED`. While an emulator has an unfinished
+job, another one for it answers `JOB_ACTIVE`.
+
+`update` also returns a job. It takes `kind` and what identifies the install:
+
+| `kind` | Also needs |
+| --- | --- |
+| `flatpak` | `app_id` (user-scoped only; else `UPDATE_SYSTEM_MANAGED`) |
+| `appimage` | `path`, `url`, `sha256`, and optionally `version` |
+| `winget` | `package_id` |
+
+`uninstall` takes an optional `kind` and answers when it is done. It removes a
+user-scoped Flatpak or an AppImage in a user-managed folder, keeps the
+emulator's own data, and refuses anything a package manager owns.
+
+Downloads use the host's `curl`, or `wget`; without either the job fails with
+`HTTP_CLIENT_MISSING`. Nothing is installed without a matching SHA-256.
+`GITHUB_TOKEN` or `GH_TOKEN` is used for release lookups when set, and
+`EMULIBRARY_GITHUB_API` replaces the API's address.
+
+### `jobs`, `job` and `job.cancel`
+
+`jobs` lists newest first and takes `emulator`, `state` and `limit` (50).
+`job` and `job.cancel` take an `id`. Jobs are kept as files in
+`<state_dir>/jobs` (the newest 100), so they outlive the handle. The Python
+core keeps its own history in SQLite; neither reads the other's.
+
 ## Threading and lifetime
 
 - One handle may be used from multiple threads; calls are serialized.
+- `jobs`, `job` and `job.cancel` never wait for another call, and `install`,
+  `update` and `uninstall` do not hold up the others while they ask Flatpak,
+  winget or GitHub. Jobs run on up to two threads of the library.
+- `emulibrary_destroy` cancels the running jobs and waits for them to stop.
 - A handle owns a snapshot of the config and catalogue at creation time.
   Settings changed outside the handle require a new handle.
 - `emulibrary_destroy` invalidates the handle; outstanding result strings remain

@@ -102,6 +102,15 @@ jobs:
           done
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
+      # The one path stand-ins cannot prove: a real release through Windows' own
+      # curl and tar. The runner's token keeps GitHub's answer off the shared
+      # anonymous rate limit.
+      - name: Install a real emulator
+        if: runner.os == 'Windows'
+        env:
+          EMULIBRARY_TEST_REAL_INSTALL: flycast
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ctest --test-dir build -C Release --output-on-failure --verbose
       # ctest runs the arm64 slice; run the same tests on the x86_64 slice
       # under Rosetta, which is what an Intel app loads.
       - name: Test the x86_64 slice
