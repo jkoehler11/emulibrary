@@ -142,6 +142,14 @@ InstallPlan refused(InstallPlan plan, const std::string &reason, const std::stri
 
 std::string remote_scope(const std::string &scope) { return scope == "system" ? "system" : "user"; }
 
+std::string system_manager(const json &method, const InstallHost &host) {
+    std::string manager = get_string(method, "manager");
+    for (const char *name : {"pacman", "apt-get", "dnf", "zypper", "brew"}) {
+        if (manager.empty() && !find_program(name, host.env).empty()) manager = name;
+    }
+    return manager;
+}
+
 InstallPlan flatpak_plan(InstallPlan plan, const json &method, const InstallHost &host) {
     const std::string app = get_string(method, "app_id");
     if (app.empty()) return refused(plan, "FLATPAK_APP_ID_MISSING", "Fix the catalogue entry.");
@@ -195,10 +203,7 @@ InstallPlan system_plan(InstallPlan plan, const json &method, const InstallHost 
     if (!read_only.empty()) return refused(plan, "SYSTEM_READ_ONLY", read_only);
     const std::string package = package_for(method, host);
     if (package.empty()) return refused(plan, "PACKAGE_NAME_MISSING", "No package name is registered for " + host.distro + ".");
-    std::string manager = get_string(method, "manager");
-    for (const char *name : {"pacman", "apt-get", "dnf", "zypper", "brew"}) {
-        if (manager.empty() && !find_program(name, host.env).empty()) manager = name;
-    }
+    const std::string manager = system_manager(method, host);
     if (manager.empty()) return refused(plan, "PACKAGE_MANAGER_NOT_AVAILABLE");
     if (!package_known(manager, package, host.env)) {
         return refused(plan, "PACKAGE_NOT_FOUND", "`" + package + "` is not available from " + manager +
@@ -481,6 +486,27 @@ std::string tail(const RunResult &result) {
 }
 
 }  // namespace
+
+json describe_method(const InstallHost &host, json method, bool applicable) {
+    const std::string type = lower(get_string(method, "type")), support = get_string(method, "runtime_support", "supported");
+    const std::string package = package_for(method, host);
+    std::string reason;
+    if (!applicable) reason = "OS_NOT_SUPPORTED";
+    else if (support == "planned") reason = "OS_NOT_SUPPORTED_YET";
+    else if (support == "manual" || type == "manual") reason = "MANUAL_INSTALL_REQUIRED";
+    else if (type == "flatpak") reason = find_program("flatpak", host.env).empty() ? "FLATPAK_NOT_AVAILABLE" : "";
+    else if (type == "winget") reason = package.empty() ? "WINGET_PACKAGE_ID_MISSING" : find_program("winget", host.env).empty() ? "WINGET_NOT_AVAILABLE" : "";
+    else if (type == "appimage") reason = get_string(method, "sha256").empty() ? "UNVERIFIED_DOWNLOAD_REFUSED" : "";
+    else if (type == "system") {
+        reason = !read_only_system(host.distro).empty() ? "SYSTEM_READ_ONLY" : package.empty() ? "PACKAGE_NAME_MISSING"
+                 : system_manager(method, host).empty() ? "PACKAGE_MANAGER_NOT_AVAILABLE" : "";
+    }
+    method["package"] = text_or_null(package);
+    method["applicable"] = applicable;
+    method["available"] = reason.empty();
+    method["reason"] = text_or_null(reason);
+    return method;
+}
 
 json InstallPlan::to_json() const {
     json list = json::array();

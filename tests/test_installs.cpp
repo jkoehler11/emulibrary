@@ -157,6 +157,10 @@ int fake_program(int argc, char **argv) {
         for (const auto &entry : fs::directory_iterator(state)) {
             const std::string file = entry.path().filename().string();
             if (file.rfind("installed-", 0) != 0) continue;
+            if (line.find(",version,") != std::string::npos) {
+                std::cout << file.substr(10) << "\t" << slurp(entry.path()) << "\tstable\t" << (mode == "system" ? "system" : "user") << "\n";
+                continue;
+            }
             std::cout << file.substr(10) << (scopes ? (mode == "system" ? "\tsystem" : "\tuser") : "") << "\n";
         }
     }
@@ -220,7 +224,14 @@ int install_tests(const std::string &self, const std::string &root) {
 #else
     EXPECT(job["result"]["already_installed"], true, job);
     // The job's end is seen at once, not when the Flatpak list next expires.
-    EXPECT(data(h, "emulators")["emulators"][0]["installed"], true, data(h, "emulators"));
+    const json row = data(h, "emulators")["emulators"][0];
+    EXPECT(row["installed"], true, row);
+    EXPECT(row["installs"][0]["version"], "1.2.3", row);
+    EXPECT(row["installs"][0]["branch"], "stable", row);
+    EXPECT(row["installs"][0]["scope"], "user", row);
+    for (const auto &method : row["install_methods"]) {
+        if (method["id"] == "flatpak") EXPECT(method["available"], true, row);
+    }
 
     job = finished(h, data(h, "update", {{"emulator", "flat"}, {"kind", "flatpak"}, {"app_id", "org.example.Flat"}, {"dry_run", false}}));
     EXPECT(job["result"]["version"], "1.3.0", job);
