@@ -189,33 +189,53 @@ must not present it as "this platform's save".
 `emulator` or `platform`. `config` takes `{"slug": "..."}` and returns one
 document.
 
+### `config.render`, `config.apply` and `config.first_run`
+
+`config.render` takes a `slug` and returns each file the configuration touches:
+`path`, whether it would be `changed`, and the whole `rendered` text.
+
+`config.apply` writes it. Instead of a slug it also takes `emulator`, `target` (an
+id from the catalogue's `config_targets`) and `settings`, to set a few keys:
+
+```json
+{"emulator": "dolphin", "target": "dolphin-main",
+ "settings": {"Interface": {"SkipNKitWarning": "True"}}, "dry_run": false}
+```
+
+Only those keys change. Other lines, comments and line ends stay as they are, and
+the old file is copied to `<state_dir>/backups` first. A JSON file that cannot be
+read is an error, not something to replace. A configuration for another OS or
+device needs `force`.
+
+`config.first_run` takes an `emulator` and applies its first-run entry, if this OS
+has one. It only adds settings the file lacks and marks a setup wizard as done; a
+setting the person already has keeps its value.
+
+`config.apply` and `config.first_run` take `dry_run`, which defaults to `true`.
+
 ### `cheevos`
 
-> Python/CLI only for now: `emulibrary_call` answers `cheevos.*` with
-> `METHOD_NOT_FOUND`. Use the Python layer or the `emulibrary cheevos` CLI.
-
 RetroAchievements accounts live in each emulator's own configuration file. The
-catalogue's `retroachievements` block says which file and which keys, so the
-library can read and write the account without a per-emulator branch in a client.
+catalogue's `retroachievements` block says which file and which keys.
 
-- `cheevos status` lists the installed emulators that keep an account, the
-  account each holds (username, whether a token is set), and the installed
-  emulators with no block. A row also carries `writable` (and `write_reason` when
-  it is false), the `platforms` it can report achievements for, and, for a
-  frontend like RetroArch, the `cores` that report them per platform.
-- `cheevos support --emulator <id> --platform <id> [--core <name>]` answers
-  whether that emulator/core can report RetroAchievements for the platform,
-  naming the cores that would work when it cannot.
-- `cheevos login --password` takes `emulator`, `username`, a password and an
-  optional `hardcore`; the password is traded once for a Connect API login token
-  at `dorequest.php?r=login2`, and only the token is written. The files are
-  backed up and only those keys are merged.
-- `cheevos login --token` writes an existing login token instead; it is checked
-  against retroachievements.org unless `--no-verify` is passed.
-- `cheevos login --all` writes the same account into every installed emulator
-  that supports it.
-- `cheevos logout` clears the account keys (including PCSX2's `secrets.ini` and
-  PPSSPP's `ppsspp_retroachievements.dat`) and turns achievements off.
+- `cheevos.status` lists the installed emulators that keep an account, the account
+  each holds (`username`, `token_set`, `hardcore`, `signed_in`), and those with no
+  support. `hardcore` is null when the emulator's file does not say. A row also
+  carries `writable` (and `write_reason`) and, per platform, whether it can report
+  achievements and with which cores.
+- `cheevos.support` takes `emulator`, `platform` and an optional `core`, and says
+  whether that combination can report achievements, and if not why.
+- `cheevos.connect` trades `username` and `password` for a login token;
+  `cheevos.verify` does the same with an earlier `token`. Nothing is written. The
+  password is not kept, and is never on a command line. Needs `curl`.
+- `cheevos.login` writes `username` and `token` (never the Web API key), and
+  `hardcore` if given, into one `emulator`, or into every installed one that
+  supports it. It does not check the token: call `cheevos.verify` first.
+- `cheevos.logout` clears the account and turns achievements off, also in PCSX2's
+  `secrets.ini` and PPSSPP's `ppsspp_retroachievements.dat`.
+
+Login and logout take `dry_run`, which defaults to `true`, and back up what they
+change. EmuLibrary writes DuckStation's token encrypted, as DuckStation does.
 
 ### `catalog` and `catalog.summary`
 

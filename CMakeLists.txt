@@ -18,8 +18,11 @@ option(EMULIBRARY_BUILD_TESTS "Build the native tests" ON)
 add_library(emulibrary SHARED
     src/bios.cpp
     src/emulibrary.cpp
+    src/hash.cpp
     src/installs.cpp
     src/process.cpp
+    src/settings.cpp
+    src/tokenbox.cpp
 )
 
 find_package(Threads REQUIRED)
@@ -62,12 +65,17 @@ install(DIRECTORY bindings/ DESTINATION ${CMAKE_INSTALL_DATADIR}/emulibrary/bind
 
 if (EMULIBRARY_BUILD_TESTS)
     enable_testing()
-    add_executable(emulibrary_tests tests/test_native.cpp tests/test_installs.cpp tests/test_bios.cpp)
+    add_executable(emulibrary_tests tests/test_native.cpp tests/test_installs.cpp tests/test_bios.cpp
+        tests/test_settings.cpp src/hash.cpp src/tokenbox.cpp)
     target_link_libraries(emulibrary_tests PRIVATE emulibrary)
-    target_include_directories(emulibrary_tests PRIVATE include third_party)
+    target_include_directories(emulibrary_tests PRIVATE include src third_party)
     target_compile_definitions(emulibrary_tests PRIVATE
         EMULIBRARY_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data"
         EMULIBRARY_TEST_HOME="${CMAKE_CURRENT_BINARY_DIR}/test-home")
+    if (WIN32)
+        target_compile_definitions(emulibrary_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+        target_link_libraries(emulibrary_tests PRIVATE advapi32)
+    endif ()
     if (MSVC)
         target_compile_options(emulibrary_tests PRIVATE /UNDEBUG)
     else ()

@@ -63,7 +63,10 @@ struct HttpResponse {
 HttpResponse http_get(const std::string &url, const std::vector<std::string> &headers,
                       const Environment &env, int timeout_seconds);
 
-std::string sha256_file(const fs::path &file);
+// POSTs a form. It may carry a password, so it goes in on curl's stdin and the
+// answer comes back on its stdout: neither is on a command line or on disk.
+HttpResponse http_post_form(const std::string &url, const std::vector<std::pair<std::string, std::string>> &form,
+                            const Environment &env, int timeout_seconds);
 
 std::string to_utf8(const fs::path &path);
 fs::path from_utf8(const std::string &text);
