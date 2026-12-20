@@ -56,6 +56,11 @@ struct InstallPlan {
     json to_json() const;
 };
 
+// A catalogue install method with whether it can run here, without asking any
+// service: `applicable` is about the OS, `available` about what is installed.
+// `host` needs only `family`, `distro` and `env`.
+json describe_method(const InstallHost &host, json method, bool applicable);
+
 // The plan for `install`: the named method, or the first one that can run here.
 InstallPlan plan_install(const InstallHost &host, const json &payload);
 // The plan for `update`: `kind` is flatpak, appimage or winget.

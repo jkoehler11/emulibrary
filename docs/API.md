@@ -98,7 +98,11 @@ Errors: `LAYOUT_PRESET_UNKNOWN`, `LAYOUT_PATH_NOT_ABSOLUTE`,
 
 Payload `{"platform": "snes"}` or `{}` for all. Returns detected emulators with
 `installed`, `install_state`, `installs`, `preferred_variant` and
-`install_methods`.
+`install_methods`. An install has `kind`, `path` or `app_id`, and `scope` (`user`
+or `system`); a Flatpak also has `version` and `branch`. A method is `applicable`
+when it is for this OS and `available` when it could run now; if not, `reason`
+says why. Nothing is asked over the network, so a package may still turn out to be
+missing from its source.
 
 ### `platform_mapping`
 

@@ -1019,8 +1019,13 @@ std::optional<fs::path> bundle_executable(const fs::path &bundle) {
     return std::nullopt;
 }
 
-json detect_emulator(const Catalog &catalog, const json &emulator, const PathContext &ctx,
-                     const std::vector<std::string> &flatpak_apps) {
+// Installed Flatpak apps, or Android packages, by id.
+struct AppInfo {
+    std::string version, branch, installation;
+};
+using AppList = std::map<std::string, AppInfo>;
+
+json detect_emulator(const Catalog &catalog, const json &emulator, const PathContext &ctx, const AppList &flatpak_apps) {
     (void)catalog;
     const std::string id = get_string(emulator, "id");
     json installs = json::array();
@@ -1029,7 +1034,7 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
         for (const auto &package : emulator.value("android_packages", json::array())) {
             if (!package.is_string()) continue;
             const std::string name = package.get<std::string>();
-            if (std::find(flatpak_apps.begin(), flatpak_apps.end(), name) == flatpak_apps.end()) continue;
+            if (!flatpak_apps.count(name)) continue;
             installs.push_back({{"kind", "android"}, {"variant", "android:" + name},
                                 {"app_id", name}, {"path", ""}, {"scope", "user"}});
         }
@@ -1053,17 +1058,20 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
         if (lower(get_string(method, "type")) != "flatpak") continue;
         const std::string app_id = get_string(method, "app_id");
         if (app_id.empty()) continue;
-        if (std::find(flatpak_apps.begin(), flatpak_apps.end(), app_id) != flatpak_apps.end()) {
-            installs.push_back({{"kind", "flatpak"}, {"variant", "flatpak:" + app_id},
-                                {"app_id", app_id}, {"path", ""}, {"scope", get_string(method, "scope", "user")}});
-        }
+        const auto app = flatpak_apps.find(app_id);
+        if (app == flatpak_apps.end()) continue;
+        const std::string scope = lower(app->second.installation);
+        installs.push_back({{"kind", "flatpak"}, {"variant", "flatpak:" + app_id}, {"app_id", app_id}, {"path", ""},
+                            {"scope", scope.empty() ? get_string(method, "scope", "user") : scope},
+                            {"version", app->second.version}, {"branch", app->second.branch}});
     }
+    const auto under_home = [&](const std::string &path) { return starts_with(path, path_string(ctx.home) + "/"); };
     const std::vector<fs::path> user_bins = {ctx.home / ".local" / "bin", ctx.home / "bin"};
     std::string native_path;
     for (const auto &binary : string_list(emulator, "binaries")) {
         if (command_exists(binary, &native_path, user_bins)) {
             installs.push_back({{"kind", "native"}, {"variant", "native"}, {"app_id", ""},
-                                {"path", native_path}, {"scope", "native"}});
+                                {"path", native_path}, {"scope", under_home(native_path) ? "user" : "system"}});
             break;
         }
     }
@@ -1113,23 +1121,29 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
             }
         }
     }
-    // AppImages live in a few conventional places; matching by binary/id is
-    // deliberately case-insensitive and only accepts executable files.
-    std::vector<fs::path> app_dirs = {ctx.home / "Applications", ctx.home / ".local/bin",
-                                      ctx.layout.tools_root};
-    const std::string wanted_id = lower(id);
+    // AppImages live in a few conventional places and are known by their name.
+    const std::vector<fs::path> app_dirs = {ctx.home / "Applications", ctx.home / ".local/bin",
+                                            ctx.home / "Applications/Emulators", ctx.layout.tools_root};
+    std::vector<std::string> needles = string_list(emulator, "binaries");
+    needles.push_back(id);
+    needles.push_back(get_string(emulator, "name", id));
+    for (auto &needle : needles) needle = lower(needle);
+    std::set<fs::path> images;
     for (const auto &dir : app_dirs) {
-        if (!fs::is_directory(dir)) continue;
-        for (const auto &entry : fs::directory_iterator(dir)) {
-            if (!entry.is_regular_file()) continue;
-            const std::string name = lower(entry.path().filename().string());
-            if (!ends_with(name, ".appimage")) continue;
-            if (name.find(wanted_id) == std::string::npos) continue;
-            installs.push_back({{"kind", "appimage"}, {"variant", "appimage:" + entry.path().filename().string()},
-                                {"app_id", ""}, {"path", path_string(entry.path())}, {"scope", "native"}});
-            break;
+        std::error_code ec;
+        if (dir.empty()) continue;
+        for (fs::directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec), end; !ec && it != end; it.increment(ec)) {
+            std::error_code entry_ec;
+            const std::string name = lower(to_utf8(it->path().filename()));
+            if (ends_with(name, ".appimage") && it->is_regular_file(entry_ec) &&
+                std::any_of(needles.begin(), needles.end(), [&](const std::string &needle) {
+                    return !needle.empty() && name.find(needle) != std::string::npos;
+                })) images.insert(it->path());
         }
-        if (!installs.empty() && installs.back().value("kind", "") == "appimage") break;
+    }
+    for (const auto &image : images) {
+        installs.push_back({{"kind", "appimage"}, {"variant", "appimage:" + to_utf8(image.filename())}, {"app_id", ""},
+                            {"path", to_utf8(image)}, {"scope", "user"}});
     }
     const bool installed = !installs.empty();
     std::string install_state = installed ? "installed" : "not_installed";
@@ -1222,13 +1236,17 @@ public:
     }
 
     json status() {
-        const std::vector<std::string> apps = flatpak_apps();
+        const AppList apps = flatpak_apps();
         const json summary = catalog_summary();
         std::vector<std::string> warnings;
         if (os_.family != "android" && !command_exists("flatpak")) warnings.push_back("flatpak is not installed; Flatpak installs and Flatpak app detection are unavailable");
         json layout = layout_json();
         json android = nullptr;
-        if (os_.family == "android") android = {{"api_level", os_.api_level}, {"packages", apps}};
+        if (os_.family == "android") {
+            json packages = json::array();
+            for (const auto &[name, info] : apps) packages.push_back(name);
+            android = {{"api_level", os_.api_level}, {"packages", packages}};
+        }
         return json{{"available", true}, {"version", EMULIBRARY_VERSION}, {"os", os_.to_json()},
                     {"device", device_json()}, {"catalog", summary}, {"android", android},
                     {"emudeck", emudeck_.to_json()}, {"layout", layout},
@@ -1274,9 +1292,29 @@ public:
         return layout_json();
     }
 
+    // Each install method with whether it can run on this machine.
+    void describe_methods(json &rows) const {
+        InstallHost host;
+        host.family = os_.family;
+        host.distro = os_.distro;
+        host.env = host_environment();
+        for (auto &row : rows) {
+            for (auto &method : row["install_methods"]) {
+                method = describe_method(host, method, os_matches(method.value("os", json::object())));
+            }
+            if (os_.family == "android" || get_bool(row, "installed")) continue;
+            bool automatic = false, manual = false;
+            for (const auto &method : row["install_methods"]) {
+                if (!get_bool(method, "applicable")) continue;
+                (get_string(method, "reason") == "MANUAL_INSTALL_REQUIRED" ? manual : automatic) = true;
+            }
+            row["install_state"] = automatic ? "not_installed" : manual ? "manual_required" : "unsupported_os";
+        }
+    }
+
     json emulators(const std::string &platform_id) {
         json list = json::array();
-        const std::vector<std::string> apps = flatpak_apps();
+        const AppList apps = flatpak_apps();
         const json candidates = platform_id.empty() ? catalog_.emulators : catalog_.emulators_for_platform(platform_id);
         int installed = 0;
         for (const auto &emulator : candidates) {
@@ -1284,6 +1322,7 @@ public:
             if (detected.value("installed", false)) installed++;
             list.push_back(detected);
         }
+        describe_methods(list);
         return json{{"emulators", list}, {"count", list.size()}, {"installed_count", installed},
                     {"host_os", os_.canonical()}, {"platform", platform_id}};
     }
@@ -1294,7 +1333,7 @@ public:
         const json *platform = catalog_.platform(platform_id);
         if (!platform) return nullptr;
         const std::string id = get_string(*platform, "id");
-        const std::vector<std::string> apps = flatpak_apps();
+        const AppList apps = flatpak_apps();
         json chosen;
         json detected = json::array();
         json default_candidate;
@@ -1302,8 +1341,9 @@ public:
         for (const auto &emulator : catalog_.emulators_for_platform(id)) {
             json candidate = detect_emulator(catalog_, emulator, path_context(), apps);
             detected.push_back(candidate);
-            if (candidate.value("id", "") == default_id) default_candidate = candidate;
         }
+        describe_methods(detected);
+        for (const auto &candidate : detected) if (candidate.value("id", "") == default_id) default_candidate = candidate;
         for (const char *key : {"id", "name"}) {
             for (const auto &candidate : detected) {
                 if (chosen.is_null() && !preferred.empty() && lower(get_string(candidate, key)) == lower(preferred)) chosen = candidate;
@@ -1483,7 +1523,7 @@ public:
             if (!supports) throw DomainError("EMULATOR_PLATFORM_MISMATCH", get_string(*emulator, "name", requested_emulator) + " does not emulate " + get_string(*platform, "name", id));
             candidates = json::array({*emulator});
         }
-        const std::vector<std::string> apps = flatpak_apps();
+        const AppList apps = flatpak_apps();
         const std::string default_id = get_string(*platform, "default_emulator");
         json chosen;
         json chosen_status;
@@ -1926,7 +1966,7 @@ private:
     json launch_data_;
     json os_data_;
     json devices_data_;
-    mutable std::optional<std::vector<std::string>> flatpak_cache_;
+    mutable std::optional<AppList> flatpak_cache_;
     mutable std::chrono::steady_clock::time_point flatpak_cache_at_{};
     mutable unsigned flatpak_cache_revision_ = 0;
     JobRunner jobs_;
@@ -1967,12 +2007,12 @@ private:
     // On Android the same list holds installed packages instead: the caller's
     // EMULIBRARY_ANDROID_PACKAGES (an app targeting Android 11+ sees only what
     // its <queries> names), else the package manager, as Termux or adb shell can.
-    std::vector<std::string> flatpak_apps() const {
+    AppList flatpak_apps() const {
         const auto now = std::chrono::steady_clock::now();
         const unsigned revision = jobs_.revision();
         if (flatpak_cache_ && flatpak_cache_revision_ == revision &&
             now - flatpak_cache_at_ < std::chrono::seconds(5)) return *flatpak_cache_;
-        std::vector<std::string> apps;
+        AppList apps;
 #if !defined(_WIN32)
         if (os_.family == "android") {
             const char *given = std::getenv("EMULIBRARY_ANDROID_PACKAGES");
@@ -1989,15 +2029,18 @@ private:
             while (std::getline(stream, line)) {
                 line = trim(line);
                 if (starts_with(line, "package:")) line = trim(line.substr(8));
-                if (!line.empty()) apps.push_back(line);
+                if (!line.empty()) apps[line];
             }
         } else if (command_exists("flatpak")) {
-            const std::string output = run_command("flatpak list --app --columns=application 2>/dev/null");
+            const std::string output = run_command("flatpak list --app --columns=application,version,branch,installation 2>/dev/null");
             std::istringstream stream(output);
             std::string line;
             while (std::getline(stream, line)) {
-                line = trim(line);
-                if (!line.empty()) apps.push_back(line);
+                std::vector<std::string> fields;
+                std::istringstream row(line);
+                for (std::string field; std::getline(row, field, '\t');) fields.push_back(trim(field));
+                fields.resize(std::max<size_t>(fields.size(), 4));
+                if (!fields[0].empty()) apps[fields[0]] = {fields[1], fields[2], fields[3]};
             }
         }
 #endif
@@ -2206,7 +2249,7 @@ private:
             std::vector<std::string> keys = {os_.family};
             if (os_.family == "linux") {
                 const auto apps = flatpak_apps();
-                const bool flatpak = std::find(apps.begin(), apps.end(), row_app_id(json::object(), emulator)) != apps.end();
+                const bool flatpak = apps.count(row_app_id(json::object(), emulator)) > 0;
                 keys = {"linux-native"};
                 if (flatpak) keys.insert(keys.begin(), "linux-flatpak");
                 if (emudeck_.detected) keys.push_back("linux-emudeck");
@@ -2540,7 +2583,7 @@ private:
         const auto add = [&](const std::optional<fs::path> &path) { if (path) configs.push_back(*path); };
         const std::string app_id = row_app_id(json::object(), *emulator);
         const auto apps = flatpak_apps();
-        const bool flatpak = std::find(apps.begin(), apps.end(), app_id) != apps.end();
+        const bool flatpak = apps.count(app_id) > 0;
         for (const auto &target : emulator->value("config_targets", json::array())) {
             const json paths = target.value("paths", json::object());
             if (os_.family != "linux") add(paths.contains(os_.family) ? ctx.expand(get_string(paths, os_.family)) : std::nullopt);
