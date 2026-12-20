@@ -1631,16 +1631,14 @@ public:
             std::map<std::string, fs::path> found;
             for (const auto &dir : core_dirs) {
                 if (!fs::is_directory(dir)) continue;
-                for (const auto &entry : fs::directory_iterator(dir)) {
-                    const std::string name = entry.path().filename().string();
-                    const std::string suffix = "_libretro.so";
-                    if (ends_with(name, suffix) || ends_with(name, "_libretro.dylib") || ends_with(name, "_libretro.dll")) {
-                        std::string stem = name;
-                        const auto dot = stem.find("_libretro.");
-                        if (dot != std::string::npos) stem = stem.substr(0, dot);
-                        available_cores.push_back(stem);
-                        found[stem] = entry.path();
-                    }
+                std::error_code ec;
+                const std::string suffix = os_.family == "windows" ? "_libretro.dll" : os_.family == "macos" ? "_libretro.dylib" : "_libretro.so";
+                for (fs::directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec), end; !ec && it != end; it.increment(ec)) {
+                    const std::string name = to_utf8(it->path().filename());
+                    if (!ends_with(name, suffix)) continue;
+                    const std::string stem = name.substr(0, name.size() - suffix.size());
+                    available_cores.push_back(stem);
+                    found.emplace(stem, it->path());  // the first folder wins
                 }
             }
             std::sort(available_cores.begin(), available_cores.end());
