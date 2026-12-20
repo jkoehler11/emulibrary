@@ -183,7 +183,9 @@ int install_tests(const std::string &self, const std::string &root) {
     }
     const std::string path_before = env_of("PATH"), token_before = env_of("GITHUB_TOKEN");
     set_env("FAKE_STATE", state.string());
+#if !defined(_WIN32)
     set_env("LD_LIBRARY_PATH", "/tmp/.mount_RomMArcade/usr/lib");
+#endif
     set_env("PATH", bin.string() + kSeparator + fs::absolute(fs::path(self)).parent_path().string() + kSeparator + path_before);
 
     // SHA-256 of "hello": the published value, not one this code worked out.
