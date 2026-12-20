@@ -16,7 +16,6 @@
 
 #include <algorithm>
 #include <initializer_list>
-#include <array>
 #include <chrono>
 #include <cctype>
 #include <cerrno>
@@ -42,15 +41,11 @@
 #if defined(_WIN32)
 #  include <windows.h>
 #  include <io.h>
-#  define EMULIB_POPEN _popen
-#  define EMULIB_PCLOSE _pclose
 #else
 #  include <dlfcn.h>
 #  include <sys/utsname.h>
 #  include <sys/stat.h>
 #  include <unistd.h>
-#  define EMULIB_POPEN popen
-#  define EMULIB_PCLOSE pclose
 #endif
 
 #if defined(__APPLE__)
@@ -99,15 +94,13 @@ fs::path canonical_path(const fs::path &path) {
     return ec ? path : resolved;
 }
 
+#if !defined(_WIN32)
+// A shell command's stdout, run as the host's own program: inside an AppImage
+// `flatpak list` would load the bundle's libraries, die, and read as no apps.
 std::string run_command(const std::string &command) {
-    FILE *pipe = EMULIB_POPEN(command.c_str(), "r");
-    if (!pipe) return {};
-    std::string output;
-    std::array<char, 4096> buffer{};
-    while (fgets(buffer.data(), static_cast<int>(buffer.size()), pipe)) output += buffer.data();
-    EMULIB_PCLOSE(pipe);
-    return output;
+    return run_program({"sh", "-c", command}, host_environment()).text();
 }
+#endif
 
 std::string library_dir() {
 #if defined(_WIN32)
