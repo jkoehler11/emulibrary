@@ -384,7 +384,9 @@ bool inside(const fs::path &path, const fs::path &root) {
 }
 
 // Unpack with libarchive's tar, which refuses paths that leave the folder.
-void extract(const fs::path &archive, const fs::path &dest, const Environment &env, const std::function<bool()> &cancelled) {
+// With `only`, a pattern, just the entries it matches where the tool can.
+void extract(const fs::path &archive, const fs::path &dest, const Environment &env, const std::function<bool()> &cancelled,
+             const std::string &only = {}) {
     RunOptions options;
     options.timeout_seconds = 1800;
     options.cancelled = cancelled;
@@ -394,8 +396,12 @@ void extract(const fs::path &archive, const fs::path &dest, const Environment &e
     // By its full path: Git puts a GNU tar on PATH, which reads neither zip nor 7z.
     const std::string root = env_value("SystemRoot");
     command = {(root.empty() ? std::string("C:\\Windows") : root) + "\\System32\\tar.exe", "-xf", from, "-C", to};
+    if (!only.empty()) command.push_back(only);
 #else
-    if (!find_program("bsdtar", env).empty()) command = {"bsdtar", "-xf", from, "-C", to};
+    if (!find_program("bsdtar", env).empty()) {
+        command = {"bsdtar", "-xf", from, "-C", to};
+        if (!only.empty()) command.push_back(only);
+    }
     else if (ends_with(name, ".zip")) command = {"unzip", "-q", "-o", from, "-d", to};
     else if (ends_with(name, ".7z")) command = {"7z", "x", "-y", "-o" + to, from};
     else command = {"tar", "-xf", from, "-C", to};
@@ -621,6 +627,86 @@ json uninstall(const InstallHost &host, const json &payload) {
     }
     action["removed"] = true;
     return action;
+}
+
+json install_core(const CoreInstall &request, bool dry_run) {
+    const bool windows = request.family == "windows";
+    if (!windows && request.family != "linux") {
+        throw DomainError("CORE_INSTALL_UNSUPPORTED", "Core installation is not implemented for this OS; use RetroArch's online updater.");
+    }
+    const bool arm = request.arch == "aarch64" || request.arch == "arm64";
+    if (!arm && request.arch != "x86_64" && request.arch != "amd64") {
+        throw DomainError("CORE_ARCH_UNSUPPORTED", "Core downloads are not available for " + request.arch + ".");
+    }
+    const std::string filename = request.core + (windows ? "_libretro.dll" : "_libretro.so");
+    const std::string tree = !arm ? "x86_64" : windows ? "arm64" : "aarch64";
+    const std::string override_base = env_value("EMULIBRARY_LIBRETRO_BUILDBOT");
+    const std::string base = override_base.empty() ? "https://buildbot.libretro.com" : override_base;
+    const std::string nightly = base + "/nightly/" + (windows ? "windows/" : "linux/") + tree + "/latest/" + filename + ".zip";
+    const fs::path target = request.folder / from_utf8(filename);
+    json out = {{"core", request.core}, {"path", to_utf8(target)}, {"source", nightly}, {"channel", "nightly"}, {"dry_run", dry_run}};
+    if (dry_run) return out;
+
+    // Unpacked beside its destination, so the last step is a rename.
+    const fs::path work = request.folder / from_utf8(".emulibrary-" + std::to_string(process_id()) + "-" + request.core);
+    struct Cleanup {
+        fs::path path;
+        ~Cleanup() {
+            std::error_code ec;
+            fs::remove_all(path, ec);
+        }
+    } const cleanup{work};
+    const auto place = [&](const fs::path &archive, const std::string &only) {
+        fs::create_directories(work);
+        extract(archive, work, request.env, {}, only);
+        for (const auto &entry : fs::recursive_directory_iterator(work)) {
+            if (!entry.is_regular_file() || entry.path().filename() != from_utf8(filename)) continue;
+            fs::permissions(entry.path(), fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read | fs::perms::others_read);
+            fs::rename(entry.path(), target);
+            out["size_bytes"] = fs::file_size(target);
+            out["installed"] = true;
+            return true;
+        }
+        return false;
+    };
+    fs::create_directories(work);
+
+    // RetroArch's core interface moves faster than its releases: a core built
+    // today can ask a stable RetroArch for something it lacks, and it then
+    // exits at once. Each Windows release publishes the cores that match it.
+    std::smatch version;
+    std::string answer;
+    if (windows && !request.retroarch.empty()) answer = ask({to_utf8(request.retroarch), "--version"}, request.env, 20).text();
+    if (std::regex_search(answer, version, std::regex(R"(\d+\.\d+(\.\d+)?)"))) {
+        const std::string release = version[0];
+        const std::string url = base + "/stable/" + release + "/windows/" + tree + "/RetroArch_cores.7z";
+        const fs::path bundle = request.cache / from_utf8("RetroArch_cores-" + release + "-" + tree + ".7z");
+        std::error_code ec;
+        try {
+            if (!fs::is_regular_file(bundle, ec)) {
+                fs::create_directories(request.cache);
+                const fs::path part = work / "bundle.part";
+                download_file(url, part, request.env, 2 * kGiB, {}, {});
+                fs::copy_file(part, bundle, fs::copy_options::overwrite_existing);
+            }
+            if (place(bundle, "*/" + filename)) {
+                out["source"] = url;
+                out["channel"] = "stable-bundle";
+                return out;
+            }
+        } catch (const std::exception &) {
+            fs::remove(bundle, ec);  // not a usable bundle; the nightly core is next
+        }
+    }
+    const fs::path archive = work / "core.zip";
+    try {
+        download_file(nightly, archive, request.env, 256ull * 1024 * 1024, {}, {});
+    } catch (const DomainError &error) {
+        if (error.code() != "DOWNLOAD_FAILED") throw;
+        throw DomainError("CORE_DOWNLOAD_FAILED", "Could not download " + request.core + ": " + error.what());
+    }
+    if (!place(archive, {})) throw DomainError("CORE_ARCHIVE_INVALID", "The archive does not contain " + filename + ".");
+    return out;
 }
 
 // ---------------------------------------------------------------------- jobs

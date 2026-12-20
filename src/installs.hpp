@@ -63,6 +63,18 @@ InstallPlan plan_update(const InstallHost &host, const json &payload);
 // Removes a user-scoped Flatpak or AppImage; never a system package.
 json uninstall(const InstallHost &host, const json &payload);
 
+// One libretro core from the Libretro buildbot.
+struct CoreInstall {
+    std::string core;
+    std::string family;
+    std::string arch;
+    fs::path folder;
+    fs::path retroarch;   // the executable, whose version picks the Windows bundle
+    fs::path cache;
+    Environment env;
+};
+json install_core(const CoreInstall &request, bool dry_run);
+
 // Runs install plans, two at a time, and remembers how each ended in
 // <state>/jobs/<id>.json.
 class JobRunner {

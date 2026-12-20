@@ -14,6 +14,7 @@
 #endif
 
 int install_tests(const std::string &self, const std::string &root);
+int bios_tests(const std::string &root);
 int fake_program(int argc, char **argv);
 
 static std::string call(EmuLibraryHandle* h, const char* method, const char* payload = "{}") {
@@ -673,6 +674,7 @@ int main(int argc, char **argv) {
 
     emulibrary_destroy(handle);
     install_tests(argv[0], home);
+    bios_tests(home);
     std::cout << "native tests passed\n";
     return 0;
 }

@@ -106,6 +106,13 @@ Payload `{"platform": "snes"}`. Returns the platform's ROM folder, launcher,
 launcher readiness, BIOS summary (`bios_required`, `bios_missing`,
 `bios_status`, `bios_folder`), detected emulators and the active layout.
 
+An optional `emulator` (id or name) is the one a person chose: it becomes the
+launcher even before it is installed, and `emulator_choice` names it.
+`states_root` is the folder it keeps save states in. With RetroArch, `core` is
+the core a launch would use; `core_ready` is false when no core for the platform
+is installed and no other installed emulator could run it, and `core_missing`
+lists the cores that would.
+
 ### `launch_plan`
 
 Payload:
@@ -130,9 +137,38 @@ Refusal reasons include `EMULATOR_NOT_INSTALLED`, `CORE_REQUIRED`,
 ### `bios`
 
 Payload `{"platform": "psx", "emulator": "duckstation"}`. Returns groups with
-`files[]` entries containing `name`, `required`, `status` (`valid`,
-`present_unverified`, `missing`, ...) and `path`. EmuLibrary never invents a
-hash: files without a known digest are `present_unverified`.
+`files[]` entries containing `name`, `required`, `status` and `path`. `status` is
+`valid`, `present_unverified`, `invalid_hash`, `invalid_size`, `packed` (only
+inside a zip) or `missing`. EmuLibrary never invents a hash: files without a
+known digest are `present_unverified`. Each group also has `issues`, with what to
+do about each file.
+
+The scan covers the emulator's own BIOS folders, the one RetroArch's
+`retroarch.cfg` names, EmuDeck's and the layout's, each four folders deep. The
+hash of a file inside a zip is not checked.
+
+With an `emulator`, a group is required only if that emulator needs it. Without
+one, every emulator's folders are searched.
+
+### `bios.repair`
+
+Payload `{"platform": "psx", "emulator": "retroarch", "dry_run": false}`. Copies
+BIOS files the scan found elsewhere into the folder the emulator reads, and
+returns `target`, `copied`, `failed` and the new `status`. It copies only files
+the scan accepts, and replaces nothing. `dry_run` defaults to `true`.
+
+### `cores`, `core.install` and `core.uninstall`
+
+`cores` takes `platform` and returns the `installed` libretro cores, the
+`preferred` and `missing` ones for that platform, and `platform_core`, the one a
+launch would use.
+
+`core.install` and `core.uninstall` also take `core`; `dry_run` defaults to
+`true`. Installing accepts only a preferred core, and `force` replaces one that is
+there. Cores come from the Libretro buildbot: on Windows from the bundle that
+matches the installed RetroArch, otherwise the current nightly. The buildbot
+publishes no checksums, so these downloads rely on HTTPS alone. The call answers
+when the download is done and does not hold up other calls.
 
 ### `saves`
 

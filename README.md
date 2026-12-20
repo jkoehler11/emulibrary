@@ -109,9 +109,12 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 | `layout` | `{}` | Active layout and platform folders. |
 | `layout.set` | `{"preset":"emudeck","root":"/games","create":true}` | Validated and persisted layout. |
 | `emulators` | `{"platform":"snes"}` (optional) | Detected emulators and installs. |
-| `platform_mapping` | `{"platform":"snes"}` | ROM folder, launcher, BIOS state and detected emulators. |
+| `platform_mapping` | `{"platform":"snes","emulator":"snes9x"}` (emulator optional) | ROM folder, launcher, BIOS state and detected emulators. |
 | `launch_plan` | `{"platform":"snes","rom_path":"/games/foo.sfc"}` | `command`, `argv`, `env`, `cwd`, core and BIOS state. |
-| `bios` | `{"platform":"psx"}` | BIOS groups, files and readiness. |
+| `bios` | `{"platform":"psx","emulator":"retroarch"}` | BIOS groups, files and readiness, checked by name, size and MD5. |
+| `bios.repair` | `{"platform":"psx","emulator":"retroarch","dry_run":false}` | Copies BIOS files found elsewhere into the folder the emulator reads. |
+| `cores` | `{"platform":"snes"}` | Installed libretro cores and the ones the platform prefers. |
+| `core.install`, `core.uninstall` | `{"platform":"snes","core":"snes9x","dry_run":false}` | Downloads or removes one libretro core. |
 | `saves` | `{"platform":"snes"}` | Save and memory-card inventory. |
 | `configs` | `{"emulator":"retroarch"}` | Built-in configuration documents. |
 | `config` | `{"slug":"retroarch-crt"}` | One configuration document. |
