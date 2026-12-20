@@ -6,7 +6,8 @@
 
 #include "emulibrary/emulibrary.h"
 
-#include <nlohmann/json.hpp>
+#include "installs.hpp"
+#include "support.hpp"
 
 #include <algorithm>
 #include <initializer_list>
@@ -54,8 +55,7 @@
 #  include <sys/system_properties.h>
 #endif
 
-namespace fs = std::filesystem;
-using json = nlohmann::ordered_json;
+using namespace emulib;
 
 #ifndef EMULIBRARY_VERSION
 #  define EMULIBRARY_VERSION "1.0.0"
@@ -65,110 +65,6 @@ namespace {
 
 constexpr int kAbiVersion = 1;
 thread_local std::string g_last_error;
-
-std::string lower(std::string value) {
-    std::transform(value.begin(), value.end(), value.begin(),
-                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    return value;
-}
-
-std::string trim(std::string value) {
-    const auto first = value.find_first_not_of(" \t\r\n");
-    if (first == std::string::npos) return {};
-    const auto last = value.find_last_not_of(" \t\r\n");
-    return value.substr(first, last - first + 1);
-}
-
-bool starts_with(const std::string &text, const std::string &prefix) {
-    return text.size() >= prefix.size() && text.compare(0, prefix.size(), prefix) == 0;
-}
-
-bool ends_with(const std::string &text, const std::string &suffix) {
-    return text.size() >= suffix.size() &&
-           text.compare(text.size() - suffix.size(), suffix.size(), suffix) == 0;
-}
-
-std::string read_file(const fs::path &path) {
-    std::ifstream stream(path, std::ios::binary);
-    if (!stream) return {};
-    std::ostringstream out;
-    out << stream.rdbuf();
-    return out.str();
-}
-
-bool write_file_atomic(const fs::path &path, const std::string &contents, int mode = 0600) {
-    std::error_code ec;
-    fs::create_directories(path.parent_path(), ec);
-    const fs::path temp = path.string() + ".tmp-" + std::to_string(
-        std::chrono::steady_clock::now().time_since_epoch().count());
-    {
-        std::ofstream stream(temp, std::ios::binary | std::ios::trunc);
-        if (!stream) return false;
-        stream << contents;
-        if (!stream.good()) return false;
-    }
-#if !defined(_WIN32)
-    if (mode) ::chmod(temp.c_str(), static_cast<mode_t>(mode));
-#endif
-    fs::rename(temp, path, ec);
-#if defined(_WIN32)
-    if (ec) {
-        // Windows rename does not replace an existing destination.
-        std::error_code ignored;
-        fs::remove(path, ignored);
-        ec.clear();
-        fs::rename(temp, path, ec);
-    }
-#endif
-    if (ec) {
-        fs::remove(temp, ec);
-        return false;
-    }
-    return true;
-}
-
-json read_json(const fs::path &path, json fallback = json::object()) {
-    const std::string text = read_file(path);
-    if (text.empty()) return fallback;
-    try {
-        return json::parse(text);
-    } catch (...) {
-        return fallback;
-    }
-}
-
-std::string get_string(const json &value, const std::string &key, const std::string &fallback = {}) {
-    if (!value.is_object() || !value.contains(key) || value[key].is_null()) return fallback;
-    if (value[key].is_string()) return value[key].get<std::string>();
-    if (value[key].is_boolean()) return value[key].get<bool>() ? "true" : "false";
-    if (value[key].is_number()) return value[key].dump();
-    return fallback;
-}
-
-bool get_bool(const json &value, const std::string &key, bool fallback = false) {
-    if (!value.is_object() || !value.contains(key) || value[key].is_null()) return fallback;
-    if (value[key].is_boolean()) return value[key].get<bool>();
-    if (value[key].is_number()) return value[key].get<double>() != 0.0;
-    if (value[key].is_string()) {
-        const std::string text = lower(trim(value[key].get<std::string>()));
-        return text == "1" || text == "true" || text == "yes" || text == "on";
-    }
-    return fallback;
-}
-
-std::vector<std::string> string_list(const json &value, const std::string &key) {
-    std::vector<std::string> result;
-    if (!value.is_object() || !value.contains(key) || !value[key].is_array()) return result;
-    for (const auto &item : value[key]) {
-        if (item.is_string()) result.push_back(item.get<std::string>());
-    }
-    return result;
-}
-
-std::string env_value(const char *name) {
-    const char *value = std::getenv(name);
-    return value ? std::string(value) : std::string();
-}
 
 fs::path home_dir() {
 #if defined(_WIN32)
@@ -195,24 +91,6 @@ fs::path canonical_path(const fs::path &path) {
     std::error_code ec;
     const fs::path resolved = fs::weakly_canonical(path, ec);
     return ec ? path : resolved;
-}
-
-std::string path_string(const fs::path &path) {
-    return path.generic_string();
-}
-
-std::string now_iso() {
-    const auto now = std::chrono::system_clock::now();
-    const auto time = std::chrono::system_clock::to_time_t(now);
-    std::tm tm{};
-#if defined(_WIN32)
-    gmtime_s(&tm, &time);
-#else
-    gmtime_r(&time, &tm);
-#endif
-    std::ostringstream out;
-    out << std::put_time(&tm, "%Y-%m-%dT%H:%M:%SZ");
-    return out.str();
 }
 
 std::string run_command(const std::string &command) {
@@ -751,15 +629,6 @@ struct Layout {
 }  // namespace
 
 namespace {
-
-class DomainError : public std::runtime_error {
-public:
-    DomainError(std::string code, std::string message)
-        : std::runtime_error(message), code_(std::move(code)) {}
-    const std::string &code() const { return code_; }
-private:
-    std::string code_;
-};
 
 struct Config {
     fs::path home;
@@ -1315,7 +1184,7 @@ std::string save_stem(const std::string &name);
 
 class Library {
 public:
-    explicit Library(const Config &config) : config_(config) {
+    explicit Library(const Config &config) : config_(config), jobs_(config.state_dir) {
         std::error_code ec;
         fs::create_directories(config_.state_dir, ec);
         file_config_ = read_json(config_.config_file);
@@ -1910,6 +1779,42 @@ public:
         throw DomainError("METHOD_NOT_FOUND", "unknown method " + method);
     }
 
+    JobRunner &jobs() { return jobs_; }
+
+    // What an install, update or removal needs, as a copy: those ask winget
+    // and GitHub, and must not hold the library's lock while they wait.
+    InstallHost install_host(const std::string &id) {
+        const json *emulator = catalog_.emulator(id);
+        if (!emulator) throw DomainError("EMULATOR_NOT_FOUND", "unknown emulator " + id);
+        const PathContext ctx = path_context();
+        InstallHost host;
+        host.emulator = *emulator;
+        host.detected = detect_emulator(catalog_, *emulator, ctx, flatpak_apps());
+        for (const auto &method : emulator->value("install_methods", json::array())) {
+            const json os = method.value("os", json::object());
+            if (os_matches(os)) host.matching_os.push_back(os);
+        }
+        host.expand = [ctx](const std::string &pattern) { return ctx.expand(pattern); };
+        host.family = os_.family;
+        host.distro = os_.distro;
+        host.canonical = os_.canonical();
+        host.home = ctx.home;
+        host.data_home = ctx.data_home;
+        host.tools_root = ctx.layout.tools_root;
+        host.env = host_environment();
+#if !defined(_WIN32)
+        host.env["HOME"] = ctx.home.string();
+        host.env["XDG_CONFIG_HOME"] = ctx.config_home.string();
+        host.env["XDG_DATA_HOME"] = ctx.data_home.string();
+        host.env["XDG_STATE_HOME"] = ctx.state_home.string();
+        host.env["XDG_CACHE_HOME"] = ctx.cache_home.string();
+#endif
+        return host;
+    }
+
+    // After a removal: the next question asks Flatpak again.
+    void forget_installs() { flatpak_cache_.reset(); }
+
 private:
     Config config_;
     json file_config_;
@@ -1924,6 +1829,8 @@ private:
     json devices_data_;
     mutable std::optional<std::vector<std::string>> flatpak_cache_;
     mutable std::chrono::steady_clock::time_point flatpak_cache_at_{};
+    mutable unsigned flatpak_cache_revision_ = 0;
+    JobRunner jobs_;
 
     PathContext path_context() const {
         PathContext ctx;
@@ -1962,7 +1869,9 @@ private:
     // its <queries> names), else the package manager, as Termux or adb shell can.
     std::vector<std::string> flatpak_apps() const {
         const auto now = std::chrono::steady_clock::now();
-        if (flatpak_cache_ && now - flatpak_cache_at_ < std::chrono::seconds(5)) return *flatpak_cache_;
+        const unsigned revision = jobs_.revision();
+        if (flatpak_cache_ && flatpak_cache_revision_ == revision &&
+            now - flatpak_cache_at_ < std::chrono::seconds(5)) return *flatpak_cache_;
         std::vector<std::string> apps;
 #if !defined(_WIN32)
         if (os_.family == "android") {
@@ -1994,6 +1903,7 @@ private:
 #endif
         flatpak_cache_ = apps;
         flatpak_cache_at_ = now;
+        flatpak_cache_revision_ = revision;
         return apps;
     }
 
@@ -2548,6 +2458,31 @@ struct EmuLibraryHandle {
     std::unique_ptr<Library> library;
 };
 
+// Jobs have their own lock, so a long call never stops a progress bar.
+static json dispatch(EmuLibraryHandle &handle, const std::string &method, const json &payload) {
+    Library &library = *handle.library;
+    const auto job = [&] { return get_string(payload, "id"); };
+    if (method == "jobs") return library.jobs().list(payload);
+    if (method == "job") return library.jobs().get(job());
+    if (method == "job.cancel") return library.jobs().cancel(job());
+    if (method == "install" || method == "update" || method == "uninstall") {
+        InstallHost host;
+        {
+            std::lock_guard<std::mutex> lock(handle.mutex);
+            host = library.install_host(get_string(payload, "emulator"));
+        }
+        // Changing the machine has to be asked for.
+        if (method == "install") return library.jobs().create(plan_install(host, payload), get_bool(payload, "dry_run", true));
+        if (method == "update") return library.jobs().create(plan_update(host, payload), get_bool(payload, "dry_run", true));
+        const json removed = uninstall(host, payload);
+        std::lock_guard<std::mutex> lock(handle.mutex);
+        library.forget_installs();
+        return removed;
+    }
+    std::lock_guard<std::mutex> lock(handle.mutex);
+    return library.call(method, payload);
+}
+
 extern "C" {
 
 EMULIB_EXPORT int emulibrary_abi_version(void) { return kAbiVersion; }
@@ -2576,22 +2511,19 @@ EMULIB_EXPORT char *emulibrary_call(EmuLibraryHandle *handle, const char *method
     if (handle && handle->library && method) {
         try {
             const json payload = payload_json && *payload_json ? json::parse(payload_json) : json::object();
-            json data;
-            {
-                std::lock_guard<std::mutex> lock(handle->mutex);
-                data = handle->library->call(method, payload);
-            }
+            const json data = dispatch(*handle, method, payload);
             result_json = json{{"ok", true}, {"data", data}};
             g_last_error.clear();
         } catch (const DomainError &error) {
             g_last_error = error.what();
             result_json = json{{"ok", false}, {"error", {{"code", error.code()}, {"message", error.what()}}}};
+            if (!error.remediation().empty()) result_json["error"]["remediation"] = error.remediation();
         } catch (const std::exception &error) {
             g_last_error = error.what();
             result_json = json{{"ok", false}, {"error", {{"code", "INTERNAL_ERROR"}, {"message", error.what()}}}};
         }
     }
-    const std::string text = result_json.dump();
+    const std::string text = dump_json(result_json);
     auto *buffer = static_cast<char *>(std::malloc(text.size() + 1));
     if (!buffer) return nullptr;
     std::memcpy(buffer, text.c_str(), text.size() + 1);

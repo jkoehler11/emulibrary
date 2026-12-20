@@ -17,7 +17,12 @@ option(EMULIBRARY_BUILD_TESTS "Build the native tests" ON)
 
 add_library(emulibrary SHARED
     src/emulibrary.cpp
+    src/installs.cpp
+    src/process.cpp
 )
+
+find_package(Threads REQUIRED)
+target_link_libraries(emulibrary PRIVATE Threads::Threads)
 target_include_directories(emulibrary
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party
@@ -56,7 +61,7 @@ install(DIRECTORY bindings/ DESTINATION ${CMAKE_INSTALL_DATADIR}/emulibrary/bind
 
 if (EMULIBRARY_BUILD_TESTS)
     enable_testing()
-    add_executable(emulibrary_tests tests/test_native.cpp)
+    add_executable(emulibrary_tests tests/test_native.cpp tests/test_installs.cpp)
     target_link_libraries(emulibrary_tests PRIVATE emulibrary)
     target_include_directories(emulibrary_tests PRIVATE include third_party)
     target_compile_definitions(emulibrary_tests PRIVATE

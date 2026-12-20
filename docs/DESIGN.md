@@ -252,7 +252,8 @@ flag, and remediation. Providers:
 - **Manual/planned**: returns a structured reason and remediation; never runs an unverified
   installer.
 
-Jobs are persisted in SQLite (`install_jobs`) and as NDJSON logs. States: `queued`, `running`,
+The native library keeps one JSON file and one NDJSON log per job in `<state_dir>/jobs`; it has no
+SQLite. The Python core persists jobs in SQLite (`install_jobs`) and as NDJSON logs. States: `queued`, `running`,
 `succeeded`, `failed`, `cancelled`, `planned`. Messages have level/code/text/remediation.
 Subprocess output is streamed; cancellation sends SIGTERM to the process group and then SIGKILL.
 On restart, unfinished jobs become `failed` with `JOB_INTERRUPTED` rather than staying forever

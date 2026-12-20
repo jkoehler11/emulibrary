@@ -115,6 +115,10 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 | `saves` | `{"platform":"snes"}` | Save and memory-card inventory. |
 | `configs` | `{"emulator":"retroarch"}` | Built-in configuration documents. |
 | `config` | `{"slug":"retroarch-crt"}` | One configuration document. |
+| `install` | `{"emulator":"dolphin","dry_run":false}` | An install job. `dry_run` defaults to `true`: the plan only. |
+| `update` | `{"emulator":"dolphin","kind":"flatpak","app_id":"…","dry_run":false}` | An update job for one existing install. |
+| `uninstall` | `{"emulator":"dolphin","dry_run":false}` | Removes a user-scoped Flatpak or AppImage. |
+| `jobs`, `job`, `job.cancel` | `{}`, `{"id":"job_…"}` | Job history, one job, and stopping one. |
 
 `launch_plan` also accepts `emulator` and `core` overrides. It returns
 `available:false` with a stable `reason` (`EMULATOR_NOT_INSTALLED`,

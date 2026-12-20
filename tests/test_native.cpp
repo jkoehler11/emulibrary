@@ -13,6 +13,9 @@
 #include <unistd.h>
 #endif
 
+int install_tests(const std::string &self, const std::string &root);
+int fake_program(int argc, char **argv);
+
 static std::string call(EmuLibraryHandle* h, const char* method, const char* payload = "{}") {
     char* raw = emulibrary_call(h, method, payload);
     assert(raw != nullptr);
@@ -167,7 +170,10 @@ static void android_tests(const std::string &home, const std::string &config) {
 }
 #endif
 
-int main() {
+int main(int argc, char **argv) {
+    // The install tests copy this program as `flatpak`, `curl` and so on.
+    const int faked = fake_program(argc, argv);
+    if (faked >= 0) return faked;
     const char *home_override = std::getenv("EMULIBRARY_TEST_HOME");
     const char *data_override = std::getenv("EMULIBRARY_TEST_DATA");
     const std::string home = home_override && *home_override ? home_override : EMULIBRARY_TEST_HOME;
@@ -666,6 +672,7 @@ int main() {
 #endif
 
     emulibrary_destroy(handle);
+    install_tests(argv[0], home);
     std::cout << "native tests passed\n";
     return 0;
 }
