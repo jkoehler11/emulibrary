@@ -38,7 +38,7 @@ void expect(const json &actual, const json &wanted, const json &whole, int line)
 std::string zip_of(const std::string &name) {
     const auto number = [](unsigned value, int bytes) {
         std::string out;
-        for (int i = 0; i < bytes; ++i) out.push_back(static_cast<char>(value >> (8 * i)));
+        for (int i = 0; i < bytes; ++i) out.push_back(static_cast<char>(i < 4 ? value >> (8 * i) : 0));
         return out;
     };
     const std::string sizes = number(0x3610a686, 4) + number(5, 4) + number(5, 4) + number(static_cast<unsigned>(name.size()), 2) + number(0, 2);

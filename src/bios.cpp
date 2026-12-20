@@ -3,6 +3,7 @@
 #include "process.hpp"
 
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -73,11 +74,21 @@ std::string md5_of(std::istream &stream) {
     return out.str();
 }
 
+// A file time as text. File clocks tick as slowly as every 15 ms, so a second
+// change can carry the same time: until it has settled, no two stamps match.
+std::string time_stamp(const fs::path &path) {
+    static std::atomic<uint64_t> serial {0};
+    std::error_code ec;
+    const auto time = fs::last_write_time(path, ec);
+    std::string out = std::to_string(static_cast<long long>(time.time_since_epoch().count()));
+    if (time > fs::file_time_type::clock::now() - std::chrono::seconds(2)) out += "+" + std::to_string(++serial);
+    return out;
+}
+
 std::string file_stamp(const fs::path &path) {
     std::error_code ec;
-    const auto size = fs::file_size(path, ec);
-    const auto time = fs::last_write_time(path, ec);
-    return std::to_string(size) + "@" + std::to_string(time.time_since_epoch().count());
+    const uint64_t size = fs::file_size(path, ec);
+    return std::to_string(size) + "@" + time_stamp(path);
 }
 
 // Visit the tree's folders in name order, following no links.
@@ -100,8 +111,7 @@ void walk(const fs::path &folder, const std::string &relative, int depth, const 
 std::string tree_stamp(const fs::path &root) {
     std::string out;
     walk(root, "", 0, [&](const fs::path &folder, const std::string &relative, int, const std::vector<fs::directory_entry> &entries) {
-        std::error_code ec;
-        out += relative + "=" + std::to_string(fs::last_write_time(folder, ec).time_since_epoch().count()) + "\n";
+        out += relative + "=" + time_stamp(folder) + "\n";
         for (const auto &entry : entries) {
             if (ends_with(lower(to_utf8(entry.path())), ".zip")) out += to_utf8(entry.path().filename()) + "=" + file_stamp(entry.path()) + "\n";
         }
