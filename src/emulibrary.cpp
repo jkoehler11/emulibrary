@@ -8,6 +8,8 @@
 
 #include "bios.hpp"
 #include "installs.hpp"
+#include "hash.hpp"
+#include "saves.hpp"
 #include "settings.hpp"
 #include "support.hpp"
 #include "tokenbox.hpp"
@@ -788,13 +790,15 @@ struct Catalog {
         json result = json::array();
         const json *platform_value = platform(id);
         if (!platform_value) return result;
-        for (const auto &emulator : emulators) {
-            for (const auto &candidate : emulator.value("platforms", json::array())) {
-                if (candidate.is_string() && candidate.get<std::string>() == get_string(*platform_value, "id")) {
-                    result.push_back(emulator);
-                    break;
-                }
-            }
+        // The platform's own list: best first, and without a frontend that has
+        // no usable core for it.
+        const auto ids = string_list(*platform_value, "emulator_ids");
+        for (const auto &wanted : ids) if (const json *found = emulator(wanted)) result.push_back(*found);
+        if (!ids.empty()) return result;
+        const std::string canonical = get_string(*platform_value, "id");
+        for (const auto &candidate : emulators) {
+            const auto served = string_list(candidate, "platforms");
+            if (std::find(served.begin(), served.end(), canonical) != served.end()) result.push_back(candidate);
         }
         return result;
     }
@@ -976,7 +980,6 @@ bool command_exists(const std::string &name, std::string *path_out = nullptr,
     return false;
 }
 
-bool glob_match(const std::string &relative, const std::string &pattern);
 
 // Where a Mac keeps applications. EMULIBRARY_MAC_APP_DIRS (a ':' list)
 // replaces the two standard folders, so tests never see the host's apps.
@@ -1179,12 +1182,6 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
 
 namespace {
 
-std::string save_id(const std::string &emulator, const std::string &platform,
-                    const std::string &location, const std::string &relative);
-bool glob_match(const std::string &relative, const std::string &pattern);
-std::string format_for_extension(const fs::path &path);
-bool save_kind(const std::string &kind);
-std::string save_stem(const std::string &name);
 
 class Library {
 public:
@@ -1634,16 +1631,14 @@ public:
             std::map<std::string, fs::path> found;
             for (const auto &dir : core_dirs) {
                 if (!fs::is_directory(dir)) continue;
-                for (const auto &entry : fs::directory_iterator(dir)) {
-                    const std::string name = entry.path().filename().string();
-                    const std::string suffix = "_libretro.so";
-                    if (ends_with(name, suffix) || ends_with(name, "_libretro.dylib") || ends_with(name, "_libretro.dll")) {
-                        std::string stem = name;
-                        const auto dot = stem.find("_libretro.");
-                        if (dot != std::string::npos) stem = stem.substr(0, dot);
-                        available_cores.push_back(stem);
-                        found[stem] = entry.path();
-                    }
+                std::error_code ec;
+                const std::string suffix = os_.family == "windows" ? "_libretro.dll" : os_.family == "macos" ? "_libretro.dylib" : "_libretro.so";
+                for (fs::directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec), end; !ec && it != end; it.increment(ec)) {
+                    const std::string name = to_utf8(it->path().filename());
+                    if (!ends_with(name, suffix)) continue;
+                    const std::string stem = name.substr(0, name.size() - suffix.size());
+                    available_cores.push_back(stem);
+                    found.emplace(stem, it->path());  // the first folder wins
                 }
             }
             std::sort(available_cores.begin(), available_cores.end());
@@ -1768,12 +1763,10 @@ public:
     }
 
     json saves(const json &payload) {
-        // The save scanner is intentionally bounded and exact-stem based; this
-        // first native release reports locations even when no artifacts exist.
         const std::string platform = get_string(payload, "platform");
         const std::string emulator = get_string(payload, "emulator");
         if (!catalog_.platform(platform)) throw DomainError("PLATFORM_NOT_FOUND", "unknown platform " + platform);
-        return saves_scan(platform, emulator);
+        return saves_scan(platform, emulator, get_bool(payload, "checksum"), get_bool(payload, "include_locations"));
     }
 
     json call(const std::string &method, const json &payload) {
@@ -2816,119 +2809,98 @@ private:
         return out;
     }
 
-    json saves_scan(const std::string &platform, const std::string &emulator) const {
-        json by_emulator = json::array();
-        json saves = json::array();
-        std::set<std::string> seen;
-        const json *platform_value = catalog_.platform(platform);
-        if (!platform_value) return json{{"platform", platform}, {"count", 0}, {"saves", saves}, {"by_emulator", by_emulator}};
+    // Folders an emulator's own settings name for its saves.
+    std::vector<SaveLocation> configured_saves(const json &emulator) const {
+        const std::string id = get_string(emulator, "id");
+        const auto location = [](const fs::path &path, json row) {
+            row["confidence"] = "documented";
+            row["note"] = "Folder taken from the emulator's own settings.";
+            return SaveLocation{std::move(row), path, {}, {}, true};
+        };
+        if (id == "retroarch") {
+            const auto folder = retroarch_dir("savefile_directory");
+            if (!folder) return {};
+            return {location(*folder, {{"id", "configured-save-" + sha256_text(to_utf8(*folder)).substr(0, 8)},
+                                       {"kind", "save"}, {"format", "auto"}, {"depth", 3},
+                                       {"globs", {"*.srm", "*.sav", "*.eep", "*.sra", "*.fla", "*.dsv", "*.rtc"}}})};
+        }
+        if (id != "pcsx2") return {};
+        // PCSX2 opens only the folder its settings name, and EmuDeck's is not
+        // the one it documents.
+        const fs::path file = settings_file(emulator, "pcsx2-ini").path;
+        const auto value = read_setting("ini", read_file(file), "Folders", "MemoryCards");
+        if (!value || value->empty()) return {};
+        fs::path folder = value->front() == '~' ? expand_user(*value, config_.home) : from_utf8(*value);
+        if (!folder.is_absolute()) folder = file.parent_path().parent_path() / folder;
+        return {location(folder.lexically_normal(), {{"id", "pcsx2-memcards-configured"}, {"kind", "memory_card"},
+                                                     {"format", "ps2-memcard"}, {"scope", "card"}, {"depth", 1},
+                                                     {"globs", {"*.ps2", "*.mcd"}}})};
+    }
+
+    json saves_scan(const std::string &platform, const std::string &emulator, bool checksum, bool include_locations) const {
+        json by_emulator = json::array(), saves = json::array();
         const PathContext ctx = path_context();
-        int total_locations = 0;
-        int existing_locations = 0;
-        int private_locations = 0;
+        int total = 0, existing = 0, writable = 0, private_locations = 0;
+        const auto by_key = [](json &rows) {
+            std::stable_sort(rows.begin(), rows.end(), [](const json &a, const json &b) {
+                return std::make_pair(lower(get_string(a, "rom_key")), get_string(a, "path")) <
+                       std::make_pair(lower(get_string(b, "rom_key")), get_string(b, "path"));
+            });
+        };
         for (const auto &candidate : catalog_.emulators_for_platform(platform)) {
             const std::string emulator_id = get_string(candidate, "id");
             if (!emulator.empty() && emulator_id != emulator) continue;
-            json emulator_saves = json::array();
-            for (const auto &location : candidate.value("locations", json::array())) {
-                const std::string kind = get_string(location, "kind");
-                if (!save_kind(kind)) continue;
-                const json location_platforms = location.value("platforms", json::array());
-                if (!location_platforms.empty()) {
-                    bool match = false;
-                    for (const auto &item : location_platforms) if (item.is_string() && item.get<std::string>() == platform) match = true;
-                    if (!match) continue;
+            std::vector<SaveLocation> locations = configured_saves(candidate);
+            for (const auto &row : candidate.value("locations", json::array())) {
+                if (!save_kind(get_string(row, "kind", "save"))) continue;
+                const auto platforms = string_list(row, "platforms");
+                if (!platforms.empty() && std::find(platforms.begin(), platforms.end(), platform) == platforms.end()) continue;
+                const std::string android = android_row_state(row, os_);
+                if (android == "other_version") continue;
+                SaveLocation location{row, std::nullopt, {}, {}, false};
+                const std::string app_id = row_app_id(row, candidate);
+                if (get_string(row, "mode") == "rom_adjacent") {
+                    location.reason = "this emulator keeps saves beside the game";
+                } else if (!(location.path = ctx.expand(get_string(row, "path"), app_id))) {
+                    location.reason = "unresolved path variables";
+                } else if (android == "app_private") {
+                    location.reason = "ANDROID_APP_PRIVATE: Android 11 and later keep another app's Android/data folder "
+                                      "private, even with All files access";
+                    ++private_locations;
                 }
-                const std::string android_state = android_row_state(location, os_);
-                if (android_state == "other_version") continue;
-                std::string app_id = get_string(candidate, "flatpak_app_id");
-                for (const auto &variant : location.value("variants", json::array())) {
-                    if (variant.is_string() && starts_with(variant.get<std::string>(), "flatpak:")) {
-                        app_id = variant.get<std::string>().substr(8);
-                        break;
-                    }
-                }
-                const auto expanded = ctx.expand(get_string(location, "path"), app_id);
-                if (!expanded) continue;
-                total_locations++;
-                if (android_state == "app_private") {
-                    private_locations++;
-                    continue;
-                }
-                if (!fs::exists(*expanded)) continue;
-                existing_locations++;
-                const int depth = location.value("depth", 3);
-                const std::vector<std::string> globs = [&]() {
-                    std::vector<std::string> out;
-                    for (const auto &item : location.value("globs", json::array())) if (item.is_string()) out.push_back(item.get<std::string>());
-                    return out;
-                }();
-                auto add_artifact = [&](const fs::path &path, const std::string &relative, bool is_dir) {
-                    const std::string absolute = path_string(path);
-                    if (seen.count(absolute)) return;
-                    seen.insert(absolute);
-                    const std::string filename = path.filename().string();
-                    const std::string key = save_stem(filename);
-                    // Same rule as the Python core: a folder serving more than two
-                    // platforms cannot name a file's platform, so it is only matched
-                    // by name; a narrow folder can be offered for an explicit binding.
-                    const auto loc_platforms = location.value("platforms", json::array());
-                    const size_t scope_count = !loc_platforms.empty()
-                        ? loc_platforms.size() : candidate.value("platforms", json::array()).size();
-                    const std::string platform_scope = scope_count > 2 ? "shared" : "specific";
-                    json artifact = {
-                        {"id", save_id(emulator_id, platform, get_string(location, "id"), relative)},
-                        {"emulator", emulator_id}, {"emulator_name", get_string(candidate, "name")},
-                        {"platform", platform}, {"kind", kind},
-                        {"platform_scope", platform_scope},
-                        {"format", get_string(location, "format", format_for_extension(path))},
-                        {"scope", get_string(location, "scope", "")},
-                        {"rom_key", key}, {"filename", filename}, {"path", absolute},
-                        {"size_bytes", is_dir ? 0 : static_cast<long long>(fs::file_size(path))},
-                        {"modified_at", ""}, {"is_dir", is_dir},
-                        {"file_count", is_dir ? 1 : 1}, {"checksum", false},
-                        {"sha256", nullptr}, {"orphan", nullptr}, {"matching_rom", nullptr},
-                        {"duplicate_of", nullptr}, {"confidence", get_string(location, "confidence", "")},
-                        {"note", get_string(location, "note", "")},
-                    };
-                    emulator_saves.push_back(artifact);
-                };
-                if (get_string(location, "mode", "file") == "dir") {
-                    if (!fs::is_directory(*expanded)) continue;
-                    const fs::path root = *expanded;
-                    for (const auto &entry : fs::recursive_directory_iterator(root, fs::directory_options::skip_permission_denied)) {
-                        const auto relative_path = fs::relative(entry.path(), root);
-                        if (static_cast<int>(std::distance(relative_path.begin(), relative_path.end())) > depth) continue;
-                        if (!entry.is_directory()) continue;
-                        const std::string relative = relative_path.generic_string();
-                        bool accepted = globs.empty();
-                        for (const auto &pattern : globs) if (glob_match(relative, pattern)) accepted = true;
-                        if (!accepted) continue;
-                        add_artifact(entry.path(), relative, true);
-                    }
-                } else {
-                    const fs::path root = *expanded;
-                    if (!fs::is_directory(root)) continue;
-                    for (const auto &entry : fs::recursive_directory_iterator(root, fs::directory_options::skip_permission_denied)) {
-                        if (!entry.is_regular_file()) continue;
-                        const auto relative_path = fs::relative(entry.path(), root);
-                        if (static_cast<int>(std::distance(relative_path.begin(), relative_path.end())) > depth) continue;
-                        const std::string relative = relative_path.generic_string();
-                        bool accepted = globs.empty();
-                        for (const auto &pattern : globs) if (glob_match(relative, pattern)) accepted = true;
-                        if (!accepted) continue;
-                        add_artifact(entry.path(), relative, false);
-                    }
-                }
+                if (const auto index = ctx.expand(get_string(row, "game_ids"), app_id)) location.title_index = *index;
+                locations.push_back(std::move(location));
             }
-            for (const auto &item : emulator_saves) saves.push_back(item);
-            by_emulator.push_back({{"emulator", emulator_id}, {"emulator_name", get_string(candidate, "name")},
-                                   {"count", emulator_saves.size()}, {"saves", emulator_saves}});
+            json found = json::array(), statuses = json::array();
+            std::set<std::string> seen;
+            for (const auto &location : locations) {
+                SaveScan scan = scan_save_location(candidate, platform, location, checksum);
+                ++total;
+                existing += scan.status["exists"] == true;
+                writable += scan.status["writable"] == true;
+                for (auto &item : scan.artifacts) {
+                    if (seen.insert(get_string(item, "path")).second) found.push_back(std::move(item));
+                }
+                statuses.push_back(std::move(scan.status));
+            }
+            std::map<std::string, std::string> by_hash;
+            for (auto &item : found) {
+                if (!item["sha256"].is_string()) continue;
+                const auto [first, fresh] = by_hash.emplace(get_string(item, "sha256"), get_string(item, "id"));
+                if (!fresh) item["duplicate_of"] = first->second;
+            }
+            by_key(found);
+            for (const auto &item : found) saves.push_back(item);
+            json group = {{"emulator", emulator_id}, {"emulator_name", get_string(candidate, "name")},
+                          {"count", found.size()}, {"saves", std::move(found)}};
+            if (include_locations) group["locations"] = std::move(statuses);
+            by_emulator.push_back(std::move(group));
         }
-        return json{{"platform", platform}, {"platform_name", get_string(*platform_value, "name")},
+        by_key(saves);
+        return json{{"platform", platform}, {"platform_name", get_string(*catalog_.platform(platform), "name")},
                     {"count", saves.size()}, {"saves", saves}, {"by_emulator", by_emulator},
-                    {"kinds", json::array({"memory_card", "save"})},
-                    {"location_summary", {{"total", total_locations}, {"existing", existing_locations},
+                    {"kinds", json::array({"memory_card", "save"})}, {"checksum", checksum},
+                    {"location_summary", {{"total", total}, {"existing", existing}, {"writable", writable},
                                           {"android_private", private_locations}}},
                     {"generated_at", now_iso()}};
     }
@@ -2936,92 +2908,6 @@ private:
 
 }  // namespace
 
-
-namespace {
-
-std::string base64_url(const std::string &input) {
-    static const char *alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-    std::string output;
-    int value = 0;
-    int bits = -6;
-    for (unsigned char c : input) {
-        value = (value << 8) + c;
-        bits += 8;
-        while (bits >= 0) {
-            output.push_back(alphabet[(value >> bits) & 0x3F]);
-            bits -= 6;
-        }
-    }
-    if (bits > -6) output.push_back(alphabet[((value << 8) >> (bits + 8)) & 0x3F]);
-    return output;
-}
-
-std::string save_id(const std::string &emulator, const std::string &platform,
-                    const std::string &location, const std::string &relative) {
-    const json payload = json::array({emulator, platform, location, relative});
-    return "sv1_" + base64_url(payload.dump());
-}
-
-bool glob_match(const std::string &relative, const std::string &pattern) {
-    const std::string rel = lower(relative);
-    const std::string pat = lower(pattern);
-    auto match = [&](auto &&self, size_t r, size_t p) -> bool {
-        while (p < pat.size()) {
-            if (pat[p] == '*') {
-                while (p < pat.size() && pat[p] == '*') ++p;
-                if (p == pat.size()) return true;
-                for (size_t i = r; i <= rel.size(); ++i) if (self(self, i, p)) return true;
-                return false;
-            }
-            if (pat[p] == '?') {
-                if (r >= rel.size() || rel[r] == '/') return false;
-                ++r; ++p; continue;
-            }
-            if (rel[r] != pat[p]) return false;
-            ++r; ++p;
-        }
-        return r == rel.size();
-    };
-    if (pat.find('/') == std::string::npos) {
-        const auto slash = rel.find_last_of('/');
-        return match(match, slash == std::string::npos ? 0 : slash + 1, 0);
-    }
-    return match(match, 0, 0);
-}
-
-std::string format_for_extension(const fs::path &path) {
-    const std::string ext = lower(path.extension().string());
-    static const std::map<std::string, std::string> formats = {
-        {".srm", "sram"}, {".sav", "sram"}, {".dsv", "desmume-sav"},
-        {".mcd", "psx-memcard"}, {".mcr", "psx-memcard"}, {".vmu", "vmu"},
-        {".eep", "n64-save"}, {".sra", "n64-save"}, {".fla", "n64-save"},
-        {".mpk", "n64-mempak"}, {".raw", "gcmemcard"}, {".gci", "gci"},
-        {".ps2", "ps2-memcard"}, {".p2s", "pcsx2-state"}, {".ppst", "ppsspp-state"},
-        {".mln", "melonds-state"}, {".frz", "snes9x-state"}, {".nv", "mame-nvram"},
-    };
-    const auto it = formats.find(ext);
-    if (it != formats.end()) return it->second;
-    if (starts_with(ext, ".state")) return "savestate";
-    return "unknown";
-}
-
-bool save_kind(const std::string &kind) {
-    return kind == "save" || kind == "memory_card";
-}
-
-std::string save_stem(const std::string &name) {
-    std::string value = name;
-    static const std::regex suffix(R"(\.(state\.auto|state[0-9]?|srm|sav|mcd|mcr|vmu|vmi|dsv|eep|sra|fla|mpk|gci|raw|ps2|p2s|ppst|mln|frz|ss[1-9]|nv)$)",
-                                    std::regex::icase);
-    for (int i = 0; i < 3; ++i) {
-        const std::string next = std::regex_replace(value, suffix, "");
-        if (next == value) break;
-        value = next;
-    }
-    return value;
-}
-
-}  // namespace
 
 // ------------------------------------------------------------------- C ABI --
 struct EmuLibraryHandle {

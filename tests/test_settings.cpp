@@ -149,6 +149,52 @@ int settings_tests(const std::string &root) {
     EXPECT(data_of("cheevos.support", {{"emulator", "data"}, {"platform", "p"}})["reason"], "It has none.", nullptr);
     EXPECT(data_of("cheevos.status", json::object())["count"], 0, nullptr);
     emulibrary_destroy(h);
+
+    // Saves: an emulator's own folder setting, dates, checksums, folder sizes.
+    const fs::path cards = home / "cards";
+    json pcsx2 = emulator("pcsx2", "ini", "{home}/PCSX2/inis/PCSX2.ini", nullptr);
+    pcsx2["config_targets"][0]["id"] = "pcsx2-ini";
+    json folders = emulator("folders", "ini", "{home}/none.ini", nullptr);
+    folders["locations"] = json::array({
+        {{"id", "dirs"}, {"kind", "save"}, {"mode", "dir"}, {"format", "folder"}, {"depth", 2}, {"globs", {"savedata/*"}}, {"path", "{home}/ps"}},
+        {{"id", "files"}, {"kind", "save"}, {"format", "auto"}, {"depth", 1}, {"globs", {"*.srm"}}, {"path", "{home}/files"}},
+        {{"id", "gone"}, {"kind", "save"}, {"globs", {"*"}}, {"path", "{home}/gone"}},
+        {{"id", "states"}, {"kind", "state"}, {"globs", {"*"}}, {"path", "{home}/files"}}});
+    write(data / "catalog.json", json{{"platforms", {{{"id", "p"}, {"name", "P"}}}}, {"emulators", {pcsx2, folders}}}.dump());
+    write(home / "PCSX2" / "inis" / "PCSX2.ini", "[Folders]\nMemoryCards = ../cards\n");
+    write(cards / "Mcd001.ps2", "abc");
+    write(home / "ps" / "savedata" / "BLUS30001" / "a", "12");
+    write(home / "ps" / "savedata" / "BLUS30001" / "deep" / "b", "345");
+    write(home / "files" / "Game (USA).srm", "abc");
+    write(home / "files" / "one" / "Copy.srm", "abc");
+    write(home / "files" / "one" / "two" / "TooDeep.srm", "abc");
+    write(home / "files" / ".git" / "Tool.srm", "abc");
+    h = emulibrary_create(json{{"home", home.string()}, {"data_dir", data.string()}, {"state_dir", (base / "state").string()}}.dump().c_str());
+    assert(h);
+    const json saves = data_of("saves", {{"platform", "p"}, {"checksum", true}, {"include_locations", true}});
+    const auto save = [&](const std::string &name) {
+        for (const auto &item : saves["saves"]) if (item["filename"] == name) return item;
+        std::cerr << "no " << name << " in " << saves.dump(1) << "\n";
+        std::abort();
+    };
+    EXPECT(saves["count"], 4, saves);
+    const json card = save("Mcd001.ps2"), folder = save("BLUS30001"), first_copy = save("Game (USA).srm"), second_copy = save("Copy.srm");
+    EXPECT(card["kind"], "memory_card", saves);
+    EXPECT(card["sha256"], "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", saves);
+    assert(card["mtime"].get<std::string>().size() == 20 && card["mtime"].get<std::string>().back() == 'Z');
+    EXPECT(folder["size_bytes"], 5, saves);
+    EXPECT(folder["file_count"], 2, saves);
+    EXPECT(folder["game_id"], "BLUS30001", saves);
+    EXPECT(first_copy["rom_key"], "Game (USA)", saves);
+    EXPECT(first_copy["format"], "sram", saves);
+    EXPECT(second_copy["duplicate_of"], first_copy["id"], saves);
+    EXPECT(saves["location_summary"]["total"], 4, saves);
+    EXPECT(saves["location_summary"]["existing"], 3, saves);
+    for (const auto &group : saves["by_emulator"]) {
+        if (group["emulator"] == "folders") EXPECT(group["locations"][2]["reason"], "directory does not exist", saves);
+    }
+    EXPECT(data_of("saves", {{"platform", "p"}})["saves"][0]["sha256"], nullptr, nullptr);
+    emulibrary_destroy(h);
     fs::remove_all(base);
 #else
     (void)root;

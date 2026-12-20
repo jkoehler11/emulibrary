@@ -174,8 +174,20 @@ when the download is done and does not hold up other calls.
 
 Payload `{"platform": "snes", "emulator": "retroarch"}`. Returns save and
 memory-card artifacts with stable IDs, `kind`, `format`, `scope`, `rom_key`,
-`platform_scope`, `filename`, `path`, `size_bytes`, `is_dir` and `file_count`.
-Save states are not mixed into the battery-save list.
+`platform_scope`, `filename`, `path`, `relative_path`, `size_bytes`, `mtime`,
+`writable`, `is_dir` and `file_count`. `game_id` and `title_id` are set when the
+path names one; Ryujinx's numbered folders are translated to the title id. Save
+states are not mixed into the battery-save list.
+
+`checksum: true` also reads each file up to 64 MiB for `sha256`, and names the
+first identical one in `duplicate_of`. `include_locations: true` lists every folder
+looked in under `by_emulator[].locations`, with `exists`, `writable` and, when a
+folder was not read, the `reason`.
+
+The save folder in RetroArch's `retroarch.cfg` and the memory card folder in
+`PCSX2.ini` are scanned as well, with `configured: true` on the location. Saves an
+emulator keeps beside the games (mGBA, Snes9x) are not listed here; that location
+says so in its `reason`.
 
 `platform_scope` says whether the folder a file was found in can name its platform:
 `specific` when the emulator (or the location) serves at most two platforms, `shared`
