@@ -16,6 +16,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 option(EMULIBRARY_BUILD_TESTS "Build the native tests" ON)
 
 add_library(emulibrary SHARED
+    src/bios.cpp
     src/emulibrary.cpp
     src/installs.cpp
     src/process.cpp
@@ -61,7 +62,7 @@ install(DIRECTORY bindings/ DESTINATION ${CMAKE_INSTALL_DATADIR}/emulibrary/bind
 
 if (EMULIBRARY_BUILD_TESTS)
     enable_testing()
-    add_executable(emulibrary_tests tests/test_native.cpp tests/test_installs.cpp)
+    add_executable(emulibrary_tests tests/test_native.cpp tests/test_installs.cpp tests/test_bios.cpp)
     target_link_libraries(emulibrary_tests PRIVATE emulibrary)
     target_include_directories(emulibrary_tests PRIVATE include third_party)
     target_compile_definitions(emulibrary_tests PRIVATE

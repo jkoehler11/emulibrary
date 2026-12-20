@@ -6,6 +6,7 @@
 
 #include "emulibrary/emulibrary.h"
 
+#include "bios.hpp"
 #include "installs.hpp"
 #include "support.hpp"
 
@@ -755,17 +756,17 @@ struct Catalog {
         if (!catalog.raw.is_object()) throw DomainError("CATALOG_MISSING", "catalog.json is missing or invalid");
         catalog.platforms = catalog.raw.value("platforms", json::array());
         catalog.emulators = catalog.raw.value("emulators", json::array());
+        // Ids first, then aliases, and the first to claim a name keeps it: the
+        // DSi's folder is "nds", which must not take that name from the DS.
+        for (size_t i = 0; i < catalog.platforms.size(); ++i) catalog.platform_index[get_string(catalog.platforms[i], "id")] = i;
         for (size_t i = 0; i < catalog.platforms.size(); ++i) {
-            const json &platform = catalog.platforms[i];
-            catalog.platform_index[get_string(platform, "id")] = i;
-            for (const auto &alias : string_list(platform, "aliases")) catalog.platform_index[lower(alias)] = i;
-            const std::string emudeck_dir = get_string(platform, "emudeck_dir");
-            if (!emudeck_dir.empty()) catalog.platform_index[lower(emudeck_dir)] = i;
+            for (const auto &alias : string_list(catalog.platforms[i], "aliases")) catalog.platform_index.emplace(lower(alias), i);
+            const std::string emudeck_dir = get_string(catalog.platforms[i], "emudeck_dir");
+            if (!emudeck_dir.empty()) catalog.platform_index.emplace(lower(emudeck_dir), i);
         }
+        for (size_t i = 0; i < catalog.emulators.size(); ++i) catalog.emulator_index[get_string(catalog.emulators[i], "id")] = i;
         for (size_t i = 0; i < catalog.emulators.size(); ++i) {
-            const json &emulator = catalog.emulators[i];
-            catalog.emulator_index[get_string(emulator, "id")] = i;
-            for (const auto &alias : string_list(emulator, "aliases")) catalog.emulator_index[lower(alias)] = i;
+            for (const auto &alias : string_list(catalog.emulators[i], "aliases")) catalog.emulator_index.emplace(lower(alias), i);
         }
         return catalog;
     }
@@ -1287,7 +1288,9 @@ public:
                     {"host_os", os_.canonical()}, {"platform", platform_id}};
     }
 
-    json platform_mapping(const std::string &platform_id) {
+    // `preferred` is the emulator a person chose for this platform, by id or
+    // name. It wins even before it is installed.
+    json platform_mapping(const std::string &platform_id, const std::string &preferred = {}) {
         const json *platform = catalog_.platform(platform_id);
         if (!platform) return nullptr;
         const std::string id = get_string(*platform, "id");
@@ -1301,7 +1304,13 @@ public:
             detected.push_back(candidate);
             if (candidate.value("id", "") == default_id) default_candidate = candidate;
         }
-        if (!default_candidate.is_null() && default_candidate.value("installed", false)) {
+        for (const char *key : {"id", "name"}) {
+            for (const auto &candidate : detected) {
+                if (chosen.is_null() && !preferred.empty() && lower(get_string(candidate, key)) == lower(preferred)) chosen = candidate;
+            }
+        }
+        const std::string choice = chosen.is_null() ? std::string() : get_string(chosen, "id");
+        if (chosen.is_null() && !default_candidate.is_null() && default_candidate.value("installed", false)) {
             chosen = default_candidate;
         }
         if (chosen.is_null()) {
@@ -1313,13 +1322,18 @@ public:
         if (chosen.is_null() && !detected.empty()) chosen = detected.front();
         const std::string folder = platform_folder(*platform, layout_.naming);
         const fs::path path = layout_.roms_root / folder;
-        json fields = bios_fields(id, chosen.is_null() ? "" : chosen.value("id", ""));
+        const std::string launcher = chosen.is_null() ? std::string() : get_string(chosen, "id");
+        json fields = bios_fields(id, launcher);
+        fields.update(core_fields(id, launcher, detected));
+        std::string launcher_path;
+        if (!chosen.is_null() && !chosen["installs"].empty()) launcher_path = get_string(chosen["installs"].front(), "path");
         json result = {
             {"platform", id}, {"slug", id}, {"name", get_string(*platform, "name", id)},
             {"dir", folder}, {"path", path_string(path)}, {"exists", fs::is_directory(path)},
             {"launcher", chosen.is_null() ? "" : chosen.value("id", "")},
             {"launcher_name", chosen.is_null() ? "" : chosen.value("name", "")},
-            {"launcher_path", ""},
+            {"launcher_path", launcher_path}, {"emulator_choice", choice},
+            {"states_root", launcher.empty() ? std::string() : states_root(*catalog_.emulator(launcher))},
             {"launcher_ready", !chosen.is_null() && chosen.value("installed", false)},
             {"launcher_url", chosen.is_null() ? "" : chosen.value("homepage", "")},
             {"core", ""}, {"source", "emulibrary"}, {"bios_folder", path_string(layout_.bios_root)},
@@ -1765,7 +1779,7 @@ public:
         if (method == "layout.set" || method == "set_layout") return set_layout(payload);
         if (method == "emulators") return emulators(get_string(payload, "platform"));
         if (method == "platform_mapping") {
-            json mapping = platform_mapping(get_string(payload, "platform"));
+            json mapping = platform_mapping(get_string(payload, "platform"), get_string(payload, "emulator"));
             if (mapping.is_null()) throw DomainError("PLATFORM_NOT_FOUND", "unknown platform " + get_string(payload, "platform"));
             return mapping;
         }
@@ -1773,6 +1787,9 @@ public:
         if (method == "configs") return configs(payload);
         if (method == "config") return config_by_slug(get_string(payload, "slug"));
         if (method == "bios") return bios(payload);
+        if (method == "bios.repair") return repair_bios(payload);
+        if (method == "cores") return cores(get_string(payload, "platform"), get_string(payload, "emulator", "retroarch"));
+        if (method == "core.uninstall") return uninstall_core(payload);
         if (method == "saves") return saves(payload);
         if (method == "catalog") return catalog_.raw;
         if (method == "catalog.summary") return catalog_summary();
@@ -1812,6 +1829,56 @@ public:
         return host;
     }
 
+    CoreInstall core_request(const json &payload) const {
+        const std::string name = get_string(payload, "core");
+        if (!std::regex_match(name, std::regex("[A-Za-z0-9_.+-]{1,64}"))) throw DomainError("CORE_NAME_INVALID", "Invalid core name.");
+        const json info = cores(get_string(payload, "platform"), get_string(payload, "emulator", "retroarch"));
+        if (info["supported"] != true) throw DomainError("CORE_NOT_SUPPORTED", get_string(info, "reason"));
+        const auto preferred = string_list(info, "preferred"), folders = string_list(info, "core_dirs");
+        if (std::find(preferred.begin(), preferred.end(), name) == preferred.end()) {
+            throw DomainError("CORE_NOT_PREFERRED", name + " is not a preferred core for this platform.");
+        }
+        for (const auto &item : info["installed"]) {
+            if (item["name"] == name && !get_bool(payload, "force")) throw DomainError("CORE_ALREADY_INSTALLED", name + " is already installed.");
+        }
+        if (folders.empty()) throw DomainError("CORE_DIRECTORY_MISSING", "No RetroArch core directory was found.");
+        CoreInstall request;
+        request.core = name;
+        request.family = os_.family;
+        request.arch = lower(os_.arch);
+        std::error_code ec;
+        for (const auto &folder : folders) {
+            if (request.folder.empty() && fs::is_directory(from_utf8(folder), ec)) request.folder = from_utf8(folder);
+        }
+        if (request.folder.empty()) request.folder = from_utf8(folders.front());
+        const PathContext ctx = path_context();
+        for (const auto &binary : string_list(*catalog_.emulator("retroarch"), "binaries_" + os_.family)) {
+            const auto path = ctx.expand(binary);
+            if (path && request.retroarch.empty() && fs::is_regular_file(*path, ec)) request.retroarch = *path;
+        }
+        request.cache = ctx.cache_home / "emulibrary" / "cores";
+        request.env = host_environment();
+        return request;
+    }
+
+    json uninstall_core(const json &payload) const {
+        const std::string name = get_string(payload, "core");
+        const json info = cores(get_string(payload, "platform"), get_string(payload, "emulator", "retroarch"));
+        for (const auto &item : info["installed"]) {
+            if (item["name"] != name) continue;
+            json out = {{"platform", info["platform"]}, {"emulator", info["emulator"]}, {"core", name}, {"path", item["path"]},
+                        {"dry_run", get_bool(payload, "dry_run", true)}};
+            if (out["dry_run"] == true) return out;
+            std::error_code ec;
+            if (!fs::remove(from_utf8(get_string(item, "path")), ec)) {
+                throw DomainError("UNINSTALL_FAILED", name + " could not be removed: " + ec.message());
+            }
+            out["removed"] = true;
+            return out;
+        }
+        throw DomainError("CORE_NOT_INSTALLED", name + " is not installed.");
+    }
+
     // After a removal: the next question asks Flatpak again.
     void forget_installs() { flatpak_cache_.reset(); }
 
@@ -1831,6 +1898,7 @@ private:
     mutable std::chrono::steady_clock::time_point flatpak_cache_at_{};
     mutable unsigned flatpak_cache_revision_ = 0;
     JobRunner jobs_;
+    BiosScanner bios_;
 
     PathContext path_context() const {
         PathContext ctx;
@@ -2091,158 +2159,294 @@ private:
         return spec;
     }
 
-    json bios_fields(const std::string &platform, const std::string &emulator) const {
-        const json result = bios_scan(platform, emulator);
-        json required = json::array();
-        json missing = json::array();
-        json statuses = json::array();
-        for (const auto &group : result.value("groups", json::array())) {
-            const bool group_required = get_bool(group, "required", false);
-            if (group_required) {
-                for (const auto &name : group.value("missing", json::array())) {
-                    if (name.is_string()) missing.push_back(name);
+    // The app id a catalogue row's {flatpak_*} variables refer to.
+    static std::string row_app_id(const json &row, const json &emulator) {
+        for (const auto &variant : string_list(row, "variants")) {
+            if (starts_with(variant, "flatpak:")) return variant.substr(8);
+        }
+        for (const auto &method : emulator.value("install_methods", json::array())) {
+            if (lower(get_string(method, "type")) == "flatpak") return get_string(method, "app_id");
+        }
+        return {};
+    }
+
+    // The folder RetroArch's own retroarch.cfg names for `key`, which outranks
+    // the catalogue's default. Empty when no config names one.
+    std::optional<fs::path> retroarch_dir(const std::string &key) const {
+        const json *emulator = catalog_.emulator("retroarch");
+        if (!emulator) return std::nullopt;
+        const PathContext ctx = path_context();
+        std::vector<fs::path> configs;
+        const auto add = [&](const std::optional<fs::path> &path) { if (path) configs.push_back(*path); };
+        const std::string app_id = row_app_id(json::object(), *emulator);
+        const auto apps = flatpak_apps();
+        const bool flatpak = std::find(apps.begin(), apps.end(), app_id) != apps.end();
+        for (const auto &target : emulator->value("config_targets", json::array())) {
+            const json paths = target.value("paths", json::object());
+            if (os_.family != "linux") add(paths.contains(os_.family) ? ctx.expand(get_string(paths, os_.family)) : std::nullopt);
+            for (const char *kind : {flatpak ? "linux-flatpak" : "linux-native", flatpak ? "linux-native" : "linux-flatpak"}) {
+                if (os_.family == "linux" && paths.contains(kind)) add(ctx.expand(get_string(paths, kind), app_id));
+            }
+        }
+        configs.push_back(config_.home / ".retroarch" / "retroarch.cfg");
+        // A portable build keeps it beside the executable.
+        for (const auto &binary : string_list(*emulator, "binaries_" + os_.family)) {
+            if (const auto path = ctx.expand(binary)) configs.push_back(path->parent_path() / "retroarch.cfg");
+        }
+        for (const auto &config : configs) {
+            std::error_code ec;
+            if (!fs::is_regular_file(config, ec)) continue;
+            std::istringstream stream(read_file(config));
+            std::string line, value;
+            while (std::getline(stream, line)) {
+                const size_t equals = line.find('=');
+                if (equals == std::string::npos || trim(line.substr(0, equals)) != key) continue;
+                value = trim(line.substr(equals + 1));
+                if (value.size() >= 2 && value.front() == value.back() && (value.front() == '"' || value.front() == '\'')) {
+                    value = value.substr(1, value.size() - 2);
                 }
             }
-            for (const auto &entry : group.value("files", json::array())) {
-                const std::string name = get_string(entry, "name");
-                const std::string state = get_string(entry, "status", "missing");
+            if (value.empty() || lower(value) == "default") continue;
+            // ":" is RetroArch's "beside this file".
+            if (value.front() == ':') value = value.substr(std::min(value.size(), value.find_first_not_of("\\/", 1)));
+            fs::path folder = value.empty() ? fs::path() : value.front() == '~' ? expand_user(value, config_.home) : from_utf8(value);
+            if (!folder.is_absolute()) folder = config.parent_path() / folder;
+            folder = folder.lexically_normal();
+            return folder.has_filename() ? folder : folder.parent_path();
+        }
+        return std::nullopt;
+    }
+
+    // Where `emulator` keeps this platform's save states: the first folder
+    // that exists, else the first the catalogue names.
+    std::string states_root(const json &emulator) const {
+        if (get_string(emulator, "id") == "retroarch") {
+            if (const auto folder = retroarch_dir("savestate_directory")) return to_utf8(*folder);
+        }
+        std::string first;
+        for (const auto &location : emulator.value("locations", json::array())) {
+            if (get_string(location, "kind") != "state" || android_row_state(location, os_) != "applies") continue;
+            const auto path = path_context().expand(get_string(location, "path"), row_app_id(location, emulator));
+            if (!path) continue;
+            std::error_code ec;
+            if (fs::is_directory(*path, ec)) return to_utf8(*path);
+            if (first.empty()) first = to_utf8(*path);
+        }
+        return first;
+    }
+
+    json bios_fields(const std::string &platform, const std::string &emulator) {
+        const json result = bios_scan(platform, emulator);
+        json required = json::array(), missing = json::array(), statuses = json::array();
+        for (const auto &group : result["groups"]) {
+            if (group["required"] == true) for (const auto &name : group["missing"]) missing.push_back(name);
+            for (const auto &entry : group["files"]) {
+                const std::string state = get_string(entry, "status");
                 const bool present = state == "valid" || state == "present_unverified";
-                if (get_bool(entry, "required", false)) {
-                    required.push_back(name);
-                }
-                statuses.push_back({{"name", name}, {"status", present ? "present" : state},
-                                    {"path", get_string(entry, "path")}, {"hash_status", state}});
+                if (entry["required"] == true) required.push_back(entry["name"]);
+                statuses.push_back({{"name", entry["name"]}, {"status", present ? "present" : state},
+                                    {"path", entry["path"]}, {"hash_status", state}});
             }
         }
         return json{{"bios_required", required}, {"bios_missing", missing}, {"bios_status", statuses}};
     }
 
-    json bios_scan(const std::string &platform, const std::string &emulator) const {
-        json groups = json::array();
-        const std::vector<fs::path> search_dirs = bios_search_dirs(platform, emulator);
-        int satisfied_groups = 0;
-        int required_groups = 0;
-        for (const auto &group : bios_data_.value("groups", json::array())) {
-            if (get_string(group, "platform") != platform) continue;
-            const json required_for = group.value("required_for", json::array());
-            if (!emulator.empty() && required_for.is_array() && !required_for.empty()) {
-                bool matches = false;
-                for (const auto &item : required_for) {
-                    if (item.is_string() && (item.get<std::string>() == emulator ||
-                                             lower(item.get<std::string>()) == lower(emulator))) {
-                        matches = true;
-                        break;
-                    }
-                }
-                if (!matches) continue;
+    json bios_scan(const std::string &platform_value, const std::string &emulator_value) {
+        const json &platform = *catalog_.platform(platform_value);
+        const std::string id = get_string(platform, "id");
+        const json *emulator = nullptr;
+        if (!emulator_value.empty()) {
+            emulator = catalog_.emulator(emulator_value);
+            if (!emulator) throw DomainError("EMULATOR_NOT_FOUND", "unknown emulator " + emulator_value);
+            const auto platforms = string_list(*emulator, "platforms");
+            if (std::find(platforms.begin(), platforms.end(), id) == platforms.end()) {
+                throw DomainError("EMULATOR_PLATFORM_MISMATCH", get_string(*emulator, "name", emulator_value) +
+                                  " does not emulate " + get_string(platform, "name", id));
             }
-            const bool required = get_bool(group, "required", false);
-            if (required) required_groups++;
-            json files = json::array();
-            json all_names = json::array();
-            json missing_required = json::array();
-            bool all_required = true;
-            bool any_required = false;
-            bool any = false;
-            for (const auto &file : group.value("files", json::array())) {
-                const std::string name = get_string(file, "name");
-                // A file may opt out of its group's requirement (Switch's
-                // title.keys beside a required prod.keys).  Marking every file
-                // in an all_of group required turns an optional key into a
-                // missing-BIOS banner.
-                const bool file_required = get_bool(file, "required", true);
-                fs::path found;
-                for (const auto &dir : search_dirs) {
-                    const fs::path candidate = dir / name;
-                    if (fs::is_regular_file(candidate)) { found = candidate; break; }
-                    if (fs::is_directory(dir)) {
-                        for (const auto &entry : fs::directory_iterator(dir)) {
-                            if (entry.is_regular_file() && lower(entry.path().filename().string()) == lower(name)) {
-                                found = entry.path(); break;
-                            }
-                        }
-                    }
-                    if (!found.empty()) break;
-                }
-                const std::string state = found.empty() ? "missing" : "present_unverified";
-                all_names.push_back(name);
-                if (!found.empty()) any = true;
-                if (file_required) {
-                    any_required = true;
-                    if (found.empty()) {
-                        all_required = false;
-                        missing_required.push_back(name);
-                    }
-                }
-                files.push_back({{"name", name}, {"required", file_required}, {"status", state},
-                                 {"path", found.empty() ? "" : path_string(found)}});
-            }
-            // all_of is satisfied by its required files alone; with no required
-            // file it falls back to the whole group, as the Python core does.
-            const bool all = any_required ? all_required : any;
-            const bool any_of = get_string(group, "mode", "all_of") == "any_of";
-            const bool satisfied = any_of ? any : all;
-            const json missing_files = any_of ? (any ? json::array() : all_names) : missing_required;
-            if (satisfied) satisfied_groups++;
-            groups.push_back({{"id", get_string(group, "id")}, {"label", get_string(group, "label")},
-                              {"mode", get_string(group, "mode", "all_of")}, {"required", required},
-                              {"satisfied", satisfied}, {"missing", missing_files}, {"files", files}});
         }
-        return json{{"platform", platform}, {"platform_known", true},
-                    {"ready", required_groups == 0 || satisfied_groups >= required_groups},
-                    {"summary", {{"groups", groups.size()}, {"satisfied", satisfied_groups}}},
-                    {"groups", groups}};
+        const std::string emulator_id = emulator ? get_string(*emulator, "id") : std::string();
+        std::vector<json> groups;
+        for (const auto &wanted : string_list(platform, "bios_group_ids")) {
+            for (const auto &group : bios_data_.value("groups", json::array())) {
+                if (get_string(group, "id") == wanted) groups.push_back(group);
+            }
+        }
+        json result = {{"platform", id}, {"platform_known", true}, {"platform_name", get_string(platform, "name", id)},
+                       {"emulator", emulator ? json(emulator_id) : json(nullptr)},
+                       {"emulator_name", emulator ? json(get_string(*emulator, "name", emulator_id)) : json(nullptr)}};
+        result.update(bios_.scan(groups, bios_dirs(platform, emulator), emulator_id));
+        return result;
     }
 
-    std::vector<fs::path> bios_search_dirs(const std::string &platform,
-                                           const std::string &emulator) const {
-        std::vector<fs::path> dirs;
+    std::vector<BiosDir> bios_dirs(const json &platform, const json *emulator) const {
+        std::vector<BiosDir> dirs;
+        const auto add = [&](const fs::path &path, const std::string &source, const std::string &id,
+                             const std::string &variant, const std::string &subdir) {
+            for (auto &known : dirs) {
+                if (canonical_path(known.path) != canonical_path(path)) continue;
+                if (!id.empty() && known.source.find(id) == std::string::npos) known.source += ", " + id;
+                return;
+            }
+            dirs.push_back({path, source, id, variant, subdir});
+        };
         const PathContext ctx = path_context();
-        // The emulator's own system directory comes first: Ryujinx reads
-        // prod.keys/title.keys from {config_home}/Ryujinx/system, not from the
-        // shared layout BIOS folder.  Searching only the layout root reported a
-        // key as missing while the BIOS page found it in the emulator's tree.
-        std::vector<std::string> emulator_ids;
-        if (!emulator.empty()) {
-            emulator_ids.push_back(emulator);
-        } else {
-            for (const auto &candidate : catalog_.emulators_for_platform(platform)) {
-                emulator_ids.push_back(get_string(candidate, "id"));
+        const std::string id = get_string(platform, "id");
+        // An emulator's own folders come first: Ryujinx reads its keys from
+        // {config_home}/Ryujinx/system, not from the shared BIOS folder.
+        const json emulators = emulator ? json::array({*emulator}) : catalog_.emulators_for_platform(id);
+        for (const auto &item : emulators) {
+            const std::string emulator_id = get_string(item, "id");
+            if (emulator_id == "retroarch") {
+                if (const auto folder = retroarch_dir("system_directory")) add(*folder, "emulator config", emulator_id, "", "");
+            }
+            for (const auto &row : item.value("bios_dirs", json::array())) {
+                const auto platforms = string_list(row, "platforms");
+                if (!platforms.empty() && std::find(platforms.begin(), platforms.end(), id) == platforms.end()) continue;
+                if (android_row_state(row, os_) != "applies") continue;
+                const auto path = ctx.expand(get_string(row, "path"), row_app_id(row, item));
+                const auto variants = string_list(row, "variants");
+                if (path) add(*path, emulator_id + ":" + get_string(row, "confidence", "community"), emulator_id,
+                              variants.empty() ? "" : variants.front(), get_string(row, "subdir"));
             }
         }
-        for (const auto &emulator_id : emulator_ids) {
-            const json *spec = catalog_.emulator(emulator_id);
-            if (spec == nullptr) continue;
-            for (const auto &dir : spec->value("bios_dirs", json::array())) {
-                if (!dir.is_object()) continue;
-                const json platforms = dir.value("platforms", json::array());
-                if (platforms.is_array() && !platforms.empty()) {
-                    bool matches = false;
-                    for (const auto &entry : platforms) {
-                        if (entry.is_string() && entry.get<std::string>() == platform) matches = true;
-                    }
-                    if (!matches) continue;
-                }
-                if (android_row_state(dir, os_) != "applies") continue;
-                const std::string pattern = get_string(dir, "path");
-                if (pattern.empty()) continue;
-                const auto expanded = ctx.expand(pattern);
-                if (expanded.has_value()) dirs.push_back(*expanded);
-            }
-        }
-        const json *platform_value = catalog_.platform(platform);
-        const std::string folder = platform_value ? platform_folder(*platform_value, layout_.naming) : platform;
         if (!emudeck_.bios.empty()) {
-            dirs.push_back(emudeck_.bios);
-            dirs.push_back(emudeck_.bios / folder);
+            const std::string folder = get_string(platform, "emudeck_dir");
+            add(emudeck_.bios, "emudeck", "", "emudeck", "");
+            if (!folder.empty()) add(emudeck_.bios / folder, "emudeck", "", "emudeck", folder);
         }
-        dirs.push_back(layout_.bios_root);
-        dirs.push_back(layout_.bios_root / folder);
-        std::vector<fs::path> unique;
-        for (const auto &dir : dirs) {
-            if (std::find(unique.begin(), unique.end(), dir) == unique.end()) unique.push_back(dir);
+        const std::string folder = platform_folder(platform, layout_.naming), preset = "layout:" + layout_.preset;
+        add(layout_.bios_root, "layout", "", preset, "");
+        if (!folder.empty()) add(layout_.bios_root / folder, "layout", "", preset, folder);
+        return dirs;
+    }
+
+    // Copies BIOS files found elsewhere into the folder the emulator reads.
+    json repair_bios(const json &payload) {
+        const std::string platform = get_string(payload, "platform");
+        if (!catalog_.platform(platform)) throw DomainError("PLATFORM_NOT_FOUND", "unknown platform " + platform);
+        const bool dry_run = get_bool(payload, "dry_run", true);
+        const std::string wanted = get_string(payload, "emulator", "retroarch");
+        const json scan = bios_scan(platform, wanted);
+        const std::string id = get_string(scan, "emulator");
+        const json &emulator = *catalog_.emulator(id);
+        std::error_code ec;
+        std::optional<fs::path> target;
+        if (id == "retroarch") target = retroarch_dir("system_directory");
+        if (!target) {
+            // The installed build's folder, one that exists if there is one.
+            std::set<std::string> variants;
+            const json status = detect_emulator(catalog_, emulator, path_context(), flatpak_apps());
+            for (const auto &install : status.value("installs", json::array())) {
+                variants.insert(get_string(install, "kind") == "flatpak" ? get_string(install, "variant") : "native");
+            }
+            int best = 4;
+            for (const auto &row : emulator.value("bios_dirs", json::array())) {
+                if (android_row_state(row, os_) != "applies") continue;
+                const auto path = path_context().expand(get_string(row, "path"), row_app_id(row, emulator));
+                if (!path) continue;
+                const auto own = string_list(row, "variants");
+                const bool fits = std::any_of(own.begin(), own.end(), [&](const std::string &item) { return variants.count(item) > 0; });
+                const int score = (fits ? 0 : 2) + (fs::is_directory(*path, ec) ? 0 : 1);
+                if (score < best) best = score, target = path;
+            }
         }
-        return unique;
+        json out = {{"platform", get_string(scan, "platform")}, {"emulator", id}, {"dry_run", dry_run},
+                    {"target", target ? to_utf8(*target) : ""}, {"copied", json::array()}, {"failed", json::array()}};
+        if (!target) return out;
+        for (const auto &group : scan["groups"]) {
+            for (const auto &file : group["files"]) {
+                const std::string status = get_string(file, "status");
+                // Never a bad dump, nor an archive under a BIOS file's name.
+                if (status != "valid" && status != "present_unverified") continue;
+                const fs::path found = from_utf8(get_string(file, "path"));
+                if (!fs::is_regular_file(found, ec)) continue;
+                fs::path folder = *target;
+                // A libretro core looks in its own folder under system/.
+                const json &subdirs = file["expected_subdirs"];
+                if (id == "retroarch" && !subdirs.empty()) folder /= from_utf8(subdirs.front().get<std::string>());
+                const fs::path destination = folder / from_utf8(get_string(file, "name")).filename();
+                if (fs::exists(destination, ec)) continue;
+                if (!dry_run) {
+                    fs::create_directories(folder, ec);
+                    if (!ec) fs::copy_file(found, destination, ec);
+                    if (ec) {
+                        out["failed"].push_back({{"name", file["name"]}, {"reason", ec.message()}});
+                        continue;
+                    }
+                }
+                out["copied"].push_back({{"name", file["name"]}, {"from", to_utf8(found)}, {"to", to_utf8(destination)}});
+            }
+        }
+        out["status"] = bios_scan(platform, id);
+        return out;
+    }
+
+    // The libretro cores on this machine, and those the platform prefers.
+    json cores(const std::string &platform_value, const std::string &emulator_value) const {
+        const json *platform = catalog_.platform(platform_value);
+        if (!platform) throw DomainError("PLATFORM_NOT_FOUND", "unknown platform " + platform_value);
+        const json *emulator = catalog_.emulator(emulator_value);
+        if (!emulator) throw DomainError("EMULATOR_NOT_FOUND", "unknown emulator " + emulator_value);
+        const std::string id = get_string(*platform, "id"), emulator_id = get_string(*emulator, "id");
+        const json spec = launch_spec(emulator_id);
+        const json core = spec.is_object() ? spec.value("core", json::object()) : json::object();
+        if (!core.value("required", false) || os_.family == "android") {
+            return {{"platform", id}, {"emulator", emulator_id}, {"supported", false}, {"reason", "NO_CORE_CONTRACT"},
+                    {"installed", json::array()}, {"preferred", json::array()}, {"missing", json::array()}};
+        }
+        const std::string suffix = os_.family == "windows" ? "_libretro.dll" : os_.family == "macos" ? "_libretro.dylib" : "_libretro.so";
+        std::string app_id;
+        const json status = detect_emulator(catalog_, *emulator, path_context(), flatpak_apps());
+        for (const auto &install : status["installs"]) if (app_id.empty()) app_id = get_string(install, "app_id");
+        json dirs = json::array();
+        std::map<std::string, fs::path> found;  // the first folder that has a core wins
+        for (const auto &pattern : string_list(core, "dirs")) {
+            const auto folder = path_context().expand(pattern, app_id);
+            if (!folder) continue;
+            dirs.push_back(to_utf8(*folder));
+            std::error_code ec;
+            for (fs::directory_iterator it(*folder, ec), end; !ec && it != end; it.increment(ec)) {
+                const std::string name = to_utf8(it->path().filename());
+                if (ends_with(name, suffix)) found.emplace(name.substr(0, name.size() - suffix.size()), it->path());
+            }
+        }
+        json installed = json::array(), missing = json::array(), chosen = nullptr;
+        for (const auto &[name, path] : found) {
+            std::error_code ec;
+            const auto size = fs::file_size(path, ec);
+            installed.push_back({{"name", name}, {"path", to_utf8(path)}, {"size_bytes", ec ? json(nullptr) : json(size)}});
+        }
+        const auto preferred = string_list(core.value("platform_cores", json::object()), id);
+        for (const auto &name : preferred) {
+            if (!found.count(name)) missing.push_back(name);
+            else if (chosen.is_null()) chosen = name;
+        }
+        const bool can_install = os_.family == "linux" || os_.family == "windows";
+        return {{"platform", id}, {"emulator", emulator_id}, {"supported", true}, {"core_required", true},
+                {"core_dirs", dirs}, {"installed", installed}, {"preferred", preferred}, {"missing", missing},
+                {"platform_core", chosen}, {"can_install", can_install},
+                {"install_note", can_install ? "Install downloads a core from the Libretro buildbot."
+                                             : "Core installation is not implemented for this OS; use RetroArch's online updater."}};
+    }
+
+    // Whether the launcher can run this platform: RetroArch is one app, and
+    // without a core for the platform it only looks ready. Another installed
+    // emulator still counts as a way to play.
+    json core_fields(const std::string &platform, const std::string &emulator, const json &detected) const {
+        json out = {{"core", ""}, {"core_ready", true}, {"core_missing", json::array()}, {"core_required", false}};
+        if (emulator != "retroarch") return out;
+        const json info = cores(platform, emulator);
+        if (info["supported"] != true) return out;
+        out["core_required"] = true;
+        if (info["platform_core"].is_string()) {
+            out["core"] = info["platform_core"];
+            return out;
+        }
+        out["core_missing"] = info["missing"];
+        out["core_ready"] = std::any_of(detected.begin(), detected.end(), [](const json &row) {
+            return get_string(row, "id") != "retroarch" && row.value("installed", false);
+        });
+        return out;
     }
 
     json saves_scan(const std::string &platform, const std::string &emulator) const {
@@ -2465,6 +2669,14 @@ static json dispatch(EmuLibraryHandle &handle, const std::string &method, const 
     if (method == "jobs") return library.jobs().list(payload);
     if (method == "job") return library.jobs().get(job());
     if (method == "job.cancel") return library.jobs().cancel(job());
+    if (method == "core.install") {
+        CoreInstall request;
+        {
+            std::lock_guard<std::mutex> lock(handle.mutex);
+            request = library.core_request(payload);
+        }
+        return install_core(request, get_bool(payload, "dry_run", true));
+    }
     if (method == "install" || method == "update" || method == "uninstall") {
         InstallHost host;
         {
