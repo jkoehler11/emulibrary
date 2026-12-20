@@ -1,5 +1,7 @@
 #include "installs.hpp"
 
+#include "hash.hpp"
+
 #include <map>
 #include <random>
 #include <regex>

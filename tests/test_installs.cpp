@@ -118,6 +118,10 @@ int fake_program(int argc, char **argv) {
         if (after("--config") == "-") input << std::cin.rdbuf();
         std::ofstream(state / "config", std::ios::app) << input.str();
         const std::string body = slurp(state / fs::path(args.back()).filename());
+        if (after("--output").empty()) {  // a form: the answer goes to stdout
+            std::cout << body << "\nstatus:200";
+            return 0;
+        }
         if (!after("--dump-header").empty()) write(after("--dump-header"), "HTTP/2 302\r\ncontent-length: 5\r\n\r\nHTTP/2 200\r\nContent-Length: " + std::to_string(body.size()) + "\r\n\r\n");
         write(after("--output"), body);
         if (!after("--write-out").empty()) std::cout << "\nstatus:" << (body.empty() ? 404 : 200);
@@ -313,6 +317,19 @@ int install_tests(const std::string &self, const std::string &root) {
     assert(slurp(state / "config").find("Bearer s3cret") != std::string::npos);
     set_env("GITHUB_TOKEN", "");
     set_env("EMULIBRARY_GITHUB_API", "");
+
+    // Signing in: the password reaches curl, but no command line.
+    write(state / "account", R"({"Success":true,"User":"Me","Token":"t0ken","Score":5})");
+    set_env("EMULIBRARY_CHEEVOS_API", "https://example.org/account");
+    EXPECT(data(h, "cheevos.connect", {{"username", "me"}, {"password", "p&ss w0rd"}})["token"], "t0ken", nullptr);
+    assert(slurp(state / "config").find("p=p%26ss%20w0rd") != std::string::npos);
+    assert(slurp(state / "log").find("w0rd") == std::string::npos);
+    write(state / "account", R"({"Success":false,"Error":"Invalid user/password"})");
+    EXPECT(refusal(h, "cheevos.verify", {{"username", "me"}, {"token", "old"}}), "CHEEVOS_LOGIN_REJECTED", nullptr);
+    set_env("FAKE_MODE", "offline");
+    EXPECT(refusal(h, "cheevos.connect", {{"username", "me"}, {"password", "x"}}), "CHEEVOS_UNREACHABLE", nullptr);
+    set_env("FAKE_MODE", "");
+    set_env("EMULIBRARY_CHEEVOS_API", "");
 
     EXPECT(refusal(h, "install", {{"emulator", "nope"}}), "EMULATOR_NOT_FOUND", nullptr);
     EXPECT(refusal(h, "install", {{"emulator", "elsewhere"}}), "NO_INSTALL_METHOD", nullptr);

@@ -118,6 +118,11 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 | `saves` | `{"platform":"snes"}` | Save and memory-card inventory. |
 | `configs` | `{"emulator":"retroarch"}` | Built-in configuration documents. |
 | `config` | `{"slug":"retroarch-crt"}` | One configuration document. |
+| `config.render`, `config.apply` | `{"slug":"retroarch-crt","dry_run":false}` | A configuration merged into the emulator's own files; backed up first. |
+| `config.first_run` | `{"emulator":"pcsx2","dry_run":false}` | What a fresh emulator needs to open a game instead of a wizard. |
+| `cheevos.status`, `cheevos.support` | `{}`, `{"emulator":"retroarch","platform":"snes"}` | RetroAchievements accounts per emulator, and what can earn them. |
+| `cheevos.connect`, `cheevos.verify` | `{"username":"me","password":"…"}` | A login token from retroachievements.org. |
+| `cheevos.login`, `cheevos.logout` | `{"username":"me","token":"…","dry_run":false}` | Writes or clears the account in one emulator, or every installed one. |
 | `install` | `{"emulator":"dolphin","dry_run":false}` | An install job. `dry_run` defaults to `true`: the plan only. |
 | `update` | `{"emulator":"dolphin","kind":"flatpak","app_id":"…","dry_run":false}` | An update job for one existing install. |
 | `uninstall` | `{"emulator":"dolphin","dry_run":false}` | Removes a user-scoped Flatpak or AppImage. |
@@ -129,17 +134,6 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 caller must install or select something first. On a foreign-OS target the
 library returns `OS_MISMATCH`/`OS_NOT_SUPPORTED_YET` rather than touching the
 local filesystem.
-
-The RetroAchievements account calls are not native methods yet: they live in the
-Python layer and the `emulibrary cheevos` CLI (see
-[RetroAchievements](#retroachievements)). The native library answers them with
-`METHOD_NOT_FOUND`.
-
-| Python/CLI only | Payload | Returns |
-| --- | --- | --- |
-| `cheevos.status` | `{}` | Installed emulators that keep a RetroAchievements account, the account each holds, the ones with no support, and the platforms/cores each can report. |
-| `cheevos.login` | `{"emulator":"retroarch","username":"me","token":"…"}` | Merge the account into that emulator's own settings; `--all` writes every installed emulator that supports it. |
-| `cheevos.logout` | `{"emulator":"retroarch"}` | Clear the account keys and disable achievements in that emulator. |
 
 ## RetroAchievements
 

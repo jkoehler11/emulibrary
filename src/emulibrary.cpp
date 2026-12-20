@@ -8,7 +8,9 @@
 
 #include "bios.hpp"
 #include "installs.hpp"
+#include "settings.hpp"
 #include "support.hpp"
+#include "tokenbox.hpp"
 
 #include <algorithm>
 #include <initializer_list>
@@ -26,6 +28,7 @@
 #include <map>
 #include <mutex>
 #include <optional>
+#include <random>
 #include <regex>
 #include <set>
 #include <sstream>
@@ -1786,6 +1789,12 @@ public:
         if (method == "launch_plan" || method == "launch") return launch_plan(payload);
         if (method == "configs") return configs(payload);
         if (method == "config") return config_by_slug(get_string(payload, "slug"));
+        if (method == "config.render") return config_files(payload, config_by_slug(get_string(payload, "slug")), true, false);
+        if (method == "config.apply") return apply_config(payload);
+        if (method == "config.first_run") return first_run(payload);
+        if (method == "cheevos.status") return cheevos_status();
+        if (method == "cheevos.support") return cheevos_support(payload);
+        if (method == "cheevos.login" || method == "cheevos.logout") return cheevos_write(payload, method == "cheevos.login");
         if (method == "bios") return bios(payload);
         if (method == "bios.repair") return repair_bios(payload);
         if (method == "cores") return cores(get_string(payload, "platform"), get_string(payload, "emulator", "retroarch"));
@@ -1827,6 +1836,36 @@ public:
         host.env["XDG_CACHE_HOME"] = ctx.cache_home.string();
 #endif
         return host;
+    }
+
+    // Trades a username and a password, or an earlier login token, for the
+    // token emulators sign in with. Touches no file and no member, so it runs
+    // outside the library's lock.
+    static json cheevos_sign_in(const json &payload, bool with_password) {
+        const std::string username = account_field(payload, "username", "username");
+        const std::string secret = with_password ? account_field(payload, "password", "password") : account_field(payload, "token", "login token");
+        const std::string replaced = env_value("EMULIBRARY_CHEEVOS_API");
+        const HttpResponse answer = http_post_form(replaced.empty() ? "https://retroachievements.org/dorequest.php" : replaced,
+            {{"r", "login2"}, {"u", username}, {with_password ? "p" : "t", secret}}, host_environment(), 15);
+        if (answer.status == 0) {
+            throw DomainError("CHEEVOS_UNREACHABLE", "retroachievements.org could not be reached (" + answer.error + ")",
+                              "Check this machine's internet access and try again.");
+        }
+        const json data = json::parse(answer.body, nullptr, false);
+        const json success = data.is_object() ? data.value("Success", json()) : json();
+        if (answer.status != 200 || !(success == true || success == 1)) {
+            const std::string message = data.is_object() ? get_string(data, "Error") : std::string();
+            throw DomainError("CHEEVOS_LOGIN_REJECTED",
+                              message.empty() ? "retroachievements.org rejected the sign-in (HTTP " + std::to_string(answer.status) + ")" : message.substr(0, 300),
+                              "Check the RetroAchievements username and password, then try again. The Web API key is not a login token.");
+        }
+        const auto field = [&](const char *key) { return data.contains(key) ? data[key] : json(nullptr); };
+        if (get_string(data, "User").empty() || get_string(data, "Token").empty()) {
+            throw DomainError("CHEEVOS_BAD_RESPONSE", "retroachievements.org returned no login token");
+        }
+        return {{"username", field("User")}, {"token", field("Token")},
+                {"profile", {{"points", field("Score")}, {"softcore_points", field("SoftcoreScore")},
+                             {"messages", field("Messages")}, {"account_type", field("AccountType")}}}};
     }
 
     CoreInstall core_request(const json &payload) const {
@@ -2157,6 +2196,334 @@ private:
             {"runtime_support", item.value("runtime_support", "supported")},
         };
         return spec;
+    }
+
+    // Where an emulator keeps one of its settings files on this machine.
+    struct SettingsFile {
+        fs::path path;
+        std::string format;
+        std::string error;  // why there is no path
+    };
+    SettingsFile settings_file(const json &emulator, const std::string &target_id) const {
+        for (const auto &target : emulator.value("config_targets", json::array())) {
+            if (get_string(target, "id") != target_id) continue;
+            SettingsFile file;
+            file.format = get_string(target, "format", "ini");
+            const json paths = target.value("paths", json::object());
+            std::vector<std::string> keys = {os_.family};
+            if (os_.family == "linux") {
+                const auto apps = flatpak_apps();
+                const bool flatpak = std::find(apps.begin(), apps.end(), row_app_id(json::object(), emulator)) != apps.end();
+                keys = {"linux-native"};
+                if (flatpak) keys.insert(keys.begin(), "linux-flatpak");
+                if (emudeck_.detected) keys.push_back("linux-emudeck");
+                keys.push_back("linux-flatpak");
+            }
+            for (const auto &key : keys) {
+                if (!paths.contains(key)) continue;
+                const auto path = path_context().expand(get_string(paths, key), row_app_id(json::object(), emulator));
+                if (path) file.path = *path;
+                else file.error = "unresolved path variables in " + get_string(paths, key);
+                return file;
+            }
+            file.error = "no path is registered for " + os_.family;
+            return file;
+        }
+        return {{}, {}, "target is not registered for this emulator"};
+    }
+
+    fs::path backups_root() const { return config_.state_dir / "backups"; }
+
+    // A config's files, merged with what is there. `only_absent` leaves every
+    // key that already has a value alone.
+    json config_files(const json &payload, const json &config, bool dry_run, bool only_absent) {
+        const json *emulator = catalog_.emulator(get_string(config, "emulator"));
+        if (!emulator) throw DomainError("EMULATOR_NOT_FOUND", "unknown emulator " + get_string(config, "emulator"));
+        const bool os_ok = os_matches(config.value("os", json::object()));
+        const std::string device = get_string(config, "device");
+        const bool device_ok = device.empty() || device == get_string(device_json(), "id");
+        if (!dry_run && !get_bool(payload, "force")) {
+            if (!os_ok) throw DomainError("CONFIG_OS_MISMATCH", "this configuration is not for " + os_.canonical());
+            if (!device_ok) throw DomainError("CONFIG_DEVICE_MISMATCH", "this configuration is for the device " + device);
+        }
+        json files = json::array();
+        int written = 0, errors = 0;
+        for (const auto &entry : config.value("settings", json::object()).value("files", json::array())) {
+            const std::string target = get_string(entry, "target");
+            json settings = entry.value("settings", json::object());
+            const SettingsFile file = settings_file(*emulator, target);
+            json row = {{"target", target}, {"format", file.format}, {"settings", settings}, {"path", nullptr}, {"exists", false},
+                        {"changed", false}, {"action", "error"}, {"error", nullptr}};
+            try {
+                if (file.path.empty()) throw DomainError("CONFIG_NO_PATH", file.error);
+                std::error_code ec;
+                const bool exists = fs::is_regular_file(file.path, ec);
+                const std::string existing = exists ? read_file(file.path) : std::string();
+                if (only_absent && exists) {
+                    json wanted = absent_settings(file.format, existing, settings);
+                    // The one value that means "never set up", whatever it is.
+                    for (const auto &[section, values] : settings.items()) {
+                        if (values.is_object() && values.contains("SetupWizardIncomplete")) {
+                            wanted[section]["SetupWizardIncomplete"] = values["SetupWizardIncomplete"];
+                        }
+                    }
+                    settings = wanted;
+                }
+                const std::string text = settings.empty() ? existing : merge_settings(file.format, existing, settings);
+                row["path"] = to_utf8(file.path);
+                row["exists"] = exists;
+                row["rendered"] = text;
+                row.update(write_settings({file.path, text, backups_root(), "config apply", dry_run}));
+                if (row["action"] == "written") ++written;
+            } catch (const DomainError &error) {
+                row["error"] = error.what();
+                ++errors;
+            }
+            files.push_back(row);
+        }
+        json about = config;
+        about.erase("settings");
+        return {{"config", about}, {"matches_host", os_ok}, {"device_match", device_ok},
+                {"applicable_on_this_host", os_ok && device_ok}, {"dry_run", dry_run}, {"ok", errors == 0},
+                {"written", written}, {"errors", errors}, {"files", files}};
+    }
+
+    // A curated config by `slug`, or single `settings` for one `target`.
+    json apply_config(const json &payload) {
+        const bool dry_run = get_bool(payload, "dry_run", true);
+        if (!get_string(payload, "slug").empty()) {
+            return config_files(payload, config_by_slug(get_string(payload, "slug")), dry_run, false);
+        }
+        const json settings = payload.value("settings", json());
+        if (!settings.is_object() || get_string(payload, "target").empty()) {
+            throw DomainError("CONFIG_ARGUMENT_MISSING", "a slug, or an emulator, target and settings, is required");
+        }
+        return config_files(payload, {{"emulator", get_string(payload, "emulator")},
+                                      {"settings", {{"files", json::array({{{"target", get_string(payload, "target")}, {"settings", settings}}})}}}},
+                            dry_run, false);
+    }
+
+    // What a fresh emulator needs before it opens a game instead of a setup
+    // wizard. Settings a person already has are left alone.
+    json first_run(const json &payload) {
+        const json *emulator = catalog_.emulator(get_string(payload, "emulator"));
+        if (!emulator) throw DomainError("EMULATOR_NOT_FOUND", "unknown emulator " + get_string(payload, "emulator"));
+        const std::string id = get_string(*emulator, "id");
+        for (json config : configs_data_.value("configs", json::array())) {
+            const auto tags = string_list(config, "tags");
+            if (get_string(config, "emulator") != id || !os_matches(config.value("os", json::object())) ||
+                std::find(tags.begin(), tags.end(), "first-run") == tags.end()) continue;
+            if (id == "dolphin") {
+                // Without an ID in its file, Dolphin writes a new file that
+                // holds nothing else.
+                std::random_device random;
+                std::ostringstream identity;
+                for (int i = 0; i < 4; ++i) identity << std::hex << std::setw(8) << std::setfill('0') << random();
+                for (auto &file : config["settings"]["files"]) {
+                    if (get_string(file, "target") == "dolphin-main") file["settings"]["Analytics"]["ID"] = identity.str();
+                }
+            }
+            json forced = payload;
+            forced["force"] = true;
+            json out = config_files(forced, config, get_bool(payload, "dry_run", true), true);
+            out["applied"] = out["written"] != 0;
+            return out;
+        }
+        return {{"applied", false}, {"files", json::array()}};
+    }
+
+    // ---- RetroAchievements: one account, kept in each emulator's own file ----
+
+    const json &emulator_or_throw(const std::string &id) const {
+        const json *emulator = catalog_.emulator(id);
+        if (!emulator) throw DomainError("EMULATOR_NOT_FOUND", "unknown emulator " + id);
+        return *emulator;
+    }
+
+    // The catalogue's block, or null for an emulator without known settings.
+    static json cheevos_spec(const json &emulator) {
+        const json spec = emulator.value("retroachievements", json());
+        return spec.is_object() && spec.contains("fields") ? spec : json(nullptr);
+    }
+
+    static json cheevos_support_row(const json &emulator, const json &spec, const std::string &platform, const std::string &core) {
+        const auto answer = [&](const json &cores, const std::string &reason) {
+            return json{{"platform", platform}, {"supported", reason.empty()}, {"cores", cores}, {"core", core}, {"reason", reason}};
+        };
+        const auto platforms = string_list(emulator, "platforms");
+        if (std::find(platforms.begin(), platforms.end(), platform) == platforms.end()) {
+            return answer(json::array(), get_string(emulator, "name") + " does not play " + platform + ".");
+        }
+        if (!spec.contains("cores")) return answer(json::array(), "");
+        const auto cores = string_list(spec["cores"], platform);
+        if (cores.empty()) return answer(cores, "RetroArch has no RetroAchievements-capable core for " + platform + ".");
+        if (core.empty() || std::find(cores.begin(), cores.end(), core) != cores.end()) return answer(cores, "");
+        return answer(cores, "RetroArch's " + core + " core is not on RetroAchievements' supported list for " + platform + ".");
+    }
+
+    json cheevos_support(const json &payload) const {
+        const json &emulator = emulator_or_throw(get_string(payload, "emulator"));
+        const json spec = cheevos_spec(emulator);
+        json out;
+        if (spec.is_null()) {
+            const std::string reason = get_string(emulator.value("retroachievements", json::object()), "reason");
+            out = {{"platform", get_string(payload, "platform")}, {"supported", false}, {"cores", json::array()},
+                   {"core", get_string(payload, "core")}, {"reason", reason.empty() ? kNoCheevos : reason}};
+        } else {
+            out = cheevos_support_row(emulator, spec, get_string(payload, "platform"), get_string(payload, "core"));
+        }
+        out["emulator"] = get_string(emulator, "id");
+        out["name"] = get_string(emulator, "name");
+        return out;
+    }
+
+    static constexpr const char *kNoCheevos = "EmuLibrary has no verified RetroAchievements settings for this emulator.";
+
+    static bool truthy(const std::string &value) {
+        const std::string text = lower(trim(value));
+        return text == "true" || text == "1" || text == "yes" || text == "on";
+    }
+
+    json cheevos_status() const {
+        json rows = json::array(), unsupported = json::array();
+        int signed_in = 0;
+        std::vector<json> emulators(catalog_.emulators.begin(), catalog_.emulators.end());
+        std::stable_sort(emulators.begin(), emulators.end(), [](const json &left, const json &right) {
+            return lower(get_string(left, "name")) < lower(get_string(right, "name"));
+        });
+        const auto apps = flatpak_apps();
+        for (const auto &emulator : emulators) {
+            if (!detect_emulator(catalog_, emulator, path_context(), apps).value("installed", false)) continue;
+            const json spec = cheevos_spec(emulator);
+            const std::string id = get_string(emulator, "id"), name = get_string(emulator, "name", id);
+            if (spec.is_null()) {
+                const json block = emulator.value("retroachievements", json::object());
+                const std::string reason = get_string(block, "reason");
+                unsupported.push_back({{"emulator", id}, {"name", name}, {"reason", reason.empty() ? kNoCheevos : reason},
+                                       {"source", get_string(block, "source")}, {"verified", block.contains("supported")}});
+                continue;
+            }
+            const json &fields = spec["fields"];
+            const SettingsFile file = settings_file(emulator, get_string(spec, "target"));
+            std::error_code ec;
+            const bool exists = !file.path.empty() && fs::is_regular_file(file.path, ec);
+            const std::string text = exists ? read_file(file.path) : std::string();
+            const auto value = [&](const char *role) {
+                return fields.contains(role) ? read_setting(file.format, text, get_string(spec, "section"), get_string(fields, role))
+                                             : std::nullopt;
+            };
+            const std::string username = value("username").value_or("");
+            bool token = !value("token").value_or("").empty();
+            if (spec.contains("token_store") && !file.path.empty()) {
+                const json &store = spec["token_store"];
+                const fs::path path = file.path.parent_path() / get_string(store, "file");
+                if (fs::is_regular_file(path, ec)) {
+                    const std::string held = read_file(path);
+                    token = token || !(store.contains("section")
+                        ? read_setting("ini", held, get_string(store, "section"), get_string(store, "key")).value_or("") : trim(held)).empty();
+                }
+            }
+            const auto hardcore = value("hardcore");
+            const bool in = truthy(value("enabled").value_or("")) && !username.empty() && token;
+            signed_in += in;
+            json platforms = json::object();
+            for (const auto &platform : string_list(emulator, "platforms")) platforms[platform] = cheevos_support_row(emulator, spec, platform, "");
+            const bool writable = get_string(spec, "token_cipher").empty() || !machine_key().empty();
+            rows.push_back({{"emulator", id}, {"name", name}, {"supported", true}, {"target", get_string(spec, "target")},
+                            {"format", file.format}, {"path", file.path.empty() ? json(nullptr) : json(to_utf8(file.path))},
+                            {"exists", exists}, {"signed_in", in}, {"username", username}, {"token_set", token},
+                            {"hardcore", hardcore && !hardcore->empty() ? json(truthy(*hardcore)) : json(nullptr)},
+                            {"supports_hardcore", fields.contains("hardcore")}, {"source", get_string(spec, "source")},
+                            {"error", file.error}, {"writable", writable}, {"write_reason", writable ? "" : kNoMachineKey},
+                            {"note", get_string(spec, "note")}, {"platforms", platforms}});
+        }
+        const size_t count = rows.size();
+        return {{"accounts", rows}, {"unsupported", unsupported}, {"count", count}, {"signed_in", signed_in},
+                {"host", os_.to_json()}, {"generated_at", now_iso()}};
+    }
+
+    static constexpr const char *kNoMachineKey =
+        "DuckStation encrypts its login token with this machine's identifier, and that identifier cannot be read here. "
+        "Sign in inside DuckStation.";
+
+    static std::string account_field(const json &payload, const char *key, const std::string &name) {
+        const std::string text = trim(get_string(payload, key));
+        if (text.empty()) throw DomainError("CHEEVOS_FIELD_EMPTY", name + " is required");
+        if (text.size() > 200 || std::any_of(text.begin(), text.end(), [](unsigned char ch) { return ch < 32; })) {
+            throw DomainError("CHEEVOS_FIELD_INVALID", name + " contains characters an emulator would not read");
+        }
+        return text;
+    }
+
+    // Puts the account into one emulator, or takes it out.
+    json cheevos_write_one(const json &emulator, const json &spec, const std::string &username, const std::string &token,
+                           const json &hardcore, bool dry_run) const {
+        const std::string name = get_string(emulator, "name");
+        const SettingsFile file = settings_file(emulator, get_string(spec, "target"));
+        if (file.path.empty()) {
+            throw DomainError("CHEEVOS_NO_CONFIG", file.error, "Launch the emulator once so it writes its configuration, then sign in again.");
+        }
+        std::string held = token;
+        if (!token.empty() && get_string(spec, "token_cipher") == "duckstation") {
+            const std::string machine = machine_key();
+            if (machine.empty()) throw DomainError("CHEEVOS_TOKEN_CIPHER", kNoMachineKey);
+            held = duckstation_token(token, username, machine);
+        }
+        const json &fields = spec["fields"];
+        const json on = spec.value("enabled", json(true)), off = spec.value("disabled", json(false));
+        json settings = {{get_string(fields, "enabled"), token.empty() ? off : on},
+                         {get_string(fields, "username"), username}, {get_string(fields, "token"), held}};
+        if (fields.contains("hardcore") && hardcore.is_boolean()) settings[get_string(fields, "hardcore")] = hardcore.get<bool>() ? on : off;
+        const std::string section = get_string(spec, "section");
+        std::error_code ec;
+        const auto current = [&](const fs::path &path) { return fs::is_regular_file(path, ec) ? read_file(path) : std::string(); };
+        const std::string text = merge_settings(file.format, current(file.path), section.empty() ? settings : json{{section, settings}});
+        json writes = json::array({write_settings({file.path, text, backups_root(), "retroachievements", dry_run})});
+        if (spec.contains("token_store")) {
+            const json &store = spec["token_store"];
+            const fs::path path = file.path.parent_path() / get_string(store, "file");
+            const std::string part = get_string(store, "section");
+            const std::string stored = part.empty() ? token
+                : merge_settings("ini", current(path), {{part, {{get_string(store, "key"), token}}}});
+            writes.push_back(write_settings({path, stored, backups_root(), "retroachievements", dry_run, true, part.empty()}));
+        }
+        const bool changed = std::any_of(writes.begin(), writes.end(), [](const json &write) { return write["changed"] == true; });
+        settings[get_string(fields, "token")] = "***";
+        return {{"emulator", get_string(emulator, "id")}, {"name", name}, {"target", get_string(spec, "target")},
+                {"path", to_utf8(file.path)}, {"changed", changed}, {"dry_run", dry_run}, {"settings", settings}, {"writes", writes},
+                {"action", !changed ? "unchanged" : dry_run ? "would_write" : "written"}};
+    }
+
+    json cheevos_write(const json &payload, bool login) const {
+        const bool dry_run = get_bool(payload, "dry_run", true);
+        const std::string username = login ? account_field(payload, "username", "username") : std::string();
+        const std::string token = login ? account_field(payload, "token", "login token") : std::string();
+        const json hardcore = login ? payload.value("hardcore", json()) : json(false);
+        const std::string wanted = get_string(payload, "emulator");
+        if (!wanted.empty()) {
+            const json &emulator = emulator_or_throw(wanted);
+            const json spec = cheevos_spec(emulator);
+            if (spec.is_null()) {
+                throw DomainError("CHEEVOS_UNSUPPORTED", "EmuLibrary has no verified RetroAchievements settings for " + get_string(emulator, "name"));
+            }
+            return cheevos_write_one(emulator, spec, username, token, hardcore, dry_run);
+        }
+        json results = json::array();
+        std::map<std::string, int> counts;
+        const auto apps = flatpak_apps();
+        for (const auto &emulator : catalog_.emulators) {
+            const json spec = cheevos_spec(emulator);
+            if (spec.is_null() || !detect_emulator(catalog_, emulator, path_context(), apps).value("installed", false)) continue;
+            try {
+                results.push_back(cheevos_write_one(emulator, spec, username, token, hardcore, dry_run));
+            } catch (const DomainError &error) {
+                results.push_back({{"emulator", get_string(emulator, "id")}, {"name", get_string(emulator, "name")},
+                                   {"action", "error"}, {"code", error.code()}, {"error", error.what()}});
+            }
+            ++counts[get_string(results.back(), "action")];
+        }
+        return {{"results", results}, {"written", counts["written"]}, {"would_write", counts["would_write"]},
+                {"unchanged", counts["unchanged"]}, {"errors", counts["error"]}, {"dry_run", dry_run}, {"at", now_iso()}};
     }
 
     // The app id a catalogue row's {flatpak_*} variables refer to.
@@ -2669,6 +3036,9 @@ static json dispatch(EmuLibraryHandle &handle, const std::string &method, const 
     if (method == "jobs") return library.jobs().list(payload);
     if (method == "job") return library.jobs().get(job());
     if (method == "job.cancel") return library.jobs().cancel(job());
+    if (method == "cheevos.connect" || method == "cheevos.verify") {
+        return Library::cheevos_sign_in(payload, method == "cheevos.connect");
+    }
     if (method == "core.install") {
         CoreInstall request;
         {

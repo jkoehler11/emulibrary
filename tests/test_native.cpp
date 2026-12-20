@@ -15,6 +15,7 @@
 
 int install_tests(const std::string &self, const std::string &root);
 int bios_tests(const std::string &root);
+int settings_tests(const std::string &root);
 int fake_program(int argc, char **argv);
 
 static std::string call(EmuLibraryHandle* h, const char* method, const char* payload = "{}") {
@@ -258,11 +259,6 @@ int main(int argc, char **argv) {
         assert(unknown.find("\"ok\":false") != std::string::npos);
         assert(unknown.find("METHOD_NOT_FOUND") != std::string::npos);
         assert(std::string(emulibrary_last_error()).find("no.such.method") != std::string::npos);
-
-        // RetroAchievements is Python/CLI only; the README says the native
-        // library answers METHOD_NOT_FOUND, so a native cheevos lands here first.
-        const std::string cheevos = call(handle, "cheevos.status");
-        assert(cheevos.find("METHOD_NOT_FOUND") != std::string::npos);
 
         const std::string malformed = call(handle, "status", "{not json");
         assert(malformed.find("\"ok\":false") != std::string::npos);
@@ -675,6 +671,7 @@ int main(int argc, char **argv) {
     emulibrary_destroy(handle);
     install_tests(argv[0], home);
     bios_tests(home);
+    settings_tests(home);
     std::cout << "native tests passed\n";
     return 0;
 }
