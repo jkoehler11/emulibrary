@@ -2757,9 +2757,14 @@ private:
                 const fs::path found = from_utf8(get_string(file, "path"));
                 if (!fs::is_regular_file(found, ec)) continue;
                 fs::path folder = *target;
-                // A libretro core looks in its own folder under system/.
+                // A libretro core looks in its own folder under system/: the
+                // file's RetroArch folder when it names one (LRPS2 reads
+                // pcsx2/bios/, where standalone PCSX2 reads its own root),
+                // else the first folder every emulator expects.
                 const json &subdirs = file["expected_subdirs"];
-                if (id == "retroarch" && !subdirs.empty()) folder /= from_utf8(subdirs.front().get<std::string>());
+                const std::string core_dir = get_string(file, "retroarch_subdir");
+                if (id == "retroarch" && !core_dir.empty()) folder /= from_utf8(core_dir);
+                else if (id == "retroarch" && !subdirs.empty()) folder /= from_utf8(subdirs.front().get<std::string>());
                 const fs::path destination = folder / from_utf8(get_string(file, "name")).filename();
                 if (fs::exists(destination, ec)) continue;
                 if (!dry_run) {

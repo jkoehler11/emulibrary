@@ -62,6 +62,9 @@ int bios_tests(const std::string &root) {
     sized["size_bytes"] = 4;
     json nested = file("nested.bin");
     nested["expected_subdirs"] = json::array({"dc"});
+    // LRPS2's folder: only RetroArch puts the file there (#ps2 via RetroArch).
+    json core_only = file("core.bin");
+    core_only["retroarch_subdir"] = "pcsx2/bios";
     json extra = file("extra.key");
     extra["required"] = false;
     const auto group = [](const std::string &id, const std::string &mode, const json &files) {
@@ -70,7 +73,7 @@ int bios_tests(const std::string &root) {
     json open = group("open", "any_of", json::array({file("listed.rom")}));
     open["allow_unknown"] = true;
     open["filename_patterns"] = json::array({"dump*.rom"});
-    write(data / "bios.json", json{{"groups", {group("all", "all_of", {known, extra}), group("any", "any_of", {sized, nested}), open}}}.dump());
+    write(data / "bios.json", json{{"groups", {group("all", "all_of", {known, extra}), group("any", "any_of", {sized, nested, core_only}), open}}}.dump());
     const json retroarch = {{"id", "retroarch"}, {"name", "RetroArch"}, {"platforms", {"p", "q"}}, {"binaries", json::array()},
         {"install_methods", json::array()},
         {"config_targets", json::array({{{"id", "cfg"}, {"paths", {{"linux-native", "{home}/ra/retroarch.cfg"}, {"macos", "{home}/ra/retroarch.cfg"}, {"windows", "{home}/ra/retroarch.cfg"}}}}})},
@@ -101,7 +104,7 @@ int bios_tests(const std::string &root) {
     json scan = data_of("bios", ask);
     EXPECT(scan["ready"], false, scan);
     EXPECT(scan["groups"][0]["missing"], json::array({"known.bin"}), scan);  // not the optional key
-    EXPECT(scan["groups"][1]["missing"], json::array({"sized.bin", "nested.bin"}), scan);
+    EXPECT(scan["groups"][1]["missing"], json::array({"sized.bin", "nested.bin", "core.bin"}), scan);
     EXPECT(code_of("bios", {{"platform", "q"}, {"emulator", "other"}}), "EMULATOR_PLATFORM_MISMATCH", nullptr);
 #if !defined(__ANDROID__)
     EXPECT(scan["search_dirs"][0]["path"], own.string(), scan);
@@ -121,6 +124,8 @@ int bios_tests(const std::string &root) {
     write(shared / "broken.zip", "no zip at all");
     write(shared / "nested.bin", "n");
     EXPECT(data_of("bios", ask)["groups"][1]["files"][1]["misplaced"], true, scan);
+    write(shared / "core.bin", "c");
+    EXPECT(data_of("bios", ask)["groups"][1]["files"][2]["misplaced"], false, scan);
     write(shared / "DUMP-1.ROM", "x");
     scan = data_of("bios", ask);
     EXPECT(scan["ready"], true, scan);
@@ -133,8 +138,9 @@ int bios_tests(const std::string &root) {
     json real = ask;
     real["dry_run"] = false;
     repair = data_of("bios.repair", real);
-    EXPECT(repair["copied"].size(), 3, repair);
+    EXPECT(repair["copied"].size(), 4, repair);
     assert(fs::exists(own / "known.bin") && fs::exists(own / "dc" / "nested.bin") && !fs::exists(own / "sized.bin"));
+    assert(fs::exists(own / "pcsx2" / "bios" / "core.bin"));
     EXPECT(data_of("bios.repair", real)["copied"].size(), 0, repair);
 
     // RetroArch without a core only looks ready.

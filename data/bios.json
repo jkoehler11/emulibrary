@@ -94,7 +94,8 @@
    "kind": "bios",
    "required": true,
    "required_for": [
-    "pcsx2"
+    "pcsx2",
+    "retroarch"
    ],
    "recommended_for": [],
    "allow_unknown": true,
@@ -105,36 +106,46 @@
     {
      "name": "scph39001.bin",
      "region": "US",
-     "size_bytes": 4194304
+     "size_bytes": 4194304,
+     "retroarch_subdir": "pcsx2/bios"
     },
     {
      "name": "scph70012.bin",
      "region": "US",
-     "size_bytes": 4194304
+     "size_bytes": 4194304,
+     "retroarch_subdir": "pcsx2/bios"
     },
     {
      "name": "scph10000.bin",
      "region": "JP",
-     "size_bytes": 4194304
+     "size_bytes": 4194304,
+     "retroarch_subdir": "pcsx2/bios"
     },
     {
      "name": "scph70004.bin",
      "region": "EU",
-     "size_bytes": 4194304
+     "size_bytes": 4194304,
+     "retroarch_subdir": "pcsx2/bios"
     },
     {
      "name": "scph79001.bin",
      "region": "US",
-     "size_bytes": 4194304
+     "size_bytes": 4194304,
+     "retroarch_subdir": "pcsx2/bios"
     }
    ],
    "notes": [
-    "PCSX2 scans every .bin in its BIOS directory. This catalogue lists common retail filenames and regions, but does not ship a complete PS2 hash database, so unknown dumps are reported as present-unverified rather than valid."
+    "PCSX2 scans every .bin in its BIOS directory. This catalogue lists common retail filenames and regions, but does not ship a complete PS2 hash database, so unknown dumps are reported as present-unverified rather than valid.",
+    "RetroArch's PCSX2 core (LRPS2) reads the BIOS from pcsx2/bios/ under RetroArch's system folder."
    ],
    "sources": [
     {
      "url": "https://pcsx2.net/docs/setup/bios/",
      "checked": "2026-11-30"
+    },
+    {
+     "url": "https://docs.libretro.com/library/pcsx2/",
+     "checked": "2026-12-20"
     }
    ]
   },

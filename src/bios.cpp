@@ -154,6 +154,7 @@ json file_row(const json &file, const std::string &status, const json &best) {
             {"match", file.value("match", "file")}, {"expected_size_bytes", file.value("size_bytes", json(nullptr))},
             {"expected_md5", spec_of(file).md5},
             {"expected_subdirs", file.value("expected_subdirs", json::array())},
+            {"retroarch_subdir", file.value("retroarch_subdir", "")},
             {"status", status}, {"present", present}, {"path", present ? best["path"] : json("")},
             {"misplaced", flag("misplaced")}, {"case_mismatch", flag("case_mismatch")}, {"packed", flag("packed")},
             {"found", best}, {"candidates", json::array()}, {"note", file.value("note", json(nullptr))}};

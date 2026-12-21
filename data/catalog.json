@@ -398,7 +398,8 @@
    ],
    "default_emulator": "pcsx2",
    "emulator_ids": [
-    "pcsx2"
+    "pcsx2",
+    "retroarch"
    ],
    "bios_group_ids": [
     "ps2-bios"
@@ -5219,7 +5220,8 @@
     "x1",
     "z-machine",
     "zx81",
-    "zxs"
+    "zxs",
+    "ps2"
    ],
    "binaries": [
     "retroarch"
