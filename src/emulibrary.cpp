@@ -1305,10 +1305,29 @@ public:
         }
     }
 
+    // A platform's emulators on this system.  A frontend whose launch here
+    // needs a core, and lists none for the platform, cannot play it: RetroArch
+    // has no PS2 core on Android, so it is not offered for PS2 there.
+    json platform_emulators(const std::string &id) const {
+        json out = json::array();
+        const json *found = catalog_.platform(id);
+        const std::string canonical = found ? get_string(*found, "id") : id;
+        for (const auto &emulator : catalog_.emulators_for_platform(id)) {
+            const json spec = launch_spec(get_string(emulator, "id"));
+            if (spec.is_object()) {
+                const json core = spec.value("core", json::object());
+                const json listed = core.value("platform_cores", json::object()).value(canonical, json::array());
+                if (core.value("required", false) && listed.empty()) continue;
+            }
+            out.push_back(emulator);
+        }
+        return out;
+    }
+
     json emulators(const std::string &platform_id) {
         json list = json::array();
         const AppList apps = flatpak_apps();
-        const json candidates = platform_id.empty() ? catalog_.emulators : catalog_.emulators_for_platform(platform_id);
+        const json candidates = platform_id.empty() ? catalog_.emulators : platform_emulators(platform_id);
         int installed = 0;
         for (const auto &emulator : candidates) {
             json detected = detect_emulator(catalog_, emulator, path_context(), apps);
@@ -1331,7 +1350,7 @@ public:
         json detected = json::array();
         json default_candidate;
         const std::string default_id = get_string(*platform, "default_emulator");
-        for (const auto &emulator : catalog_.emulators_for_platform(id)) {
+        for (const auto &emulator : platform_emulators(id)) {
             json candidate = detect_emulator(catalog_, emulator, path_context(), apps);
             detected.push_back(candidate);
         }
@@ -1505,7 +1524,7 @@ public:
         const json *platform = catalog_.platform(platform_id);
         if (!platform) throw DomainError("PLATFORM_NOT_FOUND", "unknown platform " + platform_id);
         const std::string id = get_string(*platform, "id");
-        json candidates = catalog_.emulators_for_platform(id);
+        json candidates = platform_emulators(id);
         if (!requested_emulator.empty()) {
             const json *emulator = catalog_.emulator(requested_emulator);
             if (!emulator) throw DomainError("EMULATOR_NOT_FOUND", "unknown emulator " + requested_emulator);
@@ -2689,7 +2708,7 @@ private:
         const std::string id = get_string(platform, "id");
         // An emulator's own folders come first: Ryujinx reads its keys from
         // {config_home}/Ryujinx/system, not from the shared BIOS folder.
-        const json emulators = emulator ? json::array({*emulator}) : catalog_.emulators_for_platform(id);
+        const json emulators = emulator ? json::array({*emulator}) : platform_emulators(id);
         for (const auto &item : emulators) {
             const std::string emulator_id = get_string(item, "id");
             if (emulator_id == "retroarch") {
@@ -2888,7 +2907,7 @@ private:
                        std::make_pair(lower(get_string(b, "rom_key")), get_string(b, "path"));
             });
         };
-        for (const auto &candidate : catalog_.emulators_for_platform(platform)) {
+        for (const auto &candidate : platform_emulators(platform)) {
             const std::string emulator_id = get_string(candidate, "id");
             if (!emulator.empty() && emulator_id != emulator) continue;
             std::vector<SaveLocation> locations = configured_saves(candidate);

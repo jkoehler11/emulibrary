@@ -399,6 +399,8 @@
    "default_emulator": "pcsx2",
    "emulator_ids": [
     "pcsx2",
+    "armsx2",
+    "nethersx2",
     "retroarch"
    ],
    "bios_group_ids": [
@@ -6272,7 +6274,8 @@
     "cores": true
    },
    "notes": [
-    "BIOS requirements are core-specific. The BIOS report scans RetroArch's system directory and reports what is present; it does not assume every listed file is required by every core."
+    "BIOS requirements are core-specific. The BIOS report scans RetroArch's system directory and reports what is present; it does not assume every listed file is required by every core.",
+    "RetroArch has no PS2 core on Android: the PCSX2 core (LRPS2) is built for desktop systems only."
    ],
    "sources": [
     {
@@ -11236,6 +11239,118 @@
      "url": "https://xenia.jp/",
      "confidence": "documented"
     }
+   ]
+  },
+  {
+   "id": "armsx2",
+   "name": "ARMSX2",
+   "kind": "standalone",
+   "homepage": "https://github.com/ARMSX2/ARMSX2",
+   "platforms": [
+    "ps2"
+   ],
+   "binaries": [],
+   "launcher_ids": [
+    "armsx2"
+   ],
+   "install_methods": [
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The PCSX2-based PS2 emulator for Android; the first choice for PS2 there."
+     ],
+     "source": "https://github.com/ARMSX2/ARMSX2/releases"
+    }
+   ],
+   "locations": [],
+   "bios_dirs": [],
+   "capabilities": {
+    "bios": true,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Android only. It reads the PS2 BIOS from a folder chosen in its own setup."
+   ],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-21"
+    },
+    {
+     "url": "https://github.com/ARMSX2/ARMSX2",
+     "checked": "2026-12-21"
+    }
+   ],
+   "android_packages": [
+    "com.armsx2",
+    "com.armsx2.nightly",
+    "come.nanodata.armsx2"
+   ]
+  },
+  {
+   "id": "nethersx2",
+   "name": "NetherSX2",
+   "kind": "standalone",
+   "homepage": "https://github.com/Trixarian/NetherSX2-patch",
+   "platforms": [
+    "ps2"
+   ],
+   "binaries": [],
+   "launcher_ids": [
+    "nethersx2"
+   ],
+   "install_methods": [
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "NetherSX2 is AetherSX2 with patches; AetherSX2 itself has the same package and is detected too."
+     ],
+     "source": "https://github.com/Trixarian/NetherSX2-patch/releases"
+    }
+   ],
+   "locations": [],
+   "bios_dirs": [],
+   "capabilities": {
+    "bios": true,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Android only. It reads the PS2 BIOS from a folder chosen in its own setup."
+   ],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-21"
+    },
+    {
+     "url": "https://github.com/Trixarian/NetherSX2-patch",
+     "checked": "2026-12-21"
+    }
+   ],
+   "android_packages": [
+    "xyz.aethersx2.android"
    ]
   }
  ]
