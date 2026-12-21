@@ -437,6 +437,9 @@
       ],
       "z-machine": [
        "mojozork"
+      ],
+      "ps2": [
+       "pcsx2"
       ]
      }
     },
@@ -880,6 +883,9 @@
       ],
       "z-machine": [
        "mojozork"
+      ],
+      "ps2": [
+       "pcsx2"
       ]
      }
     },
@@ -1318,6 +1324,9 @@
       ],
       "z-machine": [
        "mojozork"
+      ],
+      "ps2": [
+       "pcsx2"
       ]
      }
     },
@@ -1756,6 +1765,10 @@
       ],
       "z-machine": [
        "mojozork"
+      ],
+      "ps2": [
+       "pcsx2",
+       "play"
       ]
      }
     },
