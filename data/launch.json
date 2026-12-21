@@ -1765,10 +1765,6 @@
       ],
       "z-machine": [
        "mojozork"
-      ],
-      "ps2": [
-       "pcsx2",
-       "play"
       ]
      }
     },
@@ -2163,6 +2159,32 @@
     "notes": [
      "Xenia Canary opens a .iso/.xex directly."
     ]
+   }
+  },
+  "armsx2": {
+   "runtime_support": "supported",
+   "android": {
+    "activity": "com.armsx2.MainActivity",
+    "rom": "uri",
+    "action": "android.intent.action.VIEW",
+    "data": "{rom_uri}",
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
+   }
+  },
+  "nethersx2": {
+   "runtime_support": "supported",
+   "android": {
+    "activity": "xyz.aethersx2.android.EmulationActivity",
+    "rom": "uri",
+    "action": "android.intent.action.MAIN",
+    "flags": [
+     "ACTIVITY_CLEAR_TASK",
+     "ACTIVITY_CLEAR_TOP"
+    ],
+    "extras": {
+     "bootPath": "{rom_uri}"
+    },
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
    }
   }
  }

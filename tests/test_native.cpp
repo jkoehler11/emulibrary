@@ -54,7 +54,7 @@ static void android_tests(const std::string &home, const std::string &config) {
     using nlohmann::json;
     const std::string storage = home + "/storage";
     setenv("EXTERNAL_STORAGE", storage.c_str(), 1);
-    setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch.aarch64,org.ppsspp.ppsspp,org.dolphinemu.dolphinemu", 1);
+    setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch.aarch64,org.ppsspp.ppsspp,org.dolphinemu.dolphinemu,com.armsx2,xyz.aethersx2.android", 1);
     put(storage + "/RetroArch/saves/Shared (USA).srm", "save");
     put(storage + "/Android/media/com.retroarch.aarch64/RetroArch/saves/Media (USA).srm", "save");
     put(storage + "/dolphin-emu/GC/MemoryCardA.USA.raw", "card");
@@ -80,7 +80,7 @@ static void android_tests(const std::string &home, const std::string &config) {
         assert(settings);
         std::cout << "device: " << status["os"]["pretty"].get<std::string>() << "\n";
         emulibrary_destroy(h);
-        setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch.aarch64,org.ppsspp.ppsspp,org.dolphinemu.dolphinemu", 1);
+        setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch.aarch64,org.ppsspp.ppsspp,org.dolphinemu.dolphinemu,com.armsx2,xyz.aethersx2.android", 1);
     }
 #endif
     {
@@ -138,6 +138,23 @@ static void android_tests(const std::string &home, const std::string &config) {
         const json ps2 = data_of(h, "launch_plan",
             "{\"platform\":\"ps2\",\"emulator\":\"pcsx2\",\"rom_path\":\"/sdcard/Game.iso\"}");
         assert(ps2["reason"] == "LAUNCH_NOT_SUPPORTED");     // no desktop argv on Android
+        // PS2 on Android: ARMSX2, then NetherSX2.  RetroArch has no PS2 core
+        // there, so it is not offered for PS2 at all.
+        std::vector<std::string> ps2_ids;
+        const json ps2_rows = data_of(h, "emulators", "{\"platform\":\"ps2\"}");
+        for (const auto &row : ps2_rows["emulators"]) ps2_ids.push_back(row["id"]);
+        assert((ps2_ids == std::vector<std::string>{"pcsx2", "armsx2", "nethersx2"}));
+        const std::string uri = "content://com.android.externalstorage.documents/document/primary%3AGame.iso";
+        const json armsx2 = data_of(h, "launch_plan",
+            (std::string("{\"platform\":\"ps2\",\"emulator\":\"armsx2\",\"rom_path\":\"/sdcard/Game.iso\",\"rom_uri\":\"") + uri + "\"}").c_str());
+        assert(armsx2["intent"]["component"] == "com.armsx2/com.armsx2.MainActivity");
+        assert(armsx2["intent"]["action"] == "android.intent.action.VIEW" && armsx2["intent"]["data"] == uri);
+        const json nether = data_of(h, "launch_plan",
+            (std::string("{\"platform\":\"ps2\",\"emulator\":\"nethersx2\",\"rom_path\":\"/sdcard/Game.iso\",\"rom_uri\":\"") + uri + "\"}").c_str());
+        assert(nether["intent"]["component"] == "xyz.aethersx2.android/xyz.aethersx2.android.EmulationActivity");
+        assert(nether["intent"]["extras"]["bootPath"] == uri);
+        const json no_core = data_of(h, "platform_mapping", "{\"platform\":\"ps2\"}");
+        for (const auto &row : no_core["emulators"]) assert(row["id"] != "retroarch");
         emulibrary_destroy(h);
     }
     {

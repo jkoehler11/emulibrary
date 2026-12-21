@@ -95,7 +95,9 @@
    "required": true,
    "required_for": [
     "pcsx2",
-    "retroarch"
+    "retroarch",
+    "armsx2",
+    "nethersx2"
    ],
    "recommended_for": [],
    "allow_unknown": true,
