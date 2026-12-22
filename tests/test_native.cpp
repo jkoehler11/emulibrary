@@ -231,6 +231,14 @@ static void android_tests(const std::string &home, const std::string &config) {
         assert(closed["manual"] == true && closed["target"] == "" && closed["copied"].empty());
         assert(has(closed["setup"][0], "RomMArcade/bios/psx"));
 
+        // A setup step names the file its own platform needs, and no other's.
+        setenv("EMULIBRARY_ANDROID_PACKAGES", "com.seleuco.mame4d2024", 1);
+        h = open("37:17");
+        const json gamate = data_of(h, "platform_mapping", "{\"platform\":\"gamate\"}")["emulator"];
+        assert(gamate["id"] == "mame4droid" && gamate["setup"].size() == 2 && has(gamate["setup"][1], "gamate.zip"));
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"casio-pv-1000\"}")["emulator"]["setup"].size() == 1);
+        emulibrary_destroy(h);
+
         // What the front end knows of the store build's cores.
         setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch,com.github.stenzek.duckstation", 1);
         h = open("37:17");
