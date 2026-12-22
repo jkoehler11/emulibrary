@@ -519,7 +519,8 @@
    "kind": "bios",
    "required": true,
    "required_for": [
-    "xemu"
+    "xemu",
+    "x1box"
    ],
    "recommended_for": [],
    "files": [
@@ -559,7 +560,8 @@
    "kind": "firmware",
    "required": true,
    "required_for": [
-    "rpcs3"
+    "rpcs3",
+    "aps3e"
    ],
    "recommended_for": [],
    "files": [
@@ -1246,13 +1248,13 @@
    "allow_unknown": false,
    "files": [
     {
-     "name": "coleco.rom",
+     "name": "colecovision.rom",
      "region": "US",
      "md5": [
       "2c66f5911e5b42b8ebe113403548eee7"
      ],
      "aliases": [
-      "colecovision.rom",
+      "coleco.rom",
       "BIOS.col"
      ]
     }
@@ -1263,6 +1265,11 @@
      "url": "https://docs.libretro.com/library/smsplus/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/gearcoleco_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -1398,11 +1405,13 @@
    "files": [
     {
      "name": "cdimono1.zip",
-     "note": "MAME CD-i BIOS set"
+     "note": "MAME CD-i BIOS set",
+     "retroarch_subdir": "same_cdi/bios"
     },
     {
      "name": "cdibios.zip",
-     "note": "CD-i 200/220 BIOS set"
+     "note": "CD-i 200/220 BIOS set",
+     "retroarch_subdir": "same_cdi/bios"
     }
    ],
    "notes": [
@@ -1413,6 +1422,11 @@
      "url": "https://docs.libretro.com/library/same_cdi/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/same_cdi_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -1497,35 +1511,40 @@
      "md5": [
       "4f984e04a99d56c4cfe36115415d6eb8"
      ],
-     "note": "N88 BASIC ROM"
+     "note": "N88 BASIC ROM",
+     "retroarch_subdir": "quasi88"
     },
     {
      "name": "n88_0.rom",
      "region": "JP",
      "md5": [
       "d675a2ca186c6efcd6277b835de4c7e5"
-     ]
+     ],
+     "retroarch_subdir": "quasi88"
     },
     {
      "name": "n88_1.rom",
      "region": "JP",
      "md5": [
       "e844534dfe5744b381444dbe61ef1b66"
-     ]
+     ],
+     "retroarch_subdir": "quasi88"
     },
     {
      "name": "n88_2.rom",
      "region": "JP",
      "md5": [
       "6548fa45061274dee1ea8ae1e9e93910"
-     ]
+     ],
+     "retroarch_subdir": "quasi88"
     },
     {
      "name": "n88_3.rom",
      "region": "JP",
      "md5": [
       "fc4b76a402ba501e6ba6de4b3e8b4273"
-     ]
+     ],
+     "retroarch_subdir": "quasi88"
     },
     {
      "name": "disk.rom",
@@ -1533,7 +1552,8 @@
      "md5": [
       "793f86784e5608352a5d7f03f03e0858"
      ],
-     "note": "Disk ROM"
+     "note": "Disk ROM",
+     "retroarch_subdir": "quasi88"
     }
    ],
    "notes": [],
@@ -1542,6 +1562,11 @@
      "url": "https://docs.libretro.com/library/quasi88/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/quasi88_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -1561,12 +1586,17 @@
     {
      "name": "bios.rom",
      "region": "JP",
-     "note": "PC-9800 series BIOS"
+     "note": "PC-9800 series BIOS",
+     "retroarch_subdir": "np2kai"
     },
     {
-     "name": "font.rom",
+     "name": "FONT.ROM",
      "region": "JP",
-     "note": "Kanji font ROM"
+     "note": "Kanji font ROM",
+     "retroarch_subdir": "np2kai",
+     "aliases": [
+      "font.rom"
+     ]
     }
    ],
    "notes": [
@@ -1577,6 +1607,11 @@
      "url": "https://docs.libretro.com/library/neko_project_ii_kai/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/np2kai_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -1596,7 +1631,8 @@
     {
      "name": "neogeo.zip",
      "region": "region-free",
-     "note": "Neo Geo BIOS ROM set (MAME/FBNeo)"
+     "note": "Neo Geo BIOS ROM set (MAME/FBNeo)",
+     "retroarch_subdir": "fbneo"
     }
    ],
    "notes": [
@@ -1607,6 +1643,11 @@
      "url": "https://docs.libretro.com/library/fbneo/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/fbneo_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -1629,7 +1670,8 @@
      "md5": [
       "f39572af7584cb5b3f70ae8cc848aba2"
      ],
-     "note": "CDZ BIOS (MAME)"
+     "note": "CDZ BIOS (MAME)",
+     "retroarch_subdir": "neocd"
     },
     {
      "name": "neocd_f.rom",
@@ -1637,7 +1679,8 @@
      "md5": [
       "8834880c33164ccbe6476b559f3e37de"
      ],
-     "note": "Front Loader BIOS"
+     "note": "Front Loader BIOS",
+     "retroarch_subdir": "neocd"
     },
     {
      "name": "front-sp1.bin",
@@ -1645,7 +1688,8 @@
      "md5": [
       "5c2366f25ff92d71788468ca492ebeca"
      ],
-     "note": "Front Loader BIOS (MAME)"
+     "note": "Front Loader BIOS (MAME)",
+     "retroarch_subdir": "neocd"
     },
     {
      "name": "top-sp1.bin",
@@ -1653,7 +1697,8 @@
      "md5": [
       "122aee210324c72e8a11116e6ef9c0d0"
      ],
-     "note": "Top Loader BIOS (MAME)"
+     "note": "Top Loader BIOS (MAME)",
+     "retroarch_subdir": "neocd"
     },
     {
      "name": "uni-bioscd.rom",
@@ -1661,7 +1706,8 @@
      "md5": [
       "08ca8b2dba6662e8024f9e789711c6fc"
      ],
-     "note": "Universe BIOS CD 3.3"
+     "note": "Universe BIOS CD 3.3",
+     "retroarch_subdir": "neocd"
     }
    ],
    "notes": [
@@ -1672,6 +1718,11 @@
      "url": "https://github.com/libretro/neocd_libretro",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/neocd_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -1683,7 +1734,8 @@
    "kind": "bios",
    "required": true,
    "required_for": [
-    "flycast"
+    "flycast",
+    "retroarch"
    ],
    "recommended_for": [],
    "allow_unknown": false,
@@ -1691,7 +1743,8 @@
     {
      "name": "naomi.zip",
      "region": "region-free",
-     "note": "NAOMI BIOS ROM set"
+     "note": "NAOMI BIOS ROM set",
+     "retroarch_subdir": "dc"
     }
    ],
    "notes": [
@@ -1702,6 +1755,11 @@
      "url": "https://docs.libretro.com/library/flycast/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/flycast_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -1713,25 +1771,32 @@
    "kind": "bios",
    "required": true,
    "required_for": [
-    "flycast"
+    "flycast",
+    "retroarch"
    ],
    "recommended_for": [],
    "allow_unknown": false,
    "files": [
     {
-     "name": "naomi.zip",
+     "name": "naomi2.zip",
      "region": "region-free",
-     "note": "NAOMI BIOS ROM set used by NAOMI 2"
+     "note": "NAOMI 2 BIOS ROM set",
+     "retroarch_subdir": "dc"
     }
    ],
    "notes": [
-    "Flycast reads naomi.zip from its data directory; the set is present-unverified."
+    "Flycast reads naomi2.zip from its data directory; the set is present-unverified."
    ],
    "sources": [
     {
      "url": "https://docs.libretro.com/library/flycast/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/flycast_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -1743,7 +1808,8 @@
    "kind": "bios",
    "required": true,
    "required_for": [
-    "flycast"
+    "flycast",
+    "retroarch"
    ],
    "recommended_for": [],
    "allow_unknown": false,
@@ -1751,7 +1817,8 @@
     {
      "name": "naomi.zip",
      "region": "region-free",
-     "note": "NAOMI BIOS ROM set"
+     "note": "NAOMI BIOS ROM set",
+     "retroarch_subdir": "dc"
     }
    ],
    "notes": [
@@ -1762,6 +1829,11 @@
      "url": "https://docs.libretro.com/library/flycast/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/flycast_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -1773,7 +1845,8 @@
    "kind": "bios",
    "required": true,
    "required_for": [
-    "flycast"
+    "flycast",
+    "retroarch"
    ],
    "recommended_for": [],
    "allow_unknown": false,
@@ -1781,7 +1854,8 @@
     {
      "name": "awbios.zip",
      "region": "region-free",
-     "note": "Atomiswave BIOS ROM set"
+     "note": "Atomiswave BIOS ROM set",
+     "retroarch_subdir": "dc"
     }
    ],
    "notes": [
@@ -1792,6 +1866,11 @@
      "url": "https://docs.libretro.com/library/flycast/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/flycast_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -1898,7 +1977,9 @@
    "required_for": [
     "retroarch"
    ],
-   "recommended_for": [],
+   "recommended_for": [
+    "melonds"
+   ],
    "allow_unknown": false,
    "files": [
     {
@@ -1921,6 +2002,30 @@
      "name": "firmware.bin",
      "region": "region-free",
      "note": "DS/DSi firmware"
+    },
+    {
+     "name": "dsi_bios7.bin",
+     "region": "region-free",
+     "required": false,
+     "note": "DSi ARM7 BIOS; needed by games that run only on a DSi."
+    },
+    {
+     "name": "dsi_bios9.bin",
+     "region": "region-free",
+     "required": false,
+     "note": "DSi ARM9 BIOS; needed by games that run only on a DSi."
+    },
+    {
+     "name": "dsi_firmware.bin",
+     "region": "region-free",
+     "required": false,
+     "note": "DSi firmware; needed by games that run only on a DSi."
+    },
+    {
+     "name": "dsi_nand.bin",
+     "region": "region-free",
+     "required": false,
+     "note": "DSi NAND; needed by games that run only on a DSi."
     }
    ],
    "notes": [],
@@ -1929,6 +2034,11 @@
      "url": "https://docs.libretro.com/library/melonds_ds/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/melondsds_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -1951,7 +2061,8 @@
      "md5": [
       "feaf8c5675151e00cfe3ad27673bff29"
      ],
-     "note": "System ROM"
+     "note": "System ROM",
+     "retroarch_subdir": "geartowns"
     },
     {
      "name": "FMT_DOS.ROM",
@@ -1959,7 +2070,8 @@
      "md5": [
       "0585b19930d4a7f4c71bcc8a33746588"
      ],
-     "note": "OS ROM"
+     "note": "OS ROM",
+     "retroarch_subdir": "geartowns"
     },
     {
      "name": "FMT_FNT.ROM",
@@ -1967,7 +2079,14 @@
      "md5": [
       "eb44f2093f51eb7159f03e170b13af76"
      ],
-     "note": "Font ROM"
+     "note": "Font ROM",
+     "retroarch_subdir": "geartowns"
+    },
+    {
+     "name": "FMT_DIC.ROM",
+     "region": "JP",
+     "note": "Dictionary ROM",
+     "retroarch_subdir": "geartowns"
     }
    ],
    "notes": [],
@@ -1976,6 +2095,11 @@
      "url": "https://docs.libretro.com/library/geartowns/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/geartowns_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -2129,12 +2253,15 @@
    "allow_unknown": false,
    "files": [
     {
-     "name": "MacII.rom",
+     "name": "MacII.ROM",
      "region": "region-free",
      "md5": [
       "66223BE1497460F1E60885EEB35E03CC"
      ],
-     "note": "Macintosh II ROM"
+     "note": "Macintosh II ROM",
+     "aliases": [
+      "MacII.rom"
+     ]
     }
    ],
    "notes": [],
@@ -2143,6 +2270,11 @@
      "url": "https://docs.libretro.com/library/minivmac/",
      "checked": "2026-12-03",
      "note": "BIOS filenames and MD5 values"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/minivmac_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   },
@@ -2224,6 +2356,164 @@
     {
      "url": "https://azahar-emu.org/",
      "checked": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "id": "64dd-ipl",
+   "platform": "64dd",
+   "label": "Nintendo 64DD IPL",
+   "mode": "any_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "IPL.n64",
+     "region": "JP",
+     "aliases": [
+      "64DD_IPL.bin"
+     ],
+     "retroarch_subdir": "Mupen64plus",
+     "note": "Read by Mupen64Plus-Next"
+    },
+    {
+     "name": "64DD_IPL.bin",
+     "region": "JP",
+     "aliases": [
+      "IPL.n64"
+     ],
+     "note": "Read by ParaLLEl N64"
+    }
+   ],
+   "notes": [
+    "No published hash: files are present-unverified."
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/mupen64plus_next_gles3_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
+    },
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/parallel_n64_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
+    }
+   ]
+  },
+  {
+   "id": "commander-x16-rom",
+   "platform": "commander-x16",
+   "label": "Commander X16 KERNAL ROM",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "rom.bin",
+     "region": "region-free",
+     "retroarch_subdir": "x16",
+     "note": "From an x16-emulator release (github.com/X16Community/x16-emulator/releases)."
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/x16emu_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
+    }
+   ]
+  },
+  {
+   "id": "super-cassette-vision-bios",
+   "platform": "epoch-super-cassette-vision",
+   "label": "Super Cassette Vision BIOS",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "upd7801g.s01",
+     "region": "JP",
+     "md5": [
+      "635a978fd40db9a18ee44eff449fc126"
+     ]
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/emuscv_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
+    }
+   ]
+  },
+  {
+   "id": "palm-os-rom",
+   "platform": "palm-os",
+   "label": "Palm OS ROM",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "palmos41-en-m515.rom",
+     "region": "region-free",
+     "note": "Palm OS 4.1"
+    },
+    {
+     "name": "palmos40-en-m500.rom",
+     "region": "region-free",
+     "required": false,
+     "note": "Palm OS 4.0"
+    },
+    {
+     "name": "palmos52-en-t3.rom",
+     "region": "region-free",
+     "required": false,
+     "note": "Palm OS 5.2.1"
+    },
+    {
+     "name": "palmos60-en-t3.rom",
+     "region": "region-free",
+     "required": false,
+     "note": "Palm OS 6.0"
+    },
+    {
+     "name": "bootloader-dbvz.rom",
+     "region": "region-free",
+     "required": false,
+     "note": "UART bootloader"
+    }
+   ],
+   "notes": [],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/mu_libretro.info",
+     "checked": "2026-12-21",
+     "note": "firmware paths"
     }
    ]
   }

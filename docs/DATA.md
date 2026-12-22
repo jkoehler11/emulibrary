@@ -190,6 +190,32 @@ Dolphin, DuckStation, Flycast and Eden 0.2.1 created their `Android/data/<packag
 one (Azahar then put `config/` and `log/` there). The folders were read from each emulator's source (RetroArch `platform_unix.c`, Dolphin
 `DirectoryInitialization.kt`, Flycast `getExternalFilesDir`).
 
+**Which emulator.** On Android a platform lists only emulators with an `android` launch row, and
+one with nothing but an `android` row is not listed elsewhere. A platform's `android_emulator`
+overrides `default_emulator` there: PS1, NAOMI and Atomiswave use RetroArch, whose BIOS folder
+other apps can write, where DuckStation's and Flycast's are closed. An installed emulator that can
+start the game now goes before RetroArch without its core. A test starts every platform on a
+simulated phone; only PS5 and Taito Type X have no Android emulator.
+
+**RetroArch's two builds.** The Play Store build (`com.retroarch`) offers 50 cores as add-on
+modules, listed in `core.package_cores` (read from the 1.22.2 APK's module names). The builds on
+retroarch.com (`com.retroarch.aarch64`, `com.retroarch.ra32`) take any core and install beside it.
+Each install method names its `android_packages`; for a platform the store build has no core for,
+only the website's is offered (its row says `other_build` when just the store build is installed),
+and a plan with just the store build is refused with `CORE_NOT_IN_BUILD`. A front end tells what the store build has with `android.cores`, or
+`EMULIBRARY_ANDROID_CORES="com.retroarch=fceumm,snes9x"`; `com.retroarch=*` says it is another
+build of that package (F-Droid's) that takes any core.
+
+**`android_setup`** lists what a person does once inside the emulator, because no other app can:
+choosing a folder, importing a BIOS or firmware. `{bios_folder}` and `{rom_folder}` are filled in;
+an object `{"platforms": [...], "text": "..."}` is a step for those platforms only. `bios.repair`
+copies only into folders of an installed Android build and answers `manual: true` when there is none.
+
+An Android launch row may also have `platforms` (MAME4droid: the machine in `data`, the media switch
+by file extension, and its arguments, used in `platforms_extras`), `title_id` (a pattern read from
+the file name, for emulators that start installed titles), `extras_array` and
+`open_app_without_title`.
+
 An Android launch row in `launch.json` (`android`) is an intent, not an argv: `activity`
 (relative to the package), `action`, `categories`, `data`, `extras`, `extras_bool`, `flags`
 and `rom` (`path` or `uri`). A plan returns `intent` for `startActivity` and the same intent

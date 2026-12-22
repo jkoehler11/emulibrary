@@ -378,7 +378,8 @@
      "url": "https://emudeck.github.io/",
      "checked": "2026-11-30"
     }
-   ]
+   ],
+   "android_emulator": "retroarch"
   },
   {
    "id": "ps2",
@@ -462,7 +463,8 @@
    ],
    "default_emulator": "rpcs3",
    "emulator_ids": [
-    "rpcs3"
+    "rpcs3",
+    "aps3e"
    ],
    "bios_group_ids": [
     "ps3-firmware"
@@ -494,7 +496,8 @@
    "default_emulator": "shadps5",
    "emulator_ids": [
     "shadps5",
-    "rpcs4"
+    "rpcs4",
+    "bachatas4"
    ],
    "bios_group_ids": [
     "ps4-firmware"
@@ -695,7 +698,8 @@
    "emulator_ids": [
     "flycast",
     "mame",
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -720,7 +724,8 @@
    ],
    "default_emulator": "xemu",
    "emulator_ids": [
-    "xemu"
+    "xemu",
+    "x1box"
    ],
    "bios_group_ids": [
     "xbox-bios"
@@ -846,7 +851,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -875,7 +881,8 @@
    ],
    "default_emulator": "xenia",
    "emulator_ids": [
-    "xenia"
+    "xenia",
+    "ax360e"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -1036,7 +1043,9 @@
    "emulator_ids": [
     "retroarch"
    ],
-   "bios_group_ids": [],
+   "bios_group_ids": [
+    "64dd-ipl"
+   ],
    "sources": [
     {
      "url": "https://emudeck.github.io/",
@@ -1286,7 +1295,8 @@
    "default_emulator": "mame",
    "emulator_ids": [
     "mame",
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -1351,7 +1361,8 @@
    "default_emulator": "mame",
    "emulator_ids": [
     "mame",
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -1381,7 +1392,8 @@
    ],
    "default_emulator": "retroarch",
    "emulator_ids": [
-    "retroarch"
+    "retroarch",
+    "vita3k"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -1864,7 +1876,9 @@
    "emulator_ids": [
     "retroarch"
    ],
-   "bios_group_ids": [],
+   "bios_group_ids": [
+    "commander-x16-rom"
+   ],
    "sources": [
     {
      "url": "https://emudeck.github.io/",
@@ -2730,7 +2744,8 @@
    ],
    "default_emulator": "retroarch",
    "emulator_ids": [
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -2937,7 +2952,8 @@
    ],
    "default_emulator": "retroarch",
    "emulator_ids": [
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -2963,7 +2979,8 @@
    ],
    "default_emulator": "retroarch",
    "emulator_ids": [
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -2991,7 +3008,8 @@
    ],
    "default_emulator": "retroarch",
    "emulator_ids": [
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -3077,7 +3095,8 @@
    ],
    "default_emulator": "retroarch",
    "emulator_ids": [
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -3105,7 +3124,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -3136,7 +3156,9 @@
    "emulator_ids": [
     "retroarch"
    ],
-   "bios_group_ids": [],
+   "bios_group_ids": [
+    "super-cassette-vision-bios"
+   ],
    "sources": [
     {
      "url": "https://emudeck.github.io/",
@@ -3162,7 +3184,8 @@
    ],
    "default_emulator": "retroarch",
    "emulator_ids": [
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -3190,7 +3213,8 @@
    ],
    "default_emulator": "retroarch",
    "emulator_ids": [
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -3374,7 +3398,9 @@
    "emulator_ids": [
     "retroarch"
    ],
-   "bios_group_ids": [],
+   "bios_group_ids": [
+    "palm-os-rom"
+   ],
    "sources": [
     {
      "url": "https://emudeck.github.io/",
@@ -3503,7 +3529,8 @@
    ],
    "default_emulator": "retroarch",
    "emulator_ids": [
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -3994,7 +4021,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4026,7 +4054,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4058,7 +4087,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4110,7 +4140,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4151,7 +4182,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4182,7 +4214,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4211,7 +4244,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4242,7 +4276,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4273,7 +4308,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4379,7 +4415,8 @@
    ],
    "default_emulator": "flycast",
    "emulator_ids": [
-    "flycast"
+    "flycast",
+    "retroarch"
    ],
    "bios_group_ids": [
     "naomi-bios"
@@ -4393,7 +4430,8 @@
      "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
      "checked": "2026-12-03"
     }
-   ]
+   ],
+   "android_emulator": "retroarch"
   },
   {
    "id": "naomi2",
@@ -4416,7 +4454,8 @@
    ],
    "default_emulator": "flycast",
    "emulator_ids": [
-    "flycast"
+    "flycast",
+    "retroarch"
    ],
    "bios_group_ids": [
     "naomi-2-bios"
@@ -4430,7 +4469,8 @@
      "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
      "checked": "2026-12-03"
     }
-   ]
+   ],
+   "android_emulator": "retroarch"
   },
   {
    "id": "naomigd",
@@ -4449,7 +4489,8 @@
    ],
    "default_emulator": "flycast",
    "emulator_ids": [
-    "flycast"
+    "flycast",
+    "retroarch"
    ],
    "bios_group_ids": [
     "naomi-gd-bios"
@@ -4463,7 +4504,8 @@
      "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
      "checked": "2026-12-03"
     }
-   ]
+   ],
+   "android_emulator": "retroarch"
   },
   {
    "id": "atomiswave",
@@ -4485,7 +4527,8 @@
    ],
    "default_emulator": "flycast",
    "emulator_ids": [
-    "flycast"
+    "flycast",
+    "retroarch"
    ],
    "bios_group_ids": [
     "atomiswave-bios"
@@ -4499,7 +4542,8 @@
      "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
      "checked": "2026-12-03"
     }
-   ]
+   ],
+   "android_emulator": "retroarch"
   },
   {
    "id": "triforce",
@@ -4547,7 +4591,8 @@
    "default_emulator": "retroarch",
    "emulator_ids": [
     "retroarch",
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4576,7 +4621,8 @@
    "default_emulator": "retroarch",
    "emulator_ids": [
     "retroarch",
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4605,7 +4651,8 @@
    "default_emulator": "retroarch",
    "emulator_ids": [
     "retroarch",
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4635,7 +4682,8 @@
    ],
    "default_emulator": "retroarch",
    "emulator_ids": [
-    "retroarch"
+    "retroarch",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4664,7 +4712,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "retroarch"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -4696,7 +4745,8 @@
    ],
    "default_emulator": "mame",
    "emulator_ids": [
-    "mame"
+    "mame",
+    "mame4droid"
    ],
    "bios_group_ids": [],
    "sources": [
@@ -5223,7 +5273,12 @@
     "z-machine",
     "zx81",
     "zxs",
-    "ps2"
+    "ps2",
+    "naomi",
+    "naomi2",
+    "naomigd",
+    "atomiswave",
+    "playdia"
    ],
    "binaries": [
     "retroarch"
@@ -5330,9 +5385,31 @@
      "runtime_support": "manual",
      "confidence": "documented",
      "notes": [
-      "retroarch.com's own builds (com.retroarch.aarch64, com.retroarch.ra32) are detected too."
+      "The Play Store build. It offers about 50 cores; platforms that need another core use retroarch.com's build, which installs beside it."
      ],
-     "source": "https://play.google.com/store/apps/details?id=com.retroarch"
+     "source": "https://play.google.com/store/apps/details?id=com.retroarch",
+     "android_packages": [
+      "com.retroarch"
+     ]
+    },
+    {
+     "id": "android-website",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "retroarch.com's own build (RetroArch AArch64) can download every core."
+     ],
+     "source": "https://www.retroarch.com/?page=platforms",
+     "android_packages": [
+      "com.retroarch.aarch64",
+      "com.retroarch.ra32"
+     ]
     }
    ],
    "locations": [
@@ -5997,27 +6074,6 @@
      "source": "https://emudeck.github.io/"
     },
     {
-     "path": "{android_storage}/RetroArch/system",
-     "variants": [
-      "android:com.retroarch",
-      "android:com.retroarch.aarch64",
-      "android:com.retroarch.ra32"
-     ],
-     "confidence": "documented",
-     "android_access": "shared"
-    },
-    {
-     "path": "{android_storage}/Android/media/com.retroarch/RetroArch/system",
-     "variants": [
-      "android:com.retroarch"
-     ],
-     "confidence": "documented",
-     "android_access": "shared",
-     "android_api": {
-      "min": 30
-     }
-    },
-    {
      "path": "{android_storage}/Android/media/com.retroarch.aarch64/RetroArch/system",
      "variants": [
       "android:com.retroarch.aarch64"
@@ -6032,6 +6088,30 @@
      "path": "{android_storage}/Android/media/com.retroarch.ra32/RetroArch/system",
      "variants": [
       "android:com.retroarch.ra32"
+     ],
+     "confidence": "documented",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "path": "{android_storage}/RetroArch/system",
+     "variants": [
+      "android:com.retroarch",
+      "android:com.retroarch.aarch64",
+      "android:com.retroarch.ra32"
+     ],
+     "confidence": "documented",
+     "android_access": "shared",
+     "notes": [
+      "Checked on Android 16: retroarch.com's 1.22.2 build targets Android 9 and keeps using this folder. The last row that fits an installed build is the one used on a new phone."
+     ]
+    },
+    {
+     "path": "{android_storage}/Android/media/com.retroarch/RetroArch/system",
+     "variants": [
+      "android:com.retroarch"
      ],
      "confidence": "documented",
      "android_access": "shared",
@@ -6316,6 +6396,14 @@
     "com.retroarch",
     "com.retroarch.aarch64",
     "com.retroarch.ra32"
+   ],
+   "android_setup": [
+    {
+     "platforms": [
+      "spectravideo"
+     ],
+     "text": "blueMSX needs its machine files: in RetroArch, open Online Updater, then Core System Files Downloader, and download blueMSX."
+    }
    ]
   },
   {
@@ -7858,6 +7946,9 @@
    ],
    "android_packages": [
     "com.github.stenzek.duckstation"
+   ],
+   "android_setup": [
+    "DuckStation needs a PlayStation BIOS and keeps it in its own folder, which no other app can write to. In DuckStation's settings, open BIOS, choose Import BIOS and pick the file from {bios_folder}."
    ]
   },
   {
@@ -8258,6 +8349,9 @@
    "android_packages": [
     "org.ppsspp.ppsspp",
     "org.ppsspp.ppssppgold"
+   ],
+   "android_setup": [
+    "Open PPSSPP once and choose where it keeps its saves. No BIOS is needed."
    ]
   },
   {
@@ -8843,6 +8937,9 @@
    ],
    "android_packages": [
     "me.magnum.melonds"
+   ],
+   "android_setup": [
+    "DS games start without BIOS files. DSi games need the DSi files: choose {bios_folder} in melonDS's system settings."
    ]
   },
   {
@@ -9143,6 +9240,9 @@
    "android_packages": [
     "org.azahar_emu.azahar",
     "io.github.lime3ds.android"
+   ],
+   "android_setup": [
+    "Open Azahar once and choose a user folder when it asks. Encrypted games also need aes_keys.txt from {bios_folder}."
    ]
   },
   {
@@ -9704,6 +9804,21 @@
      "notes": [
       "Install this emulator by hand from its own site; emulibrary detects the installer's binary afterwards."
      ]
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "SSimco's Android port; the Cemu project has no Android build of its own."
+     ],
+     "source": "https://github.com/SSimco/Cemu/releases"
     }
    ],
    "locations": [],
@@ -9776,6 +9891,12 @@
    ],
    "apps_macos": [
     "Cemu.app"
+   ],
+   "android_packages": [
+    "info.cemu.cemu"
+   ],
+   "android_setup": [
+    "Open Cemu once and finish its setup. Encrypted disc images (.wud, .wux) also need keys.txt from {bios_folder}; .wua and .rpx games do not."
    ]
   },
   {
@@ -10120,6 +10241,9 @@
    ],
    "android_packages": [
     "com.flycast.emulator"
+   ],
+   "android_setup": [
+    "Dreamcast games start without a BIOS. NAOMI and Atomiswave games need theirs in Flycast's own folder, which no other app can write to: RetroArch's Flycast core gets it from RomMArcade by itself."
    ]
   },
   {
@@ -11614,6 +11738,9 @@
    "binaries_windows": [
     "{win_localappdata}/emulibrary/portable/eden/eglantine.exe"
    ],
+   "android_setup": [
+    "Eden asks for prod.keys and the console firmware when it first opens. Pick prod.keys from {bios_folder}. Games will not start without them."
+   ],
    "apps_macos": [
     "eglantine.app",
     "Eden.app",
@@ -11700,6 +11827,21 @@
      "notes": [
       "The PCSX2-based PS2 emulator for Android; the first choice for PS2 there."
      ],
+     "source": "https://play.google.com/store/apps/details?id=come.nanodata.armsx2"
+    },
+    {
+     "id": "android-github",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The project's own builds."
+     ],
      "source": "https://github.com/ARMSX2/ARMSX2/releases"
     }
    ],
@@ -11729,6 +11871,9 @@
     "com.armsx2",
     "com.armsx2.nightly",
     "come.nanodata.armsx2"
+   ],
+   "android_setup": [
+    "ARMSX2 needs a PlayStation 2 BIOS. When it first opens, choose the BIOS from {bios_folder}."
    ]
   },
   {
@@ -11784,6 +11929,534 @@
    ],
    "android_packages": [
     "xyz.aethersx2.android"
+   ],
+   "android_setup": [
+    "NetherSX2 needs a PlayStation 2 BIOS. When it first opens, import the BIOS from {bios_folder}."
+   ]
+  },
+  {
+   "id": "mame4droid",
+   "name": "MAME4droid",
+   "kind": "standalone",
+   "homepage": "https://github.com/seleuco/MAME4droid-2024",
+   "platforms": [
+    "arcade",
+    "cps1",
+    "cps2",
+    "cps3",
+    "model2",
+    "model3",
+    "stv",
+    "daphne",
+    "astrocade",
+    "game-dot-com",
+    "gamate",
+    "hartung",
+    "casio-pv-1000",
+    "super-acan",
+    "vsmile",
+    "apple-iigs",
+    "colecoadam",
+    "trs-80-color-computer",
+    "dragon-32-slash-64",
+    "acorn-electron",
+    "fm-7",
+    "ti-99",
+    "trs-80",
+    "oric",
+    "sam-coupe",
+    "pc-6001",
+    "casio-pv-2000"
+   ],
+   "binaries": [],
+   "launcher_ids": [
+    "mame4droid"
+   ],
+   "install_methods": [
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "MAME4droid Current, built on a recent MAME."
+     ],
+     "source": "https://play.google.com/store/apps/details?id=com.seleuco.mame4d2024"
+    },
+    {
+     "id": "android-github",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The project's own builds."
+     ],
+     "source": "https://github.com/seleuco/MAME4droid-2024/releases"
+    }
+   ],
+   "bios_dirs": [],
+   "capabilities": {
+    "bios": true,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Android only. MAME told which machine to run, for the systems a libretro core cannot start from a bare tape, disk or cartridge."
+   ],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-21"
+    },
+    {
+     "url": "https://github.com/seleuco/MAME4droid-2024",
+     "checked": "2026-12-21"
+    }
+   ],
+   "android_packages": [
+    "com.seleuco.mame4d2024"
+   ],
+   "android_setup": [
+    "When MAME4droid first opens, choose External storage and pick the RomMArcade folder. To change it later: Settings, General, Change ROMs path.",
+    {
+     "platforms": [
+      "astrocade"
+     ],
+     "text": "MAME needs astrocde.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "game-dot-com"
+     ],
+     "text": "MAME needs gamecom.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "gamate"
+     ],
+     "text": "MAME needs gamate.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "hartung"
+     ],
+     "text": "MAME needs gmaster.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "super-acan"
+     ],
+     "text": "MAME needs supracan.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "vsmile"
+     ],
+     "text": "MAME needs vsmile.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "apple-iigs"
+     ],
+     "text": "MAME needs apple2gs.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "colecoadam"
+     ],
+     "text": "MAME needs adam.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "trs-80-color-computer"
+     ],
+     "text": "MAME needs coco.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "dragon-32-slash-64"
+     ],
+     "text": "MAME needs dragon32.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "acorn-electron"
+     ],
+     "text": "MAME needs electron64.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "fm-7"
+     ],
+     "text": "MAME needs fm7.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "ti-99"
+     ],
+     "text": "MAME needs ti99_4a.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "oric"
+     ],
+     "text": "MAME needs oric1.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "sam-coupe"
+     ],
+     "text": "MAME needs samcoupe.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "trs-80"
+     ],
+     "text": "MAME needs trs80l2.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "pc-6001"
+     ],
+     "text": "MAME needs pc6001.zip, the system ROM set for this machine, in {bios_folder}."
+    },
+    {
+     "platforms": [
+      "casio-pv-2000"
+     ],
+     "text": "MAME needs pv2000.zip, the system ROM set for this machine, in {bios_folder}."
+    }
+   ]
+  },
+  {
+   "id": "vita3k",
+   "name": "Vita3K",
+   "kind": "standalone",
+   "homepage": "https://vita3k.org/",
+   "platforms": [
+    "psvita"
+   ],
+   "binaries": [],
+   "launcher_ids": [
+    "vita3k"
+   ],
+   "install_methods": [
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "android-latest.apk in the continuous release."
+     ],
+     "source": "https://github.com/Vita3K/Vita3K/releases"
+    }
+   ],
+   "bios_dirs": [],
+   "capabilities": {
+    "bios": false,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Android here; Vita3K also has desktop builds, which this catalogue does not cover yet."
+   ],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-21"
+    },
+    {
+     "url": "https://vita3k.org/",
+     "checked": "2026-12-21"
+    }
+   ],
+   "android_packages": [
+    "org.vita3k.emulator",
+    "org.vita3k.emulator.ikhoeyZX"
+   ],
+   "android_setup": [
+    "Vita3K plays games installed inside it. Open it, install the console firmware, then install the game from {rom_folder}. After that a game whose file name has its title ID (PCSE00000) starts by itself; any other opens Vita3K's list."
+   ]
+  },
+  {
+   "id": "aps3e",
+   "name": "aPS3e",
+   "kind": "standalone",
+   "homepage": "https://github.com/aenu1/aps3e",
+   "platforms": [
+    "ps3"
+   ],
+   "binaries": [],
+   "launcher_ids": [
+    "aps3e"
+   ],
+   "install_methods": [
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The RPCS3-based PS3 emulator for Android; needs a fast phone."
+     ],
+     "source": "https://play.google.com/store/apps/details?id=aenu.aps3e"
+    },
+    {
+     "id": "android-github",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The project's own builds."
+     ],
+     "source": "https://github.com/aenu1/aps3e/releases"
+    }
+   ],
+   "bios_dirs": [],
+   "capabilities": {
+    "bios": true,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Android only."
+   ],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-21"
+    },
+    {
+     "url": "https://github.com/aenu1/aps3e",
+     "checked": "2026-12-21"
+    }
+   ],
+   "android_packages": [
+    "aenu.aps3e",
+    "aenu.aps3e.premium"
+   ],
+   "android_setup": [
+    "aPS3e needs the PS3 firmware. Open it, choose Install firmware and pick PS3UPDAT.PUP from {bios_folder}. Disc images (.iso) start from RomMArcade; folder and .pkg games are installed inside aPS3e."
+   ]
+  },
+  {
+   "id": "ax360e",
+   "name": "aX360e",
+   "kind": "standalone",
+   "homepage": "https://play.google.com/store/apps/details?id=aenu.ax360e.free",
+   "platforms": [
+    "xbox360"
+   ],
+   "binaries": [],
+   "launcher_ids": [
+    "ax360e"
+   ],
+   "install_methods": [
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The Xenia-based Xbox 360 emulator for Android; needs a fast phone."
+     ],
+     "source": "https://play.google.com/store/apps/details?id=aenu.ax360e.free"
+    }
+   ],
+   "bios_dirs": [],
+   "capabilities": {
+    "bios": false,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Android only."
+   ],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-21"
+    },
+    {
+     "url": "https://play.google.com/store/apps/details?id=aenu.ax360e.free",
+     "checked": "2026-12-21"
+    }
+   ],
+   "android_packages": [
+    "aenu.ax360e.free",
+    "aenu.ax360e"
+   ],
+   "android_setup": [
+    "Open aX360e once before the first game. No BIOS is needed."
+   ]
+  },
+  {
+   "id": "x1box",
+   "name": "X1 BOX",
+   "kind": "standalone",
+   "homepage": "https://play.google.com/store/apps/details?id=com.izzy2lost.x1box",
+   "platforms": [
+    "xbox"
+   ],
+   "binaries": [],
+   "launcher_ids": [
+    "x1box"
+   ],
+   "install_methods": [
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The xemu-based Xbox emulator for Android."
+     ],
+     "source": "https://play.google.com/store/apps/details?id=com.izzy2lost.x1box"
+    }
+   ],
+   "bios_dirs": [],
+   "capabilities": {
+    "bios": true,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Android only."
+   ],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-21"
+    },
+    {
+     "url": "https://play.google.com/store/apps/details?id=com.izzy2lost.x1box",
+     "checked": "2026-12-21"
+    }
+   ],
+   "android_packages": [
+    "com.izzy2lost.x1box"
+   ],
+   "android_setup": [
+    "X1 BOX needs the Xbox boot ROM, flash image and a hard disk image. When it first opens, pick mcpx_1.0.bin and the flash file from {bios_folder}. Games must be XISO images (.iso)."
+   ]
+  },
+  {
+   "id": "bachatas4",
+   "name": "BachataS4",
+   "kind": "standalone",
+   "homepage": "https://github.com/JICA98/Bachata-S4",
+   "platforms": [
+    "ps4"
+   ],
+   "binaries": [],
+   "launcher_ids": [
+    "bachatas4"
+   ],
+   "install_methods": [
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The shadPS4-based PS4 emulator for Android; experimental."
+     ],
+     "source": "https://play.google.com/store/apps/details?id=com.bachatas4.android"
+    },
+    {
+     "id": "android-github",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The project's own builds."
+     ],
+     "source": "https://github.com/JICA98/Bachata-S4/releases"
+    }
+   ],
+   "bios_dirs": [],
+   "capabilities": {
+    "bios": false,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Android only."
+   ],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-21"
+    },
+    {
+     "url": "https://github.com/JICA98/Bachata-S4",
+     "checked": "2026-12-21"
+    }
+   ],
+   "android_packages": [
+    "com.bachatas4.android",
+    "com.bachatas4.android.github"
+   ],
+   "android_setup": [
+    "BachataS4 plays games added inside it. Open it and add the game from {rom_folder}. After that a game whose file name has its title ID (CUSA00000) starts by itself; any other opens BachataS4."
    ]
   }
  ]

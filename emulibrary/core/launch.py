@@ -7,6 +7,7 @@ library while leaving process ownership and display handoff to the client.
 
 from __future__ import annotations
 
+import re
 import shlex
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -90,6 +91,32 @@ def load_specs(catalog: Catalog, family: str = "linux") -> dict[str, LaunchSpec]
     return out
 
 
+def android_cores(package: str, env: Environment) -> tuple[bool, list[str]] | None:
+    """What the caller says of a package's libretro cores, from
+    EMULIBRARY_ANDROID_CORES ("com.retroarch=fceumm,snes9x;other=*"): whether
+    it is the Play Store build, and the cores it has. None when it says nothing."""
+    for entry in (env.path_ctx.env.get("EMULIBRARY_ANDROID_CORES") or "").split(";"):
+        name, equals, value = entry.partition("=")
+        if equals and name.strip() == package:
+            if value.strip() == "*":
+                return False, []
+            return True, [core.strip() for core in value.split(",") if core.strip()]
+    return None
+
+
+def android_platform_cores(spec: LaunchSpec, package: str, platform_id: str, env: Environment) -> list[str]:
+    """The cores `package` can run the platform with, an installed one first.
+    RetroArch's Play Store build has only the cores the store carries."""
+    cores = list(spec.platform_cores.get(platform_id, []))
+    told = android_cores(package, env)
+    limits = ((spec.android or {}).get("core") or {}).get("package_cores") or {}
+    if package in limits and (told is None or told[0]):
+        cores = [core for core in cores if core in limits[package]]
+    if told and told[0]:
+        cores.sort(key=lambda core: core not in told[1])
+    return cores
+
+
 # am start options for the intent flags a launch row may name.
 _AM_FLAGS = {
     "ACTIVITY_CLEAR_TASK": "--activity-clear-task",
@@ -114,7 +141,23 @@ def _android_plan(chosen: EmulatorSpec, status: Any, spec: LaunchSpec, platform_
                 "message": f"no {chosen.name} package is installed",
                 "android_packages": list(chosen.android_packages),
                 "install_state": status.install_state}
-    package = installs[0]["app_id"]
+    # The build to start: one whose core is installed, else the first that has
+    # a core for this platform.
+    package, core_name, verified = installs[0]["app_id"], "", False
+    if spec.core_required:
+        package = ""
+        for item in installs:
+            cores = [core] if core else android_platform_cores(spec, item["app_id"], platform_id, env)
+            if not cores or verified:
+                continue
+            told = android_cores(item["app_id"], env)
+            has = bool(told and told[0] and cores[0] in told[1])
+            if not package or has:
+                package, core_name, verified = item["app_id"], cores[0], has
+        if not package:
+            return {**base, "available": False, "reason": "CORE_NOT_IN_BUILD",
+                    "message": f"The installed {chosen.name} has no core for {platform_name}. Install {chosen.name} "
+                               "from its own website, which has every core; both can stay installed."}
     rom_kind = str(row.get("rom") or "uri")
     notes = [str(n) for n in (row.get("notes") or [])]
     if rom_kind == "uri":
@@ -129,16 +172,26 @@ def _android_plan(chosen: EmulatorSpec, status: Any, spec: LaunchSpec, platform_
                     "message": "rom_path must be an absolute path on this device", "package": package}
         if (env.os.api_level or 0) >= 30:
             notes.append(f"On Android 11 and later {chosen.name} needs All files access to open a file path.")
-    core_name = ""
-    if spec.core_required:
-        wanted = [core] if core else spec.platform_cores.get(platform_id, [])
-        if not wanted:
-            return {**base, "available": False, "reason": "CORE_REQUIRED",
-                    "message": f"no {chosen.name} core is listed for {platform_name}", "package": package}
-        core_name = wanted[0]
+    # An emulator that starts installed titles needs the game's title ID, which
+    # its file name carries or nothing does.
+    title_pattern = str(row.get("title_id") or "")
+    found = re.search(title_pattern, Path(str(rom_path)).name) if title_pattern else None
+    title_id = found.group(0) if found else ""
+    titled = not title_pattern or bool(title_id)
+    # A platform of its own: MAME has to be told which machine to run and what
+    # the file is.
+    own = (row.get("platforms") or {}).get(platform_id) or {}
+    media = (own.get("media") or {}).get(Path(str(rom_path)).suffix.lower(), own.get("media_default", ""))
+    media_args = (own.get("media_args") or {}).get(media, "")
+    lead_args = own.get("lead_args", "")
+    bios_root = env.path_ctx.variables().get("layout_bios", "")
+    # The game's own path goes in last: its name may hold any text.
     mapping = {
-        "rom_path": str(rom_path), "rom_uri": str(rom_uri or ""), "package": package, "core": core_name,
+        "package": package, "core": core_name, "title_id": title_id,
         "android_storage": env.path_ctx.variables().get("android_storage", "/storage/emulated/0"),
+        "lead_args": f" {lead_args}" if lead_args else "", "media_args": f" {media_args}" if media_args else "",
+        "media": media, "bios_folder": f"{bios_root}/{platform_id}", "bios_root": bios_root,
+        "rom_dir": str(Path(str(rom_path)).parent), "rom_uri": str(rom_uri or ""), "rom_path": str(rom_path),
     }
 
     def sub(value: Any) -> str:
@@ -151,8 +204,12 @@ def _android_plan(chosen: EmulatorSpec, status: Any, spec: LaunchSpec, platform_
     component = f"{package}/{activity}"
     action = sub(row["action"]) if row.get("action") else None
     categories = [sub(c) for c in (row.get("categories") or [])]
-    data = sub(row["data"]) if row.get("data") else None
-    extras = {str(k): sub(v) for k, v in (row.get("extras") or {}).items()}
+    data_spec = own.get("data") if own else row.get("data")
+    data = sub(data_spec) if data_spec else None
+    extras_spec = (row.get("platforms_extras" if own else "extras") or {}) if titled else {}
+    extras = {str(k): sub(v) for k, v in extras_spec.items()}
+    extras_array = {str(k): [sub(v) for v in values]
+                    for k, values in ((row.get("extras_array") or {}) if titled else {}).items()}
     extras_bool = {str(k): bool(v) for k, v in (row.get("extras_bool") or {}).items()}
     flags = [str(f) for f in (row.get("flags") or [])]
     command = ["am", "start", "-n", component]
@@ -167,6 +224,10 @@ def _android_plan(chosen: EmulatorSpec, status: Any, spec: LaunchSpec, platform_
         command += ["-e", key, value]
     for key, value in extras_bool.items():
         command += ["--ez", key, "true" if value else "false"]
+    for key, values in extras_array.items():
+        command += ["--esa", key, ",".join(values)]
+    if not titled:
+        notes.append(f"The file name has no title ID, so {chosen.name} opens at its own list of games.")
     if (env.os.api_level or 0) >= 29:
         notes.append("Android 10 and later only let an app start another app's activity while it is in "
                      "the foreground.")
@@ -177,7 +238,7 @@ def _android_plan(chosen: EmulatorSpec, status: Any, spec: LaunchSpec, platform_
         "package": package,
         "intent": {"package": package, "component": component, "action": action,
                    "categories": categories, "data": data, "extras": extras,
-                   "extras_bool": extras_bool, "flags": flags},
+                   "extras_bool": extras_bool, "extras_array": extras_array, "flags": flags},
         "command": command,
         "rom": {"kind": rom_kind, "path": str(rom_path), "uri": rom_uri},
         "api_level": env.os.api_level,
@@ -185,8 +246,12 @@ def _android_plan(chosen: EmulatorSpec, status: Any, spec: LaunchSpec, platform_
     }
     if core_name:
         # A core lives in the emulator's internal storage, which no other app
-        # can list: the plan names it, RetroArch reports if it is missing.
-        plan["core"] = {"name": core_name, "verified": False}
+        # can list: only the Play Store build's add-ons can be seen.
+        told = android_cores(package, env)
+        plan["core"] = {"name": core_name, "verified": verified, "missing": bool(told and told[0]) and not verified}
+    if not titled and row.get("open_app_without_title"):
+        plan["intent"]["open_app"] = True
+        plan["command"] = ["monkey", "-p", package, "-c", "android.intent.category.LAUNCHER", "1"]
     return plan
 
 
@@ -351,6 +416,11 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
     else:
         candidates = catalog.emulators_for_platform(platform_id)
     specs = load_specs(catalog, family=env.os.family or "linux")
+    if env.os.family == "android" and not emulator_id:
+        # An emulator with no Android launch cannot be the answer there, and
+        # Android may prefer another than the desktop does.
+        first = str(platform.raw.get("android_emulator") or "")
+        candidates = sorted((item for item in candidates if item.id in specs), key=lambda item: item.id != first)
     chosen = None
     status = None
     for candidate in candidates:

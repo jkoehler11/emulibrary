@@ -116,7 +116,7 @@ class CatalogTests(unittest.TestCase):
         """
         platform = self.catalog.platforms["ps4"]
         self.assertEqual(platform.default_emulator, "shadps5")
-        self.assertEqual(platform.emulator_ids, ["shadps5", "rpcs4"])
+        self.assertEqual(platform.emulator_ids, ["shadps5", "rpcs4", "bachatas4"])
         self.assertEqual(self.catalog.find_platform("playstation4").id, "ps4")
         for emulator_id in platform.emulator_ids:
             self.assertIn("ps4", self.catalog.emulators[emulator_id].platforms, emulator_id)

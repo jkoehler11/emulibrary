@@ -1322,15 +1322,149 @@ public:
         }
     }
 
+    // What the front end says of an Android package's libretro cores.  Only
+    // RetroArch's Play Store build shows its cores to other apps, as add-on
+    // modules, and only that build is limited to the ones the store carries.
+    struct AndroidCores {
+        bool store = false;             // the Play Store build
+        std::vector<std::string> cores; // installed, when it is
+    };
+
+    std::optional<AndroidCores> android_cores(const std::string &package) const {
+        const auto told = android_cores_.find(package);
+        if (told != android_cores_.end()) return told->second;
+        // EMULIBRARY_ANDROID_CORES: "com.retroarch=fceumm,snes9x;other=*".
+        const char *given = std::getenv("EMULIBRARY_ANDROID_CORES");
+        std::istringstream entries(given ? given : "");
+        for (std::string entry; std::getline(entries, entry, ';');) {
+            const size_t equals = entry.find('=');
+            if (equals == std::string::npos || trim(entry.substr(0, equals)) != package) continue;
+            AndroidCores out;
+            const std::string value = trim(entry.substr(equals + 1));
+            if (value == "*") return out;
+            out.store = true;
+            std::istringstream names(value);
+            for (std::string name; std::getline(names, name, ',');) {
+                if (!trim(name).empty()) out.cores.push_back(trim(name));
+            }
+            return out;
+        }
+        return std::nullopt;
+    }
+
+    // `packages`: {"com.retroarch": {"store": true, "cores": ["fceumm"]}}.
+    json set_android_cores(const json &payload) {
+        std::map<std::string, AndroidCores> told;
+        const json packages = payload.value("packages", json::object());
+        for (const auto &[package, row] : packages.items()) {
+            told[package] = {get_bool(row, "store"), string_list(row, "cores")};
+        }
+        android_cores_ = std::move(told);
+        return {{"packages", android_cores_.size()}};
+    }
+
+    // The cores `package` can run `platform` with, an installed one first.
+    // Nothing when the emulator takes no core, or this build has none for it.
+    std::vector<std::string> android_platform_cores(const json &spec, const std::string &package,
+                                                    const std::string &platform) const {
+        const json core = spec.value("core", json::object());
+        std::vector<std::string> out = string_list(core.value("platform_cores", json::object()), platform);
+        const auto told = android_cores(package);
+        const json limits = core.value("package_cores", json::object());
+        if (limits.contains(package) && (!told || told->store)) {
+            const auto offered = string_list(limits, package);
+            out.erase(std::remove_if(out.begin(), out.end(), [&](const std::string &name) {
+                return std::find(offered.begin(), offered.end(), name) == offered.end();
+            }), out.end());
+        }
+        if (told && told->store) {
+            std::stable_partition(out.begin(), out.end(), [&](const std::string &name) {
+                return std::find(told->cores.begin(), told->cores.end(), name) != told->cores.end();
+            });
+        }
+        return out;
+    }
+
+    // What an emulator is on this machine for one platform.  On Android a
+    // RetroArch build without a core for the platform cannot play it, so
+    // neither it nor the page to install it from counts for that platform.
+    json detect_for(const std::string &platform, const json &emulator, const AppList &apps) const {
+        json row = detect_emulator(catalog_, emulator, path_context(), apps);
+        if (os_.family != "android") return row;
+        row["setup"] = android_setup(emulator, platform);
+        const json spec = launch_spec(get_string(emulator, "id"));
+        if (!spec.is_object() || !spec.value("core", json::object()).value("required", false)) return row;
+        const auto plays = [&](const std::string &package) { return !android_platform_cores(spec, package, platform).empty(); };
+        json installs = json::array(), methods = json::array();
+        for (const auto &item : row["installs"]) if (plays(get_string(item, "app_id"))) installs.push_back(item);
+        for (const auto &method : row["install_methods"]) {
+            const auto packages = string_list(method, "android_packages");
+            if (packages.empty() || std::any_of(packages.begin(), packages.end(), plays)) methods.push_back(method);
+        }
+        // Installed, but as the build without this platform's core.
+        row["other_build"] = installs.empty() && row.value("installed", false);
+        row["installs"] = installs;
+        row["install_methods"] = methods;
+        row["installed"] = !installs.empty();
+        row["preferred_variant"] = installs.empty() ? "" : installs.front().value("variant", "");
+        if (installs.empty()) row["install_state"] = "manual_required";
+        return row;
+    }
+
+    // What a person has to do once inside the emulator: Android lets no other
+    // app write its settings or hand it a BIOS file.
+    json android_setup(const json &emulator, const std::string &platform) const {
+        json out = json::array();
+        const json *found = catalog_.platform(platform);
+        if (!found) return out;
+        const std::string storage = path_context().variable("android_storage") + "/";
+        const auto shown = [&](const fs::path &path) {
+            const std::string text = path_string(path);
+            return starts_with(text, storage) ? text.substr(storage.size()) : text;
+        };
+        const std::string folder = platform_folder(*found, layout_.naming);
+        for (const auto &row : emulator.value("android_setup", json::array())) {
+            // A step for some platforms only is an object that names them.
+            const auto only = row.is_object() ? string_list(row, "platforms") : std::vector<std::string>();
+            if (!only.empty() && std::find(only.begin(), only.end(), get_string(*found, "id")) == only.end()) continue;
+            std::string step = row.is_object() ? get_string(row, "text") : row.get<std::string>();
+            step = replaced(step, "{bios_folder}", shown(layout_.bios_root / folder));
+            out.push_back(replaced(step, "{rom_folder}", shown(layout_.roms_root / folder)));
+        }
+        return out;
+    }
+
+    static std::string replaced(std::string text, const std::string &key, const std::string &value) {
+        for (size_t at = text.find(key); at != std::string::npos; at = text.find(key, at + value.size())) {
+            text.replace(at, key.size(), value);
+        }
+        return text;
+    }
+
+    // The emulator a platform uses unless another is chosen.  Android has its
+    // own answer where the desktop one does not exist there, or cannot be set
+    // up without the person's help.
+    std::string default_emulator(const json &platform, const json &candidates) const {
+        const std::string wanted = get_string(platform, "default_emulator");
+        if (os_.family != "android") return wanted;
+        for (const std::string &id : {get_string(platform, "android_emulator"), wanted}) {
+            for (const auto &item : candidates) if (!id.empty() && get_string(item, "id") == id) return id;
+        }
+        return candidates.empty() ? "" : get_string(candidates.front(), "id");
+    }
+
     // A platform's emulators on this system.  A frontend whose launch here
     // needs a core, and lists none for the platform, cannot play it: RetroArch
-    // has no PS2 core on Android, so it is not offered for PS2 there.
+    // has no PS2 core on Android, so it is not offered for PS2 there.  Nor is
+    // an emulator that has no Android launch, or one that exists only there.
     json platform_emulators(const std::string &id) const {
         json out = json::array();
         const json *found = catalog_.platform(id);
         const std::string canonical = found ? get_string(*found, "id") : id;
         for (const auto &emulator : catalog_.emulators_for_platform(id)) {
-            const json spec = launch_spec(get_string(emulator, "id"));
+            const std::string emulator_id = get_string(emulator, "id");
+            const json spec = launch_spec(emulator_id);
+            if (os_.family == "android" ? !spec.is_object() : android_only(emulator_id)) continue;
             if (spec.is_object()) {
                 const json core = spec.value("core", json::object());
                 const json listed = core.value("platform_cores", json::object()).value(canonical, json::array());
@@ -1341,13 +1475,21 @@ public:
         return out;
     }
 
+    bool android_only(const std::string &emulator_id) const {
+        const json item = launch_data_.value("emulators", json::object()).value(emulator_id, json::object());
+        return item.contains("android") && !item.contains("linux") && !item.contains("windows") && !item.contains("macos");
+    }
+
     json emulators(const std::string &platform_id) {
         json list = json::array();
+        const json *platform = catalog_.platform(platform_id);
+        const std::string canonical = platform ? get_string(*platform, "id") : platform_id;
         const AppList apps = flatpak_apps();
         const json candidates = platform_id.empty() ? catalog_.emulators : platform_emulators(platform_id);
         int installed = 0;
         for (const auto &emulator : candidates) {
-            json detected = detect_emulator(catalog_, emulator, path_context(), apps);
+            json detected = platform_id.empty() ? detect_emulator(catalog_, emulator, path_context(), apps)
+                                                : detect_for(canonical, emulator, apps);
             if (detected.value("installed", false)) installed++;
             list.push_back(detected);
         }
@@ -1366,9 +1508,10 @@ public:
         json chosen;
         json detected = json::array();
         json default_candidate;
-        const std::string default_id = get_string(*platform, "default_emulator");
-        for (const auto &emulator : platform_emulators(id)) {
-            json candidate = detect_emulator(catalog_, emulator, path_context(), apps);
+        const json offered = platform_emulators(id);
+        const std::string default_id = default_emulator(*platform, offered);
+        for (const auto &emulator : offered) {
+            json candidate = detect_for(id, emulator, apps);
             detected.push_back(candidate);
         }
         describe_methods(detected);
@@ -1379,13 +1522,16 @@ public:
             }
         }
         const std::string choice = chosen.is_null() ? std::string() : get_string(chosen, "id");
-        if (chosen.is_null() && !default_candidate.is_null() && default_candidate.value("installed", false)) {
-            chosen = default_candidate;
-        }
-        if (chosen.is_null()) {
-            for (const auto &candidate : detected) {
-                if (candidate.value("installed", false)) { chosen = candidate; break; }
-            }
+        // On Android an installed emulator that can start the game now goes
+        // before RetroArch still waiting for its core.
+        const auto ready = [&](const json &candidate) {
+            return candidate.value("installed", false) &&
+                   (os_.family != "android" || android_core_ready(id, get_string(candidate, "id"), candidate));
+        };
+        for (const bool any : {false, true}) {
+            const auto fits = [&](const json &candidate) { return any ? candidate.value("installed", false) : ready(candidate); };
+            if (chosen.is_null() && !default_candidate.is_null() && fits(default_candidate)) chosen = default_candidate;
+            for (const auto &candidate : detected) if (chosen.is_null() && fits(candidate)) chosen = candidate;
         }
         if (chosen.is_null() && !default_candidate.is_null()) chosen = default_candidate;
         if (chosen.is_null() && !detected.empty()) chosen = detected.front();
@@ -1417,6 +1563,22 @@ public:
         return result;
     }
 
+    // Whether an installed Android emulator has a core for the platform, as far
+    // as this machine can tell: a build that hides its cores is taken at its word.
+    bool android_core_ready(const std::string &platform, const std::string &emulator, const json &status) const {
+        const json spec = launch_spec(emulator);
+        if (!spec.is_object() || !spec.value("core", json::object()).value("required", false)) return true;
+        for (const auto &item : status.value("installs", json::array())) {
+            const std::string package = get_string(item, "app_id");
+            const auto told = android_cores(package);
+            const auto cores = android_platform_cores(spec, package, platform);
+            if (cores.empty()) continue;
+            if (!told || !told->store) return true;
+            if (std::find(told->cores.begin(), told->cores.end(), cores.front()) != told->cores.end()) return true;
+        }
+        return false;
+    }
+
     // An intent, not a process, as launch._android_plan builds it: a front-end
     // app sends it with startActivity; `am start` serves Termux or adb shell.
     json android_launch_plan(const json &payload, const std::string &id, const json &platform,
@@ -1425,12 +1587,28 @@ public:
         const std::string name = get_string(chosen, "name", emulator_id);
         json base = {{"platform", id}, {"platform_name", get_string(platform, "name", id)},
                      {"emulator", emulator_id}, {"emulator_name", name}};
-        std::string package;
-        for (const auto &wanted : chosen.value("android_packages", json::array())) {
-            for (const auto &item : status.value("installs", json::array())) {
-                if (item.value("app_id", "") == wanted) { package = wanted.get<std::string>(); break; }
+        const json core_spec = spec.value("core", json::object());
+        const bool needs_core = core_spec.value("required", false);
+        // The build to start: one whose core is installed, else the first that
+        // has a core for this platform.
+        std::string package, core = needs_core ? get_string(payload, "core") : std::string();
+        bool verified = false, without_core = false;
+        for (const auto &wanted : string_list(chosen, "android_packages")) {
+            const json installs = status.value("installs", json::array());
+            const bool here = std::any_of(installs.begin(), installs.end(), [&](const json &item) { return get_string(item, "app_id") == wanted; });
+            if (!here || verified) continue;
+            if (!needs_core) {
+                if (package.empty()) package = wanted;
+                continue;
             }
-            if (!package.empty()) break;
+            auto cores = android_platform_cores(spec, wanted, id);
+            const std::string asked = get_string(payload, "core");
+            if (!asked.empty()) cores = {asked};
+            if (cores.empty()) { without_core = true; continue; }
+            const auto told = android_cores(wanted);
+            const bool has = told && told->store &&
+                             std::find(told->cores.begin(), told->cores.end(), cores.front()) != told->cores.end();
+            if (package.empty() || has) package = wanted, core = cores.front(), verified = has;
         }
         auto refuse = [&](const std::string &reason, const std::string &message) {
             json out = base;
@@ -1440,6 +1618,12 @@ public:
             if (!package.empty()) out["package"] = package;
             return out;
         };
+        if (package.empty() && without_core) {
+            json out = refuse("CORE_NOT_IN_BUILD", "The installed " + name + " has no core for " + get_string(platform, "name", id) +
+                              ". Install " + name + " from its own website, which has every core; both can stay installed.");
+            for (const auto &method : string_methods(chosen, id, spec)) if (out.value("install_source", "").empty()) out["install_source"] = method;
+            return out;
+        }
         if (package.empty()) {
             json out = refuse("EMULATOR_NOT_INSTALLED", "no " + name + " package is installed");
             out["android_packages"] = chosen.value("android_packages", json::array());
@@ -1459,26 +1643,39 @@ public:
             if (rom_path.empty() || rom_path.front() != '/') return refuse("ROM_PATH_NOT_ABSOLUTE", "rom_path must be an absolute path on this device");
             if (os_.api_level >= 30) notes.push_back("On Android 11 and later " + name + " needs All files access to open a file path.");
         }
-        std::string core;
-        const json core_spec = spec.value("core", json::object());
-        if (core_spec.value("required", false)) {
-            core = get_string(payload, "core");
-            if (core.empty()) {
-                const json cores = core_spec.value("platform_cores", json::object()).value(id, json::array());
-                if (!cores.empty() && cores.front().is_string()) core = cores.front().get<std::string>();
-            }
-            if (core.empty()) return refuse("CORE_REQUIRED", "no " + name + " core is listed for " + get_string(platform, "name", id));
+        if (needs_core && core.empty()) return refuse("CORE_REQUIRED", "no " + name + " core is listed for " + get_string(platform, "name", id));
+        // An emulator that starts installed titles needs the game's title ID,
+        // which its file name carries or nothing does.
+        std::string title_id;
+        const std::string title_pattern = get_string(spec, "title_id");
+        if (!title_pattern.empty()) {
+            std::smatch match;
+            const std::string file = to_utf8(from_utf8(rom_path).filename());
+            if (std::regex_search(file, match, std::regex(title_pattern))) title_id = match.str();
+        }
+        const bool titled = title_pattern.empty() || !title_id.empty();
+        // A platform of its own: MAME has to be told which machine to run and
+        // what the file is.
+        const json own = spec.value("platforms", json::object()).value(id, json::object());
+        std::string media, media_args, lead_args;
+        if (!own.empty()) {
+            media = own.value("media", json::object()).value(lower(from_utf8(rom_path).extension().string()), get_string(own, "media_default"));
+            const std::string extra = own.value("media_args", json::object()).value(media, std::string());
+            if (!extra.empty()) media_args = " " + extra;
+            if (!get_string(own, "lead_args").empty()) lead_args = " " + get_string(own, "lead_args");
         }
         const PathContext ctx = path_context();
-        const std::map<std::string, std::string> mapping = {
-            {"{rom_path}", rom_path}, {"{rom_uri}", rom_uri}, {"{package}", package}, {"{core}", core},
-            {"{android_storage}", ctx.variable("android_storage")}};
+        // The game's own path goes in last: its name may hold any text.
+        const std::vector<std::pair<std::string, std::string>> mapping = {
+            {"{package}", package}, {"{core}", core}, {"{title_id}", title_id},
+            {"{android_storage}", ctx.variable("android_storage")},
+            {"{lead_args}", lead_args}, {"{media_args}", media_args}, {"{media}", media},
+            {"{bios_folder}", path_string(layout_.bios_root / platform_folder(platform, layout_.naming))},
+            {"{bios_root}", path_string(layout_.bios_root)},
+            {"{rom_dir}", path_string(from_utf8(rom_path).parent_path())},
+            {"{rom_uri}", rom_uri}, {"{rom_path}", rom_path}};
         auto sub = [&](std::string text) {
-            for (const auto &[key, value] : mapping) {
-                for (size_t at = text.find(key); at != std::string::npos; at = text.find(key, at + value.size())) {
-                    text.replace(at, key.size(), value);
-                }
-            }
+            for (const auto &[key, value] : mapping) text = replaced(std::move(text), key, value);
             return text;
         };
         const std::string component = package + "/" + sub(get_string(spec, "activity"));
@@ -1494,8 +1691,9 @@ public:
             intent["categories"].push_back(sub(category.get<std::string>()));
             command.insert(command.end(), {"-c", intent["categories"].back().get<std::string>()});
         }
-        if (!get_string(spec, "data").empty()) {
-            intent["data"] = sub(get_string(spec, "data"));
+        const std::string data = own.empty() ? get_string(spec, "data") : get_string(own, "data");
+        if (!data.empty()) {
+            intent["data"] = sub(data);
             command.insert(command.end(), {"-d", intent["data"].get<std::string>()});
         }
         static const std::map<std::string, std::string> am_flags = {
@@ -1505,10 +1703,26 @@ public:
             const auto found = am_flags.find(flag.get<std::string>());
             if (found != am_flags.end()) command.push_back(found->second);
         }
-        const json extras_spec = spec.value("extras", json::object());
+        const json extras_spec = !titled ? json::object() : spec.value(own.empty() ? "extras" : "platforms_extras", json::object());
         for (const auto &[key, value] : extras_spec.items()) {
             intent["extras"][key] = sub(value.get<std::string>());
             command.insert(command.end(), {"-e", key, intent["extras"][key].get<std::string>()});
+        }
+        intent["extras_array"] = json::object();
+        const json arrays_spec = titled ? spec.value("extras_array", json::object()) : json::object();
+        for (const auto &[key, values] : arrays_spec.items()) {
+            std::string joined;
+            for (const auto &value : values) {
+                const std::string item = sub(value.get<std::string>());
+                intent["extras_array"][key].push_back(item);
+                joined += (joined.empty() ? "" : ",") + item;
+            }
+            command.insert(command.end(), {"--esa", key, joined});
+        }
+        if (!titled) notes.push_back("The file name has no title ID, so " + name + " opens at its own list of games.");
+        if (!titled && get_bool(spec, "open_app_without_title")) {
+            intent["open_app"] = true;
+            command = {"monkey", "-p", package, "-c", "android.intent.category.LAUNCHER", "1"};
         }
         const json extras_bool_spec = spec.value("extras_bool", json::object());
         for (const auto &[key, value] : extras_bool_spec.items()) {
@@ -1527,8 +1741,23 @@ public:
         plan["rom"] = {{"kind", rom_kind}, {"path", rom_path}, {"uri", rom_uri.empty() ? json(nullptr) : json(rom_uri)}};
         plan["api_level"] = os_.api_level;
         plan["notes"] = notes;
-        if (!core.empty()) plan["core"] = {{"name", core}, {"verified", false}};
+        plan["setup"] = android_setup(chosen, id);
+        if (!core.empty()) {
+            const auto told = android_cores(package);
+            plan["core"] = {{"name", core}, {"verified", verified}, {"missing", told && told->store && !verified}};
+        }
         return plan;
+    }
+
+    // The pages that install a build of this emulator which plays the platform.
+    std::vector<std::string> string_methods(const json &emulator, const std::string &platform, const json &spec) const {
+        std::vector<std::string> out;
+        for (const auto &method : emulator.value("install_methods", json::array())) {
+            const auto packages = string_list(method, "android_packages");
+            if (std::any_of(packages.begin(), packages.end(), [&](const std::string &package) {
+                    return !android_platform_cores(spec, package, platform).empty(); })) out.push_back(get_string(method, "source"));
+        }
+        return out;
     }
 
     json launch_plan(const json &payload) {
@@ -1553,14 +1782,15 @@ public:
             candidates = json::array({*emulator});
         }
         const AppList apps = flatpak_apps();
-        const std::string default_id = get_string(*platform, "default_emulator");
+        const std::string default_id = default_emulator(*platform, candidates);
         json chosen;
         json chosen_status;
         json default_status;
         json first_installed;
         json first_installed_status;
         for (const auto &emulator : candidates) {
-            json detected = detect_emulator(catalog_, emulator, path_context(), apps);
+            json detected = requested_emulator.empty() ? detect_for(id, emulator, apps)
+                                                       : detect_emulator(catalog_, emulator, path_context(), apps);
             if (detected.value("id", "") == default_id) {
                 default_status = detected;
                 if (detected.value("installed", false)) {
@@ -1859,6 +2089,7 @@ public:
         if (method == "cheevos.login" || method == "cheevos.logout") return cheevos_write(payload, method == "cheevos.login");
         if (method == "bios") return bios(payload);
         if (method == "bios.repair") return repair_bios(payload);
+        if (method == "android.cores") return set_android_cores(payload);
         if (method == "cores") return cores(get_string(payload, "platform"), get_string(payload, "emulator", "retroarch"));
         if (method == "core.uninstall") return uninstall_core(payload);
         if (method == "saves") return saves(payload);
@@ -1995,6 +2226,7 @@ private:
     json launch_data_;
     json os_data_;
     json devices_data_;
+    std::map<std::string, AndroidCores> android_cores_;
     mutable std::optional<AppList> flatpak_cache_;
     mutable std::chrono::steady_clock::time_point flatpak_cache_at_{};
     mutable unsigned flatpak_cache_revision_ = 0;
@@ -2768,14 +3000,17 @@ private:
         const json &emulator = *catalog_.emulator(id);
         std::error_code ec;
         std::optional<fs::path> target;
+        std::vector<fs::path> targets;
         if (id == "retroarch") target = retroarch_dir("system_directory");
         if (!target) {
             // The installed build's folder, one that exists if there is one.
             std::set<std::string> variants;
             const json status = detect_emulator(catalog_, emulator, path_context(), flatpak_apps());
             for (const auto &install : status.value("installs", json::array())) {
-                variants.insert(get_string(install, "kind") == "flatpak" ? get_string(install, "variant") : "native");
+                const std::string kind = get_string(install, "kind");
+                variants.insert(kind == "flatpak" || kind == "android" ? get_string(install, "variant") : "native");
             }
+            std::vector<fs::path> own_folders;  // Android: every folder an installed build may read
             int best = 4;
             for (const auto &row : emulator.value("bios_dirs", json::array())) {
                 if (android_row_state(row, os_) != "applies" || linux_row_on_mac(row, emulator["bios_dirs"], os_)) continue;
@@ -2783,13 +3018,28 @@ private:
                 if (!path) continue;
                 const auto own = string_list(row, "variants");
                 const bool fits = std::any_of(own.begin(), own.end(), [&](const std::string &item) { return variants.count(item) > 0; });
+                // An Android emulator reads only its own folders; a desktop
+                // path resolves inside the front end's private storage.
+                if (os_.family == "android") {
+                    if (fits) own_folders.push_back(*path);
+                    continue;
+                }
                 const int score = (fits ? 0 : 2) + (fs::is_directory(*path, ec) ? 0 : 1);
                 if (score < best) best = score, target = path;
             }
+            // The last row is the newest Android's folder, used until one exists.
+            for (const auto &folder : own_folders) if (fs::is_directory(folder, ec)) targets.push_back(folder);
+            if (targets.empty() && !own_folders.empty()) targets.push_back(own_folders.back());
+            if (!targets.empty()) target = targets.back();
         }
+        if (targets.empty() && target) targets.push_back(*target);
         json out = {{"platform", get_string(scan, "platform")}, {"emulator", id}, {"dry_run", dry_run},
                     {"target", target ? to_utf8(*target) : ""}, {"copied", json::array()}, {"failed", json::array()}};
-        if (!target) return out;
+        if (os_.family == "android") out["setup"] = android_setup(emulator, platform);
+        if (!target) {
+            if (os_.family == "android") out["manual"] = true;
+            return out;
+        }
         for (const auto &group : scan["groups"]) {
             for (const auto &file : group["files"]) {
                 const std::string status = get_string(file, "status");
@@ -2797,26 +3047,27 @@ private:
                 if (status != "valid" && status != "present_unverified") continue;
                 const fs::path found = from_utf8(get_string(file, "path"));
                 if (!fs::is_regular_file(found, ec)) continue;
-                fs::path folder = *target;
-                // A libretro core looks in its own folder under system/: the
-                // file's RetroArch folder when it names one (LRPS2 reads
-                // pcsx2/bios/, where standalone PCSX2 reads its own root),
-                // else the first folder every emulator expects.
-                const json &subdirs = file["expected_subdirs"];
-                const std::string core_dir = get_string(file, "retroarch_subdir");
-                if (id == "retroarch" && !core_dir.empty()) folder /= from_utf8(core_dir);
-                else if (id == "retroarch" && !subdirs.empty()) folder /= from_utf8(subdirs.front().get<std::string>());
-                const fs::path destination = folder / from_utf8(get_string(file, "name")).filename();
-                if (fs::exists(destination, ec)) continue;
-                if (!dry_run) {
-                    fs::create_directories(folder, ec);
-                    if (!ec) fs::copy_file(found, destination, ec);
-                    if (ec) {
-                        out["failed"].push_back({{"name", file["name"]}, {"reason", ec.message()}});
-                        continue;
+                for (fs::path folder : targets) {
+                    // A libretro core looks in its own folder under system/: the
+                    // file's RetroArch folder when it names one (LRPS2 reads
+                    // pcsx2/bios/, where standalone PCSX2 reads its own root),
+                    // else the first folder every emulator expects.
+                    const json &subdirs = file["expected_subdirs"];
+                    const std::string core_dir = get_string(file, "retroarch_subdir");
+                    if (id == "retroarch" && !core_dir.empty()) folder /= from_utf8(core_dir);
+                    else if (id == "retroarch" && !subdirs.empty()) folder /= from_utf8(subdirs.front().get<std::string>());
+                    const fs::path destination = folder / from_utf8(get_string(file, "name")).filename();
+                    if (fs::exists(destination, ec)) continue;
+                    if (!dry_run) {
+                        fs::create_directories(folder, ec);
+                        if (!ec) fs::copy_file(found, destination, ec);
+                        if (ec) {
+                            out["failed"].push_back({{"name", file["name"]}, {"reason", ec.message()}});
+                            continue;
+                        }
                     }
+                    out["copied"].push_back({{"name", file["name"]}, {"from", to_utf8(found)}, {"to", to_utf8(destination)}});
                 }
-                out["copied"].push_back({{"name", file["name"]}, {"from", to_utf8(found)}, {"to", to_utf8(destination)}});
             }
         }
         out["status"] = bios_scan(platform, id);
@@ -2832,6 +3083,25 @@ private:
         const std::string id = get_string(*platform, "id"), emulator_id = get_string(*emulator, "id");
         const json spec = launch_spec(emulator_id);
         const json core = spec.is_object() ? spec.value("core", json::object()) : json::object();
+        if (core.value("required", false) && os_.family == "android") {
+            const json status = detect_for(id, *emulator, flatpak_apps());
+            for (const auto &install : status["installs"]) {
+                const std::string package = get_string(install, "app_id");
+                const auto told = android_cores(package);
+                if (!told || !told->store) continue;
+                json installed = json::array(), missing = json::array(), chosen = nullptr;
+                for (const auto &name : told->cores) installed.push_back({{"name", name}, {"path", ""}, {"size_bytes", nullptr}});
+                const auto preferred = android_platform_cores(spec, package, id);
+                for (const auto &name : preferred) {
+                    if (std::find(told->cores.begin(), told->cores.end(), name) == told->cores.end()) missing.push_back(name);
+                    else if (chosen.is_null()) chosen = name;
+                }
+                return {{"platform", id}, {"emulator", emulator_id}, {"supported", true}, {"core_required", true},
+                        {"core_dirs", json::array()}, {"installed", installed}, {"preferred", preferred}, {"missing", missing},
+                        {"platform_core", chosen}, {"can_install", false}, {"package", package},
+                        {"install_note", "In RetroArch, open Online Updater, then Core Downloader, to add a core."}};
+            }
+        }
         if (!core.value("required", false) || os_.family == "android") {
             return {{"platform", id}, {"emulator", emulator_id}, {"supported", false}, {"reason", "NO_CORE_CONTRACT"},
                     {"installed", json::array()}, {"preferred", json::array()}, {"missing", json::array()}};

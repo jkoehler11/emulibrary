@@ -8,6 +8,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <set>
 #include <string>
 #if !defined(_WIN32)
 #include <unistd.h>
@@ -122,7 +123,7 @@ static void android_tests(const std::string &home, const std::string &config) {
             "{\"platform\":\"nes\",\"emulator\":\"retroarch\",\"rom_path\":\"/storage/emulated/0/ROMs/Game.nes\"}");
         assert(plan["available"] == true);
         assert(plan["intent"]["component"] == "com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture");
-        assert(plan["intent"]["extras"]["LIBRETRO"] == "/data/data/com.retroarch.aarch64/cores/mesen_libretro_android.so");
+        assert(plan["intent"]["extras"]["LIBRETRO"] == "/data/data/com.retroarch.aarch64/cores/fceumm_libretro_android.so");
         assert(plan["intent"]["extras"]["CONFIGFILE"] == storage + "/Android/data/com.retroarch.aarch64/files/retroarch.cfg");
         assert(plan["command"][0] == "am" && plan["command"][3] == plan["intent"]["component"]);
 
@@ -143,7 +144,7 @@ static void android_tests(const std::string &home, const std::string &config) {
         std::vector<std::string> ps2_ids;
         const json ps2_rows = data_of(h, "emulators", "{\"platform\":\"ps2\"}");
         for (const auto &row : ps2_rows["emulators"]) ps2_ids.push_back(row["id"]);
-        assert((ps2_ids == std::vector<std::string>{"pcsx2", "armsx2", "nethersx2"}));
+        assert((ps2_ids == std::vector<std::string>{"armsx2", "nethersx2"}));
         const std::string uri = "content://com.android.externalstorage.documents/document/primary%3AGame.iso";
         const json armsx2 = data_of(h, "launch_plan",
             (std::string("{\"platform\":\"ps2\",\"emulator\":\"armsx2\",\"rom_path\":\"/sdcard/Game.iso\",\"rom_uri\":\"") + uri + "\"}").c_str());
@@ -156,6 +157,109 @@ static void android_tests(const std::string &home, const std::string &config) {
         const json no_core = data_of(h, "platform_mapping", "{\"platform\":\"ps2\"}");
         for (const auto &row : no_core["emulators"]) assert(row["id"] != "retroarch");
         emulibrary_destroy(h);
+    }
+    {
+        // A new phone: every platform is offered an emulator with an Android
+        // install page, and with that build installed the game starts.
+        EmuLibraryHandle *h = open("37:17");
+        const std::string given = getenv("EMULIBRARY_ANDROID_PACKAGES");
+        const json catalog = data_of(h, "catalog");
+        std::map<std::string, std::string> offered;  // platform -> package to install
+        setenv("EMULIBRARY_ANDROID_PACKAGES", "", 1);
+        emulibrary_destroy(h);
+        h = open("37:17");
+        for (const auto &platform : catalog["platforms"]) {
+            const std::string id = platform["id"];
+            const json mapping = data_of(h, "platform_mapping", json{{"platform", id}}.dump().c_str());
+            if (id == "ps5" || id == "type-x") { assert(mapping["emulators"].empty()); continue; }
+            const json row = mapping["emulator"];
+            json packages;
+            for (const auto &method : row["install_methods"]) {
+                if (method["applicable"] != true || !packages.is_null()) continue;
+                assert(method["source"].get<std::string>().rfind("https://", 0) == 0);
+                if (method.contains("android_packages")) packages = method["android_packages"];
+                else for (const auto &item : catalog["emulators"]) if (item["id"] == row["id"]) packages = item["android_packages"];
+            }
+            if (packages.is_null() || packages.empty()) std::cerr << id << ": no way to install " << row["id"] << "\n";
+            assert(!packages.is_null() && !packages.empty());
+            offered[id] = row["id"].get<std::string>() + "|" + packages.front().get<std::string>();
+        }
+        assert(offered["psx"] == "retroarch|com.retroarch");
+        assert(offered["vectrex"] == "retroarch|com.retroarch.aarch64");   // no core in the store build
+        assert(offered["snes"] == "retroarch|com.retroarch");             // Snes9x has no Android version
+        emulibrary_destroy(h);
+        std::set<std::string> builds;
+        for (const auto &[id, value] : offered) builds.insert(value.substr(value.find('|') + 1));
+        for (const auto &build : builds) {
+            setenv("EMULIBRARY_ANDROID_PACKAGES", build.c_str(), 1);
+            h = open("37:17");
+            for (const auto &[id, value] : offered) {
+                if (value.substr(value.find('|') + 1) != build) continue;
+                const json mapping = data_of(h, "platform_mapping", json{{"platform", id}}.dump().c_str());
+                assert(mapping["launcher"] == value.substr(0, value.find('|')) && mapping["launcher_ready"] == true);
+                const json plan = data_of(h, "launch_plan", json{{"platform", id}, {"emulator", mapping["launcher"]},
+                    {"rom_path", storage + "/RomMArcade/roms/x/Game.bin"}, {"rom_uri", "content://x/Game.bin"}}.dump().c_str());
+                if (plan["available"] != true) std::cerr << id << ": " << plan.dump() << "\n";
+                assert(plan["available"] == true && plan["package"] == build);
+            }
+            emulibrary_destroy(h);
+        }
+
+        // BIOS files go to the folder the installed build reads, in the core's
+        // own subfolder, and never to the front end's private storage.
+        const std::string library = storage + "/RomMArcade";
+        put(library + "/bios/naomi/naomi.zip", "zip");
+        put(library + "/bios/pc-9800-series/bios.rom", "rom");
+        put(library + "/bios/psx/scph5501.bin", std::string(524288, 'x'));
+        const auto repair = [&](const char *packages, const char *platform, const char *emulator) {
+            setenv("EMULIBRARY_ANDROID_PACKAGES", packages, 1);
+            EmuLibraryHandle *phone = open("37:17");
+            data_of(phone, "layout.set", json{{"preset", "custom"}, {"root", library}}.dump().c_str());
+            const json out = data_of(phone, "bios.repair", json{{"platform", platform}, {"emulator", emulator}, {"dry_run", false}}.dump().c_str());
+            emulibrary_destroy(phone);
+            return out;
+        };
+        const std::string media = storage + "/Android/media/com.retroarch/RetroArch/system";
+        std::filesystem::remove_all(storage + "/Android/media/com.retroarch/RetroArch/system");
+        assert(repair("com.retroarch", "naomi", "retroarch")["target"] == media);
+        assert(std::filesystem::exists(media + "/dc/naomi.zip"));
+        // retroarch.com's build uses the shared RetroArch folder on every Android.
+        const std::string site = storage + "/RetroArch/system";
+        repair("com.retroarch.aarch64", "pc-9800-series", "retroarch");
+        assert(std::filesystem::exists(site + "/np2kai/bios.rom"));
+        const json closed = repair("com.github.stenzek.duckstation", "psx", "duckstation");
+        assert(closed["manual"] == true && closed["target"] == "" && closed["copied"].empty());
+        assert(has(closed["setup"][0], "RomMArcade/bios/psx"));
+
+        // A setup step names the file its own platform needs, and no other's.
+        setenv("EMULIBRARY_ANDROID_PACKAGES", "com.seleuco.mame4d2024", 1);
+        h = open("37:17");
+        const json gamate = data_of(h, "platform_mapping", "{\"platform\":\"gamate\"}")["emulator"];
+        assert(gamate["id"] == "mame4droid" && gamate["setup"].size() == 2 && has(gamate["setup"][1], "gamate.zip"));
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"casio-pv-1000\"}")["emulator"]["setup"].size() == 1);
+        emulibrary_destroy(h);
+
+        // What the front end knows of the store build's cores.
+        setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch,com.github.stenzek.duckstation", 1);
+        h = open("37:17");
+        const auto cores_are = [&](const json &cores) {
+            data_of(h, "android.cores", json{{"packages", {{"com.retroarch", {{"store", true}, {"cores", cores}}}}}}.dump().c_str());
+        };
+        cores_are(json::array({"nestopia"}));
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"nes\"}")["core"] == "nestopia");
+        // PS1 has no core yet, and DuckStation can start it now.
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"psx\"}")["launcher"] == "duckstation");
+        cores_are(json::array({"pcsx_rearmed"}));
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"psx\"}")["launcher"] == "retroarch");
+        const json snes = data_of(h, "platform_mapping", "{\"platform\":\"snes\"}");
+        assert(snes["core_ready"] == false && snes["core_missing"][0] == "snes9x");
+        const json vectrex = data_of(h, "platform_mapping", "{\"platform\":\"vectrex\"}");
+        assert(vectrex["launcher_ready"] == false);           // the store build cannot play it
+        assert(vectrex["emulator"]["other_build"] == true && snes["emulator"]["other_build"] == false);
+        assert(has(vectrex["emulator"]["install_methods"].dump(), "retroarch.com"));
+        assert(!has(vectrex["emulator"]["install_methods"].dump(), "play.google.com"));
+        emulibrary_destroy(h);
+        setenv("EMULIBRARY_ANDROID_PACKAGES", given.c_str(), 1);
     }
     {
         setenv("EMULIBRARY_ANDROID_FULL_ACCESS", "1", 1);
