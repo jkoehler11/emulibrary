@@ -246,6 +246,7 @@ static void android_tests(const std::string &home, const std::string &config) {
         assert(snes["core_ready"] == false && snes["core_missing"][0] == "snes9x");
         const json vectrex = data_of(h, "platform_mapping", "{\"platform\":\"vectrex\"}");
         assert(vectrex["launcher_ready"] == false);           // the store build cannot play it
+        assert(vectrex["emulator"]["other_build"] == true && snes["emulator"]["other_build"] == false);
         assert(has(vectrex["emulator"]["install_methods"].dump(), "retroarch.com"));
         assert(!has(vectrex["emulator"]["install_methods"].dump(), "play.google.com"));
         emulibrary_destroy(h);

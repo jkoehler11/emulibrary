@@ -180,8 +180,8 @@ simulated phone; only PS5 and Taito Type X have no Android emulator.
 modules, listed in `core.package_cores` (read from the 1.22.2 APK's module names). The builds on
 retroarch.com (`com.retroarch.aarch64`, `com.retroarch.ra32`) take any core and install beside it.
 Each install method names its `android_packages`; for a platform the store build has no core for,
-only the website's is offered, and a plan with just the store build is refused with
-`CORE_NOT_IN_BUILD`. A front end tells what the store build has with `android.cores`, or
+only the website's is offered (its row says `other_build` when just the store build is installed),
+and a plan with just the store build is refused with `CORE_NOT_IN_BUILD`. A front end tells what the store build has with `android.cores`, or
 `EMULIBRARY_ANDROID_CORES="com.retroarch=fceumm,snes9x"`; `com.retroarch=*` says it is another
 build of that package (F-Droid's) that takes any core.
 

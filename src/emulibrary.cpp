@@ -1384,6 +1384,8 @@ public:
             const auto packages = string_list(method, "android_packages");
             if (packages.empty() || std::any_of(packages.begin(), packages.end(), plays)) methods.push_back(method);
         }
+        // Installed, but as the build without this platform's core.
+        row["other_build"] = installs.empty() && row.value("installed", false);
         row["installs"] = installs;
         row["install_methods"] = methods;
         row["installed"] = !installs.empty();
