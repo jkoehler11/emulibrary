@@ -420,7 +420,9 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
         # An emulator with no Android launch cannot be the answer there, and
         # Android may prefer another than the desktop does.
         first = str(platform.raw.get("android_emulator") or "")
-        candidates = sorted((item for item in candidates if item.id in specs), key=lambda item: item.id != first)
+        by_choice = platform.raw.get("android_by_choice") or []
+        candidates = sorted((item for item in candidates if item.id in specs and item.id not in by_choice),
+                            key=lambda item: item.id != first)
     chosen = None
     status = None
     for candidate in candidates:

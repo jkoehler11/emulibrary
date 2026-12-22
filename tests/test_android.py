@@ -177,6 +177,16 @@ class AndroidHostTests(unittest.TestCase):
         self.assertFalse(detect_emulator(self.ctx.catalog, self.ctx.catalog.emulators["dolphin"], env).installed)
         self.assertEqual(env.to_dict()["android"]["packages"], ["com.retroarch.aarch64", "org.ppsspp.ppsspp"])
 
+    def test_flycast_is_used_for_arcade_only_when_chosen(self):
+        rom = "/s/roms/arcade/pacman.zip"
+        for packages, wanted, expected in (("com.flycast.emulator,com.retroarch", None, "retroarch"),
+                                           ("com.flycast.emulator", None, "retroarch"),
+                                           ("com.flycast.emulator,com.seleuco.mame4d2024", None, "mame4droid"),
+                                           ("com.flycast.emulator,com.retroarch", "flycast", "flycast")):
+            with self.subTest(packages=packages, wanted=wanted):
+                plan = build_launch_plan(self.ctx.catalog, self.env(36, packages), "arcade", wanted, rom)
+                self.assertEqual(plan["emulator"], expected)
+
     def test_retroarch_plan_is_an_intent_with_a_core(self):
         env = self.env(33, "com.retroarch.aarch64")
         plan = build_launch_plan(self.ctx.catalog, env, "nes", "retroarch", "/storage/emulated/0/ROMs/nes/Game.nes")
