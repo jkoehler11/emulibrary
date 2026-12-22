@@ -149,7 +149,10 @@ static void android_tests(const std::string &home, const std::string &config) {
         // The real device: system properties, and the real package manager.
         unsetenv("EMULIBRARY_ANDROID_PACKAGES");
         unsetenv("EMULIBRARY_ANDROID_ABIS");
-        unsetenv("EMULIBRARY_ANDROID_TV");
+        // As the package manager says it: an emulated TV has no "tv" in
+        // ro.build.characteristics.
+        const char *tv = std::getenv("EMULIBRARY_TEST_TV");
+        if (tv && *tv) setenv("EMULIBRARY_ANDROID_TV", tv, 1); else unsetenv("EMULIBRARY_ANDROID_TV");
         EmuLibraryHandle *h = open(nullptr);
         const json status = data_of(h, "status");
         assert(status["os"]["family"] == "android");
@@ -162,7 +165,6 @@ static void android_tests(const std::string &home, const std::string &config) {
         }
         assert(settings);
         assert(!status["os"]["abis"].empty());
-        const char *tv = std::getenv("EMULIBRARY_TEST_TV");
         if (tv && *tv) assert(status["os"]["tv"] == (std::string(tv) == "1"));
         std::cout << "device: " << status["os"].dump() << " " << status["device"].dump() << "\n";
         emulibrary_destroy(h);

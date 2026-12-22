@@ -114,5 +114,5 @@ jobs:
             adb shell mkdir -p /data/local/tmp/emulibrary/data /data/local/tmp/emulibrary/home
             adb push android-tests/${{ matrix.arch }}/. /data/local/tmp/emulibrary/
             adb push data/. /data/local/tmp/emulibrary/data/
-            adb shell "cd /data/local/tmp/emulibrary && chmod 755 emulibrary_tests && LD_LIBRARY_PATH=. EMULIBRARY_TEST_TV=${{ matrix.target == 'android-tv' && '1' || '0' }} EMULIBRARY_TEST_HOME=/data/local/tmp/emulibrary/home EMULIBRARY_TEST_DATA=/data/local/tmp/emulibrary/data ./emulibrary_tests; echo exit=\$?" | tee device.log
+            adb shell "cd /data/local/tmp/emulibrary && chmod 755 emulibrary_tests && LD_LIBRARY_PATH=. EMULIBRARY_TEST_TV=$(adb shell pm has-feature android.software.leanback | grep -c true) EMULIBRARY_TEST_HOME=/data/local/tmp/emulibrary/home EMULIBRARY_TEST_DATA=/data/local/tmp/emulibrary/data ./emulibrary_tests; echo exit=\$?" | tee device.log
             grep -q '^exit=0' device.log
