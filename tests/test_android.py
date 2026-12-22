@@ -198,6 +198,8 @@ class AndroidHostTests(unittest.TestCase):
                          "/data/data/com.retroarch.aarch64/cores/fceumm_libretro_android.so")
         self.assertEqual(intent["extras"]["CONFIGFILE"],
                          f"{self.storage}/Android/data/com.retroarch.aarch64/files/retroarch.cfg")
+        # RetroArch that is open quits when it gets another game, and does not come back.
+        self.assertEqual(intent["flags"], ["ACTIVITY_CLEAR_TASK"])
         self.assertEqual(plan["command"][:4], ["am", "start", "-n", intent["component"]])
         self.assertIn("-e", plan["command"])
         self.assertFalse(plan["core"]["verified"])

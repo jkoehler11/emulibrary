@@ -214,6 +214,7 @@ static void android_tests(const std::string &home, const std::string &config) {
         assert(plan["intent"]["component"] == "com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture");
         assert(plan["intent"]["extras"]["LIBRETRO"] == "/data/data/com.retroarch.aarch64/cores/fceumm_libretro_android.so");
         assert(plan["intent"]["extras"]["CONFIGFILE"] == storage + "/Android/data/com.retroarch.aarch64/files/retroarch.cfg");
+        assert(plan["intent"]["flags"] == json::array({"ACTIVITY_CLEAR_TASK"}));
         assert(plan["command"][0] == "am" && plan["command"][3] == plan["intent"]["component"]);
 
         const json refused = data_of(h, "launch_plan",

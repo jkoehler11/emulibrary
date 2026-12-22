@@ -1377,6 +1377,9 @@
    "android": {
     "activity": "com.retroarch.browser.retroactivity.RetroActivityFuture",
     "rom": "path",
+    "flags": [
+     "ACTIVITY_CLEAR_TASK"
+    ],
     "extras": {
      "ROM": "{rom_path}",
      "LIBRETRO": "/data/data/{package}/cores/{core}_libretro_android.so",
