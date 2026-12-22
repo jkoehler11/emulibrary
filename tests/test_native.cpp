@@ -156,7 +156,10 @@ static void android_tests(const std::string &home, const std::string &config) {
         assert(status["os"]["api_level"].get<int>() >= 26);
         assert(status["os"]["source"] == "system properties");
         bool settings = false;
-        for (const auto &package : status["android"]["packages"]) if (package == "com.android.settings") settings = true;
+        for (const auto &package : status["android"]["packages"]) {
+            // A TV has its own settings app.
+            if (package == "com.android.settings" || package == "com.android.tv.settings") settings = true;
+        }
         assert(settings);
         assert(!status["os"]["abis"].empty());
         const char *tv = std::getenv("EMULIBRARY_TEST_TV");
