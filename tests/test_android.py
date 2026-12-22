@@ -185,7 +185,7 @@ class AndroidHostTests(unittest.TestCase):
         self.assertEqual(intent["component"],
                          "com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture")
         self.assertEqual(intent["extras"]["LIBRETRO"],
-                         "/data/data/com.retroarch.aarch64/cores/mesen_libretro_android.so")
+                         "/data/data/com.retroarch.aarch64/cores/fceumm_libretro_android.so")
         self.assertEqual(intent["extras"]["CONFIGFILE"],
                          f"{self.storage}/Android/data/com.retroarch.aarch64/files/retroarch.cfg")
         self.assertEqual(plan["command"][:4], ["am", "start", "-n", intent["component"]])
@@ -193,6 +193,75 @@ class AndroidHostTests(unittest.TestCase):
         self.assertFalse(plan["core"]["verified"])
         self.assertTrue(any("All files access" in note for note in plan["notes"]))
         self.assertTrue(any("foreground" in note for note in plan["notes"]))
+
+    def test_every_platform_has_an_emulator_that_can_be_installed_and_started(self):
+        """The one a new phone is offered, from its own install page."""
+        specs = load_specs(self.ctx.catalog, "android")
+        offered = specs["retroarch"].android["core"]["package_cores"]["com.retroarch"]
+        self.assertEqual(len(offered), 50)
+        for platform in self.ctx.catalog.platforms.values():
+            launchable = [i for i in platform.emulator_ids if i in specs]
+            if platform.id in {"ps5", "type-x"}:      # nothing runs these on Android
+                self.assertEqual(launchable, [], platform.id)
+                continue
+            started = []
+            for emulator_id in launchable:
+                emulator = self.ctx.catalog.emulators[emulator_id]
+                for method in emulator.raw["install_methods"]:
+                    if "android" not in method["os"].get("families", []):
+                        continue
+                    self.assertTrue(method["source"].startswith("https://"), emulator_id)
+                    packages = method.get("android_packages") or emulator.android_packages
+                    self.assertTrue(set(packages) <= set(emulator.android_packages), emulator_id)
+                    plan = build_launch_plan(self.ctx.catalog, self.env(37, packages[0]), platform.id, emulator_id,
+                                             "/storage/emulated/0/RomMArcade/roms/x/Game.bin", rom_uri="content://x/Game.bin")
+                    if not plan["available"]:
+                        self.assertEqual(plan["reason"], "CORE_NOT_IN_BUILD", (platform.id, emulator_id, plan))
+                        continue
+                    if packages[0] == "com.retroarch":
+                        self.assertIn(plan["core"]["name"], offered, platform.id)
+                    started.append(emulator_id)
+            self.assertTrue(started, f"{platform.id} has no Android emulator that can be installed and started")
+
+    def test_an_installed_core_is_preferred_and_a_missing_one_named(self):
+        def plan(platform, packages, cores):
+            env = self.env(37, packages, EMULIBRARY_ANDROID_CORES=cores)
+            return build_launch_plan(self.ctx.catalog, env, platform, "retroarch", "/storage/emulated/0/G.nes")
+        self.assertEqual(plan("nes", "com.retroarch", "com.retroarch=nestopia")["core"],
+                         {"name": "nestopia", "verified": True, "missing": False})
+        self.assertEqual(plan("nes", "com.retroarch", "com.retroarch=")["core"],
+                         {"name": "fceumm", "verified": False, "missing": True})
+        # Vectrex has no core in the store build: only the website's plays it.
+        self.assertEqual(plan("vectrex", "com.retroarch", "com.retroarch=snes9x")["reason"], "CORE_NOT_IN_BUILD")
+        self.assertEqual(plan("vectrex", "com.retroarch,com.retroarch.aarch64", "com.retroarch=")["package"],
+                         "com.retroarch.aarch64")
+        # F-Droid's com.retroarch is not the store build and takes any core.
+        self.assertEqual(plan("vectrex", "com.retroarch", "com.retroarch=*")["core"]["name"], "vecx")
+
+    def test_mame_is_told_the_machine_and_what_the_file_is(self):
+        env = self.env(37, "com.seleuco.mame4d2024")
+        def intent(platform, name):
+            return build_launch_plan(self.ctx.catalog, env, platform, "mame4droid", f"/s/roms/{platform}/{name}",
+                                     rom_uri="content://x/g")["intent"]
+        coco = intent("trs-80-color-computer", "It's {media}.cas")
+        self.assertEqual(coco["data"], "coco")
+        self.assertTrue(coco["extras"]["cli_params"].endswith("'cloadm:exec\\n' -cass '/s/roms/trs-80-color-computer/It's {media}.cas'"),
+                        coco["extras"]["cli_params"])
+        self.assertIn(" -cart '", intent("trs-80-color-computer", "Game.ccc")["extras"]["cli_params"])
+        arcade = intent("arcade", "pacman.zip")
+        self.assertEqual(arcade["data"], "content://x/g")
+        self.assertNotIn("pacman", arcade["extras"]["cli_params"])
+
+    def test_an_emulator_of_installed_titles_needs_the_title_id(self):
+        env = self.env(37, "org.vita3k.emulator,com.bachatas4.android")
+        vita = build_launch_plan(self.ctx.catalog, env, "psvita", "vita3k", "/s/Game [PCSE00120].vpk")["intent"]
+        self.assertEqual(vita["extras_array"], {"AppStartParameters": ["-r", "PCSE00120"]})
+        bare = build_launch_plan(self.ctx.catalog, env, "psvita", "vita3k", "/s/Game.vpk")
+        self.assertEqual(bare["intent"]["extras_array"], {})
+        self.assertTrue(any("title ID" in note for note in bare["notes"]))
+        ps4 = build_launch_plan(self.ctx.catalog, env, "ps4", "bachatas4", "/s/Game.pkg")["intent"]
+        self.assertTrue(ps4["open_app"])
+        self.assertEqual(ps4["extras"], {})
 
     def test_saf_emulators_need_a_content_uri(self):
         env = self.env(34, "org.ppsspp.ppsspp,com.github.stenzek.duckstation")
