@@ -173,7 +173,8 @@ one (Azahar then put `config/` and `log/` there). The folders were read from eac
 one with nothing but an `android` row is not listed elsewhere. A platform's `android_emulator`
 overrides `default_emulator` there: PS1, NAOMI and Atomiswave use RetroArch, whose BIOS folder
 other apps can write, where DuckStation's and Flycast's are closed. An installed emulator that can
-start the game now goes before RetroArch without its core. A test starts every platform on a
+start the game now goes before RetroArch without its core. `android_by_choice` names emulators
+used there only when a person picks them: Flycast plays none of the Arcade platform's MAME sets. A test starts every platform on a
 simulated phone; only PS5 and Taito Type X have no Android emulator.
 
 **RetroArch's two builds.** The Play Store build (`com.retroarch`) offers 50 cores as add-on

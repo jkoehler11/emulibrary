@@ -707,6 +707,10 @@
      "url": "https://emudeck.github.io/",
      "checked": "2026-11-30"
     }
+   ],
+   "android_emulator": "retroarch",
+   "android_by_choice": [
+    "flycast"
    ]
   },
   {

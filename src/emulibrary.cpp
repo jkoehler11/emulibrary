@@ -1455,6 +1455,14 @@ public:
         return candidates.empty() ? "" : get_string(candidates.front(), "id");
     }
 
+    // Flycast opens the generic Arcade platform's NAOMI sets and none of its
+    // MAME ones, so on Android it is used there only when a person picks it.
+    bool only_by_choice(const json &platform, const std::string &emulator_id) const {
+        if (os_.family != "android") return false;
+        const auto ids = string_list(platform, "android_by_choice");
+        return std::find(ids.begin(), ids.end(), emulator_id) != ids.end();
+    }
+
     // A platform's emulators on this system.  A frontend whose launch here
     // needs a core, and lists none for the platform, cannot play it: RetroArch
     // has no PS2 core on Android, so it is not offered for PS2 there.  Nor is
@@ -1531,7 +1539,10 @@ public:
                    (os_.family != "android" || android_core_ready(id, get_string(candidate, "id"), candidate));
         };
         for (const bool any : {false, true}) {
-            const auto fits = [&](const json &candidate) { return any ? candidate.value("installed", false) : ready(candidate); };
+            const auto fits = [&](const json &candidate) {
+                if (only_by_choice(*platform, get_string(candidate, "id"))) return false;
+                return any ? candidate.value("installed", false) : ready(candidate);
+            };
             if (chosen.is_null() && !default_candidate.is_null() && fits(default_candidate)) chosen = default_candidate;
             for (const auto &candidate : detected) if (chosen.is_null() && fits(candidate)) chosen = candidate;
         }
@@ -1800,7 +1811,8 @@ public:
                     chosen_status = detected;
                 }
             }
-            if (detected.value("installed", false) && first_installed.is_null()) {
+            const bool offered = !requested_emulator.empty() || !only_by_choice(*platform, get_string(emulator, "id"));
+            if (offered && detected.value("installed", false) && first_installed.is_null()) {
                 first_installed = emulator;
                 first_installed_status = detected;
             }

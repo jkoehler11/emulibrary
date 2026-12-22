@@ -239,6 +239,23 @@ static void android_tests(const std::string &home, const std::string &config) {
         assert(data_of(h, "platform_mapping", "{\"platform\":\"casio-pv-1000\"}")["emulator"]["setup"].size() == 1);
         emulibrary_destroy(h);
 
+        // Flycast plays none of the Arcade platform's MAME sets: installed
+        // beside RetroArch, or without it, it is used only when chosen.
+        const auto arcade = [&](const char *packages, const char *chosen) {
+            setenv("EMULIBRARY_ANDROID_PACKAGES", packages, 1);
+            EmuLibraryHandle *phone = open("37:17");
+            data_of(phone, "android.cores", json{{"packages", {{"com.retroarch", {{"store", true}, {"cores", json::array()}}}}}}.dump().c_str());
+            const json out = data_of(phone, "platform_mapping", json{{"platform", "arcade"}, {"emulator", chosen}}.dump().c_str());
+            const json plan = data_of(phone, "launch_plan", json{{"platform", "arcade"}, {"emulator", chosen}, {"rom_path", "/s/pacman.zip"}}.dump().c_str());
+            assert(plan["emulator"] == out["launcher"]);
+            emulibrary_destroy(phone);
+            return out["launcher"].get<std::string>();
+        };
+        assert(arcade("com.flycast.emulator,com.retroarch", "") == "retroarch");      // its core still to come
+        assert(arcade("com.flycast.emulator", "") == "retroarch");
+        assert(arcade("com.flycast.emulator,com.seleuco.mame4d2024", "") == "mame4droid");
+        assert(arcade("com.flycast.emulator,com.retroarch", "flycast") == "flycast");
+
         // What the front end knows of the store build's cores.
         setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch,com.github.stenzek.duckstation", 1);
         h = open("37:17");
