@@ -305,5 +305,68 @@ class AndroidHostTests(unittest.TestCase):
         self.assertEqual([m.id for m in desktop], ["android"])
 
 
+class GoogleTvTests(unittest.TestCase):
+    """A TV or TV box: often a 32-bit Android, and never a web browser."""
+
+    def setUp(self):
+        self.home = tempdir("android-tv-")
+        self.ctx = make_context(self.home)
+
+    def tearDown(self):
+        self.ctx.close()
+        cleanup(self.home)
+
+    def env(self, abis: str, tv: str, device: str):
+        facts = {"EMULIBRARY_ANDROID_SDK": "34:14", "EMULIBRARY_ANDROID_ABIS": abis,
+                 "EMULIBRARY_ANDROID_TV": tv, "EMULIBRARY_ANDROID_DEVICE": device}
+        with mock.patch.dict(os.environ, facts):
+            target = detect_os(platform_module=FakeLinuxPlatform())
+        path_ctx = PathContext.create(home=self.home, env={"PATH": "", "EMULIBRARY_ANDROID_PACKAGES": ""}, family="android")
+        return snapshot(path_ctx, target, self.ctx.catalog, path_env=host_path())
+
+    def methods(self, env, emulator: str) -> dict[str, dict]:
+        status = detect_emulator(self.ctx.catalog, self.ctx.catalog.emulators[emulator], env)
+        self.state = status.install_state
+        return {method["id"]: method for method in status.methods}
+
+    def test_a_32_bit_box_gets_only_what_runs_on_it(self):
+        env = self.env("armeabi-v7a,armeabi", "tv", "kirkwood")
+        self.assertEqual((env.device.device_id, env.device.confidence), ("google-tv-streamer", "high"))
+        self.assertTrue(env.os.to_dict()["tv"])
+        self.assertFalse(any(method["applicable"] for method in self.methods(env, "dolphin").values()))
+        self.assertEqual(self.state, "unsupported_cpu")
+        website = self.methods(env, "retroarch")["android-website"]
+        self.assertEqual(website["apk"]["package"], "com.retroarch.ra32")
+        self.assertFalse(website["needs_browser"])
+        plan = build_launch_plan(self.ctx.catalog, env, "gc", None, "/sdcard/a.iso")
+        self.assertEqual(plan["reason"], "NO_EMULATOR")
+        self.assertIn("armeabi-v7a", plan["message"])
+
+    def test_a_tv_offers_no_page_it_cannot_open(self):
+        env = self.env("arm64-v8a,armeabi-v7a", "1", "songshan")
+        self.assertEqual(env.device.device_id, "google-tv")
+        armsx2 = [key for key, method in self.methods(env, "armsx2").items() if method["applicable"]]
+        self.assertEqual(armsx2, ["android-github"])
+        self.assertTrue(self.methods(env, "eden")["android"]["needs_browser"])
+
+    def test_a_phone_is_as_it_was(self):
+        env = self.env("arm64-v8a,armeabi-v7a", "0", "akita")
+        self.assertEqual(env.device.device_id, "android-device")
+        self.assertIn("android", self.methods(env, "armsx2"))
+        self.assertFalse(self.methods(env, "eden")["android"]["needs_browser"])
+
+    def test_every_apk_row_is_complete(self):
+        def problems():
+            return {issue["code"] for issue in self.ctx.catalog.errors()} & {"APK_ABIS", "APK_PACKAGE", "APK_SOURCE", "ANDROID_ABIS"}
+        self.assertEqual(problems(), set())
+        rows = next(m for m in self.ctx.catalog.emulators["ppsspp"].install_methods if m.apk).apk
+        whole = dict(rows[0])
+        try:
+            rows[0].update(sha256="", package="com.example", abis=["mips"])
+            self.assertEqual(problems(), {"APK_ABIS", "APK_PACKAGE", "APK_SOURCE"})
+        finally:
+            rows[0].update(whole)
+
+
 if __name__ == "__main__":
     unittest.main()

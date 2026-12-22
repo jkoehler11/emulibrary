@@ -5394,7 +5394,13 @@
      "source": "https://play.google.com/store/apps/details?id=com.retroarch",
      "android_packages": [
       "com.retroarch"
-     ]
+     ],
+     "android_abis": [
+      "arm64-v8a",
+      "x86_64",
+      "armeabi-v7a"
+     ],
+     "android_tv": true
     },
     {
      "id": "android-website",
@@ -5407,12 +5413,36 @@
      "runtime_support": "manual",
      "confidence": "documented",
      "notes": [
-      "retroarch.com's own build (RetroArch AArch64) can download every core."
+      "retroarch.com's own builds can download every core: RetroArch AArch64, and RetroArch 32-bit for the many TV boxes that run a 32-bit Android."
      ],
      "source": "https://www.retroarch.com/?page=platforms",
      "android_packages": [
       "com.retroarch.aarch64",
       "com.retroarch.ra32"
+     ],
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a",
+        "x86_64"
+       ],
+       "package": "com.retroarch.aarch64",
+       "version": "1.22.2",
+       "url": "https://buildbot.libretro.com/stable/1.22.2/android/RetroArch_aarch64.apk",
+       "sha256": "7bd5d208dfe93cc8e2ea6c04608948ce1a045980f160a58ca2d0993aa20ad213",
+       "size_bytes": 183956821
+      },
+      {
+       "abis": [
+        "armeabi-v7a",
+        "x86"
+       ],
+       "package": "com.retroarch.ra32",
+       "version": "1.22.2",
+       "url": "https://buildbot.libretro.com/stable/1.22.2/android/RetroArch_ra32.apk",
+       "sha256": "9e964f53089a302401a6d5b1451d7ce5539f39b85eb0a305d8d77e6edcbf803f",
+       "size_bytes": 183797621
+      }
      ]
     }
    ],
@@ -6684,6 +6714,12 @@
      ],
      "text": "blueMSX needs its machine files: in RetroArch, open Online Updater, then Core System Files Downloader, and download blueMSX."
     }
+   ],
+   "android_abis": [
+    "arm64-v8a",
+    "x86_64",
+    "armeabi-v7a",
+    "x86"
    ]
   },
   {
@@ -6803,7 +6839,8 @@
      "runtime_support": "manual",
      "confidence": "documented",
      "notes": [],
-     "source": "https://play.google.com/store/apps/details?id=org.dolphinemu.dolphinemu"
+     "source": "https://play.google.com/store/apps/details?id=org.dolphinemu.dolphinemu",
+     "android_tv": true
     }
    ],
    "locations": [
@@ -7426,6 +7463,10 @@
    ],
    "android_packages": [
     "org.dolphinemu.dolphinemu"
+   ],
+   "android_abis": [
+    "arm64-v8a",
+    "x86_64"
    ]
   },
   {
@@ -8349,7 +8390,37 @@
      "notes": [
       "PPSSPP Gold is detected too."
      ],
-     "source": "https://play.google.com/store/apps/details?id=org.ppsspp.ppsspp"
+     "source": "https://play.google.com/store/apps/details?id=org.ppsspp.ppsspp",
+     "android_tv": true
+    },
+    {
+     "id": "android-website",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The project's own build."
+     ],
+     "source": "https://www.ppsspp.org/download/",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+       ],
+       "package": "org.ppsspp.ppsspp",
+       "version": "2.0.1",
+       "url": "https://www.ppsspp.org/files/2_0_1/ppsspp.apk",
+       "sha256": "0e17e29946032b5efeb4e7984b84380f192a8a549100add2a7daf902065d581b",
+       "size_bytes": 47276104
+      }
+     ]
     }
    ],
    "locations": [
@@ -8638,6 +8709,11 @@
    ],
    "android_setup": [
     "Open PPSSPP once and choose where it keeps its saves. No BIOS is needed."
+   ],
+   "android_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
    ]
   },
   {
@@ -8965,7 +9041,19 @@
      "notes": [
       "melonDS on Android is rafaelvcaetano's port (me.magnum.melonds)."
      ],
-     "source": "https://github.com/rafaelvcaetano/melonDS-android/releases"
+     "source": "https://github.com/rafaelvcaetano/melonDS-android/releases",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+       ],
+       "package": "me.magnum.melonds",
+       "repo": "rafaelvcaetano/melonDS-android",
+       "asset": "app-gitHub-prod-release\\.apk"
+      }
+     ]
     }
    ],
    "locations": [
@@ -9226,6 +9314,11 @@
    ],
    "android_setup": [
     "DS games start without BIOS files. DSi games need the DSi files: choose {bios_folder} in melonDS's system settings."
+   ],
+   "android_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
    ]
   },
   {
@@ -9322,7 +9415,18 @@
      "notes": [
       "The Play Store build keeps Lime3DS's package id, io.github.lime3ds.android."
      ],
-     "source": "https://github.com/azahar-emu/azahar/releases"
+     "source": "https://github.com/azahar-emu/azahar/releases",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a",
+        "x86_64"
+       ],
+       "package": "org.azahar_emu.azahar",
+       "repo": "azahar-emu/azahar",
+       "asset": "azahar-android-vanilla-[0-9.]+\\.apk"
+      }
+     ]
     }
    ],
    "locations": [
@@ -9529,6 +9633,10 @@
    ],
    "android_setup": [
     "Open Azahar once and choose a user folder when it asks. Encrypted games also need aes_keys.txt from {bios_folder}."
+   ],
+   "android_abis": [
+    "arm64-v8a",
+    "x86_64"
    ]
   },
   {
@@ -10110,7 +10218,17 @@
      "notes": [
       "SSimco's Android port; the Cemu project has no Android build of its own."
      ],
-     "source": "https://github.com/SSimco/Cemu/releases"
+     "source": "https://github.com/SSimco/Cemu/releases",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a"
+       ],
+       "package": "info.cemu.cemu",
+       "repo": "SSimco/Cemu",
+       "asset": "Cemu-[0-9.]+\\.apk"
+      }
+     ]
     }
    ],
    "locations": [],
@@ -10189,6 +10307,9 @@
    ],
    "android_setup": [
     "Open Cemu once and finish its setup. Encrypted disc images (.wud, .wux) also need keys.txt from {bios_folder}; .wua and .rpx games do not."
+   ],
+   "android_abis": [
+    "arm64-v8a"
    ]
   },
   {
@@ -10291,7 +10412,36 @@
      "runtime_support": "manual",
      "confidence": "documented",
      "notes": [],
-     "source": "https://play.google.com/store/apps/details?id=com.flycast.emulator"
+     "source": "https://play.google.com/store/apps/details?id=com.flycast.emulator",
+     "android_tv": true
+    },
+    {
+     "id": "android-github",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "notes": [
+      "The project's own builds."
+     ],
+     "source": "https://github.com/flyinghead/flycast/releases",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+       ],
+       "package": "com.flycast.emulator",
+       "repo": "flyinghead/flycast",
+       "asset": "flycast-[0-9.]+\\.apk"
+      }
+     ]
     }
    ],
    "locations": [
@@ -10536,6 +10686,12 @@
    ],
    "android_setup": [
     "Dreamcast games start without a BIOS. NAOMI and Atomiswave games need theirs in Flycast's own folder, which no other app can write to: RetroArch's Flycast core gets it from RomMArcade by itself."
+   ],
+   "android_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64",
+    "x86"
    ]
   },
   {
@@ -12037,6 +12193,9 @@
     "eglantine.app",
     "Eden.app",
     "eden.app"
+   ],
+   "android_abis": [
+    "arm64-v8a"
    ]
   },
   {
@@ -12119,7 +12278,8 @@
      "notes": [
       "The PCSX2-based PS2 emulator for Android; the first choice for PS2 there."
      ],
-     "source": "https://play.google.com/store/apps/details?id=come.nanodata.armsx2"
+     "source": "https://play.google.com/store/apps/details?id=come.nanodata.armsx2",
+     "android_tv": false
     },
     {
      "id": "android-github",
@@ -12134,7 +12294,17 @@
      "notes": [
       "The project's own builds."
      ],
-     "source": "https://github.com/ARMSX2/ARMSX2/releases"
+     "source": "https://github.com/ARMSX2/ARMSX2/releases",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a"
+       ],
+       "package": "com.armsx2",
+       "repo": "ARMSX2/ARMSX2",
+       "asset": "ARMSX2-[0-9.]+-legacy-armv8\\.0-sdk26\\.apk"
+      }
+     ]
     }
    ],
    "locations": [],
@@ -12166,6 +12336,9 @@
    ],
    "android_setup": [
     "ARMSX2 needs a PlayStation 2 BIOS. When it first opens, choose the BIOS from {bios_folder}."
+   ],
+   "android_abis": [
+    "arm64-v8a"
    ]
   },
   {
@@ -12194,7 +12367,17 @@
      "notes": [
       "NetherSX2 is AetherSX2 with patches; AetherSX2 itself has the same package and is detected too."
      ],
-     "source": "https://github.com/Trixarian/NetherSX2-patch/releases"
+     "source": "https://github.com/Trixarian/NetherSX2-patch/releases",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a"
+       ],
+       "package": "xyz.aethersx2.android",
+       "repo": "Trixarian/NetherSX2-patch",
+       "asset": "NetherSX2-v.+n-4248\\.apk"
+      }
+     ]
     }
    ],
    "locations": [],
@@ -12224,6 +12407,9 @@
    ],
    "android_setup": [
     "NetherSX2 needs a PlayStation 2 BIOS. When it first opens, import the BIOS from {bios_folder}."
+   ],
+   "android_abis": [
+    "arm64-v8a"
    ]
   },
   {
@@ -12278,7 +12464,8 @@
      "notes": [
       "MAME4droid Current, built on a recent MAME."
      ],
-     "source": "https://play.google.com/store/apps/details?id=com.seleuco.mame4d2024"
+     "source": "https://play.google.com/store/apps/details?id=com.seleuco.mame4d2024",
+     "android_tv": true
     },
     {
      "id": "android-github",
@@ -12293,7 +12480,17 @@
      "notes": [
       "The project's own builds."
      ],
-     "source": "https://github.com/seleuco/MAME4droid-2024/releases"
+     "source": "https://github.com/seleuco/MAME4droid-2024/releases",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a"
+       ],
+       "package": "com.seleuco.mame4d2024",
+       "repo": "seleuco/MAME4droid-Current",
+       "asset": "MAME4droid\\.[0-9]+-[0-9.]+-release\\.apk"
+      }
+     ]
     }
    ],
    "bios_dirs": [],
@@ -12430,6 +12627,9 @@
      ],
      "text": "MAME needs pv2000.zip, the system ROM set for this machine, in {bios_folder}."
     }
+   ],
+   "android_abis": [
+    "arm64-v8a"
    ]
   },
   {
@@ -12458,7 +12658,18 @@
      "notes": [
       "android-latest.apk in the continuous release."
      ],
-     "source": "https://github.com/Vita3K/Vita3K/releases"
+     "source": "https://github.com/Vita3K/Vita3K/releases",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a",
+        "x86_64"
+       ],
+       "package": "org.vita3k.emulator",
+       "repo": "Vita3K/Vita3K",
+       "asset": "android-latest\\.apk"
+      }
+     ]
     }
    ],
    "bios_dirs": [],
@@ -12488,6 +12699,10 @@
    ],
    "android_setup": [
     "Vita3K plays games installed inside it. Open it, install the console firmware, then install the game from {rom_folder}. After that a game whose file name has its title ID (PCSE00000) starts by itself; any other opens Vita3K's list."
+   ],
+   "android_abis": [
+    "arm64-v8a",
+    "x86_64"
    ]
   },
   {
@@ -12516,7 +12731,8 @@
      "notes": [
       "The RPCS3-based PS3 emulator for Android; needs a fast phone."
      ],
-     "source": "https://play.google.com/store/apps/details?id=aenu.aps3e"
+     "source": "https://play.google.com/store/apps/details?id=aenu.aps3e",
+     "android_tv": false
     },
     {
      "id": "android-github",
@@ -12531,7 +12747,17 @@
      "notes": [
       "The project's own builds."
      ],
-     "source": "https://github.com/aenu1/aps3e/releases"
+     "source": "https://github.com/aenu1/aps3e/releases",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a"
+       ],
+       "package": "aenu.aps3e",
+       "repo": "aenu1/aps3e",
+       "asset": "[0-9.]+\\.apk"
+      }
+     ]
     }
    ],
    "bios_dirs": [],
@@ -12561,6 +12787,9 @@
    ],
    "android_setup": [
     "aPS3e needs the PS3 firmware. Open it, choose Install firmware and pick PS3UPDAT.PUP from {bios_folder}. Disc images (.iso) start from RomMArcade; folder and .pkg games are installed inside aPS3e."
+   ],
+   "android_abis": [
+    "arm64-v8a"
    ]
   },
   {
@@ -12704,7 +12933,8 @@
      "notes": [
       "The shadPS4-based PS4 emulator for Android; experimental."
      ],
-     "source": "https://play.google.com/store/apps/details?id=com.bachatas4.android"
+     "source": "https://play.google.com/store/apps/details?id=com.bachatas4.android",
+     "android_tv": false
     },
     {
      "id": "android-github",
@@ -12719,7 +12949,17 @@
      "notes": [
       "The project's own builds."
      ],
-     "source": "https://github.com/JICA98/Bachata-S4/releases"
+     "source": "https://github.com/JICA98/Bachata-S4/releases",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a"
+       ],
+       "package": "com.bachatas4.android.github",
+       "repo": "JICA98/Bachata-S4",
+       "asset": "bachatas4-[0-9.]+-release\\.apk"
+      }
+     ]
     }
    ],
    "bios_dirs": [],
@@ -12749,6 +12989,9 @@
    ],
    "android_setup": [
     "BachataS4 plays games added inside it. Open it and add the game from {rom_folder}. After that a game whose file name has its title ID (CUSA00000) starts by itself; any other opens BachataS4."
+   ],
+   "android_abis": [
+    "arm64-v8a"
    ]
   }
  ]

@@ -57,11 +57,11 @@ Outputs:
 | Linux | `build/libemulibrary.so` | `EmuLibrary-linux-x86_64` |
 | macOS | `build/libemulibrary.dylib` (universal: arm64 + x86_64, macOS 11+) | `EmuLibrary-macos-universal` (also published as `EmuLibrary-macos-x86_64`) |
 | Windows | `build/Release/emulibrary.dll` + `.lib` | `EmuLibrary-windows-x64` |
-| Android | `jniLibs/<abi>/libemulibrary.so` (arm64-v8a, x86_64; API 26+, 16 KB aligned) | `EmuLibrary-android` |
+| Android | `jniLibs/<abi>/libemulibrary.so` (arm64-v8a, armeabi-v7a, x86_64; API 26+, 16 KB aligned) | `EmuLibrary-android` |
 
 The Android build uses the NDK toolchain (`-DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake
 -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26`); `.github/workflows/android.yml` builds
-both ABIs and runs the native tests on Android 8, 10, 11, 13, 15, 16 and 17 emulators.
+the ABIs and runs the native tests on Android 8, 10, 11, 13, 15, 16 and 17 emulators, and on Android TV.
 
 The GitHub Actions workflow `.github/workflows/native.yml` builds and tests all
 three platforms and uploads one package per platform. Each package contains the

@@ -187,6 +187,11 @@ struct OsInfo {
     std::string pretty;
     std::string source;
     int api_level = 0;  // Android only: ro.build.version.sdk
+    // Android only: a TV or TV box, the processors its Android runs code for
+    // (first preferred), and what the maker calls it.
+    bool tv = false;
+    std::vector<std::string> abis;
+    std::string maker, model, device;
 
     std::string canonical() const {
         if (distro.empty() || distro == "unknown") return family;
@@ -199,7 +204,7 @@ struct OsInfo {
                     {"version_full", version_full}, {"arch", arch},
                     {"canonical", canonical()}, {"label", label.empty() ? canonical() : label},
                     {"pretty", pretty.empty() ? label : pretty}, {"source", source},
-                    {"api_level", api_level > 0 ? json(api_level) : json(nullptr)}};
+                    {"api_level", api_level > 0 ? json(api_level) : json(nullptr)}, {"tv", tv}, {"abis", abis}};
     }
 };
 
@@ -250,6 +255,27 @@ std::string android_version_for_api(int api) {
     return std::to_string(api);
 }
 
+// One fact about an Android device: what the front end was told by Android, else
+// the system property. Empty when neither says.
+std::string android_fact(const char *hook, const char *property) {
+    const char *given = std::getenv(hook);
+    if (given && *given) return trim(given);
+#if defined(__ANDROID__)
+    char value[PROP_VALUE_MAX]{};
+    if (__system_property_get(property, value) > 0) return trim(value);
+#else
+    (void)property;
+#endif
+    return {};
+}
+
+std::vector<std::string> comma_list(const std::string &text) {
+    std::vector<std::string> out;
+    std::istringstream stream(text);
+    for (std::string item; std::getline(stream, item, ',');) if (!trim(item).empty()) out.push_back(trim(item));
+    return out;
+}
+
 // Android, if this is Android: from the system properties on a device, or from
 // EMULIBRARY_ANDROID_SDK ("34" or "34:14") so tests on Linux can stand in for a
 // device, as EMULIBRARY_OS_RELEASE stands in for SteamOS.
@@ -289,6 +315,14 @@ bool detect_android(OsInfo &os) {
     os.version_full = release.empty() ? os.version : release;
     os.label = "Android";
     os.pretty = "Android " + os.version_full + " (API " + std::to_string(api) + ")";
+    // EMULIBRARY_ANDROID_TV is 1 or 0; ro.build.characteristics is a list
+    // ("tv", "nosdcard,tv") that names a television.
+    const auto kinds = comma_list(android_fact("EMULIBRARY_ANDROID_TV", "ro.build.characteristics"));
+    os.tv = std::any_of(kinds.begin(), kinds.end(), [](const std::string &kind) { return kind == "1" || kind == "tv"; });
+    os.abis = comma_list(android_fact("EMULIBRARY_ANDROID_ABIS", "ro.product.cpu.abilist"));
+    os.maker = android_fact("EMULIBRARY_ANDROID_MAKER", "ro.product.manufacturer");
+    os.model = android_fact("EMULIBRARY_ANDROID_MODEL", "ro.product.model");
+    os.device = android_fact("EMULIBRARY_ANDROID_DEVICE", "ro.product.device");
     return true;
 }
 
@@ -1318,6 +1352,7 @@ public:
         host.distro = os_.distro;
         host.env = host_environment();
         for (auto &row : rows) {
+            if (os_.family == "android") fit_android_methods(row);
             for (auto &method : row["install_methods"]) {
                 method = describe_method(host, method, os_matches(method.value("os", json::object())));
             }
@@ -1329,6 +1364,52 @@ public:
             }
             row["install_state"] = automatic ? "not_installed" : manual ? "manual_required" : "unsupported_os";
         }
+    }
+
+    // Whether code for one of `abis` runs here.  Nothing said, on either side,
+    // rules nothing out.
+    bool runs_here(const std::vector<std::string> &abis) const {
+        if (os_.family != "android" || os_.abis.empty() || abis.empty()) return true;
+        return std::any_of(abis.begin(), abis.end(), [&](const std::string &abi) {
+            return std::find(os_.abis.begin(), os_.abis.end(), abi) != os_.abis.end();
+        });
+    }
+
+    // The ways to install an emulator that work on this Android device.  A
+    // method's `apk` list becomes the one download for this processor.  A TV has
+    // no web browser and its Google Play lists only apps made for TVs, so a
+    // method that needs either is left out or says `needs_browser`.
+    void fit_android_methods(json &row) const {
+        const json *emulator = catalog_.emulator(get_string(row, "id"));
+        const auto emulator_abis = emulator ? string_list(*emulator, "android_abis") : std::vector<std::string>();
+        const bool runs = runs_here(emulator_abis);
+        json methods = json::array();
+        for (json method : row["install_methods"]) {
+            const json families = method.value("os", json::object()).value("families", json::array());
+            if (std::find(families.begin(), families.end(), json("android")) == families.end()) {
+                methods.push_back(method);
+                continue;
+            }
+            const auto own = string_list(method, "android_abis");
+            if (!runs || !runs_here(own)) continue;
+            const json offered = method.value("apk", json::array());
+            json apk = nullptr;
+            for (const auto &abi : os_.abis) {
+                for (const auto &item : offered) {
+                    const auto fits = string_list(item, "abis");
+                    if (apk.is_null() && std::find(fits.begin(), fits.end(), abi) != fits.end()) apk = item;
+                }
+            }
+            if (!offered.empty() && !os_.abis.empty() && apk.is_null()) continue;
+            method["apk"] = apk;
+            const bool store = starts_with(get_string(method, "source"), "https://play.google.com/");
+            if (os_.tv && store && method.contains("android_tv") && !get_bool(method, "android_tv")) continue;
+            method["needs_browser"] = os_.tv && !store && apk.is_null();
+            methods.push_back(method);
+        }
+        row["install_methods"] = methods;
+        row["runs_here"] = runs;
+        if (!runs && !get_bool(row, "installed")) row["install_state"] = "unsupported_cpu";
     }
 
     // What the front end says of an Android package's libretro cores.  Only
@@ -1501,6 +1582,8 @@ public:
             const std::string emulator_id = get_string(emulator, "id");
             const json spec = launch_spec(emulator_id);
             if (os_.family == "android" ? !spec.is_object() : android_only(emulator_id)) continue;
+            // An emulator with no code for this processor cannot be installed.
+            if (!runs_here(string_list(emulator, "android_abis"))) continue;
             if (spec.is_object()) {
                 const json core = spec.value("core", json::object());
                 const json listed = core.value("platform_cores", json::object()).value(canonical, json::array());
@@ -1857,6 +1940,10 @@ public:
         if (chosen.is_null() && !candidates.empty()) {
             chosen = candidates.front();
             chosen_status = detect_emulator(catalog_, chosen, path_context(), apps);
+        }
+        if (chosen.is_null() && os_.family == "android" && !os_.abis.empty()) {
+            return json{{"platform", id}, {"available", false}, {"reason", "NO_EMULATOR"},
+                        {"message", "No emulator for " + get_string(*platform, "name", id) + " runs on this device's processor (" + os_.abis.front() + ")."}};
         }
         if (chosen.is_null()) return json{{"platform", id}, {"available", false}, {"reason", "NO_EMULATOR"},
                                           {"message", "no emulator is registered for this platform"}};
@@ -2375,6 +2462,7 @@ private:
         if (is_file(dmi / "product_name")) product = trim(read_file(dmi / "product_name"));
         if (is_file(dmi / "sys_vendor")) vendor = trim(read_file(dmi / "sys_vendor"));
         if (is_file(dmi / "board_name")) board = trim(read_file(dmi / "board_name"));
+        if (os_.family == "android") product = os_.model, vendor = os_.maker;
         if (product.empty() && is_file(tree)) {
             model = read_file(tree);
             while (!model.empty() && (model.back() == '\0' || model.back() == '\n' || model.back() == ' ')) {
@@ -2386,6 +2474,7 @@ private:
 
         json evidence = {{"product_name", product}, {"sys_vendor", vendor}, {"board_name", board}};
         if (!model.empty()) evidence["device_tree_model"] = model;
+        if (os_.family == "android") evidence["android_device"] = os_.device;
 
         const std::string haystack = lower(vendor + " " + product);
         const std::string product_lower = lower(product);
@@ -2419,9 +2508,18 @@ private:
                 constrained = true;
                 ok = ok && any_of(match["dmi_board"], board_lower);
             }
+            if (match.contains("android_tv")) {
+                constrained = true;
+                ok = ok && get_bool(match, "android_tv") == os_.tv;
+            }
+            const auto names = string_list(match, "android_device");
+            if (!names.empty()) {
+                constrained = true;
+                ok = ok && std::find(names.begin(), names.end(), os_.device) != names.end();
+            }
             if (ok && constrained) {
                 matched = device;
-                precise = match.contains("dmi_product") && match.contains("dmi_vendor");
+                precise = (match.contains("dmi_product") && match.contains("dmi_vendor")) || !names.empty();
                 break;
             }
         }
