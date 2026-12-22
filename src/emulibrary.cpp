@@ -3205,7 +3205,7 @@ private:
     }
 
     // Folders an emulator's own settings name for its saves.
-    std::vector<SaveLocation> configured_saves(const json &emulator) const {
+    std::vector<SaveLocation> configured_saves(const json &emulator, const std::string &platform) const {
         const std::string id = get_string(emulator, "id");
         const auto location = [](const fs::path &path, json row) {
             row["confidence"] = "documented";
@@ -3215,9 +3215,20 @@ private:
         if (id == "retroarch") {
             const auto folder = retroarch_dir("savefile_directory");
             if (!folder) return {};
-            return {location(*folder, {{"id", "configured-save-" + sha256_text(to_utf8(*folder)).substr(0, 8)},
-                                       {"kind", "save"}, {"format", "auto"}, {"depth", 3},
-                                       {"globs", {"*.srm", "*.sav", "*.eep", "*.sra", "*.fla", "*.dsv", "*.rtc"}}})};
+            const std::string suffix = sha256_text(to_utf8(*folder)).substr(0, 8);
+            std::vector<SaveLocation> out;
+            // Flycast names its cards by product code. Only a row of the
+            // Dreamcast's own says whose they are: this folder serves every system.
+            for (const auto &row : emulator.value("locations", json::array())) {
+                const auto platforms = string_list(row, "platforms");
+                if (get_string(row, "format") != "vmu" || std::find(platforms.begin(), platforms.end(), platform) == platforms.end()) continue;
+                out.push_back(location(*folder, {{"id", "configured-vmu-" + suffix}, {"kind", "memory_card"}, {"format", "vmu"},
+                                                 {"scope", "card"}, {"depth", 3}, {"platforms", platforms}, {"globs", row["globs"]}}));
+                break;
+            }
+            out.push_back(location(*folder, {{"id", "configured-save-" + suffix}, {"kind", "save"}, {"format", "auto"}, {"depth", 3},
+                                             {"globs", {"*.srm", "*.sav", "*.eep", "*.sra", "*.fla", "*.dsv", "*.rtc"}}}));
+            return out;
         }
         if (id != "pcsx2") return {};
         // PCSX2 opens only the folder its settings name, and EmuDeck's is not
@@ -3245,7 +3256,7 @@ private:
         for (const auto &candidate : platform_emulators(platform)) {
             const std::string emulator_id = get_string(candidate, "id");
             if (!emulator.empty() && emulator_id != emulator) continue;
-            std::vector<SaveLocation> locations = configured_saves(candidate);
+            std::vector<SaveLocation> locations = configured_saves(candidate, platform);
             for (const auto &row : candidate.value("locations", json::array())) {
                 if (!save_kind(get_string(row, "kind", "save"))) continue;
                 const auto platforms = string_list(row, "platforms");
