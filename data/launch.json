@@ -440,6 +440,21 @@
       ],
       "ps2": [
        "pcsx2"
+      ],
+      "naomi": [
+       "flycast"
+      ],
+      "naomi2": [
+       "flycast"
+      ],
+      "naomigd": [
+       "flycast"
+      ],
+      "atomiswave": [
+       "flycast"
+      ],
+      "playdia": [
+       "playdiaemu"
       ]
      }
     },
@@ -886,6 +901,21 @@
       ],
       "ps2": [
        "pcsx2"
+      ],
+      "naomi": [
+       "flycast"
+      ],
+      "naomi2": [
+       "flycast"
+      ],
+      "naomigd": [
+       "flycast"
+      ],
+      "atomiswave": [
+       "flycast"
+      ],
+      "playdia": [
+       "playdiaemu"
       ]
      }
     },
@@ -1327,6 +1357,21 @@
       ],
       "ps2": [
        "pcsx2"
+      ],
+      "naomi": [
+       "flycast"
+      ],
+      "naomi2": [
+       "flycast"
+      ],
+      "naomigd": [
+       "flycast"
+      ],
+      "atomiswave": [
+       "flycast"
+      ],
+      "playdia": [
+       "playdiaemu"
       ]
      }
     },
@@ -1346,21 +1391,22 @@
      "required": true,
      "platform_cores": {
       "nes": [
-       "mesen",
+       "fceumm",
        "nestopia",
-       "fceumm"
+       "mesen"
       ],
       "snes": [
        "snes9x",
-       "bsnes",
-       "mesen-s"
+       "bsnes"
       ],
       "gb": [
        "gambatte",
+       "sameboy",
        "mgba"
       ],
       "gbc": [
        "gambatte",
+       "sameboy",
        "mgba"
       ],
       "gba": [
@@ -1372,7 +1418,8 @@
        "picodrive"
       ],
       "n64": [
-       "mupen64plus_next"
+       "mupen64plus_next_gles3",
+       "parallel_n64"
       ],
       "nds": [
        "melondsds",
@@ -1380,16 +1427,16 @@
        "desmume"
       ],
       "psx": [
-       "swanstation",
+       "pcsx_rearmed",
        "mednafen_psx_hw",
-       "pcsx_rearmed"
+       "swanstation"
       ],
       "psp": [
        "ppsspp"
       ],
       "saturn": [
        "mednafen_saturn",
-       "kronos"
+       "yabasanshiro"
       ],
       "dreamcast": [
        "flycast"
@@ -1409,30 +1456,23 @@
        "genesis_plus_gx",
        "gearsystem"
       ],
-      "xbox360": [
-       "xenia_edge"
-      ],
       "famicom": [
-       "mesen",
+       "fceumm",
        "nestopia",
-       "fceumm"
+       "mesen"
       ],
       "fds": [
-       "mesen",
        "fceumm",
-       "nestopia"
+       "nestopia",
+       "mesen"
       ],
       "nintendo-dsi": [
        "melondsds",
        "melonds"
       ],
-      "new-nintendo-3ds": [
-       "azahar",
-       "citra"
-      ],
       "64dd": [
-       "parallel_n64",
-       "mupen64plus_next"
+       "mupen64plus_next_gles3",
+       "parallel_n64"
       ],
       "satellaview": [
        "snes9x",
@@ -1460,17 +1500,11 @@
        "genesis_plus_gx",
        "picodrive"
       ],
-      "stv": [
-       "kronos"
-      ],
       "segacd32": [
        "picodrive"
       ],
       "model3": [
-       "mame"
-      ],
-      "psvita": [
-       "vita3k"
+       "supermodel"
       ],
       "atari7800": [
        "prosystem"
@@ -1528,16 +1562,17 @@
       ],
       "tg16": [
        "mednafen_pce_fast",
-       "mednafen_supergrafx",
-       "mednafen_pce"
+       "mednafen_pce",
+       "geargrafx"
       ],
       "turbografx-cd": [
        "mednafen_pce_fast",
-       "mednafen_supergrafx",
-       "mednafen_pce"
+       "mednafen_pce",
+       "geargrafx"
       ],
       "supergrafx": [
-       "mednafen_supergrafx"
+       "mednafen_supergrafx",
+       "geargrafx"
       ],
       "pc-fx": [
        "mednafen_pcfx"
@@ -1550,7 +1585,7 @@
       ],
       "neogeoaes": [
        "fbneo",
-       "mame"
+       "geolith"
       ],
       "neo-geo-cd": [
        "neocd"
@@ -1582,17 +1617,14 @@
        "same_cdi"
       ],
       "colecovision": [
-       "bluemsx",
-       "gearcoleco"
+       "gearcoleco",
+       "bluemsx"
       ],
       "intellivision": [
        "freeintv"
       ],
       "fairchild-channel-f": [
        "freechaf"
-      ],
-      "astrocade": [
-       "mame"
       ],
       "arcadia-2001": [
        "amiarcadia"
@@ -1612,32 +1644,14 @@
       "mega-duck-slash-cougar-boy": [
        "sameduck"
       ],
-      "game-dot-com": [
-       "mame"
-      ],
-      "gamate": [
-       "mame"
-      ],
-      "hartung": [
-       "mame"
-      ],
       "g-and-w": [
-       "mame"
+       "gw"
       ],
       "handheld-electronic-lcd": [
-       "mame"
-      ],
-      "casio-pv-1000": [
-       "mame"
+       "gw"
       ],
       "epoch-super-cassette-vision": [
        "emuscv"
-      ],
-      "super-acan": [
-       "mame"
-      ],
-      "vsmile": [
-       "mame"
       ],
       "pokemon-mini": [
        "pokemini"
@@ -1668,9 +1682,6 @@
       "appleii": [
        "applewin"
       ],
-      "apple-iigs": [
-       "mame"
-      ],
       "mac": [
        "minivmac"
       ],
@@ -1681,21 +1692,23 @@
        "geartowns"
       ],
       "msx": [
-       "bluemsx",
-       "fmsx"
+       "fmsx",
+       "bluemsx"
       ],
       "msx2": [
-       "bluemsx",
-       "fmsx"
+       "fmsx",
+       "bluemsx"
       ],
       "msx-turbo": [
+       "fmsx",
        "bluemsx"
       ],
       "spectravideo": [
        "bluemsx"
       ],
       "multivision": [
-       "gearsystem"
+       "gearsystem",
+       "genesis_plus_gx"
       ],
       "sharp-x68000": [
        "px68k"
@@ -1725,9 +1738,6 @@
       ],
       "cps3": [
        "fbneo",
-       "mame"
-      ],
-      "daphne": [
        "mame"
       ],
       "doom": [
@@ -1765,6 +1775,75 @@
       ],
       "z-machine": [
        "mojozork"
+      ],
+      "naomi": [
+       "flycast"
+      ],
+      "naomi2": [
+       "flycast"
+      ],
+      "naomigd": [
+       "flycast"
+      ],
+      "atomiswave": [
+       "flycast"
+      ],
+      "playdia": [
+       "playdiaemu"
+      ]
+     },
+     "package_cores": {
+      "com.retroarch": [
+       "amiarcadia",
+       "atari800",
+       "azahar",
+       "bluemsx",
+       "boom3",
+       "bsnes",
+       "cap32",
+       "dolphin",
+       "dosbox_pure",
+       "ecwolf",
+       "fbneo",
+       "fceumm",
+       "flycast",
+       "fmsx",
+       "freeintv",
+       "fuse",
+       "gambatte",
+       "gearcoleco",
+       "geargrafx",
+       "genesis_plus_gx",
+       "geolith",
+       "hatari",
+       "mednafen_lynx",
+       "mednafen_ngp",
+       "mednafen_psx_hw",
+       "mednafen_saturn",
+       "mednafen_vb",
+       "mednafen_wswan",
+       "melondsds",
+       "mgba",
+       "mupen64plus_next_gles3",
+       "nestopia",
+       "opera",
+       "pcsx_rearmed",
+       "picodrive",
+       "ppsspp",
+       "prboom",
+       "prosystem",
+       "puae",
+       "px68k",
+       "sameboy",
+       "scummvm",
+       "snes9x",
+       "stella",
+       "tyrquake",
+       "uzem",
+       "vice_x64",
+       "vice_xvic",
+       "virtualjaguar",
+       "vitaquake2"
       ]
      }
     },
@@ -1968,6 +2047,12 @@
      "-g",
      "{rom_path}"
     ]
+   },
+   "android": {
+    "activity": "info.cemu.cemu.emulation.EmulationActivity",
+    "rom": "uri",
+    "data": "{rom_uri}",
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
    }
   },
   "flycast": {
@@ -2184,6 +2269,241 @@
     "extras": {
      "bootPath": "{rom_uri}"
     },
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
+   }
+  },
+  "mame4droid": {
+   "runtime_support": "supported",
+   "android": {
+    "activity": "com.seleuco.mame4droid.MAME4droid",
+    "rom": "uri",
+    "action": "android.intent.action.VIEW",
+    "data": "{rom_uri}",
+    "extras": {
+     "cli_params": "-rompath '{rom_dir};{bios_folder};{bios_root}'"
+    },
+    "platforms_extras": {
+     "cli_params": "-rompath '{rom_dir};{bios_folder};{bios_root}'{lead_args}{media_args} -{media} '{rom_path}'"
+    },
+    "platforms": {
+     "astrocade": {
+      "data": "astrocde",
+      "media_default": "cart"
+     },
+     "game-dot-com": {
+      "data": "gamecom",
+      "media_default": "cart1"
+     },
+     "gamate": {
+      "data": "gamate",
+      "media_default": "cart"
+     },
+     "hartung": {
+      "data": "gmaster",
+      "media_default": "cart"
+     },
+     "casio-pv-1000": {
+      "data": "pv1000",
+      "media_default": "cart"
+     },
+     "super-acan": {
+      "data": "supracan",
+      "media_default": "cart"
+     },
+     "vsmile": {
+      "data": "vsmile",
+      "media_default": "cart"
+     },
+     "apple-iigs": {
+      "data": "apple2gs",
+      "media_default": "flop3",
+      "lead_args": "-gameio joy"
+     },
+     "colecoadam": {
+      "data": "adam",
+      "media_default": "flop1",
+      "media": {
+       ".ddp": "cass1",
+       ".wav": "cass1",
+       ".cas": "cass1",
+       ".col": "cart1",
+       ".rom": "cart1",
+       ".bin": "cart1"
+      }
+     },
+     "trs-80-color-computer": {
+      "data": "coco",
+      "media_default": "cart",
+      "media": {
+       ".cas": "cass",
+       ".wav": "cass",
+       ".dsk": "flop1"
+      },
+      "media_args": {
+       "cass": "-autoboot_delay '2' -autoboot_command 'cloadm:exec\\n'"
+      }
+     },
+     "dragon-32-slash-64": {
+      "data": "dragon32",
+      "media_default": "cart",
+      "media": {
+       ".cas": "cass",
+       ".wav": "cass"
+      },
+      "media_args": {
+       "cass": "-autoboot_delay '4' -autoboot_command 'cloadm\"\"\\n'"
+      }
+     },
+     "acorn-electron": {
+      "data": "electron64",
+      "media_default": "cass1",
+      "media": {
+       ".ssd": "flop1",
+       ".dsd": "flop1",
+       ".img": "flop1",
+       ".bbc": "flop1",
+       ".dsk": "flop1",
+       ".d77": "flop1",
+       ".d88": "flop1",
+       ".dfi": "flop1",
+       ".hfe": "flop1",
+       ".imd": "flop1",
+       ".mfi": "flop1",
+       ".mfm": "flop1",
+       ".td0": "flop1",
+       ".1dd": "flop1",
+       ".cqi": "flop1",
+       ".cqm": "flop1"
+      },
+      "media_args": {
+       "cass1": "-autoboot_delay '2' -autoboot_command '*T.\\nCH.\"\"\\n'",
+       "flop1": "-exp plus1 -cart1 seds -autoboot_delay '2' -autoboot_command '*CAT\\n\\n\\n\\n\\n\\n*EXEC !BOOT\\n'"
+      }
+     },
+     "fm-7": {
+      "data": "fm7",
+      "media_default": "flop1",
+      "media": {
+       ".t77": "cass1",
+       ".wav": "cass1"
+      },
+      "media_args": {
+       "cass1": "-autoboot_delay '5' -autoboot_command 'load\\n\\n\\nrun\\n'"
+      }
+     },
+     "ti-99": {
+      "data": "ti99_4a",
+      "media_default": "cart",
+      "lead_args": "-ioport peb -ioport:peb:slot3 speechadapter"
+     },
+     "oric": {
+      "data": "oric1",
+      "media_default": "cass",
+      "media_args": {
+       "cass": "-autoboot_delay '4' -autoboot_command 'cload\"\"\\n'"
+      }
+     },
+     "sam-coupe": {
+      "data": "samcoupe",
+      "media_default": "flop1"
+     },
+     "trs-80": {
+      "data": "trs80l2",
+      "media_default": "flop1",
+      "media": {
+       ".cmd": "quik",
+       ".cas": "cass",
+       ".wav": "cass"
+      }
+     },
+     "pc-6001": {
+      "data": "pc6001",
+      "media_default": "cart",
+      "media": {
+       ".cas": "cass",
+       ".cmt": "cass",
+       ".p6": "cass",
+       ".wav": "cass",
+       ".d88": "flop1"
+      }
+     },
+     "casio-pv-2000": {
+      "data": "pv2000",
+      "media_default": "cart",
+      "media": {
+       ".cas": "cass",
+       ".wav": "cass"
+      }
+     }
+    },
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
+   }
+  },
+  "vita3k": {
+   "runtime_support": "supported",
+   "android": {
+    "activity": "org.vita3k.emulator.Emulator",
+    "rom": "path",
+    "title_id": "PCS[A-Z][0-9]{5}",
+    "extras_array": {
+     "AppStartParameters": [
+      "-r",
+      "{title_id}"
+     ]
+    },
+    "notes": [
+     "Starts a game that is already installed in Vita3K."
+    ],
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
+   }
+  },
+  "aps3e": {
+   "runtime_support": "supported",
+   "android": {
+    "activity": "aenu.aps3e.EmulatorActivity",
+    "rom": "uri",
+    "action": "aenu.intent.action.APS3E",
+    "extras": {
+     "iso_uri": "{rom_uri}"
+    },
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
+   }
+  },
+  "ax360e": {
+   "runtime_support": "supported",
+   "android": {
+    "activity": "aenu.ax360e.EmulatorActivity",
+    "rom": "uri",
+    "action": "aenu.intent.action.AX360E",
+    "extras": {
+     "game_uri": "{rom_uri}"
+    },
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
+   }
+  },
+  "x1box": {
+   "runtime_support": "supported",
+   "android": {
+    "activity": "com.izzy2lost.x1box.LauncherActivity",
+    "rom": "uri",
+    "action": "android.intent.action.VIEW",
+    "data": "{rom_uri}",
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
+   }
+  },
+  "bachatas4": {
+   "runtime_support": "supported",
+   "android": {
+    "activity": "com.bachatas4.android.DirectLaunchActivity",
+    "rom": "path",
+    "title_id": "CUSA[0-9]{5}",
+    "open_app_without_title": true,
+    "extras": {
+     "game_id": "{title_id}"
+    },
+    "notes": [
+     "Starts a game that is already added in BachataS4."
+    ],
     "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
    }
   }
