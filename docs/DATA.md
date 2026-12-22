@@ -187,7 +187,8 @@ build of that package (F-Droid's) that takes any core.
 
 **`android_setup`** lists what a person does once inside the emulator, because no other app can:
 choosing a folder, importing a BIOS or firmware. `{bios_folder}` and `{rom_folder}` are filled in;
-an object `{"platforms": [...], "text": "..."}` is a step for those platforms only. `bios.repair`
+an object `{"platforms": [...], "text": "..."}` is a step for those platforms only. For a RetroArch
+build that hides its cores, the library adds a step naming the core to download. `bios.repair`
 copies only into folders of an installed Android build and answers `manual: true` when there is none.
 
 An Android launch row may also have `platforms` (MAME4droid: the machine in `data`, the media switch

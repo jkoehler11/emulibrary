@@ -1386,6 +1386,25 @@ public:
         }
         // Installed, but as the build without this platform's core.
         row["other_build"] = installs.empty() && row.value("installed", false);
+        // A build that hides its cores opens on a black screen when one is
+        // missing, so the core to download is a step of its own.
+        std::string unseen;
+        for (const auto &item : installs) {
+            const std::string package = get_string(item, "app_id");
+            const std::string core = android_platform_cores(spec, package, platform).front();
+            const auto told = android_cores(package);
+            const bool store = told && told->store;
+            if (store && std::find(told->cores.begin(), told->cores.end(), core) != told->cores.end()) {
+                unseen.clear();
+                break;
+            }
+            if (!store && unseen.empty()) unseen = core;
+        }
+        if (!unseen.empty()) {
+            const std::string name = get_string(emulator, "name");
+            row["setup"].push_back("Open " + name + " once and allow it to use files. Then open Online Updater, Core Downloader, and download the " +
+                                   unseen + " core. This version hides its cores from other apps, so a missing one only shows as a black screen.");
+        }
         row["installs"] = installs;
         row["install_methods"] = methods;
         row["installed"] = !installs.empty();
