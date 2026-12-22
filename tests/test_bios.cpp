@@ -164,12 +164,12 @@ int bios_tests(const std::string &root) {
     EXPECT(code_of("core.install", {{"platform", "p"}, {"core", "../x"}}), "CORE_NAME_INVALID", nullptr);
     EXPECT(code_of("core.install", {{"platform", "p"}, {"core", "nope"}}), "CORE_NOT_PREFERRED", nullptr);
     EXPECT(code_of("core.install", {{"platform", "p"}, {"core", "second"}}), "CORE_ALREADY_INSTALLED", nullptr);
+    const json planned = data_of("core.install", wanted);
+    EXPECT(planned["path"], (cores / ("best" + suffix)).string(), nullptr);
 #if defined(__APPLE__)
-    EXPECT(code_of("core.install", wanted), "CORE_INSTALL_UNSUPPORTED", nullptr);
-#else
-    EXPECT(data_of("core.install", wanted)["path"], (cores / ("best" + suffix)).string(), nullptr);
-    assert(!fs::exists(cores / ("best" + suffix)));
+    assert(planned["source"].get<std::string>().find("/nightly/apple/osx/") != std::string::npos);
 #endif
+    assert(!fs::exists(cores / ("best" + suffix)));
     EXPECT(code_of("core.uninstall", wanted), "CORE_NOT_INSTALLED", nullptr);
     wanted = {{"platform", "p"}, {"core", "second"}, {"dry_run", false}};
     EXPECT(data_of("core.uninstall", wanted)["removed"], true, nullptr);
@@ -177,12 +177,12 @@ int bios_tests(const std::string &root) {
 #endif
     emulibrary_destroy(h);
 
-#if !defined(__ANDROID__) && !defined(__APPLE__)
+#if !defined(__ANDROID__)
     // One real core from the buildbot, when asked to.
     if (std::getenv("EMULIBRARY_TEST_REAL_CORE")) {
         // The test catalogue prefers "best"; ask for one that exists instead.
         const json launch = {{"core", {{"required", true}, {"dirs", {"{home}/ra/cores"}}, {"platform_cores", {{"p", {"gambatte"}}}}}}};
-        write(data / "launch.json", json{{"emulators", {{"retroarch", {{"linux", launch}, {"windows", launch}}}}}}.dump());
+        write(data / "launch.json", json{{"emulators", {{"retroarch", {{"linux", launch}, {"windows", launch}, {"macos", launch}}}}}}.dump());
         h = emulibrary_create(json{{"home", home.string()}, {"data_dir", data.string()}, {"state_dir", (base / "state").string()}}.dump().c_str());
         const json got = reply(h, "core.install", {{"platform", "p"}, {"core", "gambatte"}, {"dry_run", false}});
         std::cout << "real core: " << got << "\n";

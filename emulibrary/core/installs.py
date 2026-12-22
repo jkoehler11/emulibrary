@@ -141,7 +141,7 @@ def _manager_command(manager: str, package: str) -> tuple[list[str], list[str]]:
     if manager == "zypper":
         return ["zypper", "--non-interactive", "install", package], ["rpm", "-q", package]
     if manager == "brew":
-        return ["brew", "install", "--cask", package], ["brew", "list", "--cask", package]
+        return ["brew", "install", package], ["brew", "list", package]
     raise EmuError("PACKAGE_MANAGER_UNSUPPORTED", f"unsupported package manager {manager}", http_status=501)
 
 
@@ -151,7 +151,7 @@ def _package_available(manager: str, package: str, env: Environment) -> bool:
         "apt-cache": ["apt-cache", "show", package],
         "dnf": ["dnf", "info", "-q", package],
         "zypper": ["zypper", "--non-interactive", "info", package],
-        "brew": ["brew", "info", "--cask", package],
+        "brew": ["brew", "info", package],
     }
     if manager in {"apt-get", "apt"}:
         checker = "apt-cache"
@@ -554,6 +554,13 @@ def build_plan(catalog: Catalog, emulator: EmulatorSpec, method: InstallMethodSp
         return build_winget_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)
     if method.type == "portable_zip":
         return build_portable_plan(emulator, method, env, scope=scope, allow_sudo=allow_sudo)
+    if method.type == "mac_app":
+        return InstallPlan(
+            emulator.id, method.id, method.type, scope or "user", False,
+            "PROVIDER_NOT_IMPLEMENTED", False, [],
+            remediation="Mac apps are installed by the native library; from Python, install it by hand"
+                        + (f" from {method.source}." if method.source else "."),
+        )
     if method.type == "brew":
         return InstallPlan(
             emulator.id, method.id, method.type, scope or "user", False,
@@ -578,8 +585,8 @@ def resolve_plan(catalog: Catalog, emulator: EmulatorSpec, env: Environment,
             "NO_INSTALL_METHOD", f"no install method is registered for {emulator.name} on {env.os.canonical}",
             http_status=409,
         )
-    order = {"flatpak": 0, "system": 1, "winget": 2, "portable_zip": 3, "appimage": 4,
-             "manual": 5, "brew": 6}
+    order = {"flatpak": 0, "system": 1, "winget": 2, "portable_zip": 3, "mac_app": 4, "appimage": 5,
+             "manual": 6, "brew": 7}
     methods.sort(key=lambda m: (order.get(m.type, 9), m.id))
     first_plan = None
     for method in methods:

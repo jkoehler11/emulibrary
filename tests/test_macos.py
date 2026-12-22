@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import os
 import plistlib
+import re
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from emulibrary.core import saves
+from emulibrary.core.bios import scan_bios
 from emulibrary.core.configrender import resolve_target
 from emulibrary.core.detect import detect_emulator, snapshot
 from emulibrary.core.launch import load_specs
@@ -97,7 +100,62 @@ class MacPathTests(unittest.TestCase):
         spec = load_specs(self.ctx.catalog, "macos")["retroarch"]
         self.assertEqual(spec.core_dirs, ["{mac_appsupport}/RetroArch/cores"])
         self.assertTrue(spec.core_required)
-        self.assertEqual(spec.platform_cores, load_specs(self.ctx.catalog, "linux")["retroarch"].platform_cores)
+        # The same cores as on Linux, less those the buildbot has no Mac build of.
+        linux = load_specs(self.ctx.catalog, "linux")["retroarch"].platform_cores
+        absent = {"kronos", "xenia_edge", "vita3k", "citra"}
+        expected = {platform: [core for core in cores if core not in absent] for platform, cores in linux.items()}
+        self.assertEqual(spec.platform_cores, {platform: cores for platform, cores in expected.items() if cores})
+
+    def test_linux_folders_are_not_a_mac_emulators(self):
+        # The XDG roots resolve on a Mac. A BIOS copied to ~/.config/PCSX2/bios
+        # there is one PCSX2 never sees.
+        support = self.home / "Library" / "Application Support"
+        scanned = {item["path"] for item in scan_bios(self.ctx.catalog, "ps2", self.env, "pcsx2")["search_dirs"]}
+        self.assertIn(str(support / "PCSX2" / "bios"), scanned)
+        self.assertNotIn(str(self.home / ".config" / "PCSX2" / "bios"), scanned)
+        # mGBA and PPSSPP really use ~/.config, and have no other rows.
+        save = write(self.home / ".config/ppsspp/PSP/SAVEDATA/ULUS10041SAVE/PARAM.SFO", b"\0" * 64)
+        result = saves.scan_saves(self.ctx.catalog, "psp", "ppsspp", self.env)
+        self.assertIn(str(save.parent), {item["path"] for item in result["saves"]})
+
+    def test_snes9x_keeps_saves_in_application_support(self):
+        srm = write(self.home / "Library/Application Support/Snes9x/SRAMs/Game (USA).srm", b"\0" * 64)
+        result = saves.scan_saves(self.ctx.catalog, "snes", "snes9x", self.env)
+        self.assertIn(str(srm), {item["path"] for item in result["saves"]})
+
+
+class MacInstallMethodTests(unittest.TestCase):
+    def setUp(self):
+        self.home = tempdir("macos-methods-")
+        self.ctx = make_context(self.home)
+
+    def tearDown(self):
+        self.ctx.close()
+        cleanup(self.home)
+
+    def _methods(self, arch):
+        target = replace(parse_os_string("macos/26"), arch=arch)
+        return {e.id: [m for m in e.install_methods if m.applies_to(target) and m.type != "manual"]
+                for e in self.ctx.catalog.emulators.values()}
+
+    def test_every_mac_release_can_be_checked(self):
+        for emulator in self.ctx.catalog.emulators.values():
+            for method in emulator.install_methods:
+                if method.type != "mac_app":
+                    continue
+                with self.subTest(emulator=emulator.id, method=method.id):
+                    self.assertTrue(emulator.apps_macos)
+                    self.assertEqual(method.os_spec["families"], ["macos"])
+                    self.assertTrue((method.repo and method.asset) or re.fullmatch("[0-9a-f]{64}", method.sha256 or ""))
+
+    def test_each_cpu_gets_a_build_it_can_run(self):
+        intel, arm = self._methods("x86_64"), self._methods("arm64")
+        both = {"retroarch", "dolphin", "pcsx2", "duckstation", "ppsspp", "mgba", "melonds", "azahar", "rpcs3", "cemu",
+                "flycast", "mame", "snes9x", "xemu", "ares", "desmume"}
+        self.assertEqual({k for k, v in intel.items() if v}, both)
+        self.assertEqual({k for k, v in arm.items() if v}, both | {"eden"})
+        self.assertEqual([m.id for m in intel["rpcs3"]], ["app-x86_64"])
+        self.assertEqual([m.id for m in arm["rpcs3"]], ["app-arm64"])
 
 
 def make_bundle(apps: Path, name: str, executable: str, *, plist: str | None = "xml") -> Path:
