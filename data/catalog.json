@@ -7196,10 +7196,16 @@
      "os": {
       "families": [
        "linux"
+      ],
+      "arch": [
+       "x86_64"
       ]
      },
      "confidence": "documented",
-     "source": "https://flathub.org/apps/net.pcsx2.PCSX2"
+     "source": "https://flathub.org/apps/net.pcsx2.PCSX2",
+     "notes": [
+      "Flathub builds this app for x86-64 only."
+     ]
     },
     {
      "id": "system",
@@ -9771,10 +9777,16 @@
      "os": {
       "families": [
        "linux"
+      ],
+      "arch": [
+       "x86_64"
       ]
      },
      "confidence": "documented",
-     "source": "https://flathub.org/apps/info.cemu.Cemu"
+     "source": "https://flathub.org/apps/info.cemu.Cemu",
+     "notes": [
+      "Flathub builds this app for x86-64 only."
+     ]
     },
     {
      "id": "app",

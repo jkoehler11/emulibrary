@@ -25,7 +25,9 @@
       "snes": [
        "snes9x",
        "bsnes",
-       "mesen-s"
+       "mesen-s",
+       "bsnes_mercury_balanced",
+       "bsnes_mercury_performance"
       ],
       "gb": [
        "gambatte",
@@ -54,7 +56,8 @@
       "psx": [
        "swanstation",
        "mednafen_psx_hw",
-       "pcsx_rearmed"
+       "pcsx_rearmed",
+       "mednafen_psx"
       ],
       "psp": [
        "ppsspp"
@@ -942,7 +945,9 @@
       "snes": [
        "snes9x",
        "bsnes",
-       "mesen-s"
+       "mesen-s",
+       "bsnes_mercury_balanced",
+       "bsnes_mercury_performance"
       ],
       "gb": [
        "gambatte",
@@ -971,7 +976,8 @@
       "psx": [
        "swanstation",
        "mednafen_psx_hw",
-       "pcsx_rearmed"
+       "pcsx_rearmed",
+       "mednafen_psx"
       ],
       "psp": [
        "ppsspp"

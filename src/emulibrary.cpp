@@ -157,6 +157,15 @@ std::string normalize_version(const std::string &raw) {
     return text;
 }
 
+bool writable(const fs::path &folder) {
+#if defined(_WIN32)
+    (void)folder;
+    return true;
+#else
+    return access(folder.c_str(), W_OK) == 0;
+#endif
+}
+
 // Same rule as osinfo.version_matches: "3.9" matches 3.9 and 3.9.8, and an
 // unversioned query or a rolling release matches anything.
 bool version_matches(const std::string &query, const std::string &actual) {
@@ -2211,7 +2220,10 @@ public:
         request.arch = lower(os_.arch);
         std::error_code ec;
         for (const auto &folder : folders) {
-            if (request.folder.empty() && fs::is_directory(from_utf8(folder), ec)) request.folder = from_utf8(folder);
+            // A distribution's own core folder exists but belongs to root.
+            if (request.folder.empty() && fs::is_directory(from_utf8(folder), ec) && writable(from_utf8(folder))) {
+                request.folder = from_utf8(folder);
+            }
         }
         if (request.folder.empty()) request.folder = from_utf8(folders.front());
         const PathContext ctx = path_context();

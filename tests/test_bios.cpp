@@ -2,6 +2,7 @@
 
 #include "emulibrary/emulibrary.h"
 #include "nlohmann/json.hpp"
+#include "support.hpp"
 
 #include <cassert>
 #include <cstdlib>
@@ -9,6 +10,10 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+
+#if !defined(_WIN32)
+#  include <unistd.h>
+#endif
 
 namespace fs = std::filesystem;
 using nlohmann::json;
@@ -178,6 +183,29 @@ int bios_tests(const std::string &root) {
     emulibrary_destroy(h);
 
 #if !defined(__ANDROID__)
+#  if !defined(_WIN32)
+    // Debian's core folder exists but only root writes there: a download goes
+    // to the person's own folder, which RetroArch may not have made yet.
+    if (geteuid() != 0) {
+        const fs::path shared = home / "shared-cores";
+        fs::create_directories(shared);
+        fs::permissions(shared, fs::perms::owner_read | fs::perms::owner_exec);
+        const json launch = {{"core", {{"required", true}, {"dirs", {"{home}/new/cores", "{home}/shared-cores"}}, {"platform_cores", {{"p", {"best"}}}}}}};
+        write(data / "launch.json", json{{"emulators", {{"retroarch", {{"linux", launch}, {"macos", launch}}}}}}.dump());
+        h = emulibrary_create(json{{"home", home.string()}, {"data_dir", data.string()}, {"state_dir", (base / "state").string()}}.dump().c_str());
+        const json planned = reply(h, "core.install", {{"platform", "p"}, {"core", "best"}});
+        EXPECT(fs::path(planned["data"]["path"].get<std::string>()).parent_path().string(), (home / "new" / "cores").string(), planned);
+        emulibrary_destroy(h);
+        fs::permissions(shared, fs::perms::owner_all);
+    }
+#  endif
+
+    // Raspberry Pi OS 12 has glibc 2.36; the buildbot's ARM cores ask for 2.38.
+    const std::string needs_238("\x7f" "ELF\0GLIBC_2.17\0GLIBC_2.38\0GLIBC_2.4\0GLIBC_PRIVATE\0", 55);
+    EXPECT(emulib::newer_glibc(needs_238, "2.36"), "2.38", nullptr);
+    EXPECT(emulib::newer_glibc(needs_238, "2.38"), "", nullptr);
+    EXPECT(emulib::newer_glibc("no versions here", "2.36"), "", nullptr);
+
     // One real core from the buildbot, when asked to.
     if (std::getenv("EMULIBRARY_TEST_REAL_CORE")) {
         // The test catalogue prefers "best"; ask for one that exists instead.

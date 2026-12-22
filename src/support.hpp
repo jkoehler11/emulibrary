@@ -62,6 +62,22 @@ inline bool ends_with(const std::string &text, const std::string &suffix) {
            text.compare(text.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
 
+// The glibc version a program file asks for when it is newer than `have`, else empty.
+inline std::string newer_glibc(const std::string &binary, const std::string &have) {
+    const auto minor = [](const std::string &text, size_t at) {
+        int value = 0;
+        for (; at < text.size() && std::isdigit(static_cast<unsigned char>(text[at])); ++at) value = value * 10 + (text[at] - '0');
+        return value;
+    };
+    const std::string mark("\0GLIBC_2.", 9);
+    int needs = 0;
+    for (size_t at = binary.find(mark); at != std::string::npos; at = binary.find(mark, at + 1)) {
+        needs = std::max(needs, minor(binary, at + mark.size()));
+    }
+    if (!starts_with(have, "2.") || needs <= minor(have, 2)) return {};
+    return "2." + std::to_string(needs);
+}
+
 inline std::string read_file(const fs::path &path) {
     std::ifstream stream(path, std::ios::binary);
     if (!stream) return {};
