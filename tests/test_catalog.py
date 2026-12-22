@@ -51,6 +51,15 @@ class CatalogTests(unittest.TestCase):
             finally:
                 cleanup(root)
 
+    def test_a_raspberry_pi_is_not_offered_x86_only_flatpaks(self):
+        """Flathub has no aarch64 build of PCSX2 or Cemu, so the install can only fail."""
+        for arch, offered in (("aarch64", False), ("x86_64", True)):
+            target = OsTarget(family="linux", distro="debian", version="13", arch=arch)
+            for emulator in ("pcsx2", "cemu"):
+                methods = self.catalog.emulators[emulator].install_methods
+                flatpak = next(m for m in methods if m.type == "flatpak")
+                self.assertEqual(flatpak.applies_to(target), offered, (emulator, arch))
+
     def test_a_raspberry_pi_is_matched_without_dmi(self):
         """A Pi has no SMBIOS: /sys/devices/virtual/dmi/id does not exist there.
 
@@ -61,6 +70,8 @@ class CatalogTests(unittest.TestCase):
         for model, expected in (
             ("Raspberry Pi 4 Model B Rev 1.2", "raspberry-pi-4"),
             ("Raspberry Pi 5 Model B Rev 1.0", "raspberry-pi-5"),
+            ("Raspberry Pi Compute Module 5 Rev 1.0", "raspberry-pi-5"),
+            ("Raspberry Pi 500 Rev 1.0", "raspberry-pi-5"),
         ):
             empty_dmi = tempdir("dmi-empty-")
             tree = tempdir("atag-")

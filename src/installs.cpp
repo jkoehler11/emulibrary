@@ -12,6 +12,9 @@
 #  include <signal.h>
 #  include <unistd.h>
 #endif
+#if defined(__GLIBC__)
+#  include <gnu/libc-version.h>
+#endif
 
 namespace emulib {
 
@@ -822,6 +825,19 @@ json install_core(const CoreInstall &request, bool dry_run) {
         extract(archive, work, request.env, {}, only);
         for (const auto &entry : fs::recursive_directory_iterator(work)) {
             if (!entry.is_regular_file() || entry.path().filename() != from_utf8(filename)) continue;
+#if defined(__GLIBC__)
+            // The buildbot's ARM cores want a newer glibc than Raspberry Pi OS 12
+            // has. A core that cannot load would hide the one that works. The
+            // RetroArch Flatpak brings its own glibc.
+            const std::string have = gnu_get_libc_version();
+            const std::string needs = newer_glibc(read_file(entry.path()), have);
+            if (!needs.empty() && to_utf8(request.folder).find("/.var/app/") == std::string::npos) {
+                throw DomainError("CORE_NEEDS_NEWER_SYSTEM",
+                                  "The " + request.core + " download needs glibc " + needs + " and this system has " + have +
+                                      ", so RetroArch could not open it. Nothing was changed.",
+                                  "Install a core from your distribution, use the RetroArch Flatpak, or upgrade the system.");
+            }
+#endif
             fs::permissions(entry.path(), fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read | fs::perms::others_read);
             fs::rename(entry.path(), target);
             out["size_bytes"] = fs::file_size(target);

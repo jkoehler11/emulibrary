@@ -67,12 +67,14 @@
     },
     {
       "id": "raspberry-pi-5",
-      "label": "Raspberry Pi 5",
+      "label": "Raspberry Pi 5 / 500 / CM5",
       "os_family": "linux",
       "match": {
         "dmi_vendor": "Raspberry Pi",
         "dmi_product": [
-          "Raspberry Pi 5"
+          "Raspberry Pi 5",
+          "Raspberry Pi 500",
+          "Compute Module 5"
         ]
       },
       "display": {},
