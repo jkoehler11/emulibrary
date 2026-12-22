@@ -798,6 +798,32 @@ int main(int argc, char **argv) {
         std::filesystem::remove_all(apps);
     }
 
+    // RetroArch's saves folder can be anywhere, and its Dreamcast cards are
+    // found there by either name the core gives them, for the Dreamcast only.
+#if !defined(_WIN32) && !defined(__APPLE__)
+    {
+        const std::string dir = home + "/moved saves", config_dir = home + "/.config/retroarch";
+        std::filesystem::create_directories(dir + "/Flycast");
+        std::filesystem::create_directories(config_dir);
+        for (const char *name : {"MK-51035.A1.bin", "T40301N_vmu_save_B1.bin", "other.bin"}) {
+            std::ofstream(dir + "/Flycast/" + name, std::ios::binary) << "VMU";
+        }
+        std::ofstream(config_dir + "/retroarch.cfg") << "savefile_directory = \"" << dir << "\"\n";
+        const auto dreamcast = data_of(handle, "saves", "{\"platform\":\"dreamcast\",\"emulator\":\"retroarch\"}");
+        int cards = 0;
+        for (const auto &item : dreamcast["saves"]) {
+            assert(item["filename"] != "other.bin");
+            assert(item["format"] == "vmu" && item["platform_scope"] == "specific");
+            ++cards;
+        }
+        assert(cards == 2);
+        const std::string snes = call(handle, "saves", "{\"platform\":\"snes\",\"emulator\":\"retroarch\"}");
+        assert(snes.find("MK-51035") == std::string::npos);
+        std::filesystem::remove_all(dir);
+        std::filesystem::remove_all(config_dir);
+    }
+#endif
+
     // macOS rows ({mac_appsupport} and friends) are scanned on a Mac and
     // stay unresolved everywhere else.
     {

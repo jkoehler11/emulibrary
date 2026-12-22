@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "platforms": [
   {
    "id": "nes",
@@ -5533,6 +5533,35 @@
      "note": "RetroArch may sort saves into per-core subdirectories; the parent folder is reported as core."
     },
     {
+     "id": "retroarch-vmu-flatpak",
+     "kind": "memory_card",
+     "format": "vmu",
+     "scope": "card",
+     "mode": "file",
+     "path": "{flatpak_config}/retroarch/saves",
+     "globs": [
+      "*_vmu_save_*.bin",
+      "*.A1.bin",
+      "*.A2.bin",
+      "*.B1.bin",
+      "*.B2.bin",
+      "*.C1.bin",
+      "*.C2.bin",
+      "*.D1.bin",
+      "*.D2.bin"
+     ],
+     "depth": 3,
+     "variants": [
+      "flatpak:org.libretro.RetroArch"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Flycast's per-game VMUs, named by product code: MK-51035.A1.bin, or MK-51035_vmu_save_A1.bin.",
+     "platforms": [
+      "dreamcast"
+     ]
+    },
+    {
      "id": "retroarch-memcards-flatpak",
      "kind": "memory_card",
      "format": "auto",
@@ -5552,6 +5581,35 @@
      "rom_key": "basename",
      "confidence": "documented",
      "note": "Shared or per-game memory cards and VMU files."
+    },
+    {
+     "id": "retroarch-vmu-native",
+     "kind": "memory_card",
+     "format": "vmu",
+     "scope": "card",
+     "mode": "file",
+     "path": "{config_home}/retroarch/saves",
+     "globs": [
+      "*_vmu_save_*.bin",
+      "*.A1.bin",
+      "*.A2.bin",
+      "*.B1.bin",
+      "*.B2.bin",
+      "*.C1.bin",
+      "*.C2.bin",
+      "*.D1.bin",
+      "*.D2.bin"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Flycast's per-game VMUs, named by product code: MK-51035.A1.bin, or MK-51035_vmu_save_A1.bin.",
+     "platforms": [
+      "dreamcast"
+     ]
     },
     {
      "id": "retroarch-memcards-native",
@@ -5575,6 +5633,35 @@
      "note": "Shared or per-game memory cards and VMU files."
     },
     {
+     "id": "retroarch-vmu-macos",
+     "kind": "memory_card",
+     "format": "vmu",
+     "scope": "card",
+     "mode": "file",
+     "path": "{mac_documents}/RetroArch/saves",
+     "globs": [
+      "*_vmu_save_*.bin",
+      "*.A1.bin",
+      "*.A2.bin",
+      "*.B1.bin",
+      "*.B2.bin",
+      "*.C1.bin",
+      "*.C2.bin",
+      "*.D1.bin",
+      "*.D2.bin"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Flycast's per-game VMUs, named by product code: MK-51035.A1.bin, or MK-51035_vmu_save_A1.bin.",
+     "platforms": [
+      "dreamcast"
+     ]
+    },
+    {
      "id": "retroarch-memcards-macos",
      "kind": "memory_card",
      "format": "auto",
@@ -5596,6 +5683,35 @@
      "note": "Shared or per-game memory cards and VMU files."
     },
     {
+     "id": "retroarch-vmu-legacy",
+     "kind": "memory_card",
+     "format": "vmu",
+     "scope": "card",
+     "mode": "file",
+     "path": "{home}/.retroarch/saves",
+     "globs": [
+      "*_vmu_save_*.bin",
+      "*.A1.bin",
+      "*.A2.bin",
+      "*.B1.bin",
+      "*.B2.bin",
+      "*.C1.bin",
+      "*.C2.bin",
+      "*.D1.bin",
+      "*.D2.bin"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Flycast's per-game VMUs, named by product code: MK-51035.A1.bin, or MK-51035_vmu_save_A1.bin.",
+     "platforms": [
+      "dreamcast"
+     ]
+    },
+    {
      "id": "retroarch-memcards-legacy",
      "kind": "memory_card",
      "format": "auto",
@@ -5615,6 +5731,35 @@
      "rom_key": "basename",
      "confidence": "documented",
      "note": "Shared or per-game memory cards and VMU files."
+    },
+    {
+     "id": "retroarch-vmu-emudeck",
+     "kind": "memory_card",
+     "format": "vmu",
+     "scope": "card",
+     "mode": "file",
+     "path": "{emudeck_saves}/retroarch/saves",
+     "globs": [
+      "*_vmu_save_*.bin",
+      "*.A1.bin",
+      "*.A2.bin",
+      "*.B1.bin",
+      "*.B2.bin",
+      "*.C1.bin",
+      "*.C2.bin",
+      "*.D1.bin",
+      "*.D2.bin"
+     ],
+     "depth": 3,
+     "variants": [
+      "emudeck"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Flycast's per-game VMUs, named by product code: MK-51035.A1.bin, or MK-51035_vmu_save_A1.bin.",
+     "platforms": [
+      "dreamcast"
+     ]
     },
     {
      "id": "retroarch-memcards-emudeck",
@@ -5845,6 +5990,38 @@
      }
     },
     {
+     "id": "retroarch-vmu-android",
+     "kind": "memory_card",
+     "format": "vmu",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/RetroArch/saves",
+     "globs": [
+      "*_vmu_save_*.bin",
+      "*.A1.bin",
+      "*.A2.bin",
+      "*.B1.bin",
+      "*.B2.bin",
+      "*.C1.bin",
+      "*.C2.bin",
+      "*.D1.bin",
+      "*.D2.bin"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch",
+      "android:com.retroarch.aarch64",
+      "android:com.retroarch.ra32"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Flycast's per-game VMUs, named by product code: MK-51035.A1.bin, or MK-51035_vmu_save_A1.bin. Android 10 and earlier, or 11 and later when RetroArch has All files access.",
+     "android_access": "shared",
+     "platforms": [
+      "dreamcast"
+     ]
+    },
+    {
      "id": "retroarch-memcards-android",
      "kind": "memory_card",
      "format": "auto",
@@ -5867,6 +6044,39 @@
      "confidence": "documented",
      "note": "Android 10 and earlier, or 11 and later when RetroArch has All files access.",
      "android_access": "shared"
+    },
+    {
+     "id": "retroarch-vmu-android-media-play",
+     "kind": "memory_card",
+     "format": "vmu",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch/RetroArch/saves",
+     "globs": [
+      "*_vmu_save_*.bin",
+      "*.A1.bin",
+      "*.A2.bin",
+      "*.B1.bin",
+      "*.B2.bin",
+      "*.C1.bin",
+      "*.C2.bin",
+      "*.D1.bin",
+      "*.D2.bin"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Flycast's per-game VMUs, named by product code: MK-51035.A1.bin, or MK-51035_vmu_save_A1.bin. Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     },
+     "platforms": [
+      "dreamcast"
+     ]
     },
     {
      "id": "retroarch-memcards-android-media-play",
@@ -5894,6 +6104,39 @@
      }
     },
     {
+     "id": "retroarch-vmu-android-media-aarch64",
+     "kind": "memory_card",
+     "format": "vmu",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch.aarch64/RetroArch/saves",
+     "globs": [
+      "*_vmu_save_*.bin",
+      "*.A1.bin",
+      "*.A2.bin",
+      "*.B1.bin",
+      "*.B2.bin",
+      "*.C1.bin",
+      "*.C2.bin",
+      "*.D1.bin",
+      "*.D2.bin"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch.aarch64"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Flycast's per-game VMUs, named by product code: MK-51035.A1.bin, or MK-51035_vmu_save_A1.bin. Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     },
+     "platforms": [
+      "dreamcast"
+     ]
+    },
+    {
      "id": "retroarch-memcards-android-media-aarch64",
      "kind": "memory_card",
      "format": "auto",
@@ -5917,6 +6160,39 @@
      "android_api": {
       "min": 30
      }
+    },
+    {
+     "id": "retroarch-vmu-android-media-ra32",
+     "kind": "memory_card",
+     "format": "vmu",
+     "scope": "card",
+     "mode": "file",
+     "path": "{android_storage}/Android/media/com.retroarch.ra32/RetroArch/saves",
+     "globs": [
+      "*_vmu_save_*.bin",
+      "*.A1.bin",
+      "*.A2.bin",
+      "*.B1.bin",
+      "*.B2.bin",
+      "*.C1.bin",
+      "*.C2.bin",
+      "*.D1.bin",
+      "*.D2.bin"
+     ],
+     "depth": 3,
+     "variants": [
+      "android:com.retroarch.ra32"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "Flycast's per-game VMUs, named by product code: MK-51035.A1.bin, or MK-51035_vmu_save_A1.bin. Android 11 and later without All files access: RetroArch writes these folders into retroarch.cfg on first run (checked on Android 17 with RetroArch 1.22), and keeps them if access is granted later.",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     },
+     "platforms": [
+      "dreamcast"
+     ]
     },
     {
      "id": "retroarch-memcards-android-media-ra32",

@@ -156,6 +156,23 @@ class SaveTests(unittest.TestCase):
         # name match exists and the save is offered for an explicit binding.
         self.assertTrue(item["rom_key"].startswith("T40301N"), item["rom_key"])
 
+    def test_retroarch_vmus_belong_to_the_dreamcast(self):
+        """RetroArch keeps every system in one folder, so the row says whose a card is."""
+        folder = self.home / ".var/app/org.libretro.RetroArch/config/retroarch/saves"
+        names = {"MK-51035.A1.bin", "MK-51035.D2.bin", "T40301N_vmu_save_A1.bin"}
+        for name in names:
+            write(folder / "Flycast" / name, b"VMU")
+        write(folder / "Flycast/other.bin", b"NOT A CARD")
+        scan = lambda platform: saves.list_saves_for_platform(
+            self.ctx.catalog, platform, self.env, emulator_id="retroarch")["saves"]
+        cards = scan("dreamcast")
+        self.assertEqual({item["filename"] for item in cards if item["filename"].endswith(".bin")}, names)
+        for item in cards:
+            if item["filename"] in names:
+                self.assertEqual((item["kind"], item["format"], item["platform_scope"]),
+                                 ("memory_card", "vmu", "specific"))
+        self.assertFalse([item for item in scan("snes") if item["filename"].endswith(".bin")])
+
     def test_import_memory_card_auto_with_backup(self):
         target = self.home / ".var/app/org.duckstation.DuckStation/config/duckstation/memcards/Game.mcd"
         result = saves.import_save(
