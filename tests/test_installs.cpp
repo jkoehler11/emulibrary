@@ -470,7 +470,8 @@ int install_tests(const std::string &self, const std::string &root) {
             std::cout << "real install of " << name << ": " << job["result"] << job["error"] << std::endl;
             EXPECT(job["state"], "succeeded", job);
             assert(fs::exists(fs::u8path(job["result"]["path"].get<std::string>())));
-            for (const auto &item : data(h, "emulators")["emulators"]) {
+            const json listed = data(h, "emulators");
+            for (const auto &item : listed["emulators"]) {
                 if (item["id"] == name) EXPECT(item["installed"], true, item);
             }
         }
