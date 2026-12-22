@@ -92,7 +92,14 @@ static void android_tv_tests(const std::string &config) {
         assert(has(gc["message"].get<std::string>(), "armeabi-v7a"));
         assert(data_of(h, "platform_mapping", "{\"platform\":\"gc\"}")["emulators"].empty());
         const json snes = data_of(h, "platform_mapping", "{\"platform\":\"snes\"}");
-        assert(snes["launcher"] == "retroarch");
+        assert(snes["launcher"] == "retroarch" && snes["launcher_ready"] == false);
+        // Installed while the app runs: the next answer knows it, and removal too.
+        data_of(h, "android.cores", "{\"packages\":{},\"installed\":[\"com.retroarch.ra32\"]}");
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"snes\"}")["launcher_ready"] == true);
+        data_of(h, "android.cores", "{\"packages\":{}}");                  // not said: as it was
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"snes\"}")["launcher_ready"] == true);
+        data_of(h, "android.cores", "{\"packages\":{},\"installed\":[]}");
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"snes\"}")["launcher_ready"] == false);
         emulibrary_destroy(h);
     }
     {

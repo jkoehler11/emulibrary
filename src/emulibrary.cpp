@@ -1450,6 +1450,13 @@ public:
             told[package] = {get_bool(row, "store"), string_list(row, "cores")};
         }
         android_cores_ = std::move(told);
+        // `installed`: every emulator package here now.  The environment has
+        // the list from when the app started, before one was installed.
+        if (payload.contains("installed") && payload["installed"].is_array()) {
+            const auto installed = string_list(payload, "installed");
+            if (!android_installed_ || *android_installed_ != installed) flatpak_cache_.reset();
+            android_installed_ = installed;
+        }
         return {{"packages", android_cores_.size()}};
     }
 
@@ -2357,6 +2364,7 @@ private:
     json os_data_;
     json devices_data_;
     std::map<std::string, AndroidCores> android_cores_;
+    std::optional<std::vector<std::string>> android_installed_;
     mutable std::optional<AppList> flatpak_cache_;
     mutable std::chrono::steady_clock::time_point flatpak_cache_at_{};
     mutable unsigned flatpak_cache_revision_ = 0;
@@ -2408,7 +2416,9 @@ private:
         if (os_.family == "android") {
             const char *given = std::getenv("EMULIBRARY_ANDROID_PACKAGES");
             std::string output;
-            if (given) {
+            if (android_installed_) {
+                for (const auto &package : *android_installed_) output += package + "\n";
+            } else if (given) {
                 output = given;
                 std::replace(output.begin(), output.end(), ',', '\n');
             } else {

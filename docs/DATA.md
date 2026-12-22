@@ -240,6 +240,9 @@ Two things differ from a phone:
 - There is no web browser, and Google Play lists only apps made for a TV. A Play method with
   `"android_tv": false` is left out, and one that only has a web page says `"needs_browser": true`.
 
+`android.cores` also takes `installed`, the emulator packages here now, so one installed while the app
+runs counts at once.
+
 An app passes what Android tells it, since it may not read every property:
 `EMULIBRARY_ANDROID_TV` (`1` or `0`), `EMULIBRARY_ANDROID_ABIS` (`Build.SUPPORTED_ABIS`, commas),
 `EMULIBRARY_ANDROID_MAKER`, `_MODEL` and `_DEVICE`.
