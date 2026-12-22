@@ -256,6 +256,15 @@ static void android_tests(const std::string &home, const std::string &config) {
         const json vectrex = data_of(h, "platform_mapping", "{\"platform\":\"vectrex\"}");
         assert(vectrex["launcher_ready"] == false);           // the store build cannot play it
         assert(vectrex["emulator"]["other_build"] == true && snes["emulator"]["other_build"] == false);
+        assert(snes["emulator"]["setup"].empty());            // its cores can be seen
+        emulibrary_destroy(h);
+        // retroarch.com's build hides its cores: the one to download is named.
+        setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch,com.retroarch.aarch64", 1);
+        h = open("37:17");
+        cores_are(json::array({"snes9x"}));
+        const json hidden = data_of(h, "platform_mapping", "{\"platform\":\"vectrex\"}")["emulator"];
+        assert(hidden["installed"] == true && hidden["setup"].size() == 1 && has(hidden["setup"][0], "the vecx core"));
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"snes\"}")["emulator"]["setup"].empty());
         assert(has(vectrex["emulator"]["install_methods"].dump(), "retroarch.com"));
         assert(!has(vectrex["emulator"]["install_methods"].dump(), "play.google.com"));
         emulibrary_destroy(h);
