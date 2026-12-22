@@ -112,6 +112,14 @@ jobs:
           EMULIBRARY_TEST_REAL_CORE: "1"
           GITHUB_TOKEN: ${{ github.token }}
         run: ctest --test-dir build -C Release --output-on-failure --verbose
+      # A zip and a disk image, through macOS's own ditto and hdiutil, and a core.
+      - name: Install real emulators
+        if: runner.os == 'macOS'
+        env:
+          EMULIBRARY_TEST_REAL_INSTALL: flycast,mgba,rpcs3
+          EMULIBRARY_TEST_REAL_CORE: "1"
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ctest --test-dir build -C Release --output-on-failure --verbose
       # ctest runs the arm64 slice; run the same tests on the x86_64 slice
       # under Rosetta, which is what an Intel app loads.
       - name: Test the x86_64 slice

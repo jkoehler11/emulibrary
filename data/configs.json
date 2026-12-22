@@ -267,6 +267,68 @@
    ]
   },
   {
+   "id": "cfg_retroarch-macos-balanced",
+   "slug": "retroarch-macos-balanced",
+   "name": "RetroArch — macOS Balanced (Metal)",
+   "emulator": "retroarch",
+   "platforms": [
+    "nes",
+    "snes",
+    "n64",
+    "gb",
+    "gbc",
+    "gba",
+    "nds",
+    "psp",
+    "psx",
+    "genesis",
+    "saturn",
+    "dreamcast",
+    "arcade"
+   ],
+   "os": {
+    "families": [
+     "macos"
+    ]
+   },
+   "device": "macos-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "retroarch-cfg",
+      "settings": {
+       "video_driver": "metal",
+       "video_fullscreen": "true",
+       "video_vsync": "true",
+       "video_scale_integer": "false",
+       "savestate_auto_save": "true",
+       "savestate_auto_load": "true"
+      }
+     }
+    ]
+   },
+   "description": "Fullscreen Metal output with automatic save states for RetroArch on a Mac.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "metal",
+    "fullscreen",
+    "macos-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-12-21"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
    "id": "cfg_dolphin-steamdeck-balanced",
    "slug": "dolphin-steamdeck-balanced",
    "name": "Dolphin — Steam Deck Balanced (Vulkan)",
@@ -567,6 +629,77 @@
    ]
   },
   {
+   "id": "cfg_dolphin-macos-balanced",
+   "slug": "dolphin-macos-balanced",
+   "name": "Dolphin — macOS Balanced (Metal)",
+   "emulator": "dolphin",
+   "platforms": [
+    "gc",
+    "wii"
+   ],
+   "os": {
+    "families": [
+     "macos"
+    ]
+   },
+   "device": "macos-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "dolphin-gfx",
+      "settings": {
+       "Settings": {
+        "AspectRatio": "0",
+        "InternalResolution": "3",
+        "ShaderCompilationMode": "2",
+        "WaitForShadersBeforeStarting": "False"
+       },
+       "Hardware": {
+        "VSync": "True"
+       },
+       "Enhancements": {
+        "MaxAnisotropy": "8"
+       }
+      }
+     },
+     {
+      "target": "dolphin-main",
+      "settings": {
+       "Core": {
+        "GFXBackend": "Metal"
+       },
+       "Display": {
+        "Fullscreen": "True"
+       },
+       "Interface": {
+        "ConfirmStop": "False"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Metal backend, hybrid ubershaders and 3x internal resolution for Dolphin on a Mac.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "metal",
+    "ubershaders",
+    "macos-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-12-21"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
    "id": "cfg_pcsx2-steamdeck-balanced",
    "slug": "pcsx2-steamdeck-balanced",
    "name": "PCSX2 — Steam Deck Balanced (Vulkan)",
@@ -793,6 +926,60 @@
     "source": "emulibrary curated catalogue",
     "method": "curated from documented configuration keys",
     "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_pcsx2-macos-balanced",
+   "slug": "pcsx2-macos-balanced",
+   "name": "PCSX2 — macOS Balanced (Metal)",
+   "emulator": "pcsx2",
+   "platforms": [
+    "ps2"
+   ],
+   "os": {
+    "families": [
+     "macos"
+    ]
+   },
+   "device": "macos-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "pcsx2-ini",
+      "settings": {
+       "EmuCore/GS": {
+        "Renderer": "17",
+        "upscale_multiplier": "2",
+        "AspectRatio": "Auto 4:3/3:2",
+        "VsyncEnable": "0",
+        "FrameLimitEnable": "true"
+       },
+       "EmuCore": {
+        "EnableWideScreenPatches": "false"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Metal renderer at 2x internal resolution for PCSX2 on a Mac.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "metal",
+    "upscale",
+    "macos-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-12-21"
    },
    "notes": [
     "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
@@ -1051,6 +1238,65 @@
    ]
   },
   {
+   "id": "cfg_duckstation-macos-balanced",
+   "slug": "duckstation-macos-balanced",
+   "name": "DuckStation — macOS Balanced (Metal)",
+   "emulator": "duckstation",
+   "platforms": [
+    "psx"
+   ],
+   "os": {
+    "families": [
+     "macos"
+    ]
+   },
+   "device": "macos-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "duckstation-settings",
+      "settings": {
+       "GPU": {
+        "Renderer": "Metal",
+        "ResolutionScale": "4"
+       },
+       "Display": {
+        "AspectRatio": "Auto (Game Native)",
+        "VSync": "true",
+        "Fullscreen": "true"
+       },
+       "Console": {
+        "Region": "Auto"
+       },
+       "MemoryCards": {
+        "Card1Type": "PerGameTitle"
+       }
+      }
+     }
+    ]
+   },
+   "description": "Metal renderer at 4x with per-game memory cards for DuckStation on a Mac.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "metal",
+    "per-game-memcard",
+    "macos-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-12-21"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
    "id": "cfg_ppsspp-steamdeck-balanced",
    "slug": "ppsspp-steamdeck-balanced",
    "name": "PPSSPP — Steam Deck Balanced (Vulkan)",
@@ -1269,6 +1515,56 @@
     "source": "emulibrary curated catalogue",
     "method": "curated from documented configuration keys",
     "checked": "2026-11-30"
+   },
+   "notes": [
+    "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."
+   ]
+  },
+  {
+   "id": "cfg_ppsspp-macos-balanced",
+   "slug": "ppsspp-macos-balanced",
+   "name": "PPSSPP — macOS Balanced",
+   "emulator": "ppsspp",
+   "platforms": [
+    "psp"
+   ],
+   "os": {
+    "families": [
+     "macos"
+    ]
+   },
+   "device": "macos-desktop",
+   "settings": {
+    "files": [
+     {
+      "target": "ppsspp-ini",
+      "settings": {
+       "Graphics": {
+        "InternalResolution": "3",
+        "FrameSkip": "0"
+       },
+       "General": {
+        "FirstRun": "False"
+       }
+      }
+     }
+    ]
+   },
+   "description": "3x internal resolution for PPSSPP on a Mac, with its own choice of renderer.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": false,
+   "emulator_version": null,
+   "tags": [
+    "balanced",
+    "upscale",
+    "macos-desktop"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "curated from documented configuration keys",
+    "checked": "2026-12-21"
    },
    "notes": [
     "Curated defaults, not a device benchmark. Apply with dry_run first; every change is backed up."

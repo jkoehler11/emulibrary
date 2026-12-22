@@ -5342,6 +5342,24 @@
      "source": "https://docs.libretro.com/guides/install-linux/"
     },
     {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "url": "https://buildbot.libretro.com/stable/1.22.2/apple/osx/universal/RetroArch_Metal.dmg",
+     "sha256": "81b79121ba26d539064ae13b4d0419a120c3d165afbe656cf5f5412b15fdb434",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://www.retroarch.com/?page=platforms",
+     "notes": [
+      "Cores are installed separately, one per platform."
+     ]
+    },
+    {
      "id": "manual",
      "type": "manual",
      "os": {
@@ -6463,6 +6481,22 @@
      "source": "https://dolphin-emu.org/download/"
     },
     {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "url": "https://dl.dolphin-emu.org/releases/2609b/dolphin-2609b-universal.dmg",
+     "sha256": "d7a3464ae2b71106e9bce9f53dfdbf5a6a3df2637ee8f3f78234f77653eb0a64",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://dolphin-emu.org/download/",
+     "notes": []
+    },
+    {
      "id": "manual",
      "type": "manual",
      "os": {
@@ -7023,6 +7057,14 @@
      ],
      "confidence": "documented",
      "source": "https://github.com/dolphin-emu/dolphin/wiki/User-and-Data-Folders"
+    },
+    {
+     "path": "{mac_appsupport}/Dolphin",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://github.com/dolphin-emu/dolphin/wiki/User-and-Data-Folders"
     }
    ],
    "config_targets": [
@@ -7172,6 +7214,24 @@
      },
      "confidence": "community",
      "source": "https://pcsx2.net/downloads/"
+    },
+    {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "repo": "PCSX2/pcsx2",
+     "asset": "-macos-Qt\\.tar\\.xz$",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/PCSX2/pcsx2/releases",
+     "notes": [
+      "This build is Intel only; an Apple silicon Mac runs it through Rosetta."
+     ]
     },
     {
      "id": "manual",
@@ -7526,6 +7586,22 @@
      },
      "confidence": "documented",
      "source": "https://flathub.org/apps/org.duckstation.DuckStation"
+    },
+    {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "repo": "stenzek/duckstation",
+     "asset": "^duckstation-mac-release\\.zip$",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/stenzek/duckstation/releases",
+     "notes": []
     },
     {
      "id": "manual",
@@ -7942,6 +8018,24 @@
      "source": "https://www.ppsspp.org/download/"
     },
     {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "url": "https://www.ppsspp.org/files/2_0_1/PPSSPP_macOS.dmg",
+     "sha256": "122a31d71b52f4a8930214072cf2720a512dc5a18bec052d637206920d8885cb",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://www.ppsspp.org/download/",
+     "notes": [
+      "The project's own site serves the universal build; the one on GitHub is Apple silicon only."
+     ]
+    },
+    {
      "id": "manual",
      "type": "manual",
      "os": {
@@ -8329,6 +8423,22 @@
      "source": "https://mgba.io/downloads.html"
     },
     {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "url": "https://github.com/mgba-emu/mgba/releases/download/0.10.5/mGBA-0.10.5-macos.dmg",
+     "sha256": "443b490ec728293dfcde1cb9db160f73d94c457cb1864f3ce0407e60e174b09c",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://mgba.io/downloads.html",
+     "notes": []
+    },
+    {
      "id": "manual",
      "type": "manual",
      "os": {
@@ -8524,6 +8634,22 @@
      },
      "confidence": "community",
      "source": "https://melonds.kuribo64.net/downloads.php"
+    },
+    {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "repo": "melonDS-emu/melonDS",
+     "asset": "-macOS-universal\\.zip$",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/melonDS-emu/melonDS/releases",
+     "notes": []
     },
     {
      "id": "manual",
@@ -8867,6 +8993,22 @@
      "source": "https://flathub.org/apps/org.azahar_emu.Azahar"
     },
     {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "repo": "azahar-emu/azahar",
+     "asset": "^azahar-macos-universal-.*\\.zip$",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/azahar-emu/azahar/releases",
+     "notes": []
+    },
+    {
      "id": "manual",
      "type": "manual",
      "os": {
@@ -9040,6 +9182,14 @@
      ],
      "confidence": "documented",
      "source": "https://azahar-emu.org/ (sysdata holds aes_keys.txt and seeddb.bin)"
+    },
+    {
+     "path": "{mac_appsupport}/Azahar/sysdata",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://azahar-emu.org/ (sysdata holds aes_keys.txt and seeddb.bin)"
     }
    ],
    "config_targets": [
@@ -9146,6 +9296,44 @@
      },
      "confidence": "documented",
      "source": "https://flathub.org/apps/net.rpcs3.RPCS3"
+    },
+    {
+     "id": "app-x86_64",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ],
+      "arch": [
+       "x86_64"
+      ]
+     },
+     "repo": "RPCS3/rpcs3-binaries-mac",
+     "asset": "_macos\\.7z$",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/RPCS3/rpcs3-binaries-mac/releases",
+     "notes": []
+    },
+    {
+     "id": "app-arm64",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ],
+      "arch": [
+       "arm64"
+      ]
+     },
+     "repo": "RPCS3/rpcs3-binaries-mac-arm64",
+     "asset": "_macos_aarch64\\.7z$",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/RPCS3/rpcs3-binaries-mac-arm64/releases",
+     "notes": []
     },
     {
      "id": "manual",
@@ -9424,6 +9612,9 @@
      "url": "https://github.com/shadps5-emu/shadPS5",
      "checked": "2026-12-03"
     }
+   ],
+   "apps_macos": [
+    "shadPS5.app"
    ]
   },
   {
@@ -9526,6 +9717,10 @@
      "url": "https://github.com/RPCS4/rpcs4",
      "checked": "2026-12-03"
     }
+   ],
+   "apps_macos": [
+    "RPCS4.app",
+    "rpcs4.app"
    ]
   },
   {
@@ -9576,6 +9771,24 @@
      },
      "confidence": "documented",
      "source": "https://flathub.org/apps/info.cemu.Cemu"
+    },
+    {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "url": "https://github.com/cemu-project/Cemu/releases/download/v2.6/cemu-2.6-macos-12-x64.dmg",
+     "sha256": "698c4b298f94983e4d6c30e9687ba8ff05094dd3930837c5104cddc0b0a49e4e",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/cemu-project/Cemu/releases",
+     "notes": [
+      "This build is Intel only; an Apple silicon Mac runs it through Rosetta."
+     ]
     },
     {
      "id": "manual",
@@ -9742,6 +9955,22 @@
      },
      "confidence": "documented",
      "source": "https://flathub.org/apps/org.flycast.Flycast"
+    },
+    {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "repo": "flyinghead/flycast",
+     "asset": "^flycast-macOS-.*\\.zip$",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/flyinghead/flycast/releases",
+     "notes": []
     },
     {
      "id": "manual",
@@ -10104,6 +10333,24 @@
      "source": "https://www.mamedev.org/release.html"
     },
     {
+     "id": "homebrew",
+     "type": "system",
+     "manager": "brew",
+     "packages": {
+      "macos": "mame"
+     },
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "confidence": "documented",
+     "source": "https://formulae.brew.sh/formula/mame",
+     "notes": [
+      "MAMEdev publishes no macOS build; Homebrew builds MAME for both kinds of Mac."
+     ]
+    },
+    {
      "id": "manual",
      "type": "manual",
      "os": {
@@ -10276,6 +10523,22 @@
      "source": "https://www.snes9x.com/"
     },
     {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "url": "https://github.com/snes9xgit/snes9x/releases/download/1.63/Snes9x-1.63-Mac.zip",
+     "sha256": "dce88223b0b373357249bfb604415a379dcba6a996ca254bdeca5b16a8564c69",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/snes9xgit/snes9x/releases",
+     "notes": []
+    },
+    {
      "id": "manual",
      "type": "manual",
      "os": {
@@ -10312,6 +10575,42 @@
      "rom_key": "basename",
      "confidence": "documented",
      "note": "Snes9x writes SRAM next to the ROM by default."
+    },
+    {
+     "id": "snes9x-saves-macos",
+     "kind": "save",
+     "format": "sram",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/Snes9x/SRAMs",
+     "globs": [
+      "*.srm"
+     ],
+     "depth": 1,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "documented",
+     "note": "The Mac app keeps SRAM in Application Support unless its settings say otherwise."
+    },
+    {
+     "id": "snes9x-states-macos",
+     "kind": "state",
+     "format": "snes9x-state",
+     "scope": "game",
+     "mode": "file",
+     "path": "{mac_appsupport}/Snes9x/Freezes",
+     "globs": [
+      "*.0??",
+      "*.frz"
+     ],
+     "depth": 1,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "basename",
+     "confidence": "community"
     },
     {
      "id": "snes9x-emudeck-saves",
@@ -10407,6 +10706,22 @@
      },
      "confidence": "documented",
      "source": "https://flathub.org/apps/app.xemu.xemu"
+    },
+    {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "repo": "xemu-project/xemu",
+     "asset": "^xemu-[0-9.]+-macos-universal\\.zip$",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/xemu-project/xemu/releases",
+     "notes": []
     },
     {
      "id": "manual",
@@ -10549,6 +10864,22 @@
      },
      "confidence": "documented",
      "source": "https://flathub.org/apps/dev.ares.ares"
+    },
+    {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "repo": "ares-emulator/ares",
+     "asset": "^ares-macos-universal\\.zip$",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/ares-emulator/ares/releases",
+     "notes": []
     },
     {
      "id": "manual",
@@ -10741,6 +11072,22 @@
      "source": "https://flathub.org/apps/org.desmume.DeSmuME"
     },
     {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "url": "https://github.com/TASEmulators/desmume/releases/download/release_0_9_13/desmume-0.9.13-macOS.dmg",
+     "sha256": "d42e4bbf8f96b6bfdb3c8be6cf469b606a3b105352460636b1051b8dd0365ebc",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://desmume.org/download/",
+     "notes": []
+    },
+    {
      "id": "manual",
      "type": "manual",
      "os": {
@@ -10841,6 +11188,14 @@
       "native"
      ],
      "confidence": "community"
+    },
+    {
+     "path": "{mac_appsupport}/DeSmuME",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://github.com/TASEmulators/desmume (the app is given each BIOS file by hand)"
     },
     {
      "path": "{emudeck_bios}",
@@ -11022,6 +11377,11 @@
    ],
    "binaries_windows": [
     "{win_localappdata}/Programs/Lime3DS/lime3ds.exe"
+   ],
+   "apps_macos": [
+    "lime3ds-gui.app",
+    "Lime3DS.app",
+    "lime3ds.app"
    ]
   },
   {
@@ -11059,7 +11419,8 @@
      "type": "manual",
      "os": {
       "families": [
-       "windows"
+       "windows",
+       "macos"
       ]
      },
      "runtime_support": "manual",
@@ -11089,6 +11450,25 @@
      "game_ids": "{config_home}/Ryujinx/bis/system/save/8000000000000000/0/imkvdb.arc",
      "confidence": "community",
      "note": "Ryujinx names each save directory with a save-data id; imkvdb.arc maps it to the title id. The 0/ child is the user save the emulator opens."
+    },
+    {
+     "id": "ryujinx-title-saves-macos",
+     "kind": "save",
+     "format": "switch-title-save",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{mac_appsupport}/Ryujinx/bis/user/save",
+     "globs": [
+      "*/0"
+     ],
+     "depth": 2,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "dirname",
+     "game_ids": "{mac_appsupport}/Ryujinx/bis/system/save/8000000000000000/0/imkvdb.arc",
+     "confidence": "community",
+     "note": "Ryujinx names each save directory with a save-data id; imkvdb.arc maps it to the title id. The 0/ child is the user save the emulator opens."
     }
    ],
    "bios_dirs": [
@@ -11105,6 +11485,14 @@
       "native"
      ],
      "confidence": "community"
+    },
+    {
+     "path": "{mac_appsupport}/Ryujinx/system",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://github.com/Ryujinx/Ryujinx (AppDataManager.cs)"
     },
     {
      "path": "{emudeck_bios}",
@@ -11157,6 +11545,9 @@
     "{win_localappdata}/Programs/Ryujinx/Ryujinx.exe",
     "{program_files}/Ryujinx/Ryujinx.exe",
     "C:/Ryujinx/Ryujinx.exe"
+   ],
+   "apps_macos": [
+    "Ryujinx.app"
    ]
   },
   {
@@ -11220,6 +11611,27 @@
      ]
     },
     {
+     "id": "app",
+     "type": "mac_app",
+     "os": {
+      "families": [
+       "macos"
+      ],
+      "arch": [
+       "arm64"
+      ]
+     },
+     "repo": "Eglantine-Community/Eglantine",
+     "asset": "_macos-arm64\\.zip$",
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/Eglantine-Community/Eglantine/releases",
+     "notes": [
+      "Eden's Mac build comes from Eglantine, its successor fork, for Apple silicon only."
+     ]
+    },
+    {
      "id": "manual",
      "type": "manual",
      "os": {
@@ -11278,6 +11690,22 @@
      ],
      "confidence": "documented",
      "android_access": "app_data"
+    },
+    {
+     "path": "{data_home}/eden/keys",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://git.eden-emu.dev/eden-emu/eden (src/common/fs/path_util.cpp)"
+    },
+    {
+     "path": "{data_home}/eglantine/keys",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://github.com/Eglantine-Community/Eglantine (src/common/fs/path_util.cpp)"
     }
    ],
    "config_targets": [],
@@ -11312,6 +11740,11 @@
    ],
    "android_setup": [
     "Eden asks for prod.keys and the console firmware when it first opens. Pick prod.keys from {bios_folder}. Games will not start without them."
+   ],
+   "apps_macos": [
+    "eglantine.app",
+    "Eden.app",
+    "eden.app"
    ]
   },
   {

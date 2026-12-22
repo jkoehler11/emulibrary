@@ -169,6 +169,81 @@ int fake_program(int argc, char **argv) {
     return 0;
 }
 
+// Mac apps from a zip and from a disk image, made and opened by macOS's own tools.
+void mac_tests(const fs::path &base, const fs::path &bin, const fs::path &state, const fs::path &catalog) {
+#if defined(__APPLE__)
+    const fs::path home = base / "mac-home", made = base / "made", app = made / "Tool-v1.app";
+    const auto sh = [](const std::string &command) { assert(std::system(command.c_str()) == 0); };
+    const auto quoted = [](const fs::path &path) { return "'" + path.string() + "'"; };
+    fs::create_directories(home);
+    write(app / "Contents" / "Info.plist", "<plist><dict><key>CFBundleExecutable</key><string>tool</string></dict></plist>");
+    write(app / "Contents" / "MacOS" / "tool", "#!/bin/sh\nexit 0\n");
+    sh("chmod +x " + quoted(app / "Contents" / "MacOS" / "tool"));
+    fs::create_symlink("MacOS/tool", app / "Contents" / "link");
+    // What a disk image often holds beside the app.
+    fs::create_symlink("/Applications", made / "Applications");
+    write(made / "Remove Tool.app" / "Contents" / "MacOS" / "Remove Tool", "x");
+    sh("ditto -c -k --keepParent " + quoted(app) + " " + quoted(state / "tool.zip"));
+    sh("hdiutil create -quiet -fs HFS+ -volname Tool -srcfolder " + quoted(made) + " " + quoted(state / "tool.dmg"));
+    const auto hash = [&](const char *name) {
+        sh("shasum -a 256 " + quoted(state / name) + " | cut -c1-64 > " + quoted(base / "sum"));
+        return slurp(base / "sum").substr(0, 64);
+    };
+    const auto emulator = [](const std::string &id, const std::string &pattern, const json &method) {
+        return json{{"id", id}, {"name", id}, {"platforms", {"snes"}}, {"binaries", json::array()},
+                    {"apps_macos", json::array({pattern})}, {"install_methods", json::array({method})}};
+    };
+    const auto method = [](const std::string &file, const std::string &sha, const char *arch = nullptr) {
+        json out = {{"id", "app"}, {"type", "mac_app"}, {"url", "https://example.org/" + file}, {"sha256", sha},
+                    {"os", {{"families", json::array({"macos"})}}}};
+        if (arch) out["os"]["arch"] = json::array({arch});
+        return out;
+    };
+    const fs::path emulators = catalog / "catalog.json";
+    write(emulators, json{{"schema", 1}, {"platforms", json::array({{{"id", "snes"}, {"name", "SNES"}}})}, {"emulators", json::array({
+        emulator("zipped", "Tool-v*.app", method("tool.zip", hash("tool.zip"))),
+        emulator("image", "Tool-v*.app", method("tool.dmg", hash("tool.dmg"))),
+        emulator("absent", "Other.app", method("tool.dmg", hash("tool.dmg"))),
+        emulator("forged", "Other.app", method("tool.dmg", std::string(64, '0'))),
+        emulator("foreign", "Other.app", method("tool.zip", hash("tool.zip"), "riscv")),
+    })}}.dump());
+    set_env("EMULIBRARY_MAC_APP_DIRS", (home / "Applications").string());
+    set_env("FAKE_MODE", "");
+    const std::string config = json{{"home", home.string()}, {"data_dir", catalog.string()}, {"state_dir", (base / "mac-state").string()}}.dump();
+    EmuLibraryHandle *h = emulibrary_create(config.c_str());
+    assert(h);
+    const fs::path installed = home / "Applications" / "Tool-v1.app";
+    const auto entries = [&] { return std::distance(fs::directory_iterator(home / "Applications"), fs::directory_iterator()); };
+    for (const char *id : {"zipped", "image"}) {
+        EXPECT(data(h, "install", {{"emulator", id}})["state"], "planned", id);
+        json job = finished(h, data(h, "install", {{"emulator", id}, {"dry_run", false}}));
+        EXPECT(job["state"], "succeeded", job);
+        EXPECT(job["result"]["path"], installed.string(), job);
+        assert(fs::is_symlink(installed / "Contents" / "link"));
+        EXPECT(entries(), 1, job);  // nothing of the download is left
+        const json row = data(h, "emulators")["emulators"][0];
+        EXPECT(row["installed"], true, row);
+        EXPECT(row["installs"][0]["removable"], true, row);
+        EXPECT(data(h, "install", {{"emulator", id}, {"dry_run", false}})["result"]["already_installed"], true, id);
+        EXPECT(data(h, "uninstall", {{"emulator", id}, {"kind", "native"}})["path"], fs::canonical(installed).string(), id);
+        assert(fs::exists(installed));
+        EXPECT(data(h, "uninstall", {{"emulator", id}, {"dry_run", false}})["removed"], true, id);
+        assert(!fs::exists(installed));
+    }
+    for (const auto &[id, code] : std::vector<std::pair<std::string, std::string>>{{"absent", "INSTALL_VERIFY_FAILED"}, {"forged", "CHECKSUM_MISMATCH"}}) {
+        const json job = finished(h, data(h, "install", {{"emulator", id}, {"dry_run", false}}));
+        EXPECT(job["error"]["code"], code, job);
+        EXPECT(entries(), 0, job);
+    }
+    EXPECT(refusal(h, "install", {{"emulator", "foreign"}}), "NO_INSTALL_METHOD", nullptr);
+    emulibrary_destroy(h);
+    set_env("EMULIBRARY_MAC_APP_DIRS", "");
+#else
+    (void)base, (void)state, (void)catalog;
+#endif
+    (void)bin;
+}
+
 int install_tests(const std::string &self, const std::string &root) {
 #if defined(__ANDROID__)
     (void)self, (void)root;
@@ -370,6 +445,8 @@ int install_tests(const std::string &self, const std::string &root) {
     EXPECT(again["jobs"][0]["error"]["code"], "JOB_INTERRUPTED", again["jobs"][0]);
     emulibrary_destroy(h);
 
+    mac_tests(base, bin, state, catalog);
+
     // With EMULIBRARY_TEST_REAL_INSTALL, one real emulator from its real
     // release: curl, GitHub's answer, the hash and the host's own tar.
     set_env("LD_LIBRARY_PATH", "");
@@ -377,12 +454,29 @@ int install_tests(const std::string &self, const std::string &root) {
     set_env("GITHUB_TOKEN", token_before);
     const std::string real = env_of("EMULIBRARY_TEST_REAL_INSTALL");
     if (!real.empty()) {
+#if defined(__APPLE__)
+        // The machine's own apps would count as installed already.
+        set_env("EMULIBRARY_MAC_APP_DIRS", (home / "Applications").string());
+        const json way = nullptr;
+#else
+        const json way = "portable";
+#endif
         h = emulibrary_create(json{{"home", home.string()}, {"data_dir", EMULIBRARY_TEST_DATA}, {"state_dir", (base / "real").string()}}.dump().c_str());
-        job = finished(h, data(h, "install", {{"emulator", real}, {"method", "portable"}, {"dry_run", false}}));
-        std::cout << "real install of " << real << ": " << job["result"] << job["error"] << "\n";
-        EXPECT(job["state"], "succeeded", job);
-        assert(fs::is_regular_file(fs::u8path(job["result"]["path"].get<std::string>())));
+        std::stringstream names(real);  // one, or a comma list
+        for (std::string name; std::getline(names, name, ',');) {
+            json request = {{"emulator", name}, {"dry_run", false}};
+            if (way.is_string()) request["method"] = way;
+            job = finished(h, data(h, "install", request));
+            std::cout << "real install of " << name << ": " << job["result"] << job["error"] << std::endl;
+            EXPECT(job["state"], "succeeded", job);
+            assert(fs::exists(fs::u8path(job["result"]["path"].get<std::string>())));
+            const json listed = data(h, "emulators");
+            for (const auto &item : listed["emulators"]) {
+                if (item["id"] == name) EXPECT(item["installed"], true, item);
+            }
+        }
         emulibrary_destroy(h);
+        set_env("EMULIBRARY_MAC_APP_DIRS", "");
     }
     fs::remove_all(base);
     return 0;

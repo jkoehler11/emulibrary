@@ -214,6 +214,21 @@ std::string android_row_state(const json &row, const OsInfo &os) {
     return "applies";
 }
 
+// Whether a folder row is Linux's on a Mac. The XDG folders resolve there too,
+// because mGBA and PPSSPP use them, but an emulator with macOS rows of its own
+// never reads its Linux ones.
+bool linux_row_on_mac(const json &row, const json &rows, const OsInfo &os) {
+    if (os.family != "macos") return false;
+    const auto holds = [](const json &item, std::initializer_list<const char *> names) {
+        const std::string path = item.is_object() ? item.value("path", std::string()) : std::string();
+        return std::any_of(names.begin(), names.end(), [&](const char *name) { return path.find(name) != std::string::npos; });
+    };
+    if (!holds(row, {"{config_home}", "{data_home}", "{flatpak_config}", "{flatpak_data}", "{home}/."})) return false;
+    return std::any_of(rows.begin(), rows.end(), [&](const json &item) {
+        return holds(item, {"{mac_library}", "{mac_appsupport}", "{mac_documents}"});
+    });
+}
+
 // Android releases by API level, as osinfo.ANDROID_API_VERSIONS has them. A
 // level past the table is assumed to be one release per level.
 std::string android_version_for_api(int api) {
@@ -1059,7 +1074,8 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
                             {"version", app->second.version}, {"branch", app->second.branch}});
     }
     const auto under_home = [&](const std::string &path) { return starts_with(path, path_string(ctx.home) + "/"); };
-    const std::vector<fs::path> user_bins = {ctx.home / ".local" / "bin", ctx.home / "bin"};
+    std::vector<fs::path> user_bins = {ctx.home / ".local" / "bin", ctx.home / "bin"};
+    for (const auto &folder : homebrew_dirs()) user_bins.emplace_back(folder);
     std::string native_path;
     for (const auto &binary : string_list(emulator, "binaries")) {
         if (command_exists(binary, &native_path, user_bins)) {
@@ -1109,7 +1125,8 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
                     const bool user = starts_with(path_string(bundle), path_string(ctx.home) + "/");
                     installs.push_back({{"kind", "native"}, {"variant", "native"}, {"app_id", ""},
                                         {"path", found}, {"bundle", path_string(bundle)},
-                                        {"scope", user ? "user" : "system"}, {"evidence", "app bundle"}});
+                                        {"scope", user ? "user" : "system"}, {"evidence", "app bundle"},
+                                        {"removable", user}});
                 }
             }
         }
@@ -2453,6 +2470,10 @@ private:
             });
             if (!any) return false;
         }
+        auto arches = listed("arch");
+        for (auto &arch : arches) if (arch == "aarch64") arch = "arm64";
+        const std::string arch = lower(os_.arch);
+        if (!arches.empty() && !contains(arches, arch == "aarch64" ? "arm64" : arch)) return false;
         return true;
     }
 
@@ -2891,7 +2912,8 @@ private:
         }
         std::string first;
         for (const auto &location : emulator.value("locations", json::array())) {
-            if (get_string(location, "kind") != "state" || android_row_state(location, os_) != "applies") continue;
+            if (get_string(location, "kind") != "state" || android_row_state(location, os_) != "applies" ||
+                linux_row_on_mac(location, emulator["locations"], os_)) continue;
             const auto path = path_context().expand(get_string(location, "path"), row_app_id(location, emulator));
             if (!path) continue;
             std::error_code ec;
@@ -2968,7 +2990,7 @@ private:
             for (const auto &row : item.value("bios_dirs", json::array())) {
                 const auto platforms = string_list(row, "platforms");
                 if (!platforms.empty() && std::find(platforms.begin(), platforms.end(), id) == platforms.end()) continue;
-                if (android_row_state(row, os_) != "applies") continue;
+                if (android_row_state(row, os_) != "applies" || linux_row_on_mac(row, item["bios_dirs"], os_)) continue;
                 const auto path = ctx.expand(get_string(row, "path"), row_app_id(row, item));
                 const auto variants = string_list(row, "variants");
                 if (path) add(*path, emulator_id + ":" + get_string(row, "confidence", "community"), emulator_id,
@@ -3010,7 +3032,7 @@ private:
             std::vector<fs::path> own_folders;  // Android: every folder an installed build may read
             int best = 4;
             for (const auto &row : emulator.value("bios_dirs", json::array())) {
-                if (android_row_state(row, os_) != "applies") continue;
+                if (android_row_state(row, os_) != "applies" || linux_row_on_mac(row, emulator["bios_dirs"], os_)) continue;
                 const auto path = path_context().expand(get_string(row, "path"), row_app_id(row, emulator));
                 if (!path) continue;
                 const auto own = string_list(row, "variants");
@@ -3130,7 +3152,7 @@ private:
             if (!found.count(name)) missing.push_back(name);
             else if (chosen.is_null()) chosen = name;
         }
-        const bool can_install = os_.family == "linux" || os_.family == "windows";
+        const bool can_install = os_.family == "linux" || os_.family == "windows" || os_.family == "macos";
         return {{"platform", id}, {"emulator", emulator_id}, {"supported", true}, {"core_required", true},
                 {"core_dirs", dirs}, {"installed", installed}, {"preferred", preferred}, {"missing", missing},
                 {"platform_core", chosen}, {"can_install", can_install},
@@ -3205,7 +3227,7 @@ private:
                 const auto platforms = string_list(row, "platforms");
                 if (!platforms.empty() && std::find(platforms.begin(), platforms.end(), platform) == platforms.end()) continue;
                 const std::string android = android_row_state(row, os_);
-                if (android == "other_version") continue;
+                if (android == "other_version" || linux_row_on_mac(row, candidate["locations"], os_)) continue;
                 SaveLocation location{row, std::nullopt, {}, {}, false};
                 const std::string app_id = row_app_id(row, candidate);
                 if (get_string(row, "mode") == "rom_adjacent") {

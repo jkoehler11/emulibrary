@@ -1,6 +1,7 @@
 #include "installs.hpp"
 
 #include "hash.hpp"
+#include "saves.hpp"
 
 #include <map>
 #include <random>
@@ -193,7 +194,7 @@ bool package_known(const std::string &manager, const std::string &package, const
     if (manager == "apt-get" || manager == "apt") command = {"apt-cache", "show", package};
     if (manager == "dnf") command = {"dnf", "info", "-q", package};
     if (manager == "zypper") command = {"zypper", "--non-interactive", "info", package};
-    if (manager == "brew") command = {"brew", "info", "--cask", package};
+    if (manager == "brew") command = {"brew", "info", package};
     return !command.empty() && ask(command, env, 12).ok();
 }
 
@@ -204,17 +205,20 @@ InstallPlan system_plan(InstallPlan plan, const json &method, const InstallHost 
     const std::string package = package_for(method, host);
     if (package.empty()) return refused(plan, "PACKAGE_NAME_MISSING", "No package name is registered for " + host.distro + ".");
     const std::string manager = system_manager(method, host);
-    if (manager.empty()) return refused(plan, "PACKAGE_MANAGER_NOT_AVAILABLE");
+    if (manager.empty()) {
+        return refused(plan, "PACKAGE_MANAGER_NOT_AVAILABLE",
+                       host.family == "macos" ? "Install Homebrew from https://brew.sh first, then retry." : "");
+    }
     if (!package_known(manager, package, host.env)) {
         return refused(plan, "PACKAGE_NOT_FOUND", "`" + package + "` is not available from " + manager +
-                       " on this distro/version. Use the Flatpak method instead.");
+                       (host.family == "macos" ? "." : " on this distro/version. Use the Flatpak method instead."));
     }
     std::vector<std::string> install, verify;
     if (manager == "pacman") install = {"pacman", "-S", "--noconfirm", package}, verify = {"pacman", "-Q", package};
     else if (manager == "apt-get" || manager == "apt") install = {manager, "install", "-y", package}, verify = {"dpkg", "-s", package};
     else if (manager == "dnf") install = {"dnf", "install", "-y", package}, verify = {"rpm", "-q", package};
     else if (manager == "zypper") install = {"zypper", "--non-interactive", "install", package}, verify = {"rpm", "-q", package};
-    else if (manager == "brew") install = {"brew", "install", "--cask", package}, verify = {"brew", "list", "--cask", package};
+    else if (manager == "brew") install = {"brew", "install", package}, verify = {"brew", "list", package};
     else throw DomainError("PACKAGE_MANAGER_UNSUPPORTED", "unsupported package manager " + manager);
     bool root = false;
 #if !defined(_WIN32)
@@ -228,7 +232,7 @@ InstallPlan system_plan(InstallPlan plan, const json &method, const InstallHost 
     }
     plan.steps = {{"install", "installing", "Install " + package + " using " + manager, install, 1800, manager != "brew"},
                   {"verify", "verifying", "Verify " + package + " is installed", verify, 60}};
-    plan.notes = {"Native distro packages are distro/version-specific; Flatpak is preferred for portability."};
+    if (manager != "brew") plan.notes = {"Native distro packages are distro/version-specific; Flatpak is preferred for portability."};
     plan.provider = {{"manager", manager}, {"package", package}};
     return plan;
 }
@@ -279,57 +283,98 @@ InstallPlan winget_plan(InstallPlan plan, const json &method, const InstallHost 
     return plan;
 }
 
-// One emulator from its own release archive. The hash comes from the catalogue
-// or from GitHub's asset digest: no hash, no install.
+// The file a method installs. The hash comes from the catalogue or from
+// GitHub's asset digest: no hash, no install.
+struct Download {
+    std::string url, sha256, asset, version, note;
+    bool pinned = false;
+    std::string reason, remediation;  // set when there is nothing to install
+};
+
+Download find_download(const json &method, const InstallHost &host) {
+    Download out;
+    out.url = get_string(method, "url");
+    out.sha256 = lower(get_string(method, "sha256"));
+    const std::string repo = get_string(method, "repo"), pattern = get_string(method, "asset");
+    const auto none = [&](const std::string &reason, const std::string &remediation) {
+        out.reason = reason;
+        out.remediation = remediation;
+        return out;
+    };
+    out.pinned = !out.url.empty() && !out.sha256.empty();
+    if (out.pinned) {
+        out.asset = file_component(out.url.substr(0, out.url.find_first_of("?#")), "archive.bin");
+        out.note = "Installs from " + out.url + " (pinned SHA-256).";
+        return out;
+    }
+    if (repo.empty() || pattern.empty()) {
+        return none("PORTABLE_SPEC_INCOMPLETE", "Add repo+asset or url+sha256 to the catalogue entry.");
+    }
+    const Release release = latest_release(repo, host.env);
+    if (!release.data.is_object()) return none("RELEASE_FEED_UNAVAILABLE", release.problem);
+    out.version = get_string(release.data, "tag_name");
+    const std::regex wanted(pattern);
+    for (const auto &item : release.data.value("assets", json::array())) {
+        const std::string name = get_string(item, "name");
+        if (!std::regex_search(name, wanted)) continue;
+        const std::string digest = lower(get_string(item, "digest"));
+        out.asset = file_component(name, "archive.bin");
+        out.url = get_string(item, "browser_download_url");
+        out.sha256 = starts_with(digest, "sha256:") ? digest.substr(7) : std::string();
+        break;
+    }
+    if (out.asset.empty()) {
+        return none("RELEASE_ASSET_MISSING", "The latest release (" + out.version + ") publishes no matching archive.");
+    }
+    if (out.sha256.empty()) {
+        return none("UNVERIFIED_DOWNLOAD_REFUSED",
+                    "The release publishes no SHA-256 for this asset; emulibrary will not install it.");
+    }
+    out.note = "Installs from " + repo + " release " + out.version + ".";
+    return out;
+}
+
+// One emulator from its own release archive, into a folder EmuLibrary owns.
 InstallPlan portable_plan(InstallPlan plan, const json &method, const InstallHost &host) {
-    std::string url = get_string(method, "url");
-    std::string sha256 = lower(get_string(method, "sha256"));
-    const std::string repo = get_string(method, "repo"), pattern = get_string(method, "asset"), dest = get_string(method, "dest");
-    std::string asset, version, note;
-    if (dest.empty() || ((url.empty() || sha256.empty()) && (repo.empty() || pattern.empty()))) {
-        return refused(plan, "PORTABLE_SPEC_INCOMPLETE", "Add repo+asset or url+sha256, and dest, to the catalogue entry.");
-    }
-    const bool pinned = !url.empty() && !sha256.empty();
-    if (pinned) {
-        asset = file_component(url.substr(0, url.find_first_of("?#")), "archive.bin");
-        note = "Installs from " + url + " (pinned SHA-256).";
-    } else {
-        const Release release = latest_release(repo, host.env);
-        if (!release.data.is_object()) return refused(plan, "RELEASE_FEED_UNAVAILABLE", release.problem);
-        version = get_string(release.data, "tag_name");
-        const std::regex wanted(pattern);
-        for (const auto &item : release.data.value("assets", json::array())) {
-            const std::string name = get_string(item, "name");
-            if (!std::regex_search(name, wanted)) continue;
-            const std::string digest = lower(get_string(item, "digest"));
-            asset = file_component(name, "archive.bin");
-            url = get_string(item, "browser_download_url");
-            sha256 = starts_with(digest, "sha256:") ? digest.substr(7) : std::string();
-            break;
-        }
-        if (asset.empty()) {
-            return refused(plan, "RELEASE_ASSET_MISSING", "The latest release (" + version + ") publishes no matching archive.");
-        }
-        if (sha256.empty()) {
-            return refused(plan, "UNVERIFIED_DOWNLOAD_REFUSED",
-                           "The release publishes no SHA-256 for this asset; emulibrary will not install it.");
-        }
-        note = "Installs from " + repo + " release " + version + ".";
-    }
+    const std::string dest = get_string(method, "dest");
+    if (dest.empty()) return refused(plan, "PORTABLE_SPEC_INCOMPLETE", "Add dest to the catalogue entry.");
+    const Download file = find_download(method, host);
+    if (!file.reason.empty()) return refused(plan, file.reason, file.remediation);
     const auto folder = host.expand(dest);
     if (!folder) return refused(plan, "DEST_UNRESOLVED", "Unresolved path variables in " + dest);
     const auto binaries = string_list(method, "binaries");
     std::error_code ec;
     for (const auto &name : binaries) if (fs::is_regular_file(*folder / from_utf8(name), ec)) plan.already_installed = true;
     if (!plan.already_installed) {
-        plan.steps = {{"download", "downloading", "Download " + asset, {}, 3600},
-                      {"verify", "verifying", pinned ? "Verify the pinned SHA-256" : "Verify the published SHA-256", {}, 120},
-                      {"extract", "installing", "Unpack " + asset + " into " + to_utf8(*folder), {}, 600}};
+        plan.steps = {{"download", "downloading", "Download " + file.asset, {}, 3600},
+                      {"verify", "verifying", file.pinned ? "Verify the pinned SHA-256" : "Verify the published SHA-256", {}, 120},
+                      {"extract", "installing", "Unpack " + file.asset + " into " + to_utf8(*folder), {}, 600}};
     }
     plan.steps.push_back({"verify-binary", "verifying", "Verify the emulator executable is in place", {}, 60});
-    plan.notes = {note};
-    plan.provider = {{"url", url}, {"sha256", sha256}, {"dest", to_utf8(*folder)}, {"binaries", binaries},
-                     {"asset", asset}, {"version", text_or_null(version)}};
+    plan.notes = {file.note};
+    plan.provider = {{"url", file.url}, {"sha256", file.sha256}, {"dest", to_utf8(*folder)}, {"binaries", binaries},
+                     {"asset", file.asset}, {"version", text_or_null(file.version)}};
+    return plan;
+}
+
+// A Mac app from its own release: a disk image or an archive, into the user's
+// own Applications folder, which needs no administrator.
+InstallPlan mac_app_plan(InstallPlan plan, const json &method, const InstallHost &host) {
+    plan.scope = "user";
+    const auto apps = string_list(host.emulator, "apps_macos");
+    if (apps.empty()) return refused(plan, "MAC_APP_NAME_MISSING", "Add apps_macos to the catalogue entry.");
+    plan.already_installed = !host.detected.value("installs", json::array()).empty();
+    if (plan.already_installed) return plan;
+    const Download file = find_download(method, host);
+    if (!file.reason.empty()) return refused(plan, file.reason, file.remediation);
+    const std::string folder = to_utf8(host.home / "Applications");
+    plan.steps = {{"download", "downloading", "Download " + file.asset, {}, 3600},
+                  {"verify", "verifying", file.pinned ? "Verify the pinned SHA-256" : "Verify the published SHA-256", {}, 120},
+                  {"extract", "installing", "Copy " + plan.name + " from " + file.asset + " into " + folder, {}, 600}};
+    plan.notes = string_list(method, "notes");
+    plan.notes.insert(plan.notes.begin(), file.note);
+    plan.provider = {{"url", file.url}, {"sha256", file.sha256}, {"dest", folder}, {"apps", apps},
+                     {"asset", file.asset}, {"version", text_or_null(file.version)}};
     return plan;
 }
 
@@ -362,13 +407,14 @@ InstallPlan method_plan(const InstallHost &host, const json &method, const std::
     if (plan.type == "system") return system_plan(plan, method, host, allow_sudo);
     if (plan.type == "winget") return winget_plan(plan, method, host);
     if (plan.type == "portable_zip") return portable_plan(plan, method, host);
+    if (plan.type == "mac_app") return mac_app_plan(plan, method, host);
     plan.scope = "user";
     if (plan.type == "appimage") return appimage_plan(plan, method, host);
     return refused(plan, "PROVIDER_NOT_IMPLEMENTED", "No provider is registered for this method.");
 }
 
 int method_order(const json &method) {
-    static const std::vector<std::string> order = {"flatpak", "system", "winget", "portable_zip", "appimage", "manual", "brew"};
+    static const std::vector<std::string> order = {"flatpak", "system", "winget", "portable_zip", "mac_app", "appimage", "manual", "brew"};
     return static_cast<int>(std::find(order.begin(), order.end(), lower(get_string(method, "type"))) - order.begin());
 }
 
@@ -449,6 +495,78 @@ std::optional<fs::path> promote(const fs::path &dest, const std::vector<std::str
         return dest / from_utf8(name);
     }
     return std::nullopt;
+}
+
+// The app a release holds, wherever its archive puts it.
+std::optional<fs::path> find_app(const fs::path &root, const std::vector<std::string> &patterns) {
+    std::vector<fs::path> found;
+    std::error_code ec;
+    for (fs::recursive_directory_iterator it(root, fs::directory_options::skip_permission_denied, ec), end; !ec && it != end; it.increment(ec)) {
+        std::error_code entry_ec;
+        // A disk image's link to /Applications leads to the host's own apps.
+        if (it->is_symlink(entry_ec) || !it->is_directory(entry_ec)) continue;
+        if (lower(it->path().extension().string()) != ".app") {
+            if (it.depth() >= 3) it.disable_recursion_pending();
+            continue;
+        }
+        it.disable_recursion_pending();
+        const std::string name = to_utf8(it->path().filename());
+        if (std::any_of(patterns.begin(), patterns.end(), [&](const std::string &pattern) { return glob_match(name, pattern); })) {
+            found.push_back(it->path());
+        }
+    }
+    if (found.empty()) return std::nullopt;
+    return *std::min_element(found.begin(), found.end());
+}
+
+// Copies the app out of a downloaded disk image or archive into `work`. Apple's
+// own tools keep the links, permissions and signature a bundle needs.
+fs::path unpack_app(const fs::path &archive, const fs::path &work, const std::vector<std::string> &patterns,
+                    const Environment &env, const std::function<bool()> &cancelled) {
+    RunOptions options;
+    options.timeout_seconds = 600;
+    options.cancelled = cancelled;
+    const auto run = [&](const std::vector<std::string> &command, const std::string &code) {
+        const RunResult result = run_program(command, env, options);
+        if (result.state == RunState::cancelled) throw DomainError("INSTALL_CANCELLED", "installation was cancelled");
+        if (!result.ok()) {
+            const std::string detail = trim(result.text());
+            throw DomainError(code, detail.empty() ? command[0] + " failed" : detail.substr(0, 300));
+        }
+    };
+    const DomainError missing("INSTALL_VERIFY_FAILED", "the download did not hold the expected app",
+                              "The release layout changed; update the catalogue entry.");
+    const std::string from = to_utf8(archive), name = lower(from);
+    const fs::path unpacked = work / "unpacked";
+    fs::create_directories(unpacked);
+    if (!ends_with(name, ".dmg")) {
+        if (ends_with(name, ".zip")) run({"ditto", "-x", "-k", from, to_utf8(unpacked)}, "EXTRACT_FAILED");
+        else extract(archive, unpacked, env, cancelled);
+        const auto app = find_app(unpacked, patterns);
+        if (!app) throw missing;
+        return *app;
+    }
+    const fs::path volume = work / "volume";
+    fs::create_directories(volume);
+    options.input = "Y\n";  // an image may ask to agree to its licence first
+    run({"hdiutil", "attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", to_utf8(volume), from}, "DISK_IMAGE_FAILED");
+    options.input.clear();
+    struct Detach {
+        std::string volume;
+        const Environment &env;
+        ~Detach() { ask({"hdiutil", "detach", "-force", volume}, env, 60); }
+    } const detach{to_utf8(volume), env};
+    std::error_code ec;
+    const fs::directory_iterator readable(volume, ec);
+    if (ec) {
+        throw DomainError("DISK_IMAGE_BLOCKED", "macOS did not allow the disk image to be read",
+                          "In System Settings, Privacy & Security, Files & Folders, allow removable volumes for this app, then retry.");
+    }
+    const auto app = find_app(volume, patterns);
+    if (!app) throw missing;
+    const fs::path copy = unpacked / app->filename();
+    run({"ditto", to_utf8(*app), to_utf8(copy)}, "EXTRACT_FAILED");
+    return copy;
 }
 
 int process_id() {
@@ -619,7 +737,8 @@ json uninstall(const InstallHost &host, const json &payload) {
     json target = nullptr;
     for (const auto &item : installs) {
         const std::string found = get_string(item, "kind");
-        if (target.is_null() && (found == "flatpak" || found == "appimage") && (kind.empty() || kind == found)) target = item;
+        if (target.is_null() && (found == "flatpak" || found == "appimage" || get_bool(item, "removable")) &&
+            (kind.empty() || kind == found)) target = item;
     }
     if (target.is_null()) {
         if (installs.empty()) throw DomainError("EMULATOR_NOT_INSTALLED", name + " is not installed.");
@@ -642,6 +761,20 @@ json uninstall(const InstallHost &host, const json &payload) {
             throw DomainError("FLATPAK_UNINSTALL_FAILED", detail.empty() ? "flatpak exited " + std::to_string(result.code) : detail);
         }
         action["output"] = trim(tail(result));
+    } else if (get_bool(target, "removable")) {
+        // A Mac app keeps its games' saves and settings in ~/Library, not here.
+        std::error_code ec;
+        const fs::path bundle = fs::weakly_canonical(from_utf8(get_string(target, "bundle")), ec);
+        if (lower(bundle.extension().string()) != ".app" || !fs::is_directory(bundle, ec)) {
+            throw DomainError("EMULATOR_NOT_INSTALLED", "The app is missing: " + to_utf8(bundle));
+        }
+        if (!inside(bundle, host.home / "Applications")) {
+            throw DomainError("UNINSTALL_PATH_UNSAFE", "Refusing to remove an app outside your own Applications folder: " + to_utf8(bundle));
+        }
+        action["path"] = to_utf8(bundle);
+        if (dry_run) return action;
+        fs::remove_all(bundle, ec);
+        if (ec) throw DomainError("UNINSTALL_FAILED", "The app could not be removed: " + ec.message());
     } else {
         std::error_code ec;
         const fs::path image = fs::weakly_canonical(from_utf8(get_string(target, "path")), ec);
@@ -658,19 +791,19 @@ json uninstall(const InstallHost &host, const json &payload) {
 }
 
 json install_core(const CoreInstall &request, bool dry_run) {
-    const bool windows = request.family == "windows";
-    if (!windows && request.family != "linux") {
+    const bool windows = request.family == "windows", mac = request.family == "macos";
+    if (!windows && !mac && request.family != "linux") {
         throw DomainError("CORE_INSTALL_UNSUPPORTED", "Core installation is not implemented for this OS; use RetroArch's online updater.");
     }
     const bool arm = request.arch == "aarch64" || request.arch == "arm64";
     if (!arm && request.arch != "x86_64" && request.arch != "amd64") {
         throw DomainError("CORE_ARCH_UNSUPPORTED", "Core downloads are not available for " + request.arch + ".");
     }
-    const std::string filename = request.core + (windows ? "_libretro.dll" : "_libretro.so");
-    const std::string tree = !arm ? "x86_64" : windows ? "arm64" : "aarch64";
+    const std::string filename = request.core + (windows ? "_libretro.dll" : mac ? "_libretro.dylib" : "_libretro.so");
+    const std::string tree = !arm ? "x86_64" : windows || mac ? "arm64" : "aarch64";
     const std::string override_base = env_value("EMULIBRARY_LIBRETRO_BUILDBOT");
     const std::string base = override_base.empty() ? "https://buildbot.libretro.com" : override_base;
-    const std::string nightly = base + "/nightly/" + (windows ? "windows/" : "linux/") + tree + "/latest/" + filename + ".zip";
+    const std::string nightly = base + "/nightly/" + (windows ? "windows/" : mac ? "apple/osx/" : "linux/") + tree + "/latest/" + filename + ".zip";
     const fs::path target = request.folder / from_utf8(filename);
     json out = {{"core", request.core}, {"path", to_utf8(target)}, {"source", nightly}, {"channel", "nightly"}, {"dry_run", dry_run}};
     if (dry_run) return out;
@@ -972,7 +1105,7 @@ void JobRunner::run(const JobPtr &job) {
 json JobRunner::execute(const JobPtr &job) {
     const std::string &type = job->plan.type;
     if (type == "flatpak" || type == "system" || type == "winget") return run_steps(job);
-    if (type == "appimage" || type == "portable_zip") return run_download(job);
+    if (type == "appimage" || type == "portable_zip" || type == "mac_app") return run_download(job);
     throw DomainError("PROVIDER_NOT_IMPLEMENTED", "no executor for " + type);
 }
 
@@ -1071,18 +1204,20 @@ json JobRunner::run_steps(const JobPtr &job) {
 
 json JobRunner::run_download(const JobPtr &job) {
     const InstallPlan &plan = job->plan;
-    const bool archive = plan.type == "portable_zip";
+    const bool app = plan.type == "mac_app", archive = app || plan.type == "portable_zip";
     const std::string url = get_string(plan.provider, "url");
     const fs::path target = from_utf8(get_string(plan.provider, archive ? "dest" : "destination"));
-    const fs::path part = archive ? target.parent_path() / from_utf8("download-" + get_string(job->data, "id") + "-" + get_string(plan.provider, "asset"))
+    // Beside its destination, so the last step is a rename.
+    const fs::path work = target / from_utf8(".emulibrary-" + get_string(job->data, "id"));
+    const fs::path part = app ? work / from_utf8(get_string(plan.provider, "asset")) : archive ? target.parent_path() / from_utf8("download-" + get_string(job->data, "id") + "-" + get_string(plan.provider, "asset"))
                                   : target.parent_path() / from_utf8(to_utf8(target.filename()) + ".part");
     struct Cleanup {
         fs::path path;
         ~Cleanup() {
             std::error_code ec;
-            fs::remove(path, ec);
+            fs::remove_all(path, ec);
         }
-    } const cleanup{part};
+    } const cleanup{app ? work : part};
     const auto cancelled = [job] { return job->cancel.load(); };
     fs::create_directories(part.parent_path());
     set(job, {{"phase", "downloading"}, {"progress", 5}});
@@ -1102,6 +1237,16 @@ json JobRunner::run_download(const JobPtr &job) {
         fs::rename(part, target);
         message(job, "info", "INSTALLED", "AppImage installed at " + to_utf8(target));
         return {{"installed", true}, {"method", "appimage"}, {"path", to_utf8(target)}};
+    }
+    if (app) {
+        const fs::path unpacked = unpack_app(part, work, string_list(plan.provider, "apps"), plan.env, cancelled);
+        const fs::path place = target / unpacked.filename();
+        std::error_code ec;
+        if (fs::exists(place, ec)) throw DomainError("INSTALL_FAILED", to_utf8(place) + " is already there and could not be used");
+        fs::rename(unpacked, place);
+        message(job, "info", "INSTALLED", plan.name + " installed at " + to_utf8(place));
+        return {{"installed", true}, {"method", "mac_app"}, {"path", to_utf8(place)}, {"dest", to_utf8(target)},
+                {"version", plan.provider["version"]}, {"asset", plan.provider["asset"]}};
     }
     fs::create_directories(target);
     extract(part, target, plan.env, cancelled);

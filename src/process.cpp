@@ -243,6 +243,18 @@ std::string RunResult::text() const {
     return out;
 }
 
+std::vector<std::string> homebrew_dirs() {
+#if defined(__APPLE__)
+    // Tests name their own, so they never see the host's programs.
+    if (const char *replaced = std::getenv("EMULIBRARY_HOMEBREW_BIN")) {
+        return *replaced ? std::vector<std::string>{replaced} : std::vector<std::string>{};
+    }
+    return {"/opt/homebrew/bin", "/usr/local/bin"};
+#else
+    return {};
+#endif
+}
+
 Environment host_environment() {
     Environment out;
 #if defined(_WIN32)
@@ -260,6 +272,13 @@ Environment host_environment() {
         const size_t equals = text.find('=');
         if (equals != std::string::npos) out[text.substr(0, equals)] = text.substr(equals + 1);
     }
+#  if defined(__APPLE__)
+    // An app opened from the Finder gets only the system's folders.
+    std::string &path = out["PATH"];
+    for (const auto &folder : homebrew_dirs()) {
+        if ((":" + path + ":").find(":" + folder + ":") == std::string::npos) path += (path.empty() ? "" : ":") + folder;
+    }
+#  endif
     const auto value = [&](const char *name) {
         const auto found = out.find(name);
         return found == out.end() ? std::string() : found->second;

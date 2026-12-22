@@ -977,8 +977,7 @@
        "ppsspp"
       ],
       "saturn": [
-       "mednafen_saturn",
-       "kronos"
+       "mednafen_saturn"
       ],
       "dreamcast": [
        "flycast"
@@ -998,9 +997,6 @@
        "genesis_plus_gx",
        "gearsystem"
       ],
-      "xbox360": [
-       "xenia_edge"
-      ],
       "famicom": [
        "mesen",
        "nestopia",
@@ -1016,8 +1012,7 @@
        "melonds"
       ],
       "new-nintendo-3ds": [
-       "azahar",
-       "citra"
+       "azahar"
       ],
       "64dd": [
        "parallel_n64",
@@ -1049,17 +1044,11 @@
        "genesis_plus_gx",
        "picodrive"
       ],
-      "stv": [
-       "kronos"
-      ],
       "segacd32": [
        "picodrive"
       ],
       "model3": [
        "mame"
-      ],
-      "psvita": [
-       "vita3k"
       ],
       "atari7800": [
        "prosystem"

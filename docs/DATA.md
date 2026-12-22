@@ -108,6 +108,27 @@ list) replaces in tests. The install's `path` is the executable the bundle runs,
 is reported as `bundle`, with `"evidence": "app bundle"`. The native core reads
 XML plists only, and uses the fallback for a binary one.
 
+Those Linux folders resolve on a Mac too, so an emulator that has any `{mac_...}` row in a list
+has its `{config_home}`, `{data_home}`, `{home}/.` and Flatpak rows in that list skipped there: a
+BIOS copied to `~/.config/PCSX2/bios` on a Mac is one PCSX2 never reads.
+
+An app in the user's own `~/Applications` is reported with `"removable": true`, and `uninstall`
+removes it. One in `/Applications` is left to its owner. Programs that Homebrew links into
+`/opt/homebrew/bin` or `/usr/local/bin` are found although an app opened from the Finder does not
+have them on `PATH`.
+
+#### Installing on a Mac
+
+`"type": "mac_app"` copies one app from its project's own release into `~/Applications`, which
+needs no administrator. It names the file as `portable_zip` does: `repo` and `asset` for a GitHub
+release with a published SHA-256, or a pinned `url` and `sha256`. Disk images are mounted hidden,
+read and detached; zips are unpacked with `ditto`, other archives with `bsdtar`. The app is the one
+that matches `apps_macos`. `os.arch` (`x86_64`, `arm64`) limits a method to one kind of Mac, for
+projects that publish a build for each. Only the native library runs this method.
+
+MAME has no Mac build of its own and comes from Homebrew (`"type": "system"`, `"manager": "brew"`).
+RetroArch cores come from the buildbot's `nightly/apple/osx/<arch>/latest`.
+
 The macOS rows were checked by installing each emulator's official macOS release on
 macOS 26.7.4 and launching it once (RetroArch 1.22.2, Dolphin 2609b, PCSX2 2.9.239,
 DuckStation, melonDS 1.1, Azahar, RPCS3, mGBA 0.10.5, Cemu 2.6, Flycast 2.7, xemu 0.8.141,

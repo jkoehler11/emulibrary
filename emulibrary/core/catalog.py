@@ -15,7 +15,7 @@ CATALOG_SCHEMA = 1
 LOCATION_KINDS = {"save", "state", "memory_card", "bios", "keys", "firmware", "storage"}
 LOCATION_MODES = {"file", "dir", "rom_adjacent"}
 CONFIG_FORMATS = {"ini", "cfg", "json"}
-INSTALL_TYPES = {"flatpak", "system", "appimage", "winget", "brew", "manual", "portable_zip"}
+INSTALL_TYPES = {"flatpak", "system", "appimage", "winget", "brew", "manual", "portable_zip", "mac_app"}
 TEMPLATE_VAR_RE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
 SAFE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
 SAFE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,63}$")
@@ -101,7 +101,8 @@ class InstallMethodSpec:
             return False
         if exclude_distros and target.distro in exclude_distros:
             return False
-        if arches and target.arch and target.arch not in arches:
+        arch = "arm64" if target.arch == "aarch64" and target.family == "macos" else target.arch
+        if arches and arch and arch not in arches:
             return False
         if versions and target.version:
             if not any(version_matches(v, target.version) for v in versions):
@@ -865,6 +866,19 @@ def android_row_state(api_range: tuple[int | None, int | None], access: str | No
         if full not in {"1", "true", "yes"}:
             return "app_private"
     return "applies"
+
+
+_XDG_VARS = ("{config_home}", "{data_home}", "{flatpak_config}", "{flatpak_data}", "{home}/.")
+_MAC_VARS = ("{mac_library}", "{mac_appsupport}", "{mac_documents}")
+
+
+def linux_row_on_mac(path: str, siblings: Iterable[str], target: OsTarget) -> bool:
+    """Whether a folder row is Linux's on a Mac.  The XDG folders resolve there
+    too, because mGBA and PPSSPP use them, but an emulator with macOS rows of
+    its own never reads its Linux ones."""
+    if target.family != "macos" or not any(name in path for name in _XDG_VARS):
+        return False
+    return any(name in sibling for sibling in siblings for name in _MAC_VARS)
 
 
 def os_spec_matches(spec: Any, target: OsTarget) -> bool:

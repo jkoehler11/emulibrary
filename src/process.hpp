@@ -17,6 +17,9 @@ using Environment = std::map<std::string, std::string>;
 // bundle's libraries and dies with a symbol lookup error.
 Environment host_environment();
 
+// Where Homebrew links programs on a Mac; empty elsewhere.
+std::vector<std::string> homebrew_dirs();
+
 // The program's path, from `env`'s PATH. Empty when it is not installed.
 std::string find_program(const std::string &name, const Environment &env);
 

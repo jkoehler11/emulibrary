@@ -62,7 +62,7 @@
         "macos"
       ],
       "notes": [
-        "Runtime support is planned; named configs can still be inspected."
+        "Emulators install into ~/Applications, which needs no administrator."
       ]
     },
     {

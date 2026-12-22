@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
 
-from emulibrary.core.catalog import Catalog, EmulatorSpec, LocationSpec, android_row_state
+from emulibrary.core.catalog import Catalog, EmulatorSpec, LocationSpec, android_row_state, linux_row_on_mac
 from emulibrary.core.detect import Environment
 from emulibrary.core.errors import EmuError
 from emulibrary.core.util import (
@@ -570,6 +570,8 @@ def scan_saves(catalog: Catalog, platform_id: str, emulator_id: str, env: Enviro
         if location.platforms and platform_id not in location.platforms:
             continue
         if _android_state(location, env) == "other_version":
+            continue
+        if linux_row_on_mac(location.path_template, [item.path_template for item in emulator.locations], env.os):
             continue
         found, status = _scan_location(
             catalog, emulator, platform_id, location, env,
