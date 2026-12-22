@@ -36,6 +36,7 @@ BASE_TEMPLATE_VARS = {
 # (11+).  "app_data": another app's Android/data folder, which Android 11+
 # keeps private even from All files access and the Storage Access Framework.
 ANDROID_ACCESS = {"shared", "app_data"}
+ANDROID_ABIS = {"arm64-v8a", "armeabi-v7a", "x86_64", "x86"}
 ANDROID_APP_DATA_MIN_PRIVATE_API = 30
 
 
@@ -87,6 +88,13 @@ class InstallMethodSpec:
     confidence: str = "documented"
     source: str | None = None
     notes: list[str] = field(default_factory=list)
+    # Android: the processors this build has code for (else the emulator's),
+    # whether its Google Play page is offered on a TV, and the APKs a front end
+    # can install itself: a pinned `url` + `sha256`, or a GitHub `repo` whose
+    # newest release has one file matching `asset`.
+    android_abis: list[str] = field(default_factory=list)
+    android_tv: bool | None = None
+    apk: list[dict[str, Any]] = field(default_factory=list)
 
     def applies_to(self, target: OsTarget) -> bool:
         spec = self.os_spec or {}
@@ -184,6 +192,7 @@ class EmulatorSpec:
     binaries_windows: list[str]
     apps_macos: list[str]
     android_packages: list[str]
+    android_abis: list[str]
     locations: list[LocationSpec]
     bios_dirs: list[BiosDirSpec]
     config_targets: dict[str, ConfigTargetSpec]
@@ -368,6 +377,9 @@ class Catalog:
                     confidence=item.get("confidence", "documented"),
                     source=item.get("source"),
                     notes=[str(n) for n in item.get("notes", [])],
+                    android_abis=[str(a) for a in item.get("android_abis", [])],
+                    android_tv=item.get("android_tv"),
+                    apk=list(item.get("apk", [])),
                 ))
             locations: list[LocationSpec] = []
             for raw_loc in raw.get("locations", []):
@@ -427,6 +439,7 @@ class Catalog:
                 binaries_windows=[str(b) for b in raw.get("binaries_windows", [])],
                 apps_macos=[str(b) for b in raw.get("apps_macos", [])],
                 android_packages=[str(b) for b in raw.get("android_packages", [])],
+                android_abis=[str(b) for b in raw.get("android_abis", [])],
                 install_methods=methods,
                 locations=locations,
                 bios_dirs=bios_dirs,
@@ -569,6 +582,17 @@ class Catalog:
                 for distro in distros:
                     if not any(distro in s for s in known_distros.values()):
                         issue("warning", "INSTALL_OS_DISTRO", f"{emu.id}/{method.id}: unknown distro {distro}", emu.id)
+                for apk in method.apk:
+                    where = f"{emu.id}/{method.id}"
+                    if not apk.get("abis") or not set(apk["abis"]) <= ANDROID_ABIS or not set(apk["abis"]) <= set(emu.android_abis):
+                        issue("error", "APK_ABIS", f"{where}: an apk names its processors, each one of the emulator's android_abis", emu.id)
+                    if apk.get("package") not in emu.android_packages:
+                        issue("error", "APK_PACKAGE", f"{where}: apk package {apk.get('package')} is not one of its android_packages", emu.id)
+                    pinned = str(apk.get("url", "")).startswith("https://") and len(str(apk.get("sha256", ""))) == 64
+                    if not pinned and not (apk.get("repo") and apk.get("asset")):
+                        issue("error", "APK_SOURCE", f"{where}: an apk needs url and sha256, or repo and asset", emu.id)
+            if not set(emu.android_abis) <= ANDROID_ABIS:
+                issue("error", "ANDROID_ABIS", f"emulator {emu.id}: unknown processor in android_abis", emu.id)
             if len(flatpak_ids) != len(set(flatpak_ids)):
                 issue("warning", "FLATPAK_DUPLICATE", f"emulator {emu.id} has duplicate flatpak app ids", emu.id)
 
@@ -846,6 +870,35 @@ def _android_api(raw: dict[str, Any]) -> tuple[int | None, int | None]:
     spec = raw.get("android_api") or {}
     low, high = spec.get("min"), spec.get("max")
     return (int(low) if low is not None else None, int(high) if high is not None else None)
+
+
+def runs_on(abis: Iterable[str], target: OsTarget) -> bool:
+    """Whether code for one of `abis` runs on this host.  Nothing said, on
+    either side, rules nothing out."""
+    wanted = set(abis)
+    return target.family != "android" or not target.abis or not wanted or bool(wanted & set(target.abis))
+
+
+def android_methods(emulator: EmulatorSpec, target: OsTarget) -> list[tuple[InstallMethodSpec, dict[str, Any]]]:
+    """The ways to install an emulator that work on this Android device, each
+    with its one download for this processor (`apk`).  A TV has no web browser
+    and its Google Play lists only apps made for TVs, so a method that needs
+    either is left out or says `needs_browser`."""
+    out: list[tuple[InstallMethodSpec, dict[str, Any]]] = []
+    for method in emulator.install_methods:
+        if "android" not in _as_list(method.os_spec.get("families") or method.os_spec.get("family")):
+            out.append((method, {}))
+            continue
+        if not runs_on(emulator.android_abis, target) or not runs_on(method.android_abis, target):
+            continue
+        apk = next((item for abi in target.abis for item in method.apk if abi in item.get("abis", [])), None)
+        if method.apk and target.abis and apk is None:
+            continue
+        store = str(method.source or "").startswith("https://play.google.com/")
+        if target.tv and store and method.android_tv is False:
+            continue
+        out.append((method, {"apk": apk, "needs_browser": target.tv and not store and apk is None}))
+    return out
 
 
 def android_row_state(api_range: tuple[int | None, int | None], access: str | None,

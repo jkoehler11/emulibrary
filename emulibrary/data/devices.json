@@ -102,6 +102,128 @@
       ]
     },
     {
+      "id": "google-tv-streamer",
+      "label": "Google TV Streamer",
+      "os_family": "android",
+      "match": {
+        "android_tv": true,
+        "android_device": [
+          "kirkwood"
+        ]
+      },
+      "display": {},
+      "default_for": [],
+      "notes": [
+        "Runs a 32-bit Android, so only emulators with an armeabi-v7a build install on it."
+      ]
+    },
+    {
+      "id": "chromecast-google-tv-4k",
+      "label": "Chromecast with Google TV (4K)",
+      "os_family": "android",
+      "match": {
+        "android_tv": true,
+        "android_device": [
+          "sabrina"
+        ]
+      },
+      "display": {},
+      "default_for": [],
+      "notes": [
+        "Which emulators fit depends on the processors its Android reports."
+      ]
+    },
+    {
+      "id": "chromecast-google-tv-hd",
+      "label": "Chromecast with Google TV (HD)",
+      "os_family": "android",
+      "match": {
+        "android_tv": true,
+        "android_device": [
+          "boreal"
+        ]
+      },
+      "display": {},
+      "default_for": [],
+      "notes": [
+        "Which emulators fit depends on the processors its Android reports."
+      ]
+    },
+    {
+      "id": "nvidia-shield-tv",
+      "label": "NVIDIA SHIELD TV",
+      "os_family": "android",
+      "match": {
+        "android_tv": true,
+        "android_device": [
+          "foster",
+          "darcy",
+          "mdarcy",
+          "sif"
+        ]
+      },
+      "display": {},
+      "default_for": [],
+      "notes": [
+        "Which emulators fit depends on the processors its Android reports."
+      ]
+    },
+    {
+      "id": "onn-streaming",
+      "label": "onn. streaming box or stick",
+      "os_family": "android",
+      "match": {
+        "android_tv": true,
+        "android_device": [
+          "YOC",
+          "SNA",
+          "coffey",
+          "XNA",
+          "stephen"
+        ]
+      },
+      "display": {},
+      "default_for": [],
+      "notes": [
+        "Which emulators fit depends on the processors its Android reports."
+      ]
+    },
+    {
+      "id": "xiaomi-tv-box",
+      "label": "Xiaomi TV Box or Stick",
+      "os_family": "android",
+      "match": {
+        "android_tv": true,
+        "android_device": [
+          "once",
+          "oneday",
+          "aquaman",
+          "jaws",
+          "twilight",
+          "soul",
+          "coco"
+        ]
+      },
+      "display": {},
+      "default_for": [],
+      "notes": [
+        "Which emulators fit depends on the processors its Android reports."
+      ]
+    },
+    {
+      "id": "google-tv",
+      "label": "Google TV or Android TV",
+      "os_family": "android",
+      "match": {
+        "android_tv": true
+      },
+      "display": {},
+      "default_for": [],
+      "notes": [
+        "Any other box, and TVs with Google TV built in. There is no web browser, so an emulator comes from Google Play or as an APK the front end installs."
+      ]
+    },
+    {
       "id": "android-device",
       "label": "Android phone, tablet or handheld",
       "os_family": "android",

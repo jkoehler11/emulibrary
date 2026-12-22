@@ -122,6 +122,13 @@ class OsTarget:
     pretty: str | None = None
     source: str | None = None
     api_level: int | None = None
+    # Android only: a TV or TV box, the processors its Android runs code for
+    # (first preferred), and what the maker calls it.
+    tv: bool = field(default=False, compare=False)
+    abis: tuple[str, ...] = field(default=(), compare=False)
+    maker: str = field(default="", compare=False)
+    model: str = field(default="", compare=False)
+    device: str = field(default="", compare=False)
     extra: dict[str, Any] = field(default_factory=dict, compare=False, hash=False)
 
     @property
@@ -169,6 +176,8 @@ class OsTarget:
             "pretty": self.pretty,
             "source": self.source,
             "api_level": self.api_level,
+            "tv": self.tv,
+            "abis": list(self.abis),
         }
 
 
@@ -408,6 +417,15 @@ def _detect_android(root: Path, plat: Any, system: str, machine: str | None) -> 
     # The version comes from the API level, as in the native core: a release
     # string may be "12L", "8.1.0" or a preview codename ("Baklava").
     major = android_version_for_api(api)
+    props = _read_build_prop(root / "system/build.prop") if (root / "system/build.prop").is_file() else {}
+
+    def fact(hook_name: str, prop: str) -> str:
+        """What the front end was told by Android, else the system property."""
+        return (os.environ.get(hook_name) or props.get(prop) or "").strip()
+
+    def listed(text: str) -> tuple[str, ...]:
+        return tuple(item.strip() for item in text.split(",") if item.strip())
+
     return OsTarget(
         family="android",
         distro="android",
@@ -418,6 +436,11 @@ def _detect_android(root: Path, plat: Any, system: str, machine: str | None) -> 
         pretty=f"Android {release or major} (API {api})",
         source=source,
         api_level=api,
+        tv=bool({"1", "tv"} & set(listed(fact("EMULIBRARY_ANDROID_TV", "ro.build.characteristics")))),
+        abis=listed(fact("EMULIBRARY_ANDROID_ABIS", "ro.product.cpu.abilist")),
+        maker=fact("EMULIBRARY_ANDROID_MAKER", "ro.product.manufacturer"),
+        model=fact("EMULIBRARY_ANDROID_MODEL", "ro.product.model"),
+        device=fact("EMULIBRARY_ANDROID_DEVICE", "ro.product.device"),
     )
 
 

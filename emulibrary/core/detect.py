@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from emulibrary.core.catalog import Catalog, EmulatorSpec, InstallMethodSpec
+from emulibrary.core.catalog import Catalog, EmulatorSpec, InstallMethodSpec, android_methods, runs_on
 from emulibrary.core.osinfo import OsTarget, host_os_known, load_os_catalog
 from emulibrary.core.paths import PathContext
 from emulibrary.core.util import CmdResult, run, runtime_path, utc_now, which
@@ -157,6 +157,9 @@ def detect_device(catalog: Catalog, os_target: OsTarget, dmi_root: Path | None =
         if model:
             evidence["device_tree_model"] = model
             evidence["product_name"] = model
+    if os_target.family == "android":
+        evidence.update({"product_name": os_target.model, "sys_vendor": os_target.maker,
+                         "android_device": os_target.device})
 
     matched = None
     for device in catalog.devices.values():
@@ -177,7 +180,11 @@ def detect_device(catalog: Catalog, os_target: OsTarget, dmi_root: Path | None =
         if boards:
             board = (evidence.get("board_name") or "").lower()
             ok = ok and any(b == board or b in board for b in boards)
-        if ok and (spec.get("dmi_product") or spec.get("dmi_vendor") or spec.get("dmi_board")):
+        if "android_tv" in spec:
+            ok = ok and bool(spec["android_tv"]) == os_target.tv
+        if spec.get("android_device"):
+            ok = ok and os_target.device in spec["android_device"]
+        if ok and any(spec.get(key) for key in ("dmi_product", "dmi_vendor", "dmi_board", "android_tv", "android_device")):
             matched = device
             break
 
@@ -187,7 +194,8 @@ def detect_device(catalog: Catalog, os_target: OsTarget, dmi_root: Path | None =
             label=matched.label,
             os_family=matched.os_family,
             detected=True,
-            confidence="high" if (matched.match.get("dmi_product") and matched.match.get("dmi_vendor")) else "medium",
+            confidence="high" if (matched.match.get("dmi_product") and matched.match.get("dmi_vendor"))
+            or matched.match.get("android_device") else "medium",
             evidence=evidence,
             display=matched.display,
             notes=matched.notes,
@@ -662,7 +670,12 @@ def detect_emulator(catalog: Catalog, emulator: EmulatorSpec, env: Environment) 
         state = "manual_required"
     else:
         state = "unsupported_os"
-    methods = [method_applicability(m, env) for m in emulator.install_methods]
+    if env.os.family == "android":
+        if not installed and not runs_on(emulator.android_abis, env.os):
+            state = "unsupported_cpu"
+        methods = [{**method_applicability(m, env), **extra} for m, extra in android_methods(emulator, env.os)]
+    else:
+        methods = [method_applicability(m, env) for m in emulator.install_methods]
     return EmulatorStatus(emulator.id, installed, state, deduped, binaries, emudeck, preferred, methods)
 
 

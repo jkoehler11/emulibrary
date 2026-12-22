@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from emulibrary.core.catalog import Catalog, EmulatorSpec
+from emulibrary.core.catalog import Catalog, EmulatorSpec, runs_on
 from emulibrary.core.detect import Environment, detect_emulator
 from emulibrary.core.errors import EmuError
 from emulibrary.core.osinfo import OsTarget
@@ -421,7 +421,8 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
         # Android may prefer another than the desktop does.
         first = str(platform.raw.get("android_emulator") or "")
         by_choice = platform.raw.get("android_by_choice") or []
-        candidates = sorted((item for item in candidates if item.id in specs and item.id not in by_choice),
+        candidates = sorted((item for item in candidates if item.id in specs and item.id not in by_choice
+                             and runs_on(item.android_abis, env.os)),
                             key=lambda item: item.id != first)
     chosen = None
     status = None
@@ -433,6 +434,9 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
     if chosen is None and candidates:
         chosen = candidates[0]
         status = detect_emulator(catalog, chosen, env)
+    if chosen is None and env.os.family == "android" and env.os.abis:
+        return {"platform": platform_id, "available": False, "reason": "NO_EMULATOR",
+                "message": f"No emulator for {platform.name} runs on this device's processor ({env.os.abis[0]})."}
     if chosen is None or status is None:
         return {"platform": platform_id, "available": False, "reason": "NO_EMULATOR",
                 "message": "no emulator is registered for this platform"}

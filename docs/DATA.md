@@ -218,6 +218,36 @@ by file extension, and its arguments, used in `platforms_extras`), `title_id` (a
 the file name, for emulators that start installed titles), `extras_array` and
 `open_app_without_title`.
 
+**Processors.** `android_abis` on an emulator lists the processors its APK has real code for, read
+from the APK's `lib/` folders (Cemu's `armeabi-v7a` folder holds two helper libraries and no
+emulator, so it lists only `arm64-v8a`). An install method may list its own. An emulator with no
+code for this device is left out of a platform's emulators and says `"runs_here": false` and
+`unsupported_cpu` in the full list. Nothing listed rules nothing out.
+
+**APKs.** `apk` on an install method lists downloads a front end can install itself through Android's
+package installer: a pinned `url` with `sha256`, or a GitHub `repo` whose newest release has one
+file matching the regular expression `asset` (GitHub publishes its SHA-256 as `digest`). The library
+answers with the one for this processor, as an object, or null.
+
+**Google TV.** A TV or TV box is found by `ro.build.characteristics`, and its maker's name for it
+(`ro.product.device`) picks its row in `devices.json`; `google-tv` is every other one, including TVs
+with Google TV built in. The device names are from Google Play's
+[list of supported devices](https://storage.googleapis.com/play_public/supported_devices.csv).
+Two things differ from a phone:
+
+- Most run a 32-bit Android, even on a 64-bit processor. No GameCube, Wii, 3DS, PS2 or Switch
+  emulator has a 32-bit build, so those platforms have none there and a launch plan says why.
+- There is no web browser, and Google Play lists only apps made for a TV. A Play method with
+  `"android_tv": false` is left out, and one that only has a web page says `"needs_browser": true`.
+
+`android.cores` also takes `installed`, the emulator packages here now, so one installed while the app
+runs counts at once.
+
+An app passes what Android tells it, since it may not read every property and an emulated TV has no
+`tv` in its characteristics:
+`EMULIBRARY_ANDROID_TV` (`1` or `0`), `EMULIBRARY_ANDROID_ABIS` (`Build.SUPPORTED_ABIS`, commas),
+`EMULIBRARY_ANDROID_MAKER`, `_MODEL` and `_DEVICE`.
+
 An Android launch row in `launch.json` (`android`) is an intent, not an argv: `activity`
 (relative to the package), `action`, `categories`, `data`, `extras`, `extras_bool`, `flags`
 and `rom` (`path` or `uri`). A plan returns `intent` for `startActivity` and the same intent

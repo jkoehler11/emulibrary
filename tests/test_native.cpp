@@ -51,11 +51,88 @@ static nlohmann::json data_of(EmuLibraryHandle *h, const char *method, const cha
     return reply["data"];
 }
 
+// Google TV: which box it is, and what a 32-bit one without a browser can install.
+static void android_tv_tests(const std::string &config) {
+    using nlohmann::json;
+    const auto on = [&](const char *abis, const char *tv, const char *device) {
+        setenv("EMULIBRARY_ANDROID_SDK", "34:14", 1);
+        setenv("EMULIBRARY_ANDROID_PACKAGES", "", 1);
+        setenv("EMULIBRARY_ANDROID_ABIS", abis, 1);
+        setenv("EMULIBRARY_ANDROID_TV", tv, 1);
+        setenv("EMULIBRARY_ANDROID_DEVICE", device, 1);
+        EmuLibraryHandle *h = emulibrary_create(config.c_str());
+        assert(h != nullptr);
+        return h;
+    };
+    const auto row_of = [](const json &data, const std::string &id) {
+        for (const auto &row : data["emulators"]) if (row["id"] == id) return row;
+        return json();
+    };
+    const auto method_of = [](const json &row, const std::string &id) {
+        for (const auto &method : row["install_methods"]) if (method["id"] == id) return method;
+        return json();
+    };
+    {
+        EmuLibraryHandle *h = on("armeabi-v7a,armeabi", "tv", "kirkwood");
+        const json status = data_of(h, "status");
+        assert(status["os"]["tv"] == true && status["os"]["abis"][0] == "armeabi-v7a");
+        assert(status["device"]["id"] == "google-tv-streamer" && status["device"]["confidence"] == "high");
+        const json all = data_of(h, "emulators");
+        for (const char *id : {"dolphin", "cemu", "armsx2", "mame4droid"}) {
+            const json row = row_of(all, id);
+            assert(row["runs_here"] == false && row["install_state"] == "unsupported_cpu");
+            for (const auto &method : row["install_methods"]) assert(method["applicable"] == false);
+        }
+        const json website = method_of(row_of(all, "retroarch"), "android-website");
+        assert(website["apk"]["package"] == "com.retroarch.ra32" && website["needs_browser"] == false);
+        assert(row_of(all, "ppsspp")["runs_here"] == true);
+        // A game that no 32-bit emulator plays says why.
+        const json gc = data_of(h, "launch_plan", "{\"platform\":\"gc\",\"rom_path\":\"/sdcard/a.iso\"}");
+        assert(gc["available"] == false && gc["reason"] == "NO_EMULATOR");
+        assert(has(gc["message"].get<std::string>(), "armeabi-v7a"));
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"gc\"}")["emulators"].empty());
+        const json snes = data_of(h, "platform_mapping", "{\"platform\":\"snes\"}");
+        assert(snes["launcher"] == "retroarch" && snes["launcher_ready"] == false);
+        // Installed while the app runs: the next answer knows it, and removal too.
+        data_of(h, "android.cores", "{\"packages\":{},\"installed\":[\"com.retroarch.ra32\"]}");
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"snes\"}")["launcher_ready"] == true);
+        data_of(h, "android.cores", "{\"packages\":{}}");                  // not said: as it was
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"snes\"}")["launcher_ready"] == true);
+        data_of(h, "android.cores", "{\"packages\":{},\"installed\":[]}");
+        assert(data_of(h, "platform_mapping", "{\"platform\":\"snes\"}")["launcher_ready"] == false);
+        emulibrary_destroy(h);
+    }
+    {
+        // Another box, 64-bit: its own Android decides, not a list of names.
+        EmuLibraryHandle *h = on("arm64-v8a,armeabi-v7a", "1", "songshan");
+        assert(data_of(h, "status")["device"]["id"] == "google-tv");
+        const json all = data_of(h, "emulators");
+        assert(method_of(row_of(all, "retroarch"), "android-website")["apk"]["package"] == "com.retroarch.aarch64");
+        assert(method_of(row_of(all, "armsx2"), "android").is_null());     // not on Google Play for TVs
+        assert(method_of(row_of(all, "armsx2"), "android-github")["apk"]["repo"] == "ARMSX2/ARMSX2");
+        assert(method_of(row_of(all, "eden"), "android")["needs_browser"] == true);
+        emulibrary_destroy(h);
+    }
+    {
+        EmuLibraryHandle *h = on("arm64-v8a,armeabi-v7a", "0", "akita");   // a phone is as it was
+        assert(data_of(h, "status")["device"]["id"] == "android-device");
+        const json all = data_of(h, "emulators");
+        assert(!method_of(row_of(all, "armsx2"), "android").is_null());
+        assert(method_of(row_of(all, "eden"), "android")["needs_browser"] == false);
+        emulibrary_destroy(h);
+    }
+    for (const char *name : {"EMULIBRARY_ANDROID_SDK", "EMULIBRARY_ANDROID_PACKAGES", "EMULIBRARY_ANDROID_ABIS",
+                             "EMULIBRARY_ANDROID_TV", "EMULIBRARY_ANDROID_DEVICE"}) unsetenv(name);
+}
+
 static void android_tests(const std::string &home, const std::string &config) {
     using nlohmann::json;
     const std::string storage = home + "/storage";
     setenv("EXTERNAL_STORAGE", storage.c_str(), 1);
     setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch.aarch64,org.ppsspp.ppsspp,org.dolphinemu.dolphinemu,com.armsx2,xyz.aethersx2.android", 1);
+    // A 64-bit phone, whatever this really runs on: the emulators CI boots are x86_64.
+    setenv("EMULIBRARY_ANDROID_ABIS", "arm64-v8a,armeabi-v7a", 1);
+    setenv("EMULIBRARY_ANDROID_TV", "0", 1);
     put(storage + "/RetroArch/saves/Shared (USA).srm", "save");
     put(storage + "/Android/media/com.retroarch.aarch64/RetroArch/saves/Media (USA).srm", "save");
     put(storage + "/dolphin-emu/GC/MemoryCardA.USA.raw", "card");
@@ -71,16 +148,28 @@ static void android_tests(const std::string &home, const std::string &config) {
     {
         // The real device: system properties, and the real package manager.
         unsetenv("EMULIBRARY_ANDROID_PACKAGES");
+        unsetenv("EMULIBRARY_ANDROID_ABIS");
+        // As the package manager says it: an emulated TV has no "tv" in
+        // ro.build.characteristics.
+        const char *tv = std::getenv("EMULIBRARY_TEST_TV");
+        if (tv && *tv) setenv("EMULIBRARY_ANDROID_TV", tv, 1); else unsetenv("EMULIBRARY_ANDROID_TV");
         EmuLibraryHandle *h = open(nullptr);
         const json status = data_of(h, "status");
         assert(status["os"]["family"] == "android");
         assert(status["os"]["api_level"].get<int>() >= 26);
         assert(status["os"]["source"] == "system properties");
         bool settings = false;
-        for (const auto &package : status["android"]["packages"]) if (package == "com.android.settings") settings = true;
+        for (const auto &package : status["android"]["packages"]) {
+            // A TV has its own settings app.
+            if (package == "com.android.settings" || package == "com.android.tv.settings") settings = true;
+        }
         assert(settings);
-        std::cout << "device: " << status["os"]["pretty"].get<std::string>() << "\n";
+        assert(!status["os"]["abis"].empty());
+        if (tv && *tv) assert(status["os"]["tv"] == (std::string(tv) == "1"));
+        std::cout << "device: " << status["os"].dump() << " " << status["device"].dump() << "\n";
         emulibrary_destroy(h);
+        setenv("EMULIBRARY_ANDROID_ABIS", "arm64-v8a,armeabi-v7a", 1);
+        setenv("EMULIBRARY_ANDROID_TV", "0", 1);
         setenv("EMULIBRARY_ANDROID_PACKAGES", "com.retroarch.aarch64,org.ppsspp.ppsspp,org.dolphinemu.dolphinemu,com.armsx2,xyz.aethersx2.android", 1);
     }
 #endif
@@ -125,6 +214,7 @@ static void android_tests(const std::string &home, const std::string &config) {
         assert(plan["intent"]["component"] == "com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture");
         assert(plan["intent"]["extras"]["LIBRETRO"] == "/data/data/com.retroarch.aarch64/cores/fceumm_libretro_android.so");
         assert(plan["intent"]["extras"]["CONFIGFILE"] == storage + "/Android/data/com.retroarch.aarch64/files/retroarch.cfg");
+        assert(plan["intent"]["flags"] == json::array({"ACTIVITY_CLEAR_TASK"}));
         assert(plan["command"][0] == "am" && plan["command"][3] == plan["intent"]["component"]);
 
         const json refused = data_of(h, "launch_plan",
@@ -354,6 +444,7 @@ int main(int argc, char **argv) {
     // On a device the desktop checks below (fake dolphin-emu scripts, Steam
     // Deck DMI) do not apply: run the Android suite alone.
     android_tests(home, config);
+    android_tv_tests(config);
     std::cout << "native tests passed (android)\n";
     return 0;
 #endif
@@ -844,6 +935,7 @@ int main(int argc, char **argv) {
 
 #if !defined(_WIN32) && !defined(__APPLE__)
     android_tests(home, config);
+    android_tv_tests(config);
 #endif
 
     emulibrary_destroy(handle);

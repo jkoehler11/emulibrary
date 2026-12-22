@@ -6,8 +6,10 @@ on:
   workflow_dispatch:
 
 jobs:
-  # The library for an Android app, built with the NDK for the two ABIs that
-  # matter: arm64-v8a (phones, handhelds) and x86_64 (Chromebooks, emulators).
+  # The library for an Android app, built with the NDK for the ABIs that matter:
+  # arm64-v8a (phones, handhelds), armeabi-v7a (most Google TV boxes, whose
+  # Android is 32-bit) and x86_64 (Chromebooks, emulators).  x86 is built for
+  # the Android TV emulator below and not shipped.
   # android-26 (8.0) is the floor the catalogue documents.
   build:
     runs-on: ubuntu-latest
@@ -16,7 +18,7 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          for abi in arm64-v8a x86_64; do
+          for abi in arm64-v8a armeabi-v7a x86_64 x86; do
             cmake -S . -B "build-$abi" -DCMAKE_BUILD_TYPE=Release -DEMULIBRARY_BUILD_TESTS=ON \
               -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake" \
               -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-26
@@ -29,7 +31,7 @@ jobs:
         shell: bash
         run: |
           readelf="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
-          for abi in arm64-v8a x86_64; do
+          for abi in arm64-v8a armeabi-v7a x86_64; do
             lib="build-$abi/libemulibrary.so"
             aligns=$("$readelf" -lW "$lib" | awk '$1 == "LOAD" {print $NF}' | sort -u)
             echo "$abi LOAD align: $aligns"
@@ -47,9 +49,12 @@ jobs:
           cp include/emulibrary/emulibrary.h package/include/emulibrary/
           cp bindings/python/emulibrary_native.py package/bindings/python/
           cp data/*.json package/data/
-          for abi in arm64-v8a x86_64; do
-            mkdir -p "package/jniLibs/$abi" "tests/$abi"
-            cp "build-$abi/libemulibrary.so" "package/jniLibs/$abi/"
+          for abi in arm64-v8a armeabi-v7a x86_64 x86; do
+            mkdir -p "tests/$abi"
+            if [ "$abi" != x86 ]; then
+              mkdir -p "package/jniLibs/$abi"
+              cp "build-$abi/libemulibrary.so" "package/jniLibs/$abi/"
+            fi
             cp "build-$abi/libemulibrary.so" "build-$abi/emulibrary_tests" "tests/$abi/"
           done
       - uses: actions/upload-artifact@v4
@@ -67,7 +72,7 @@ jobs:
   # storage or launch rules changed: 8 (floor), 10 (scoped storage), 11
   # (Android/data private), 13 (media permissions), 15 (16 KB pages), 16 and 17
   # (published as 37.0), plus a 16 KB page image, where a 4 KB-aligned library
-  # would fail to load.
+  # would fail to load, and an Android TV with a 32-bit system.
   device:
     needs: build
     runs-on: ubuntu-latest
@@ -76,9 +81,14 @@ jobs:
       matrix:
         api-level: ["26", "29", "30", "33", "35", "36", "37.0"]
         target: [google_apis]
+        arch: [x86_64]
         include:
+          - api-level: "34"
+            target: android-tv
+            arch: x86
           - api-level: "36"
             target: google_apis_ps16k
+            arch: x86_64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -95,14 +105,14 @@ jobs:
         with:
           api-level: ${{ matrix.api-level }}
           target: ${{ matrix.target }}
-          arch: x86_64
+          arch: ${{ matrix.arch }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
             [ "${{ matrix.target }}" != google_apis_ps16k ] || [ "$(adb shell getconf PAGESIZE | tr -d '\r')" = 16384 ]
             adb shell rm -rf /data/local/tmp/emulibrary
             adb shell mkdir -p /data/local/tmp/emulibrary/data /data/local/tmp/emulibrary/home
-            adb push android-tests/x86_64/. /data/local/tmp/emulibrary/
+            adb push android-tests/${{ matrix.arch }}/. /data/local/tmp/emulibrary/
             adb push data/. /data/local/tmp/emulibrary/data/
-            adb shell "cd /data/local/tmp/emulibrary && chmod 755 emulibrary_tests && LD_LIBRARY_PATH=. EMULIBRARY_TEST_HOME=/data/local/tmp/emulibrary/home EMULIBRARY_TEST_DATA=/data/local/tmp/emulibrary/data ./emulibrary_tests; echo exit=\$?" | tee device.log
+            adb shell "cd /data/local/tmp/emulibrary && chmod 755 emulibrary_tests && LD_LIBRARY_PATH=. EMULIBRARY_TEST_TV=$(adb shell pm has-feature android.software.leanback | grep -c true) EMULIBRARY_TEST_HOME=/data/local/tmp/emulibrary/home EMULIBRARY_TEST_DATA=/data/local/tmp/emulibrary/data ./emulibrary_tests; echo exit=\$?" | tee device.log
             grep -q '^exit=0' device.log
