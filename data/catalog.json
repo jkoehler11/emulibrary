@@ -6056,27 +6056,6 @@
      "source": "https://emudeck.github.io/"
     },
     {
-     "path": "{android_storage}/RetroArch/system",
-     "variants": [
-      "android:com.retroarch",
-      "android:com.retroarch.aarch64",
-      "android:com.retroarch.ra32"
-     ],
-     "confidence": "documented",
-     "android_access": "shared"
-    },
-    {
-     "path": "{android_storage}/Android/media/com.retroarch/RetroArch/system",
-     "variants": [
-      "android:com.retroarch"
-     ],
-     "confidence": "documented",
-     "android_access": "shared",
-     "android_api": {
-      "min": 30
-     }
-    },
-    {
      "path": "{android_storage}/Android/media/com.retroarch.aarch64/RetroArch/system",
      "variants": [
       "android:com.retroarch.aarch64"
@@ -6091,6 +6070,30 @@
      "path": "{android_storage}/Android/media/com.retroarch.ra32/RetroArch/system",
      "variants": [
       "android:com.retroarch.ra32"
+     ],
+     "confidence": "documented",
+     "android_access": "shared",
+     "android_api": {
+      "min": 30
+     }
+    },
+    {
+     "path": "{android_storage}/RetroArch/system",
+     "variants": [
+      "android:com.retroarch",
+      "android:com.retroarch.aarch64",
+      "android:com.retroarch.ra32"
+     ],
+     "confidence": "documented",
+     "android_access": "shared",
+     "notes": [
+      "Checked on Android 16: retroarch.com's 1.22.2 build targets Android 9 and keeps using this folder. The last row that fits an installed build is the one used on a new phone."
+     ]
+    },
+    {
+     "path": "{android_storage}/Android/media/com.retroarch/RetroArch/system",
+     "variants": [
+      "android:com.retroarch"
      ],
      "confidence": "documented",
      "android_access": "shared",

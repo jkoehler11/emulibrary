@@ -223,7 +223,8 @@ static void android_tests(const std::string &home, const std::string &config) {
         std::filesystem::remove_all(storage + "/Android/media/com.retroarch/RetroArch/system");
         assert(repair("com.retroarch", "naomi", "retroarch")["target"] == media);
         assert(std::filesystem::exists(media + "/dc/naomi.zip"));
-        const std::string site = storage + "/Android/media/com.retroarch.aarch64/RetroArch/system";
+        // retroarch.com's build uses the shared RetroArch folder on every Android.
+        const std::string site = storage + "/RetroArch/system";
         repair("com.retroarch.aarch64", "pc-9800-series", "retroarch");
         assert(std::filesystem::exists(site + "/np2kai/bios.rom"));
         const json closed = repair("com.github.stenzek.duckstation", "psx", "duckstation");
