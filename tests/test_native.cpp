@@ -244,9 +244,14 @@ int main(int argc, char **argv) {
     // optional beside a required prod.keys.  Neither the search path nor the
     // requirement may come from the shared layout BIOS root.
     {
-        std::filesystem::create_directories(config_home + "/Ryujinx/system");
-        { std::ofstream file(config_home + "/Ryujinx/system/prod.keys"); file << "prod"; }
-        { std::ofstream file(config_home + "/Ryujinx/system/title.keys"); file << "title"; }
+#if defined(__APPLE__)
+        const std::string keys = home + "/Library/Application Support/Ryujinx/system";
+#else
+        const std::string keys = config_home + "/Ryujinx/system";
+#endif
+        std::filesystem::create_directories(keys);
+        { std::ofstream file(keys + "/prod.keys"); file << "prod"; }
+        { std::ofstream file(keys + "/title.keys"); file << "title"; }
         const std::string switch_bios = call(handle, "bios", "{\"platform\":\"switch\"}");
         assert(switch_bios.find("\"title.keys\"") != std::string::npos);
         assert(switch_bios.find("\"required\":false") != std::string::npos);
