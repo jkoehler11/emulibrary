@@ -419,7 +419,7 @@ def method_applicability(method: InstallMethodSpec, env: Environment) -> dict[st
             available = False
             reason = "PACKAGE_MANAGER_NOT_AVAILABLE"
     elif method.type == "appimage":
-        if not method.sha256:
+        if not method.sha256 and not method.repo:
             available = False
             reason = "UNVERIFIED_DOWNLOAD_REFUSED"
     elif method.type == "winget":
@@ -486,7 +486,8 @@ def android_installed_packages(env_map: dict[str, str]) -> tuple[dict[str, str],
 def _scan_appimages(emulator: EmulatorSpec, path_ctx: PathContext) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     needles = {emulator.name.lower(), emulator.id.lower(), *(b.lower() for b in emulator.binaries)}
-    roots = [path_ctx.home / "Applications", path_ctx.home / ".local/bin", path_ctx.home / "Applications" / "Emulators"]
+    roots = [path_ctx.home / "Applications", path_ctx.home / ".local/bin", path_ctx.home / "Applications" / "Emulators",
+             path_ctx.data_home / "emulibrary" / "appimages" / emulator.id]
     for root in roots:
         if not root.is_dir():
             continue

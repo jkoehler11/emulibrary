@@ -338,7 +338,8 @@
     "eden"
    ],
    "bios_group_ids": [
-    "switch-keys"
+    "switch-keys",
+    "switch-firmware"
    ],
    "sources": [
     {
@@ -9678,6 +9679,28 @@
      ]
     },
     {
+     "id": "appimage",
+     "type": "appimage",
+     "preferred": true,
+     "repo": "RPCS3/rpcs3-binaries-linux",
+     "asset": "_linux64\\.AppImage$",
+     "scope": "user",
+     "os": {
+      "families": [
+       "linux"
+      ],
+      "arch": [
+       "x86_64"
+      ]
+     },
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://rpcs3.net/download",
+     "notes": [
+      "The project's own Linux build. The Flatpak asks \"Do you wish to use this build anyway?\" before every game, with No as the default answer (rpcs3qt/gui_application.cpp)."
+     ]
+    },
+    {
      "id": "flatpak",
      "type": "flatpak",
      "app_id": "net.rpcs3.RPCS3",
@@ -11950,6 +11973,26 @@
      "confidence": "community"
     }
    ],
+   "firmware_dirs": [
+    {
+     "platforms": [
+      "switch"
+     ],
+     "home": "{config_home}/Ryujinx",
+     "path": "{config_home}/Ryujinx/bis/system/Contents/registered",
+     "layout": "folder",
+     "confidence": "tested"
+    },
+    {
+     "platforms": [
+      "switch"
+     ],
+     "home": "{mac_appsupport}/Ryujinx",
+     "path": "{mac_appsupport}/Ryujinx/bis/system/Contents/registered",
+     "layout": "folder",
+     "confidence": "documented"
+    }
+   ],
    "config_targets": [
     {
      "id": "ryujinx-config",
@@ -12154,6 +12197,26 @@
      ],
      "confidence": "documented",
      "source": "https://github.com/Eglantine-Community/Eglantine (src/common/fs/path_util.cpp)"
+    }
+   ],
+   "firmware_dirs": [
+    {
+     "platforms": [
+      "switch"
+     ],
+     "home": "{data_home}/eden",
+     "path": "{data_home}/eden/nand/system/Contents/registered",
+     "layout": "flat",
+     "confidence": "documented"
+    },
+    {
+     "platforms": [
+      "switch"
+     ],
+     "home": "{data_home}/eglantine",
+     "path": "{data_home}/eglantine/nand/system/Contents/registered",
+     "layout": "flat",
+     "confidence": "documented"
     }
    ],
    "config_targets": [],

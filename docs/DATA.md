@@ -117,6 +117,13 @@ removes it. One in `/Applications` is left to its owner. Programs that Homebrew 
 `/opt/homebrew/bin` or `/usr/local/bin` are found although an app opened from the Finder does not
 have them on `PATH`.
 
+#### Installing an AppImage
+
+`"type": "appimage"` puts one file in `{data_home}/emulibrary/appimages/<emulator>`. It names the
+file by a pinned `url` and `sha256`, or by `repo` and `asset` for the newest GitHub release with a
+published SHA-256. `"preferred": true` on any method puts it before the others: RPCS3's Flatpak asks
+"Do you wish to use this build anyway?" before every game, so its own AppImage comes first.
+
 #### Installing on a Mac
 
 `"type": "mac_app"` copies one app from its project's own release into `~/Applications`, which
@@ -281,6 +288,9 @@ Rules:
 - `expected_subdirs` drives the `misplaced` flag (Dreamcast `dc/` or `dreamcast/`).
 - Hashes are only included when a source displayed them. Never invent an MD5/SHA-1.
 - `match: "dir"` is used for installed firmware (`dev_flash`).
+- `match: "set"` is firmware that is many files (the Switch's): `min_files` names matching `pattern` in one
+  folder. The emulator's `firmware_dirs` say where `bios.repair` installs it: `home` is the folder that shows
+  which build is in use, and `layout` is `folder` (`<id>.nca/00`, Ryujinx) or `flat` (Eden).
 
 ### Known hash sources
 
@@ -337,8 +347,9 @@ User submissions are not written to `configs.json`; they live in SQLite and can 
 
 `launch.json` holds one entry per emulator under `emulators`, keyed by emulator
 id. `linux.args` is the argv tail after the emulator binary, with
-`{rom_path}`, `{source_rom}`, `{core_path}`, `{app_id}`, `{binary}`, `{home}`
-and `{data_home}` substituted. An **explicit empty list** means the emulator
+`{rom_path}`, `{source_rom}`, `{core_path}`, `{app_id}`, `{binary}`, `{home}`,
+`{data_home}`, `{rom_dir}` (the game's folder), `{rom_name}` (its file name without
+the ending) and `{bios_folder}` (this platform's) substituted. An **explicit empty list** means the emulator
 takes no game argument; omitting `args` means `["{rom_path}"]`.
 
 `select` narrows what is handed over: `iso` picks an XISO out of a folder,

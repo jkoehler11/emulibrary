@@ -110,11 +110,46 @@ class LaunchTests(unittest.TestCase):
         write(rom, b"rom")
         plan = build_launch_plan(ctx.catalog, env, "gc", "dolphin", rom)
         self.assertTrue(plan["available"], plan)
-        self.assertEqual(plan["command"], [str(bindir / "dolphin-emu"),
+        self.assertEqual(plan["command"], [str(bindir / "dolphin-emu"), "-b",
                                            "-C", "Dolphin.Interface.SkipNKitWarning=True",
+                                           "-C", "Dolphin.Interface.ConfirmStop=False",
                                            "-C", "Dolphin.Analytics.Enabled=False",
                                            "-C", "Dolphin.Analytics.PermissionAsked=True",
                                            "-e", str(rom)])
+
+    def test_a_flatpak_is_let_into_the_game_folder(self):
+        ctx = self._context()
+        env, _ = self._env(ctx, names=())
+        env.flatpak_apps["org.DolphinEmu.dolphin-emu"] = {
+            "app_id": "org.DolphinEmu.dolphin-emu", "version": "2609", "branch": "stable", "installation": "user"}
+        away = self.home / "SD: card" / "game.gcm"
+        inside = ctx.path_ctx.layout.roms_root / "gc" / "game.gcm"
+        linked = ctx.path_ctx.layout.roms_root / "gc" / "linked.gcm"
+        for rom in (away, inside):
+            rom.parent.mkdir(parents=True, exist_ok=True)
+            write(rom, b"rom")
+        linked.symlink_to(away)
+
+        def granted(rom):
+            plan = build_launch_plan(ctx.catalog, env, "gc", "dolphin", rom)
+            self.assertTrue(plan["available"], plan)
+            at = plan["command"].index("org.DolphinEmu.dolphin-emu")
+            return plan["command"][:at]
+
+        shown = str(away.parent).replace(":", "\\:")
+        roms = f"--filesystem={ctx.path_ctx.layout.roms_root}"
+        self.assertEqual(granted(away), ["flatpak", "run", f"--filesystem={shown}"])
+        self.assertEqual(granted(inside), ["flatpak", "run", roms])
+        self.assertEqual(granted(linked), ["flatpak", "run", roms, f"--filesystem={shown}"])
+
+    def test_mame_is_told_where_the_set_is(self):
+        ctx = self._context()
+        env, bindir = self._env(ctx, names=("mame",))
+        rom = self.home / "roms" / "simpsons.zip"
+        write(rom, b"rom")
+        plan = build_launch_plan(ctx.catalog, env, "arcade", "mame", rom)
+        folders = f"{rom.parent};{ctx.path_ctx.layout.bios_root / 'arcade'}"
+        self.assertEqual(plan["command"], [str(bindir / "mame"), "-skip_gameinfo", "-rompath", folders, "simpsons"])
 
     def test_missing_emulator(self):
         ctx = self._context()

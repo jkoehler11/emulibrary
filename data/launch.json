@@ -1851,8 +1851,11 @@
   "dolphin": {
    "linux": {
     "args": [
+     "-b",
      "-C",
      "Dolphin.Interface.SkipNKitWarning=True",
+     "-C",
+     "Dolphin.Interface.ConfirmStop=False",
      "-C",
      "Dolphin.Analytics.Enabled=False",
      "-C",
@@ -1864,8 +1867,11 @@
    "runtime_support": "supported",
    "windows": {
     "args": [
+     "-b",
      "-C",
      "Dolphin.Interface.SkipNKitWarning=True",
+     "-C",
+     "Dolphin.Interface.ConfirmStop=False",
      "-C",
      "Dolphin.Analytics.Enabled=False",
      "-C",
@@ -1875,7 +1881,8 @@
     ]
    },
    "notes": [
-    "A fresh Dolphin and any NKit disc image both stop on a modal the user did not ask for; the answers are passed on the command line so they hold even when Dolphin rewrites its own ini."
+    "A fresh Dolphin and any NKit disc image both stop on a modal the user did not ask for; the answers are passed on the command line so they hold even when Dolphin rewrites its own ini.",
+    "-b closes Dolphin with the game instead of leaving its window up, and ConfirmStop would ask first: a question nobody with only a pad can answer."
    ],
    "android": {
     "activity": "org.dolphinemu.dolphinemu.ui.main.TvMainActivity",
@@ -2076,15 +2083,24 @@
   "mame": {
    "linux": {
     "args": [
-     "{rom_path}"
+     "-skip_gameinfo",
+     "-rompath",
+     "{rom_dir};{bios_folder}",
+     "{rom_name}"
     ]
    },
    "runtime_support": "supported",
    "windows": {
     "args": [
-     "{rom_path}"
+     "-skip_gameinfo",
+     "-rompath",
+     "{rom_dir};{bios_folder}",
+     "{rom_name}"
     ]
-   }
+   },
+   "notes": [
+    "MAME given a file finds the machine by its name and then looks for its chips only in its own rompath, so a good set is reported as missing. It gets the set's folder, and the BIOS folder for neogeo.zip and the like."
+   ]
   },
   "snes9x": {
    "linux": {

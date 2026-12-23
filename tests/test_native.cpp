@@ -476,9 +476,21 @@ int main(int argc, char **argv) {
         const std::string switch_bios = call(handle, "bios", "{\"platform\":\"switch\"}");
         assert(switch_bios.find("\"title.keys\"") != std::string::npos);
         assert(switch_bios.find("\"required\":false") != std::string::npos);
-        const std::string switch_map = call(handle, "platform_mapping", "{\"platform\":\"switch\"}");
+        const std::filesystem::path registered = std::filesystem::path(keys).parent_path() / "bis" / "system" / "Contents" / "registered";
+        std::filesystem::remove_all(registered);  // an earlier run's
+        // The keys alone are not enough: Ryujinx starts nothing without firmware.
+        std::string switch_map = call(handle, "platform_mapping", "{\"platform\":\"switch\"}");
+        assert(switch_map.find("\"bios_missing\":[\"Switch firmware\"]") != std::string::npos);
+        assert(switch_map.find("\"bios_required\":[\"prod.keys\",\"Switch firmware\"]") != std::string::npos);
+        assert(switch_map.find("\"min_files\":100") != std::string::npos && switch_map.find("\"pattern\":\"*.nca\"") != std::string::npos);
+        for (int number = 0; number < 100; ++number) {
+            const auto folder = registered / (std::to_string(number) + ".nca");
+            std::filesystem::create_directories(folder);
+            std::ofstream file(folder / "00");
+            file << "x";
+        }
+        switch_map = call(handle, "platform_mapping", "{\"platform\":\"switch\"}");
         assert(switch_map.find("\"bios_missing\":[]") != std::string::npos);
-        assert(switch_map.find("\"bios_required\":[\"prod.keys\"]") != std::string::npos);
     }
     const std::string emulators = call(handle, "emulators", "{}");
     assert(emulators.find("\"emulators\"") != std::string::npos);
@@ -579,6 +591,21 @@ int main(int argc, char **argv) {
     const std::string plan = call(handle, "launch_plan", plan_payload.c_str());
     assert(plan.find("\"available\":true") != std::string::npos);
     assert(plan.find("dolphin-emu") != std::string::npos);
+
+#if defined(__linux__)
+    // MAME finds a set by its folder and name, not by its file.
+    {
+        std::filesystem::copy_file(bin + "/dolphin-emu", bin + "/mame");
+        std::filesystem::create_directories(home + "/sets");
+        { std::ofstream file(home + "/sets/simpsons.zip"); file << "test"; }
+        const nlohmann::json set = data_of(handle, "launch_plan", nlohmann::json{{"platform", "arcade"}, {"emulator", "mame"},
+                                                             {"rom_path", home + "/sets/simpsons.zip"}}.dump().c_str());
+        const std::string folders = set["argv"].at(2).get<std::string>();
+        assert(set["argv"].at(1) == "-rompath" && set["argv"].at(3) == "simpsons");
+        assert(folders.rfind(home + "/sets;", 0) == 0 && folders.find("/arcade") != std::string::npos);
+        std::filesystem::remove(bin + "/mame");
+    }
+#endif
 
     // PS4: shadPS5 takes an eboot.bin and runs from its own portable directory,
     // not from inside the game folder (which may be a read-only RomM share).

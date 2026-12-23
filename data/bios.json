@@ -484,6 +484,42 @@
    ]
   },
   {
+   "id": "switch-firmware",
+   "platform": "switch",
+   "label": "Switch firmware",
+   "mode": "all_of",
+   "kind": "firmware",
+   "required": true,
+   "required_for": [
+    "ryujinx"
+   ],
+   "recommended_for": [
+    "eden"
+   ],
+   "files": [
+    {
+     "name": "Switch firmware",
+     "region": "region-free",
+     "match": "set",
+     "pattern": "*.nca",
+     "min_files": 100,
+     "size_bytes": null,
+     "note": "The console's system update: about 200 .nca files, kept together in one folder."
+    }
+   ],
+   "notes": [
+    "Ryujinx starts no commercial game until firmware is installed; Eden needs it for some games.",
+    "bios.repair installs a complete set of .nca files from the BIOS folder into the emulator. A zipped set has to be extracted first.",
+    "Eden's own installer copies each file under its own name. Ryujinx 1.4.0 read a set installed as <id>.nca/00 on a Steam Deck as firmware 14.1.1."
+   ],
+   "sources": [
+    {
+     "url": "https://git.eden-emu.dev/eden-emu/eden/src/branch/master/src/qt_common/util/content.cpp",
+     "checked": "2026-12-23"
+    }
+   ]
+  },
+  {
    "id": "wiiu-keys",
    "platform": "wiiu",
    "label": "Wii U keys.txt",
@@ -572,7 +608,8 @@
      ],
      "region": "region-free",
      "size_bytes": null,
-     "note": "Sony's PS3 system update file. RPCS3 installs it with File -> Install Firmware and unpacks it into dev_flash."
+     "note": "Sony's PS3 system update file. RPCS3 installs it with File -> Install Firmware and unpacks it into dev_flash.",
+     "installer": true
     },
     {
      "name": "dev_flash",
