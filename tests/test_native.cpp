@@ -592,6 +592,7 @@ int main(int argc, char **argv) {
     assert(plan.find("\"available\":true") != std::string::npos);
     assert(plan.find("dolphin-emu") != std::string::npos);
 
+#if defined(__linux__)
     // MAME finds a set by its folder and name, not by its file.
     {
         std::filesystem::copy_file(bin + "/dolphin-emu", bin + "/mame");
@@ -604,6 +605,7 @@ int main(int argc, char **argv) {
         assert(folders.rfind(home + "/sets;", 0) == 0 && folders.find("/arcade") != std::string::npos);
         std::filesystem::remove(bin + "/mame");
     }
+#endif
 
     // PS4: shadPS5 takes an eboot.bin and runs from its own portable directory,
     // not from inside the game folder (which may be a read-only RomM share).
