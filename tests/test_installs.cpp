@@ -276,10 +276,13 @@ int install_tests(const std::string &self, const std::string &root) {
         emulator("image", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}, {"sha256", hello}}})),
         emulator("forged", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}, {"sha256", std::string(64, '0')}}})),
         emulator("unpinned", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}}})),
+        emulator("released", json::array({{{"id", "flatpak"}, {"type", "flatpak"}, {"app_id", "org.example.Released"}},
+                                          {{"id", "appimage"}, {"type", "appimage"}, {"preferred", true}, {"repo", "example/released"}, {"asset", "^tool-.*\\.AppImage$"}}})),
         emulator("zip", json::array({{{"id", "portable"}, {"type", "portable_zip"}, {"repo", "example/zip"}, {"asset", "^tool-.*\\.zip$"},
                                       {"dest", "{home}/portable/zip"}, {"binaries", json::array({"tool.exe"})}}})),
         emulator("elsewhere", json::array({{{"id", "x"}, {"type", "flatpak"}, {"app_id", "x"}, {"os", {{"families", json::array({"amiga"})}}}}})),
     })}}.dump());
+    write(catalog / "launch.json", json{{"schema", 1}, {"emulators", {{"flat", {{"linux", {{"args", json::array({"{rom_path}"})}}}}}}}}.dump());
     const std::string config = json{{"home", home.string()}, {"data_dir", catalog.string()}, {"state_dir", (base / "state").string()}}.dump();
     EmuLibraryHandle *h = emulibrary_create(config.c_str());
     assert(h);
@@ -312,6 +315,14 @@ int install_tests(const std::string &self, const std::string &root) {
     for (const auto &method : row["install_methods"]) {
         if (method["id"] == "flatpak") EXPECT(method["available"], true, row);
     }
+
+#if defined(__linux__)
+    // Its sandbox sees a game's folder only when the launch says so.
+    const std::string rom = (home / "a card" / "Game.sfc").string();
+    write(rom, "game");
+    const json plan = data(h, "launch_plan", {{"platform", "snes"}, {"emulator", "flat"}, {"rom_path", rom}});
+    EXPECT(plan["command"], json::array({"flatpak", "run", "--filesystem=" + (home / "a card").string(), "org.example.Flat", rom}), plan);
+#endif
 
     job = finished(h, data(h, "update", {{"emulator", "flat"}, {"kind", "flatpak"}, {"app_id", "org.example.Flat"}, {"dry_run", false}}));
     EXPECT(job["result"]["version"], "1.3.0", job);
@@ -378,10 +389,13 @@ int install_tests(const std::string &self, const std::string &root) {
     json wrong = update;
     wrong["path"] = other.string();
     EXPECT(refusal(h, "update", wrong), "UPDATE_NOT_OWNED", nullptr);
+    const fs::path neighbour = home / "Applications" / "Something-else.AppImage";
+    write(neighbour, "theirs");
     json right = update;
     right["path"] = mine.string();
     EXPECT(finished(h, data(h, "update", right))["state"], "succeeded", nullptr);
-    assert(slurp(mine) == "hello");
+    assert(slurp(mine) == "hello" && slurp(neighbour) == "theirs");
+    fs::remove(neighbour);
     EXPECT(data(h, "uninstall", {{"emulator", "image"}, {"dry_run", false}})["removed"], true, nullptr);
     assert(!fs::exists(mine) && fs::exists(other));
 
@@ -395,6 +409,8 @@ int install_tests(const std::string &self, const std::string &root) {
     release(nullptr);
     job = data(h, "install", {{"emulator", "zip"}});
     EXPECT(job["plan"]["reason"], "UNVERIFIED_DOWNLOAD_REFUSED", job);
+    job = data(h, "install", {{"emulator", "released"}, {"method", "appimage"}});
+    EXPECT(job["plan"]["reason"], "RELEASE_ASSET_MISSING", job);
     set_env("EMULIBRARY_GITHUB_API", "https://two.example");
     release("sha256:" + hello);
     write(state / "tool-9.zip", "hello");
@@ -404,6 +420,20 @@ int install_tests(const std::string &self, const std::string &root) {
     job = finished(h, data(h, "install", {{"emulator", "zip"}, {"dry_run", false}}));
     EXPECT(job["error"]["code"], "EXTRACT_FAILED", job);  // "hello" is no archive
     for (const auto &entry : fs::recursive_directory_iterator(home / "portable")) assert(!entry.is_regular_file());
+    // An AppImage from a release, which this emulator prefers to its Flatpak.
+    write(state / "latest", json{{"tag_name", "v9"}, {"assets", json::array({{{"name", "tool-9.AppImage"}, {"browser_download_url", "https://example.org/Tool.AppImage"}, {"digest", "sha256:" + hello}}})}}.dump());
+    job = finished(h, data(h, "install", {{"emulator", "released"}, {"dry_run", false}}));
+    EXPECT(job["state"], "succeeded", job);
+    EXPECT(job["result"]["method"], "appimage", job);
+    const fs::path fetched = job["result"]["path"].get<std::string>();
+    EXPECT(fetched.filename().string(), "tool-9.AppImage", job);
+    assert(slurp(fetched) == "hello");
+    // Installed again beside an older release, which goes; removing it is allowed there.
+    const fs::path older = fetched.parent_path() / "tool-8.AppImage";
+    write(older, "old");
+    job = finished(h, data(h, "install", {{"emulator", "released"}, {"dry_run", false}}));
+    EXPECT(job["state"], "succeeded", job);
+    assert(fs::exists(fetched) && !fs::exists(older));
     assert(slurp(state / "log").find("s3cret") == std::string::npos);
     assert(slurp(state / "config").find("Bearer s3cret") != std::string::npos);
     set_env("GITHUB_TOKEN", "");

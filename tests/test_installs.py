@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from emulibrary.core.catalog import InstallMethodSpec
-from emulibrary.core.detect import detect_emulator, snapshot
+from emulibrary.core.detect import _scan_appimages, detect_emulator, snapshot
 from emulibrary.core.installs import build_plan, resolve_plan
 from emulibrary.core.osinfo import OsTarget
 from tests.helpers import (
@@ -123,6 +123,16 @@ class InstallTests(unittest.TestCase):
             self.assertTrue(os.access(installed, os.X_OK))
             self.assertEqual(installed.read_bytes(), AppImageHandler.payload)
 
+            older = installed.with_name("test-1.AppImage")
+            older.write_bytes(b"old")
+            job = self.ctx.jobs.create(emulator, build_plan(self.ctx.catalog, emulator, method, env), env)
+            self.assertEqual(wait_job(self.ctx.jobs, job["id"])["state"], "succeeded")
+            self.assertFalse(older.exists())
+            # It is found under its emulator, whichever way the file is named.
+            named = installed.rename(installed.with_name("DuckStation-x64.AppImage"))
+            found = _scan_appimages(emulator, env.path_ctx)
+            self.assertEqual([item["path"] for item in found], [str(named)])
+
             bad_method = InstallMethodSpec(
                 id="appimage-bad", type="appimage", os_spec={"families": ["linux"]},
                 url=url, sha256="0" * 64, binary_name="bad.AppImage",
@@ -146,6 +156,20 @@ class InstallTests(unittest.TestCase):
         plan = build_plan(self.ctx.catalog, emulator, method, env)
         self.assertFalse(plan.applicable)
         self.assertEqual(plan.reason, "UNVERIFIED_DOWNLOAD_REFUSED")
+
+    def test_a_preferred_appimage_comes_from_the_newest_release(self):
+        from unittest import mock
+        release = {"tag_name": "v9", "assets": [
+            {"name": "rpcs3-v9_linux64.AppImage", "browser_download_url": "https://example.invalid/x.AppImage",
+             "digest": "sha256:" + "ab" * 32},
+        ]}
+        emulator = self.ctx.catalog.emulators["rpcs3"]
+        with mock.patch("emulibrary.core.installs.latest_github_release", return_value=(release, "")):
+            plan = resolve_plan(self.ctx.catalog, emulator, self._env(with_flatpak=True))
+        self.assertTrue(plan.applicable, plan.reason)
+        self.assertEqual(plan.method_type, "appimage")
+        self.assertEqual(plan.provider_data["url"], "https://example.invalid/x.AppImage")
+        self.assertTrue(plan.provider_data["destination"].endswith("appimages/rpcs3/rpcs3-v9_linux64.AppImage"))
 
     def test_system_plan_needs_sudo(self):
         env = self._env(with_flatpak=False)

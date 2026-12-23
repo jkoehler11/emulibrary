@@ -94,6 +94,8 @@ struct Spec {
     std::vector<std::string> md5;
     std::vector<std::string> subdirs;
     json size;
+    std::string pattern;  // match "set": the names that make it up
+    size_t least = 1;     // and how many of them are the whole set
 };
 
 Spec spec_of(const json &file) {
@@ -104,6 +106,10 @@ Spec spec_of(const json &file) {
     for (const auto &hash : string_list(file, "md5")) spec.md5.push_back(lower(hash));
     spec.subdirs = string_list(file, "expected_subdirs");
     spec.size = file.value("size_bytes", json(nullptr));
+    if (get_string(file, "match") == "set") {
+        spec.pattern = lower(get_string(file, "pattern", "*"));
+        spec.least = file.value("min_files", 1);
+    }
     return spec;
 }
 
@@ -135,7 +141,7 @@ json candidate(const Spec &spec, const fs::path &path, const std::string &relati
 }
 
 int rank(const json &item) {
-    static const std::vector<std::string> order = {"valid", "present_unverified", "invalid_size", "invalid_hash", "packed"};
+    static const std::vector<std::string> order = {"valid", "present_unverified", "invalid_size", "invalid_hash", "packed", "incomplete"};
     const std::string status = get_string(item, "status");
     return static_cast<int>(std::find(order.begin(), order.end(), status) - order.begin()) * 4 + (item["misplaced"] == true ? 2 : 0) +
            (item["case_mismatch"] == true ? 1 : 0);
@@ -151,7 +157,8 @@ json file_row(const json &file, const std::string &status, const json &best) {
     const auto flag = [&](const char *key) { return present && best[key] == true; };
     return {{"name", get_string(file, "name")}, {"aliases", file.value("aliases", json::array())},
             {"region", file.value("region", json(nullptr))}, {"required", file.value("required", true)},
-            {"match", file.value("match", "file")}, {"expected_size_bytes", file.value("size_bytes", json(nullptr))},
+            {"match", file.value("match", "file")}, {"pattern", file.value("pattern", json(nullptr))},
+            {"min_files", file.value("min_files", 1)}, {"installer", file.value("installer", false)}, {"expected_size_bytes", file.value("size_bytes", json(nullptr))},
             {"expected_md5", spec_of(file).md5},
             {"expected_subdirs", file.value("expected_subdirs", json::array())},
             {"retroarch_subdir", file.value("retroarch_subdir", "")},
@@ -185,6 +192,8 @@ json issues_of(const json &files) {
         } else if (status == "packed") {
             add("BIOS_PACKED", "is only available inside an archive",
                 "Extract the file into the BIOS directory; most emulators do not read zipped BIOS files");
+        } else if (status == "incomplete") {
+            add("BIOS_INCOMPLETE", "is only partly here", "Add the rest of its files to the same folder");
         }
         if (file["misplaced"] == true) {
             add("BIOS_MISPLACED", "is present but not in the expected subdirectory",
@@ -198,14 +207,43 @@ json issues_of(const json &files) {
     return out;
 }
 
+// Firmware that is many files: every folder holding some of them, and every
+// archive. An installed one may keep each file as a folder of its name.
+std::vector<json> sets_in(const Spec &spec, const BiosIndex &held, const BiosDir &dir) {
+    std::map<fs::path, size_t> folders, archives;
+    for (const auto *entries : {&held.files, &held.dirs}) {
+        for (const auto &[name, items] : *entries) {
+            if (!wildcard(spec.pattern.c_str(), name.c_str())) continue;
+            for (const auto &item : items) ++folders[item.path.parent_path()];
+        }
+    }
+    for (const auto &[name, items] : held.members) {
+        if (!wildcard(spec.pattern.c_str(), name.c_str())) continue;
+        for (const auto &item : items) ++archives[item.archive];
+    }
+    std::vector<json> out;
+    const auto add = [&](const fs::path &path, size_t count, const char *status) {
+        json item = candidate(spec, path, to_utf8(path.filename()), dir);
+        item["case_mismatch"] = false;
+        item["misplaced"] = false;
+        item["packed"] = std::string(status) == "packed";
+        item["file_count"] = count;
+        item["status"] = status;
+        out.push_back(item);
+    };
+    for (const auto &[path, count] : folders) add(path, count, count >= spec.least ? "present_unverified" : "incomplete");
+    for (const auto &[path, count] : archives) if (count >= spec.least) add(path, count, "packed");
+    return out;
+}
+
+}  // namespace
+
 // Shell-style * and ?, on lower-case names.
 bool wildcard(const char *pattern, const char *text) {
     if (!*pattern) return !*text;
     if (*pattern == '*') return wildcard(pattern + 1, text) || (*text && wildcard(pattern, text + 1));
     return *text && (*pattern == '?' || *pattern == *text) && wildcard(pattern + 1, text + 1);
 }
-
-}  // namespace
 
 std::vector<std::pair<std::string, uint64_t>> zip_members(const fs::path &archive) {
     std::ifstream stream(archive, std::ios::binary);
@@ -315,6 +353,10 @@ json BiosScanner::scan(const std::vector<json> &groups, const std::vector<BiosDi
         for (const auto &[dir, held_index] : indexes) {
             const BiosIndex &held = *held_index;
             if (!held.exists) continue;
+            if (!spec.pattern.empty()) {
+                for (const auto &item : sets_in(spec, held, *dir)) found.push_back(item);
+                continue;
+            }
             for (const auto &name : names) {
                 const auto &entries = folder ? held.dirs : held.files;
                 const auto match = entries.find(name);

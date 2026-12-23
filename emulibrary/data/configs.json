@@ -1846,6 +1846,102 @@
    ]
   },
   {
+   "id": "cfg_pcsx2-first-run-linux",
+   "slug": "pcsx2-first-run-linux",
+   "name": "PCSX2 — first run on Linux (skip the setup wizard)",
+   "emulator": "pcsx2",
+   "platforms": [
+    "ps2"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ]
+   },
+   "settings": {
+    "files": [
+     {
+      "target": "pcsx2-ini",
+      "settings": {
+       "UI": {
+        "SettingsVersion": "1",
+        "SetupWizardIncomplete": "false"
+       }
+      }
+     }
+    ]
+   },
+   "description": "A fresh PCSX2 opens its Setup Wizard instead of the game. This marks the wizard complete, so a first launch goes straight to the game.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": true,
+   "emulator_version": null,
+   "tags": [
+    "first-run",
+    "setup",
+    "wizard"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "played from a fresh install on a Steam Deck",
+    "checked": "2026-12-23"
+   },
+   "notes": [
+    "PCSX2 fills in every other setting itself.",
+    "SettingsVersion is the one PCSX2 2.x writes itself."
+   ]
+  },
+  {
+   "id": "cfg_duckstation-first-run-linux",
+   "slug": "duckstation-first-run-linux",
+   "name": "DuckStation — first run on Linux (skip the setup wizard)",
+   "emulator": "duckstation",
+   "platforms": [
+    "psx"
+   ],
+   "os": {
+    "families": [
+     "linux"
+    ]
+   },
+   "settings": {
+    "files": [
+     {
+      "target": "duckstation-settings",
+      "settings": {
+       "Main": {
+        "SetupWizardIncomplete": "false"
+       },
+       "AutoUpdater": {
+        "CheckAtStartup": "false"
+       }
+      }
+     }
+    ]
+   },
+   "description": "A fresh DuckStation opens its Setup Wizard instead of the game, and then a window about a newer version on top of it. This answers both, so a first launch goes straight to the game.",
+   "author": "emulibrary",
+   "license": "CC0-1.0",
+   "tested": true,
+   "emulator_version": null,
+   "tags": [
+    "first-run",
+    "setup",
+    "wizard"
+   ],
+   "status": "builtin",
+   "provenance": {
+    "source": "emulibrary curated catalogue",
+    "method": "played from a fresh install on a Steam Deck",
+    "checked": "2026-12-23"
+   },
+   "notes": [
+    "A front end or Flatpak updates DuckStation; its own check opens a window over the running game.",
+    "A person's own CheckAtStartup is left as it is."
+   ]
+  },
+  {
    "id": "cfg_dolphin-first-run",
    "slug": "dolphin-first-run",
    "name": "Dolphin — first run (open the disc image, not a warning)",

@@ -20,19 +20,19 @@ class ConfigTests(unittest.TestCase):
 
     def test_builtins_are_seeded(self):
         result = self.ctx.configs.list_configs(limit=100)
-        self.assertEqual(result["total"], 31)
+        self.assertEqual(result["total"], 33)
         self.assertTrue(all(config["status"] == "builtin" for config in result["items"]))
 
     def test_os_and_distro_filter(self):
         result = self.ctx.configs.list_configs(os_value="linux/steamos/3.6", limit=100)
-        self.assertEqual(result["total"], 12)
+        self.assertEqual(result["total"], 14)
         steamdeck = [config for config in result["items"] if "steamdeck" in config["slug"]]
         generic = [config for config in result["items"] if "linux-desktop" in config["slug"]]
         self.assertEqual(len(steamdeck), 6)
         self.assertEqual(len(generic), 6)
         arch = self.ctx.configs.list_configs(os_value="linux/arch/rolling", limit=100)
-        self.assertEqual(arch["total"], 6)
-        self.assertTrue(all("linux-desktop" in config["slug"] for config in arch["items"]))
+        self.assertEqual(arch["total"], 8)
+        self.assertTrue(all("linux-desktop" in config["slug"] or "first-run" in config["slug"] for config in arch["items"]))
 
     def test_ryujinx_json_config_merges_only_its_keys(self):
         import json

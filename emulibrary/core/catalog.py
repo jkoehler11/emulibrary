@@ -84,6 +84,8 @@ class InstallMethodSpec:
     dest: str | None = None
     binaries: list[str] = field(default_factory=list)
     requires_root: bool = False
+    # Tried before the other methods, whatever its type.
+    preferred: bool = False
     runtime_support: str = "supported"
     confidence: str = "documented"
     source: str | None = None
@@ -168,6 +170,19 @@ class BiosDirSpec:
 
 
 @dataclass(frozen=True)
+class FirmwareDirSpec:
+    """Where an emulator keeps firmware that is many files.
+
+    `home` is the emulator's own folder: the row whose home is on this machine
+    is the build in use.  `layout` is "folder" for <id>.nca/00 or "flat".
+    """
+    path_template: str
+    home_template: str
+    platforms: tuple[str, ...]
+    layout: str
+
+
+@dataclass(frozen=True)
 class ConfigTargetSpec:
     id: str
     format: str
@@ -195,6 +210,7 @@ class EmulatorSpec:
     android_abis: list[str]
     locations: list[LocationSpec]
     bios_dirs: list[BiosDirSpec]
+    firmware_dirs: list[FirmwareDirSpec]
     config_targets: dict[str, ConfigTargetSpec]
     capabilities: dict[str, Any]
     notes: list[str]
@@ -245,6 +261,12 @@ class BiosFileSpec:
     required: bool
     note: str | None
     expected_subdirs: tuple[str, ...] = ()
+    # match "set": firmware that is many files, the names that make it up and
+    # how many of them are the whole set.
+    pattern: str | None = None
+    min_files: int = 1
+    # An update file the emulator unpacks itself, so nothing copies it anywhere.
+    installer: bool = False
 
     @property
     def all_names(self) -> list[str]:
@@ -373,6 +395,7 @@ class Catalog:
                     dest=item.get("dest"),
                     binaries=[str(b) for b in item.get("binaries", [])],
                     requires_root=bool(item.get("requires_root", method_type == "system")),
+                    preferred=bool(item.get("preferred", False)),
                     runtime_support=item.get("runtime_support", "supported"),
                     confidence=item.get("confidence", "documented"),
                     source=item.get("source"),
@@ -443,6 +466,11 @@ class Catalog:
                 install_methods=methods,
                 locations=locations,
                 bios_dirs=bios_dirs,
+                firmware_dirs=[
+                    FirmwareDirSpec(item["path"], item["home"],
+                                    tuple(str(p) for p in item.get("platforms", [])), item.get("layout", "flat"))
+                    for item in raw.get("firmware_dirs", [])
+                ],
                 config_targets=targets,
                 capabilities=raw.get("capabilities", {}),
                 notes=[str(n) for n in raw.get("notes", [])],
@@ -468,6 +496,9 @@ class Catalog:
                     required=bool(item.get("required", True)),
                     note=item.get("note"),
                     expected_subdirs=tuple(str(s) for s in item.get("expected_subdirs", [])),
+                    pattern=item.get("pattern"),
+                    min_files=int(item.get("min_files", 1)),
+                    installer=bool(item.get("installer", False)),
                 ))
             group = BiosGroupSpec(
                 id=raw["id"],
@@ -568,9 +599,9 @@ class Catalog:
                     issue("error", "INSTALL_TYPE", f"{emu.id}/{method.id}: unknown install type {method.type}", emu.id)
                 if method.type == "flatpak" and not method.app_id:
                     issue("error", "FLATPAK_APP_ID", f"{emu.id}/{method.id}: flatpak method lacks app_id", emu.id)
-                if method.type == "appimage" and not method.url:
-                    issue("error", "APPIMAGE_URL", f"{emu.id}/{method.id}: appimage method lacks url", emu.id)
-                if method.type == "appimage" and not method.sha256:
+                if method.type == "appimage" and not method.url and not (method.repo and method.asset):
+                    issue("error", "APPIMAGE_URL", f"{emu.id}/{method.id}: appimage method lacks url, or repo and asset", emu.id)
+                if method.type == "appimage" and method.url and not method.sha256:
                     issue("warning", "APPIMAGE_NO_CHECKSUM", f"{emu.id}/{method.id}: appimage has no sha256; installs will be refused", emu.id)
                 if method.type == "system" and not (method.packages or method.package):
                     issue("error", "SYSTEM_PACKAGE", f"{emu.id}/{method.id}: system method lacks package names", emu.id)
@@ -639,6 +670,16 @@ class Catalog:
                     if platform_id not in emu.platforms:
                         issue("warning", "BIOS_DIR_PLATFORM", f"{emu.id}: bios dir platform {platform_id} not supported", emu.id)
 
+            for firmware in emu.firmware_dirs:
+                unknown = (_template_vars(firmware.path_template) | _template_vars(firmware.home_template)) - BASE_TEMPLATE_VARS
+                if unknown:
+                    issue("error", "FIRMWARE_DIR_TEMPLATE", f"{emu.id}: unknown template vars in firmware dir {sorted(unknown)}", emu.id)
+                if firmware.layout not in {"folder", "flat"}:
+                    issue("error", "FIRMWARE_DIR_LAYOUT", f"{emu.id}: unknown firmware layout {firmware.layout}", emu.id)
+                for platform_id in firmware.platforms:
+                    if platform_id not in emu.platforms:
+                        issue("error", "FIRMWARE_DIR_PLATFORM", f"{emu.id}: firmware dir platform {platform_id} not supported", emu.id)
+
             for target in emu.config_targets.values():
                 if target.format not in CONFIG_FORMATS:
                     issue("error", "CONFIG_FORMAT", f"{emu.id}/{target.id}: unsupported format {target.format}", emu.id)
@@ -704,8 +745,8 @@ class Catalog:
                 elif platform and group.platform not in emu.platforms:
                     issue("warning", "BIOS_EMULATOR_PLATFORM", f"BIOS group {group.id}: {emu_id} does not support {group.platform}", group.id)
             for item in group.files:
-                if item.match not in {"file", "dir"}:
-                    issue("error", "BIOS_MATCH", f"BIOS group {group.id}/{item.name}: match must be file or dir", group.id)
+                if item.match not in {"file", "dir", "set"}:
+                    issue("error", "BIOS_MATCH", f"BIOS group {group.id}/{item.name}: match must be file, dir or set", group.id)
                 if not SAFE_FILE_RE.match(item.name) and not item.name.endswith("/"):
                     issue("error", "BIOS_NAME", f"BIOS group {group.id}: unsafe name {item.name}", group.id)
                 for alias in item.aliases:

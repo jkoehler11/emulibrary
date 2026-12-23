@@ -78,7 +78,9 @@ int bios_tests(const std::string &root) {
     json open = group("open", "any_of", json::array({file("listed.rom")}));
     open["allow_unknown"] = true;
     open["filename_patterns"] = json::array({"dump*.rom"});
-    write(data / "bios.json", json{{"groups", {group("all", "all_of", {known, extra}), group("any", "any_of", {sized, nested, core_only}), open}}}.dump());
+    write(data / "bios.json", json{{"groups", {group("all", "all_of", {known, extra}), group("any", "any_of", {sized, nested, core_only}), open,
+        {{"id", "fw"}, {"platform", "f"}, {"mode", "all_of"}, {"required", true}, {"required_for", {"fw"}},
+         {"files", json::array({{{"name", "Firmware"}, {"match", "set"}, {"pattern", "*.nca"}, {"min_files", 2}}})}}}}}.dump());
     const json retroarch = {{"id", "retroarch"}, {"name", "RetroArch"}, {"platforms", {"p", "q"}}, {"binaries", json::array()},
         {"install_methods", json::array()},
         {"config_targets", json::array({{{"id", "cfg"}, {"paths", {{"linux-native", "{home}/ra/retroarch.cfg"}, {"macos", "{home}/ra/retroarch.cfg"}, {"windows", "{home}/ra/retroarch.cfg"}}}}})},
@@ -86,10 +88,13 @@ int bios_tests(const std::string &root) {
         {"locations", json::array({{{"id", "s"}, {"kind", "state"}, {"path", "{home}/default/states"}}})}};
     const json other = {{"id", "other"}, {"name", "Other"}, {"platforms", {"p"}}, {"binaries", json::array()}, {"install_methods", json::array()},
         {"bios_dirs", json::array({{{"path", "{home}/other"}}})}};
+    const json firmware = {{"id", "fw"}, {"name", "Firmware"}, {"platforms", {"f"}}, {"binaries", json::array()}, {"install_methods", json::array()},
+        {"firmware_dirs", json::array({{{"platforms", {"f"}}, {"home", "{home}/fw"}, {"path", "{home}/fw/registered"}, {"layout", "folder"}}})}};
     // "q" claims "p" as its folder: a platform's own id must win.
     write(data / "catalog.json", json{{"schema", 1}, {"platforms", {
         {{"id", "p"}, {"name", "P"}, {"default_emulator", "other"}, {"bios_group_ids", {"all", "any", "open"}}},
-        {{"id", "q"}, {"name", "Q"}, {"emudeck_dir", "p"}}}}, {"emulators", {retroarch, other}}}.dump());
+        {{"id", "q"}, {"name", "Q"}, {"emudeck_dir", "p"}},
+        {{"id", "f"}, {"name", "F"}, {"default_emulator", "fw"}, {"bios_group_ids", {"fw"}}}}}, {"emulators", {retroarch, other, firmware}}}.dump());
     const json core = {{"core", {{"required", true}, {"dirs", {"{home}/ra/cores"}}, {"platform_cores", {{"p", {"best", "second"}}}}}}};
     write(data / "launch.json", json{{"emulators", {{"retroarch", {{"linux", core}, {"windows", core}, {"macos", core}}}}}}.dump());
     write(home / "ra" / "retroarch.cfg", "# a comment\nsystem_directory = \":/system\"\nsavestate_directory = \"default\"\n");
@@ -147,6 +152,31 @@ int bios_tests(const std::string &root) {
     assert(fs::exists(own / "known.bin") && fs::exists(own / "dc" / "nested.bin") && !fs::exists(own / "sized.bin"));
     assert(fs::exists(own / "pcsx2" / "bios" / "core.bin"));
     EXPECT(data_of("bios.repair", real)["copied"].size(), 0, repair);
+
+    // Firmware that is many files: whole only with enough of them, installed
+    // once under the names the emulator uses, and never over another version.
+    {
+        const json ask_fw = {{"platform", "f"}, {"emulator", "fw"}, {"dry_run", false}};
+        const auto row = [&] { return data_of("bios", ask_fw)["groups"][0]["files"][0]; };
+        const fs::path from = home / "EmuLibrary" / "bios" / "f", to = home / "fw" / "registered";
+        EXPECT(row()["status"], "missing", nullptr);
+        write(from / "a1.nca", "a");
+        EXPECT(row()["status"], "incomplete", nullptr);
+        EXPECT(data_of("bios.repair", ask_fw)["copied"].size(), 0, nullptr);
+        write(from / "B2.cnmt.nca", "b");
+        write(from / "prod.keys", "k");
+        EXPECT(row()["status"], "present_unverified", nullptr);
+        EXPECT(data_of("bios", ask_fw)["ready"], true, nullptr);
+        json done = data_of("bios.repair", ask_fw);
+        EXPECT(done["copied"].size(), 1, done);
+        EXPECT(done["copied"][0]["files"], 2, done);
+        assert(fs::is_regular_file(to / "a1.nca" / "00") && fs::is_regular_file(to / "B2.nca" / "00"));
+        EXPECT(std::distance(fs::directory_iterator(to), fs::directory_iterator()), 2, done);
+        EXPECT(row()["path"], to.string(), nullptr);
+        write(from / "c3.nca", "newer");
+        EXPECT(data_of("bios.repair", ask_fw)["copied"].size(), 0, nullptr);
+        assert(!fs::exists(to / "c3.nca"));
+    }
 
     // RetroArch without a core only looks ready.
     json mapping = data_of("platform_mapping", ask);

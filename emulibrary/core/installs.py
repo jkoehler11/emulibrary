@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -282,8 +282,21 @@ def build_system_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: En
 
 def build_appimage_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: Environment,
                         *, scope: str | None, allow_sudo: bool) -> InstallPlan:
+    def refused(reason: str, remediation: str | None = None) -> InstallPlan:
+        return InstallPlan(emulator.id, method.id, "appimage", "user", False, reason, False, [], remediation=remediation)
+
+    if method.repo and method.asset:
+        release, problem = latest_github_release(method.repo)
+        if release is None:
+            return refused("RELEASE_FEED_UNAVAILABLE", problem)
+        asset = _portable_asset(release, method.asset)
+        if asset is None:
+            return refused("RELEASE_ASSET_MISSING",
+                           f"The latest release ({release.get('tag_name')}) publishes no matching archive.")
+        method = replace(method, url=asset["url"], sha256=asset["sha256"],
+                         binary_name=method.binary_name or asset["name"])
     if not method.url:
-        return InstallPlan(emulator.id, method.id, "appimage", "user", False, "APPIMAGE_URL_MISSING", False, [])
+        return refused("APPIMAGE_URL_MISSING")
     if not method.sha256:
         return InstallPlan(
             emulator.id, method.id, "appimage", "user", False,
@@ -587,7 +600,7 @@ def resolve_plan(catalog: Catalog, emulator: EmulatorSpec, env: Environment,
         )
     order = {"flatpak": 0, "system": 1, "winget": 2, "portable_zip": 3, "mac_app": 4, "appimage": 5,
              "manual": 6, "brew": 7}
-    methods.sort(key=lambda m: (order.get(m.type, 9), m.id))
+    methods.sort(key=lambda m: (not m.preferred, order.get(m.type, 9), m.id))
     first_plan = None
     for method in methods:
         plan = build_plan(catalog, emulator, method, env, scope=scope, allow_sudo=allow_sudo)
@@ -1358,6 +1371,11 @@ def _execute_appimage(job: Job, plan: InstallPlan, env: Environment) -> dict[str
         raise EmuError("DOWNLOAD_FAILED", str(exc)[:500], http_status=502) from exc
     os.chmod(part, 0o755)
     os.replace(part, destination)
+    # An install's own folder holds one emulator's AppImage, so an older one goes.
+    if destination.parent == env.path_ctx.data_home / "emulibrary" / "appimages" / plan.emulator:
+        for entry in list(destination.parent.iterdir()):
+            if entry != destination and entry.suffix.lower() == ".appimage":
+                entry.unlink(missing_ok=True)
     job.set_phase("installing", 95)
     job.add_message("info", "INSTALLED", f"AppImage installed at {destination}")
     job.set_progress(100)

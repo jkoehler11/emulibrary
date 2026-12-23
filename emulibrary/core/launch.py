@@ -371,6 +371,31 @@ def _substitute(values: list[str], mapping: dict[str, str]) -> list[str]:
     return out
 
 
+def _game_folders(rom: Path, env: Environment) -> list[Path]:
+    """What a sandboxed emulator must be let into to open a game.
+
+    A Flatpak sees only what its package asks for: Dolphin, PCSX2 and
+    DuckStation ask for no folder, and "home" leaves out a Steam Deck's SD card
+    in /run/media.  The whole game library when the game is in it, as a disc
+    names files outside its own folder; and where a link in it leads.
+    """
+    def folder_of(path: Path) -> Path:
+        return path if path.is_dir() else path.parent
+
+    layout = env.path_ctx.layout
+    root = layout.roms_root if layout else None
+    folders = [root if root and rom.is_relative_to(root) else folder_of(rom)]
+    real = rom.resolve()
+    if not real.is_relative_to(folders[0].resolve()):
+        folders.append(folder_of(real))
+    return folders
+
+
+def _flatpak_path(path: Path) -> str:
+    """Flatpak reads ":ro" and the like off the end, so a colon is escaped."""
+    return str(path).replace("\\", "\\\\").replace(":", "\\:")
+
+
 def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
                       emulator_id: str | None, rom_path: str | Path,
                       *, core: str | None = None, target: OsTarget | None = None,
@@ -457,11 +482,7 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
             "message": f"{chosen.name} is not installed for launch",
             "install_state": status.install_state,
         }
-    if variant["kind"] == "flatpak":
-        base = ["flatpak", "run", variant["app_id"]]
-    elif variant["kind"] in ("native", "appimage"):
-        base = [str(variant["path"])]
-    else:
+    if variant["kind"] not in ("flatpak", "native", "appimage"):
         return {"platform": platform_id, "emulator": chosen.id, "available": False,
                 "reason": "LAUNCH_NOT_SUPPORTED", "message": f"unsupported variant {variant['kind']}"}
 
@@ -480,6 +501,11 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
             "available": False, "reason": "ROM_SELECTION_FAILED", "message": rom_error,
             "source_rom": str(source_rom),
         }
+    if variant["kind"] == "flatpak":
+        folders = [f"--filesystem={_flatpak_path(folder)}" for folder in _game_folders(selected_rom, env)]
+        base = ["flatpak", "run", *folders, variant["app_id"]]
+    else:
+        base = [str(variant["path"])]
     core_path = None
     available_cores: list[str] = []
     if spec.core_required:
@@ -497,6 +523,9 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
         "core_path": str(core_path) if core_path else "",
         "app_id": app_id or "",
         "binary": str(variant.get("path") or ""),
+        "rom_dir": str(selected_rom.parent),
+        "rom_name": selected_rom.stem,
+        "bios_folder": f"{env.path_ctx.variables().get('layout_bios', '')}/{platform_id}",
         "home": str(env.path_ctx.home),
         "data_home": str(env.path_ctx.data_home),
     }

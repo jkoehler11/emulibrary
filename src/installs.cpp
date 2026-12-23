@@ -240,24 +240,6 @@ InstallPlan system_plan(InstallPlan plan, const json &method, const InstallHost 
     return plan;
 }
 
-InstallPlan appimage_plan(InstallPlan plan, const json &method, const InstallHost &host) {
-    const std::string url = get_string(method, "url");
-    const std::string sha256 = lower(get_string(method, "sha256"));
-    if (url.empty()) return refused(plan, "APPIMAGE_URL_MISSING");
-    if (sha256.empty()) {
-        return refused(plan, "UNVERIFIED_DOWNLOAD_REFUSED",
-                       "Add a SHA-256 checksum to the catalogue entry; emulibrary refuses unverified downloads.");
-    }
-    const std::string name = file_component(get_string(method, "binary_name", url.substr(0, url.find_first_of("?#"))),
-                                            plan.emulator + ".AppImage");
-    const std::string target = to_utf8(host.data_home / "emulibrary" / "appimages" / plan.emulator / from_utf8(name));
-    plan.steps = {{"download", "downloading", "Download " + url, {}, 1800},
-                  {"verify", "verifying", "Verify the SHA-256 checksum", {}, 60},
-                  {"install", "installing", "Install the AppImage at " + target, {}, 60}};
-    plan.provider = {{"url", url}, {"sha256", sha256}, {"destination", target}};
-    return plan;
-}
-
 InstallPlan winget_plan(InstallPlan plan, const json &method, const InstallHost &host) {
     const std::string package = package_for(method, host);
     if (package.empty()) return refused(plan, "WINGET_PACKAGE_ID_MISSING", "Add the winget package id to the catalogue entry.");
@@ -335,6 +317,26 @@ Download find_download(const json &method, const InstallHost &host) {
     }
     out.note = "Installs from " + repo + " release " + out.version + ".";
     return out;
+}
+
+// An AppImage from a pinned URL, or from the emulator's own newest release.
+InstallPlan appimage_plan(InstallPlan plan, const json &method, const InstallHost &host) {
+    const bool released = !get_string(method, "repo").empty();
+    if (!released && get_string(method, "url").empty()) return refused(plan, "APPIMAGE_URL_MISSING");
+    if (!released && get_string(method, "sha256").empty()) {
+        return refused(plan, "UNVERIFIED_DOWNLOAD_REFUSED",
+                       "Add a SHA-256 checksum to the catalogue entry; emulibrary refuses unverified downloads.");
+    }
+    const Download file = find_download(method, host);
+    if (!file.reason.empty()) return refused(plan, file.reason, file.remediation);
+    const std::string name = file_component(get_string(method, "binary_name", file.asset), plan.emulator + ".AppImage");
+    const std::string target = to_utf8(host.data_home / "emulibrary" / "appimages" / plan.emulator / from_utf8(name));
+    plan.steps = {{"download", "downloading", "Download " + file.url, {}, 1800},
+                  {"verify", "verifying", "Verify the SHA-256 checksum", {}, 60},
+                  {"install", "installing", "Install the AppImage at " + target, {}, 60}};
+    if (released) plan.notes = {file.note};
+    plan.provider = {{"url", file.url}, {"sha256", file.sha256}, {"destination", target}, {"own_folder", true}};
+    return plan;
 }
 
 // One emulator from its own release archive, into a folder EmuLibrary owns.
@@ -617,7 +619,7 @@ json describe_method(const InstallHost &host, json method, bool applicable) {
     else if (support == "manual" || type == "manual") reason = "MANUAL_INSTALL_REQUIRED";
     else if (type == "flatpak") reason = find_program("flatpak", host.env).empty() ? "FLATPAK_NOT_AVAILABLE" : "";
     else if (type == "winget") reason = package.empty() ? "WINGET_PACKAGE_ID_MISSING" : find_program("winget", host.env).empty() ? "WINGET_NOT_AVAILABLE" : "";
-    else if (type == "appimage") reason = get_string(method, "sha256").empty() ? "UNVERIFIED_DOWNLOAD_REFUSED" : "";
+    else if (type == "appimage") reason = get_string(method, "sha256").empty() && get_string(method, "repo").empty() ? "UNVERIFIED_DOWNLOAD_REFUSED" : "";
     else if (type == "system") {
         reason = !read_only_system(host.distro).empty() ? "SYSTEM_READ_ONLY" : package.empty() ? "PACKAGE_NAME_MISSING"
                  : system_manager(method, host).empty() ? "PACKAGE_MANAGER_NOT_AVAILABLE" : "";
@@ -656,6 +658,8 @@ InstallPlan plan_install(const InstallHost &host, const json &payload) {
     if (!wanted.empty()) throw DomainError("INSTALL_METHOD_NOT_FOUND", name + " has no install method '" + wanted + "'");
     if (methods.empty()) throw DomainError("NO_INSTALL_METHOD", "no install method is registered for " + name + " on " + host.canonical);
     std::stable_sort(methods.begin(), methods.end(), [](const json &left, const json &right) {
+        const bool ours = get_bool(left, "preferred"), theirs = get_bool(right, "preferred");
+        if (ours != theirs) return ours;
         const int a = method_order(left), b = method_order(right);
         return a != b ? a < b : get_string(left, "id") < get_string(right, "id");
     });
@@ -782,7 +786,8 @@ json uninstall(const InstallHost &host, const json &payload) {
         std::error_code ec;
         const fs::path image = fs::weakly_canonical(from_utf8(get_string(target, "path")), ec);
         if (!fs::is_regular_file(image, ec)) throw DomainError("EMULATOR_NOT_INSTALLED", "AppImage is missing: " + to_utf8(image));
-        if (!inside(image, host.home / "Applications") && !inside(image, host.home / ".local" / "bin") && !inside(image, host.tools_root)) {
+        if (!inside(image, host.home / "Applications") && !inside(image, host.home / ".local" / "bin") && !inside(image, host.tools_root) &&
+            !inside(image, host.data_home / "emulibrary" / "appimages")) {
             throw DomainError("UNINSTALL_PATH_UNSAFE", "Refusing to remove an AppImage outside a user-managed directory: " + to_utf8(image));
         }
         action["path"] = to_utf8(image);
@@ -1251,6 +1256,16 @@ json JobRunner::run_download(const JobPtr &job) {
         fs::permissions(part, fs::perms::owner_all | fs::perms::group_read | fs::perms::group_exec |
                                   fs::perms::others_read | fs::perms::others_exec);
         fs::rename(part, target);
+        // An install's folder holds one emulator's AppImage, so an older one
+        // goes. An update may be in ~/Applications, among other programs.
+        std::error_code ec;
+        std::vector<fs::path> older;
+        if (get_bool(plan.provider, "own_folder")) {
+            for (const auto &entry : fs::directory_iterator(target.parent_path(), ec)) {
+                if (entry.path() != target && lower(entry.path().extension().string()) == ".appimage") older.push_back(entry.path());
+            }
+        }
+        for (const auto &path : older) fs::remove(path, ec);
         message(job, "info", "INSTALLED", "AppImage installed at " + to_utf8(target));
         return {{"installed", true}, {"method", "appimage"}, {"path", to_utf8(target)}};
     }

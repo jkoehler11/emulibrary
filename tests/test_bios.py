@@ -43,6 +43,26 @@ class BiosTests(unittest.TestCase):
         self.assertEqual(found[0]["status"], "invalid_hash")
         self.assertIn("BIOS_HASH_MISMATCH", {issue["code"] for issue in group["issues"]})
 
+    def test_switch_firmware_is_a_set_of_files(self):
+        def firmware():
+            result = bios.scan_bios(self.ctx.catalog, "switch", self.env, "ryujinx")
+            group = next(group for group in result["groups"] if group["id"] == "switch-firmware")
+            return group["files"][0]["status"], result["ready"]
+
+        shared = self.ctx.path_ctx.layout.bios_root / "switch"
+        write(shared / "prod.keys", b"keys")
+        self.assertEqual(firmware(), ("missing", False))
+        write(shared / "0.nca", b"x")
+        self.assertEqual(firmware(), ("incomplete", False))
+        for number in range(1, 100):
+            write(shared / f"{number}.nca", b"x")
+        self.assertEqual(firmware(), ("present_unverified", True))
+        for path in shared.glob("*.nca"):
+            path.unlink()
+        for number in range(100):
+            write(self.home / f".config/Ryujinx/bis/system/Contents/registered/{number}.nca/00", b"x")
+        self.assertEqual(firmware(), ("present_unverified", True))
+
     def test_case_mismatch_is_reported(self):
         write(
             self.home / ".var/app/org.duckstation.DuckStation/config/duckstation/bios/SCPH5501.BIN",

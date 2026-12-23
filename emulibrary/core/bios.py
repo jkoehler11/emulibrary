@@ -170,6 +170,55 @@ def _build_index_dir(path: Path, source: str, emulator_id: str | None = None,
     return idx
 
 
+def firmware_dir(emu: EmulatorSpec, platform_id: str, env: Environment) -> Path | None:
+    """The folder of the build that has been started here, else of the first."""
+    first = None
+    if env.os.family == "android":
+        return None
+    paths = [item.path_template for item in emu.firmware_dirs]
+    for spec in emu.firmware_dirs:
+        if platform_id not in spec.platforms or linux_row_on_mac(spec.path_template, paths, env.os):
+            continue
+        path, _missing = env.path_ctx.expand(spec.path_template, app_id=emu.flatpak_app_id)
+        home, _missing = env.path_ctx.expand(spec.home_template, app_id=emu.flatpak_app_id)
+        if path is None:
+            continue
+        if home is not None and home.is_dir():
+            return path
+        first = first or path
+    return first
+
+
+def _sets_in(spec: BiosFileSpec, index: BiosDirIndex) -> list[dict[str, Any]]:
+    """Firmware that is many files: each folder and archive holding some of them.
+
+    An installed one may keep each file as a folder of its name."""
+    import fnmatch
+
+    pattern = (spec.pattern or "*").lower()
+    folders: dict[Path, int] = {}
+    archives: dict[Path, int] = {}
+    for entries in (index.files, index.dirs):
+        for name, items in entries.items():
+            if fnmatch.fnmatchcase(name, pattern):
+                for path, _relative in items:
+                    folders[path.parent] = folders.get(path.parent, 0) + 1
+    for name, members in index.zip_members.items():
+        if fnmatch.fnmatchcase(name, pattern):
+            for archive, _member in members:
+                archives[archive] = archives.get(archive, 0) + 1
+    found = [(path, count, "present_unverified" if count >= spec.min_files else "incomplete")
+             for path, count in folders.items()]
+    found += [(path, count, "packed") for path, count in archives.items() if count >= spec.min_files]
+    out = []
+    for path, count, status in sorted(found):
+        item = _candidate(spec, path, path.name, index)
+        item.update(status=status, file_count=count, size_bytes=None, size_ok=None, hash_status="not_available",
+                    case_mismatch=False, misplaced=False, packed=status == "packed")
+        out.append(item)
+    return out
+
+
 def _collect_indexes(catalog: Catalog, platform_id: str, env: Environment,
                      emulator: EmulatorSpec | None) -> list[BiosDirIndex]:
     indexes: dict[str, BiosDirIndex] = {}
@@ -207,6 +256,9 @@ def _collect_indexes(catalog: Catalog, platform_id: str, env: Environment,
                 continue
             add(path, f"{emu.id}:{spec.confidence}", emu.id,
                 spec.variants[0] if spec.variants else None, spec.subdir)
+        firmware = firmware_dir(emu, platform_id, env)
+        if firmware:
+            add(firmware, f"{emu.id}:firmware", emu.id, None, None)
 
     if env.path_ctx.emudeck.bios:
         add(env.path_ctx.emudeck.bios, "emudeck", None, "emudeck", None)
@@ -354,6 +406,9 @@ def _find_file(spec: BiosFileSpec, indexes: list[BiosDirIndex]) -> list[dict[str
     for index in indexes:
         if not index.exists:
             continue
+        if spec.match == "set":
+            found += _sets_in(spec, index)
+            continue
         if spec.match == "dir":
             for name_lower in names:
                 for path, relative in index.dirs.get(name_lower, []):
@@ -481,6 +536,9 @@ def scan_bios(catalog: Catalog, platform_id: str, env: Environment,
                 "region": spec.region,
                 "required": spec.required,
                 "match": spec.match,
+                "pattern": spec.pattern,
+                "min_files": spec.min_files,
+                "installer": spec.installer,
                 "expected_size_bytes": spec.size_bytes,
                 "expected_md5": list(spec.md5),
                 "expected_subdirs": list(spec.expected_subdirs),
@@ -563,6 +621,12 @@ def scan_bios(catalog: Catalog, platform_id: str, env: Environment,
                     "code": "BIOS_PACKED",
                     "message": f"{f['name']} is only available inside an archive",
                     "remediation": "Extract the file into the BIOS directory; most emulators do not read zipped BIOS files",
+                })
+            elif f["status"] == "incomplete":
+                issues.append({
+                    "code": "BIOS_INCOMPLETE",
+                    "message": f"{f['name']} is only partly here",
+                    "remediation": "Add the rest of its files to the same folder",
                 })
             if f["misplaced"]:
                 issues.append({

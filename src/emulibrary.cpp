@@ -1176,7 +1176,8 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
     }
     // AppImages live in a few conventional places and are known by their name.
     const std::vector<fs::path> app_dirs = {ctx.home / "Applications", ctx.home / ".local/bin",
-                                            ctx.home / "Applications/Emulators", ctx.layout.tools_root};
+                                            ctx.home / "Applications/Emulators", ctx.layout.tools_root,
+                                            ctx.data_home / "emulibrary" / "appimages" / id};
     std::vector<std::string> needles = string_list(emulator, "binaries");
     needles.push_back(id);
     needles.push_back(get_string(emulator, "name", id));
@@ -1201,7 +1202,7 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
     const bool installed = !installs.empty();
     std::string install_state = installed ? "installed" : "not_installed";
     for (const auto &method : emulator.value("install_methods", json::array())) {
-        if (get_string(method, "type") == "appimage" && !installed) install_state = "manual_required";
+        if (get_string(method, "type") == "appimage" && get_string(method, "repo").empty() && !installed) install_state = "manual_required";
     }
     return json{{"id", id}, {"name", get_string(emulator, "name", id)},
                 {"platforms", emulator.value("platforms", json::array())},
@@ -1889,6 +1890,35 @@ public:
         return out;
     }
 
+    // What a sandboxed emulator must be let into to open a game. A Flatpak sees
+    // only what its package asks for: Dolphin, PCSX2 and DuckStation ask for no
+    // folder, and "home" leaves out a Steam Deck's SD card in /run/media. The
+    // whole game library when the game is in it, as a disc names files outside
+    // its own folder; and where a link in it leads.
+    std::vector<fs::path> game_folders(const fs::path &rom) const {
+        const auto holds = [](const fs::path &folder, const fs::path &path) {
+            const fs::path inside = path.lexically_normal().lexically_relative(folder.lexically_normal());
+            return !inside.empty() && *inside.begin() != "..";
+        };
+        std::error_code ec;
+        const auto folder_of = [&](const fs::path &path) { return fs::is_directory(path, ec) ? path : path.parent_path(); };
+        std::vector<fs::path> out = {holds(layout_.roms_root, rom) ? layout_.roms_root : folder_of(rom)};
+        const fs::path real = fs::weakly_canonical(rom, ec);
+        if (!ec && !holds(fs::weakly_canonical(out.front(), ec), real)) out.push_back(folder_of(real));
+        return out;
+    }
+
+    // Flatpak reads ":ro" and the like off the end of a path, so a colon in one
+    // is escaped.
+    static std::string flatpak_path(const fs::path &path) {
+        std::string out;
+        for (const char c : path_string(path)) {
+            if (c == ':' || c == '\\') out += '\\';
+            out += c;
+        }
+        return out;
+    }
+
     json launch_plan(const json &payload) {
         const std::string platform_id = get_string(payload, "platform");
         const std::string rom_path = get_string(payload, "rom_path");
@@ -1975,11 +2005,6 @@ public:
                         {"install_state", chosen_status.value("install_state", "not_installed")}};
         }
         std::vector<std::string> base;
-        if (variant.value("kind", "") == "flatpak") {
-            base = {"flatpak", "run", variant.value("app_id", "")};
-        } else {
-            base = {variant.value("path", "")};
-        }
         fs::path source_rom = expand_user(rom_path, config_.home);
         if (!source_rom.is_absolute()) return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
                                                    {"reason", "ROM_PATH_NOT_ABSOLUTE"}, {"message", "rom_path must be an absolute local path"}};
@@ -2051,6 +2076,13 @@ public:
                                     {"reason", "ROM_SELECTION_FAILED"},
                                     {"message", "this emulator needs a game file, but the install contains only loose files"}};
         }
+        if (variant.value("kind", "") == "flatpak") {
+            base = {"flatpak", "run"};
+            for (const auto &folder : game_folders(selected_rom)) base.push_back("--filesystem=" + flatpak_path(folder));
+            base.push_back(variant.value("app_id", ""));
+        } else {
+            base = {variant.value("path", "")};
+        }
         fs::path core_path;
         std::vector<std::string> available_cores;
         const json core = spec.value("core", json::object());
@@ -2115,6 +2147,8 @@ public:
                 {"rom_path", path_string(selected_rom)}, {"source_rom", path_string(source_rom)},
                 {"core_path", path_string(core_path)}, {"app_id", variant.value("app_id", "")},
                 {"binary", variant.value("path", "")}, {"home", path_string(config_.home)},
+                {"rom_dir", path_string(selected_rom.parent_path())}, {"rom_name", path_string(selected_rom.stem())},
+                {"bios_folder", path_string(layout_.bios_root / platform_folder(*platform, layout_.naming))},
                 {"data_home", path_string(path_context().data_home)}};
             for (const auto &[key, value] : values) {
                 size_t at = 0;
@@ -3064,8 +3098,14 @@ private:
                 const std::string state = get_string(entry, "status");
                 const bool present = state == "valid" || state == "present_unverified";
                 if (entry["required"] == true) required.push_back(entry["name"]);
-                statuses.push_back({{"name", entry["name"]}, {"status", present ? "present" : state},
-                                    {"path", entry["path"]}, {"hash_status", state}});
+                json row = {{"name", entry["name"]}, {"status", present ? "present" : state},
+                            {"path", entry["path"]}, {"hash_status", state}};
+                // A front end shows many files as one, and has to know which.
+                if (get_string(entry, "match") == "set") {
+                    row["pattern"] = entry["pattern"];
+                    row["min_files"] = entry["min_files"];
+                }
+                statuses.push_back(row);
             }
         }
         return json{{"bios_required", required}, {"bios_missing", missing}, {"bios_status", statuses}};
@@ -3128,6 +3168,9 @@ private:
                 if (path) add(*path, emulator_id + ":" + get_string(row, "confidence", "community"), emulator_id,
                               variants.empty() ? "" : variants.front(), get_string(row, "subdir"));
             }
+            if (const auto installed = firmware_dir(item, id)) {
+                add(installed->first, emulator_id + ":firmware", emulator_id, "", "");
+            }
         }
         if (!emudeck_.bios.empty()) {
             const std::string folder = get_string(platform, "emudeck_dir");
@@ -3138,6 +3181,61 @@ private:
         add(layout_.bios_root, "layout", "", preset, "");
         if (!folder.empty()) add(layout_.bios_root / folder, "layout", "", preset, folder);
         return dirs;
+    }
+
+    // Where an emulator keeps firmware that is many files, and the name each of
+    // them has there: "folder" is <id>.nca/00, "flat" the file as it came.
+    std::optional<std::pair<fs::path, std::string>> firmware_dir(const json &emulator, const std::string &platform) const {
+        std::optional<std::pair<fs::path, std::string>> out;
+        for (const auto &row : emulator.value("firmware_dirs", json::array())) {
+            const auto platforms = string_list(row, "platforms");
+            if (std::find(platforms.begin(), platforms.end(), platform) == platforms.end()) continue;
+            if (os_.family == "android" || linux_row_on_mac(row, emulator["firmware_dirs"], os_)) continue;
+            const auto path = path_context().expand(get_string(row, "path"), row_app_id(row, emulator));
+            if (!path) continue;
+            // The build that has been started here, else the first.
+            std::error_code ec;
+            const std::string home = get_string(row, "home");
+            const auto base = path_context().expand(home, row_app_id(row, emulator));
+            const bool used = base && fs::is_directory(*base, ec);
+            if (!out || used) out = {*path, get_string(row, "layout", "flat")};
+            if (used) break;
+        }
+        return out;
+    }
+
+    // Installs a set of firmware files, each written whole before it has its
+    // name. One that is there already stays: two versions must not mix.
+    void install_firmware(const json &emulator, const std::string &platform, const json &file, bool dry_run, json &out) const {
+        const auto target = firmware_dir(emulator, platform);
+        const fs::path from = from_utf8(get_string(file, "path"));
+        std::error_code ec;
+        if (!target || !fs::is_directory(from, ec) || canonical_path(from) == canonical_path(target->first)) return;
+        const std::string pattern = lower(get_string(file, "pattern"));
+        size_t copied = 0;
+        const auto failed = [&](const std::string &reason) { out["failed"].push_back({{"name", file["name"]}, {"reason", reason}}); };
+        for (fs::directory_iterator it(from, ec), end; !ec && it != end; it.increment(ec)) {
+            const std::string name = to_utf8(it->path().filename());
+            std::error_code bad;
+            if (!it->is_regular_file(bad) || !wildcard(pattern.c_str(), lower(name).c_str())) continue;
+            const fs::path wanted = target->second == "folder"
+                ? target->first / from_utf8(name.substr(0, name.find('.')) + name.substr(name.rfind('.'))) / "00"
+                : target->first / it->path().filename();
+            if (fs::exists(wanted, bad)) continue;
+            ++copied;
+            if (dry_run) continue;
+            fs::create_directories(wanted.parent_path(), bad);
+            const fs::path part = target->first.parent_path() / from_utf8("." + name + ".part");
+            if (!bad) fs::copy_file(it->path(), part, fs::copy_options::overwrite_existing, bad);
+            if (!bad) fs::rename(part, wanted, bad);
+            if (bad) {
+                const std::string reason = bad.message();
+                fs::remove(part, bad);
+                return failed(reason);
+            }
+        }
+        if (ec) return failed(ec.message());
+        if (copied) out["copied"].push_back({{"name", file["name"]}, {"from", to_utf8(from)}, {"to", to_utf8(target->first)}, {"files", copied}});
     }
 
     // Copies BIOS files found elsewhere into the folder the emulator reads.
@@ -3185,9 +3283,10 @@ private:
         }
         if (targets.empty() && target) targets.push_back(*target);
         json out = {{"platform", get_string(scan, "platform")}, {"emulator", id}, {"dry_run", dry_run},
-                    {"target", target ? to_utf8(*target) : ""}, {"copied", json::array()}, {"failed", json::array()}};
+                    {"target", target ? to_utf8(*target) : ""}, {"copied", json::array()}, {"failed", json::array()},
+                    {"installers", json::array()}};
         if (os_.family == "android") out["setup"] = android_setup(emulator, platform);
-        if (!target) {
+        if (!target && (os_.family == "android" || !emulator.contains("firmware_dirs"))) {
             if (os_.family == "android") out["manual"] = true;
             return out;
         }
@@ -3196,8 +3295,17 @@ private:
                 const std::string status = get_string(file, "status");
                 // Never a bad dump, nor an archive under a BIOS file's name.
                 if (status != "valid" && status != "present_unverified") continue;
+                if (get_string(file, "match") == "set") {
+                    install_firmware(emulator, get_string(scan, "platform"), file, dry_run, out);
+                    continue;
+                }
                 const fs::path found = from_utf8(get_string(file, "path"));
                 if (!fs::is_regular_file(found, ec)) continue;
+                // The emulator unpacks this one itself and never reads a copy.
+                if (get_bool(file, "installer")) {
+                    out["installers"].push_back({{"name", file["name"]}, {"path", to_utf8(found)}});
+                    continue;
+                }
                 for (fs::path folder : targets) {
                     // A libretro core looks in its own folder under system/: the
                     // file's RetroArch folder when it names one (LRPS2 reads

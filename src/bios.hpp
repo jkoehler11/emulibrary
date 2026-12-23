@@ -54,6 +54,9 @@ private:
     std::map<std::string, std::pair<std::string, std::string>> hashes_;  // path -> size and time, MD5
 };
 
+// Shell-style * and ?, on lower-case names.
+bool wildcard(const char *pattern, const char *text);
+
 // The names and sizes in a zip archive, from its central directory.
 std::vector<std::pair<std::string, uint64_t>> zip_members(const fs::path &archive);
 
