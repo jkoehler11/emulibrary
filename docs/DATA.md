@@ -9,9 +9,10 @@
 | `devices.json` | Steam Deck / Raspberry Pi 4 and 5 / Linux desktop / Windows / macOS profiles |
 | `os.json` | supported OS families, distros, versions |
 | `configs.json` | named built-in configurations |
+| `launch.json` | how each emulator is started, and RetroArch's cores per platform |
 
-Run `GET /v1/catalog/health` (or `emulibrary catalog check`) after edits. Startup fails on
-integrity errors.
+`data/` holds the same files for the native packages. Both copies must be identical, and a test
+compares them. Run `python3 -m emulibrary catalog check` after edits.
 
 ## Emulator entry
 
@@ -119,6 +120,14 @@ An app in the user's own `~/Applications` is reported with `"removable": true`, 
 removes it. One in `/Applications` is left to its owner. Programs that Homebrew links into
 `/opt/homebrew/bin` or `/usr/local/bin` are found although an app opened from the Finder does not
 have them on `PATH`.
+
+#### Installing a portable archive
+
+`"type": "portable_zip"` unpacks a release into its `dest`, a folder under the user's own data folder
+(`{win_localappdata}/emulibrary/portable/<emulator>` on Windows). It names the file as an AppImage
+does, below. Windows emulators that winget lacks come this way, and so do shadPS4 and Visual Pinball
+on Linux and Supermodel and shadPS4 on a Mac. `uninstall` removes one only when the archive held an
+AppImage (shadPS4 on Linux).
 
 #### Installing an AppImage
 
@@ -343,12 +352,12 @@ matching. Add new versions as they ship.
 
 ## Config entries
 
-Built-ins are seeded into SQLite. `slug` must be globally unique and is the public name. `os` uses
+The native library reads the built-ins from this file; the Python core copies them into SQLite.
+`slug` must be globally unique and is the public name. `os` uses
 the same `families/distros/versions` shape. `settings.files[].target` must reference the
 emulator's `config_targets`. See `docs/DESIGN.md` for validation and merge rules.
 
-User submissions are not written to `configs.json`; they live in SQLite and can be exported via
-`GET /v1/configs/{id}/export`.
+Configurations people add to the Python core stay in its SQLite file, not in `configs.json`.
 
 ## Launch contracts
 
@@ -384,8 +393,10 @@ so its plan names `{binary_dir}`. A `cwd` that comes out empty is ignored.
 3. Prefer `community` over `documented` when a path came from a forum/observation.
 4. Add BIOS hashes only with a source; otherwise omit the hash and let the scanner say
    `present_unverified`.
-5. Run `python3 -m unittest tests.test_catalog -v` and `GET /v1/catalog/health`.
+5. Copy the changed files to `data/`, then run `make test` and
+   `python3 -m emulibrary catalog check`.
 6. Exercise the location with a fake home fixture; do not point tests at a real library.
+7. Add a new emulator to the table in the README. A test compares the names and the counts.
 
 ## `retroachievements`
 
