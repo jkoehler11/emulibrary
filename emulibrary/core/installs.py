@@ -286,7 +286,7 @@ def build_appimage_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: 
         return InstallPlan(emulator.id, method.id, "appimage", "user", False, reason, False, [], remediation=remediation)
 
     if method.repo and method.asset:
-        release, problem = latest_github_release(method.repo)
+        release, problem = latest_github_release(method.repo, method.asset if method.prerelease else None)
         if release is None:
             return refused("RELEASE_FEED_UNAVAILABLE", problem)
         asset = _portable_asset(release, method.asset)
@@ -403,19 +403,23 @@ _RELEASE_CACHE: dict[str, tuple[float, dict[str, Any] | None, str]] = {}
 _RELEASE_TTL = 300.0
 
 
-def latest_github_release(repo: str) -> tuple[dict[str, Any] | None, str]:
+def latest_github_release(repo: str, prerelease_asset: str | None = None) -> tuple[dict[str, Any] | None, str]:
     """The repository's newest release, cached for a few minutes.
+
+    With `prerelease_asset`, the newest one with an asset matching that pattern,
+    test builds included: GitHub's "latest" leaves those out.
 
     GitHub publishes a `digest` per asset (`sha256:…`); that is the checksum the
     plan verifies against, so an archive is only ever installed when the release
     itself names its hash.
     """
     now = time.time()
-    cached = _RELEASE_CACHE.get(repo)
+    key = f"{repo} {prerelease_asset or ''}"
+    cached = _RELEASE_CACHE.get(key)
     if cached and now - cached[0] < _RELEASE_TTL:
         return cached[1], cached[2]
     request = urllib.request.Request(
-        f"https://api.github.com/repos/{repo}/releases/latest",
+        f"https://api.github.com/repos/{repo}/releases" + ("?per_page=10" if prerelease_asset else "/latest"),
         headers={"User-Agent": "emulibrary/1", "Accept": "application/vnd.github+json"},
     )
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
@@ -427,14 +431,20 @@ def latest_github_release(repo: str) -> tuple[dict[str, Any] | None, str]:
     except urllib.error.HTTPError as exc:
         reason = ("GitHub rate-limited the release check" if exc.code in (403, 429)
                   else f"GitHub answered {exc.code} for {repo}")
-        _RELEASE_CACHE[repo] = (now, None, reason)
+        _RELEASE_CACHE[key] = (now, None, reason)
         return None, reason
     except Exception as exc:  # noqa: BLE001 - a feed failure is a message
         reason = f"{type(exc).__name__}: {exc}"
-        _RELEASE_CACHE[repo] = (now, None, reason[:300])
+        _RELEASE_CACHE[key] = (now, None, reason[:300])
         return None, reason[:300]
-    _RELEASE_CACHE[repo] = (now, release, "")
-    return release, ""
+    reason = ""
+    if prerelease_asset:
+        release = next((item for item in release if not item.get("draft")
+                        and _portable_asset(item, prerelease_asset)), None)
+        if release is None:
+            reason = f"None of {repo}'s newest releases has a build for this system"
+    _RELEASE_CACHE[key] = (now, release, reason)
+    return release, reason
 
 
 def _portable_asset(release: dict[str, Any], pattern: str) -> dict[str, Any] | None:
@@ -494,7 +504,7 @@ def build_portable_plan(emulator: EmulatorSpec, method: InstallMethodSpec, env: 
         return InstallPlan(emulator.id, method.id, "portable_zip", chosen_scope, False,
                            "PORTABLE_SPEC_INCOMPLETE", False, [],
                            remediation="Add repo+asset or url+sha256, and dest, to the catalogue entry.")
-    release, reason = latest_github_release(method.repo)
+    release, reason = latest_github_release(method.repo, method.asset if method.prerelease else None)
     if release is None:
         return InstallPlan(emulator.id, method.id, "portable_zip", chosen_scope, False,
                            "RELEASE_FEED_UNAVAILABLE", False, [], remediation=reason)
@@ -1317,6 +1327,9 @@ def _execute_portable(job: Job, plan: InstallPlan, env: Environment) -> dict[str
                        f"none of {', '.join(binaries) or 'the expected binaries'} is in {dest}",
                        http_status=500,
                        remediation="The release layout changed; update the catalogue entry.")
+    if os.name != "nt":
+        # zipfile drops the mode bits, and not every project's zip has them.
+        binary.chmod(binary.stat().st_mode | 0o111)
     job.set_progress(100)
     return {"installed": True, "method": "portable_zip", "path": str(binary),
             "dest": str(dest), "version": plan.provider_data.get("version"),

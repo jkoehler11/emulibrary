@@ -315,17 +315,62 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(plan["reason"], "ROM_SELECTION_FAILED")
         self.assertIn("PKG", plan["message"])
 
-    def test_rpcs4_opens_its_library_without_a_rom_argument(self):
-        """RPCS4's Qt6 GUI takes no game path; adding one would be ignored."""
+    def test_a_refused_ps4_file_names_the_emulator_that_refused_it(self):
         ctx = self._context()
-        env, bindir = self._env(ctx, names=("rpcs4",))
+        env, _ = self._env(ctx, names=("shadps4", "shadps5"))
+        pkg = self.home / "CUSA00003-app.pkg"
+        write(pkg, b"pkg")
+        for emulator_id, name in (("shadps4", "shadPS4"), ("shadps5", "shadPS5")):
+            self.assertTrue(build_launch_plan(ctx.catalog, env, "ps4", emulator_id, pkg)["message"].startswith(name))
+
+    def test_shadps4_starts_the_games_eboot(self):
+        ctx = self._context()
+        env, bindir = self._env(ctx, names=("shadps4", "shadps5"))
         game = self.home / "CUSA00002"
-        game.mkdir()
         write(game / "eboot.bin", b"elf")
-        plan = build_launch_plan(ctx.catalog, env, "ps4", "rpcs4", game)
-        self.assertTrue(plan["available"], plan)
-        self.assertEqual(plan["command"], [str(bindir / "rpcs4")])
-        self.assertEqual(plan["cwd"], str(self.home / ".local/share/RPCS4"))
+        plan = build_launch_plan(ctx.catalog, env, "ps4", None, game)
+        self.assertEqual(plan["command"], [str(bindir / "shadps4"), "-g", str(game / "eboot.bin")])
+        self.assertEqual(plan["cwd"], str(self.home / ".local/share/shadPS4"))
+
+    def test_supermodel_reads_its_game_list_where_each_build_keeps_it(self):
+        ctx = self._context()
+        env, bindir = self._env(ctx, names=("supermodel",))
+        rom = write(self.home / "roms/scud.zip", b"zip")
+        plan = build_launch_plan(ctx.catalog, env, "model3", "supermodel", rom)
+        self.assertEqual(plan["command"], [str(bindir / "supermodel"), str(rom), "-fullscreen"])
+        self.assertEqual(plan["cwd"], str(bindir), "a release keeps Config/Games.xml beside the program")
+        app = "com.supermodel3.Supermodel"
+        env.flatpak_apps[app] = {"version": "0.3a", "branch": "stable", "installation": "user"}
+        plan = build_launch_plan(ctx.catalog, env, "model3", "supermodel", rom)
+        self.assertEqual(plan["command"][-4:], [app, "-game-xml-file=/app/bin/Config/Games.xml", str(rom), "-fullscreen"])
+        self.assertEqual(plan["cwd"], str(rom.parent))
+
+    def test_eka2l1_mounts_an_n_gage_card_and_installs_a_symbian_package(self):
+        ctx = self._context()
+        env, bindir = self._env(ctx, names=("eka2l1_qt",))
+        card = write(self.home / "Pathway to Glory.zip", b"zip")
+        plan = build_launch_plan(ctx.catalog, env, "ngage", None, card)
+        self.assertEqual(plan["command"][1:], ["--fullscreen", "--device", "RH-29", "--mount", str(card), "--runng"])
+        package = write(self.home / "game" / "Snakes.sisx", b"sis")
+        write(self.home / "game" / "readme.txt", b"hi")
+        plan = build_launch_plan(ctx.catalog, env, "symbian", None, package.parent)
+        self.assertEqual(plan["command"], [str(bindir / "eka2l1_qt"), "--install", str(package)])
+
+    def test_openbor_keeps_its_folders_out_of_the_games(self):
+        ctx = self._context()
+        env, bindir = self._env(ctx, names=("OpenBOR",))
+        pak = write(self.home / "roms/openbor/Game.pak", b"PACK")
+        plan = build_launch_plan(ctx.catalog, env, "openbor", None, pak)
+        self.assertEqual(plan["command"], [str(bindir / "OpenBOR"), str(pak)])
+        self.assertEqual(plan["cwd"], str(self.home / ".local/share/openbor"))
+
+    def test_visual_pinball_opens_the_table_of_a_folder(self):
+        ctx = self._context()
+        env, bindir = self._env(ctx, names=("VPinballX_BGFX",))
+        table = write(self.home / "roms/Table/Table.vpx", b"vpx")
+        write(table.with_suffix(".directb2s"), b"backglass")
+        plan = build_launch_plan(ctx.catalog, env, "visual-pinball", None, table.parent)
+        self.assertEqual(plan["command"], [str(bindir / "VPinballX_BGFX"), "-play", str(table)])
 
     def test_foreign_os_has_no_command(self):
         ctx = make_context(self.home)

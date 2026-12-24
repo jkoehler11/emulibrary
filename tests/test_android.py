@@ -213,7 +213,7 @@ class AndroidHostTests(unittest.TestCase):
         self.assertEqual(len(offered), 50)
         for platform in self.ctx.catalog.platforms.values():
             launchable = [i for i in platform.emulator_ids if i in specs]
-            if platform.id in {"ps5", "type-x"}:      # nothing runs these on Android
+            if platform.id in {"ps5", "type-x", "solarus"}:      # nothing runs these on Android
                 self.assertEqual(launchable, [], platform.id)
                 continue
             started = []

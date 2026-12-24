@@ -261,7 +261,7 @@ static void android_tests(const std::string &home, const std::string &config) {
         for (const auto &platform : catalog["platforms"]) {
             const std::string id = platform["id"];
             const json mapping = data_of(h, "platform_mapping", json{{"platform", id}}.dump().c_str());
-            if (id == "ps5" || id == "type-x") { assert(mapping["emulators"].empty()); continue; }
+            if (id == "ps5" || id == "type-x" || id == "solarus") { assert(mapping["emulators"].empty()); continue; }
             const json row = mapping["emulator"];
             json packages;
             for (const auto &method : row["install_methods"]) {
@@ -639,21 +639,61 @@ int main(int argc, char **argv) {
     {
         const std::string local_bin = home + "/.local/bin";
         std::filesystem::create_directories(local_bin);
-        const std::string rpcs4 = local_bin + "/rpcs4";
+        const std::string shadps4 = local_bin + "/shadps4";
         {
-            std::ofstream script(rpcs4);
+            std::ofstream script(shadps4);
             script << "#!/bin/sh\nexit 0\n";
         }
-        std::filesystem::permissions(rpcs4,
+        std::filesystem::permissions(shadps4,
                                      std::filesystem::perms::owner_exec |
                                      std::filesystem::perms::group_exec |
                                      std::filesystem::perms::others_exec,
                                      std::filesystem::perm_options::add);
         assert(!std::string(getenv("PATH") ? getenv("PATH") : "").empty());
         const std::string ps4_emulators = call(handle, "emulators", "{\"platform\":\"ps4\"}");
-        assert(ps4_emulators.find("\"id\":\"rpcs4\"") != std::string::npos);
+        assert(ps4_emulators.find("\"id\":\"shadps4\"") != std::string::npos);
         assert(ps4_emulators.find("\"installed\":false") == std::string::npos);
+        std::filesystem::remove(shadps4);  // the next run starts with shadPS5 alone
     }
+
+#if !defined(_WIN32)
+    // What a new emulator is given: args for one platform of two, a folder of
+    // its own, the program's folder, and a program that is not on PATH.
+    {
+        const auto program = [](const std::string &path) {
+            std::filesystem::create_directories(std::filesystem::path(path).parent_path());
+            { std::ofstream script(path); script << "#!/bin/sh\nexit 0\n"; }
+            std::filesystem::permissions(path, std::filesystem::perms::owner_exec, std::filesystem::perm_options::add);
+        };
+        const auto plan = [&](const std::string &platform, const std::string &emulator, const std::string &file) {
+            const std::string rom = home + "/new-roms/" + file;
+            std::filesystem::create_directories(home + "/new-roms");
+            { std::ofstream out(rom); out << "rom"; }
+            const std::string payload = "{\"platform\":\"" + platform + "\",\"emulator\":\"" + emulator + "\",\"rom_path\":\"" + rom + "\"}";
+            return call(handle, "launch_plan", payload.c_str());
+        };
+        const auto holds = [](const std::string &text, const std::string &part) {
+            if (text.find(part) != std::string::npos) return true;
+            std::cerr << "missing " << part << "\nin " << text << "\n";
+            return false;
+        };
+        const std::string local_bin = home + "/.local/bin";
+        for (const char *name : {"eka2l1_qt", "OpenBOR", "supermodel", "shadps4"}) program(local_bin + "/" + name);
+        assert(holds(plan("ngage", "eka2l1", "Game.zip"), "\"--device\",\"RH-29\",\"--mount\",\"" + home + "/new-roms/Game.zip\",\"--runng\"]"));
+        assert(holds(plan("symbian", "eka2l1", "Game.sisx"), "\"argv\":[\"--install\",\"" + home + "/new-roms/Game.sisx\"]"));
+        assert(holds(plan("openbor", "openbor", "Game.pak"), "/openbor\""));
+        assert(holds(plan("model3", "supermodel", "scud.zip"), "\"cwd\":\"" + local_bin + "\""));
+        assert(holds(plan("ps4", "shadps4", "Game.pkg"), "\"message\":\"shadPS4 runs"));
+#if defined(__linux__)
+        assert(holds(call(handle, "emulators", "{\"platform\":\"xbox360\"}"), "\"id\":\"retroarch\""));
+        program(home + "/.local/share/emulibrary/portable/visual-pinball/VPinballX_BGFX");
+        assert(holds(plan("visual-pinball", "visual-pinball", "Table.vpx"), "/portable/visual-pinball/VPinballX_BGFX\",\"-play\""));
+        std::filesystem::remove_all(home + "/.local/share/emulibrary/portable");
+#endif
+        for (const char *name : {"eka2l1_qt", "OpenBOR", "supermodel", "shadps4"}) std::filesystem::remove(local_bin + "/" + name);
+        std::filesystem::remove_all(home + "/new-roms");
+    }
+#endif
 
     // RetroArch cores installed by the distribution: a cabinet has no flatpak and
     // no "online updater" run, so the core directory is the system one.

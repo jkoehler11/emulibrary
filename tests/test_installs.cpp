@@ -119,7 +119,7 @@ int fake_program(int argc, char **argv) {
         std::ostringstream input;
         if (after("--config") == "-") input << std::cin.rdbuf();
         std::ofstream(state / "config", std::ios::app) << input.str();
-        const std::string body = slurp(state / fs::path(args.back()).filename());
+        const std::string body = slurp(state / fs::path(args.back().substr(0, args.back().find('?'))).filename());
         if (after("--output").empty()) {  // a form: the answer goes to stdout
             std::cout << body << "\nstatus:200";
             return 0;
@@ -280,6 +280,8 @@ int install_tests(const std::string &self, const std::string &root) {
                                           {{"id", "appimage"}, {"type", "appimage"}, {"preferred", true}, {"repo", "example/released"}, {"asset", "^tool-.*\\.AppImage$"}}})),
         emulator("zip", json::array({{{"id", "portable"}, {"type", "portable_zip"}, {"repo", "example/zip"}, {"asset", "^tool-.*\\.zip$"},
                                       {"dest", "{home}/portable/zip"}, {"binaries", json::array({"tool.exe"})}}})),
+        emulator("beta", json::array({{{"id", "portable"}, {"type", "portable_zip"}, {"prerelease", true}, {"repo", "example/zip"}, {"asset", "^beta-.*\\.zip$"},
+                                       {"dest", "{home}/portable/beta"}, {"binaries", json::array({"tool.exe"})}}})),
         emulator("elsewhere", json::array({{{"id", "x"}, {"type", "flatpak"}, {"app_id", "x"}, {"os", {{"families", json::array({"amiga"})}}}}})),
     })}}.dump());
     write(catalog / "launch.json", json{{"schema", 1}, {"emulators", {{"flat", {{"linux", {{"args", json::array({"{rom_path}"})}}}}}}}}.dump());
@@ -420,6 +422,15 @@ int install_tests(const std::string &self, const std::string &root) {
     job = finished(h, data(h, "install", {{"emulator", "zip"}, {"dry_run", false}}));
     EXPECT(job["error"]["code"], "EXTRACT_FAILED", job);  // "hello" is no archive
     for (const auto &entry : fs::recursive_directory_iterator(home / "portable")) assert(!entry.is_regular_file());
+    // Test builds count where the catalogue says so. The newest one with a build
+    // for this system is used, though a newer one has none yet.
+    const auto build = [&](const std::string &tag, const std::string &name, bool draft = false) {
+        return json{{"tag_name", tag}, {"prerelease", true}, {"draft", draft}, {"assets", json::array({{{"name", name}, {"browser_download_url", "https://example.org/" + name}, {"digest", "sha256:" + hello}}})}};
+    };
+    write(state / "releases", json::array({build("v12", "beta-12.zip", true), build("v11", "other-11.zip"), build("v10", "beta-10.zip"), build("v9", "beta-9.zip")}).dump());
+    job = data(h, "install", {{"emulator", "beta"}});
+    EXPECT(job["plan"]["applicable"], true, job);
+    EXPECT(job["plan"]["notes"][0], "Installs from example/zip release v10.", job);
     // An AppImage from a release, which this emulator prefers to its Flatpak.
     write(state / "latest", json{{"tag_name", "v9"}, {"assets", json::array({{{"name", "tool-9.AppImage"}, {"browser_download_url", "https://example.org/Tool.AppImage"}, {"digest", "sha256:" + hello}}})}}.dump());
     job = finished(h, data(h, "install", {{"emulator", "released"}, {"dry_run", false}}));

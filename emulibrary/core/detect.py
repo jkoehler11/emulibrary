@@ -578,10 +578,10 @@ def detect_emulator(catalog: Catalog, emulator: EmulatorSpec, env: Environment) 
                 "path": None,
                 "evidence": "flatpak list",
             })
-        # A manual install is still an install: the person put the binary on
-        # PATH themselves, and detection has to see it or the emulator looks
-        # absent while it runs fine.  (Ryujinx and the PS4 AppImages live here.)
-        if method.type in {"system", "flatpak", "manual"}:
+        # A program the person put on PATH themselves is still an install, however
+        # EmuLibrary would have installed it, and detection has to see it or the
+        # emulator looks absent while it runs fine.
+        if method.type in {"system", "flatpak", "manual", "appimage", "portable_zip"}:
             for binary in emulator.binaries:
                 found = which(binary, env.path_env)
                 if found:
@@ -605,8 +605,11 @@ def detect_emulator(catalog: Catalog, emulator: EmulatorSpec, env: Environment) 
         })
     # Windows installers land in Program Files or %LOCALAPPDATA% and never add
     # themselves to PATH, so the row carries its real binary paths as templates.
-    if (env.os.family or "").lower() == "windows":
-        for template in emulator.binaries_windows:
+    # A release archive unpacked on Linux or a Mac is not on PATH either.
+    templates = {"windows": emulator.binaries_windows, "linux": emulator.binaries_linux,
+                 "macos": emulator.binaries_macos}
+    if (env.os.family or "").lower() in templates:
+        for template in templates[env.os.family.lower()]:
             path, unresolved = env.path_ctx.expand(template)
             if path is None or unresolved or not path.is_file():
                 continue
@@ -616,7 +619,7 @@ def detect_emulator(catalog: Catalog, emulator: EmulatorSpec, env: Environment) 
                 "app_id": None,
                 "version": None,
                 "branch": None,
-                "scope": "system",
+                "scope": "user" if str(path).startswith(f"{env.path_ctx.home}/") else "system",
                 "path": str(path),
                 "evidence": "installer path",
             })

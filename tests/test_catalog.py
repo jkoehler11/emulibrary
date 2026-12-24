@@ -118,22 +118,43 @@ class CatalogTests(unittest.TestCase):
         for platform_id in ("atari2600", "atari5200", "gamegear", "xbox360"):
             self.assertTrue(specs["retroarch"].platform_cores.get(platform_id), platform_id)
 
-    def test_ps4_ships_both_emulators(self):
-        """PS4 is a real RomM platform with two usable launchers.
-
-        shadPS5 takes a game path on the command line; RPCS4 only opens its
-        own library. Both list the platform, and the default is the one that
-        can start a title directly.
-        """
+    def test_ps4_offers_shadps4_first(self):
         platform = self.catalog.platforms["ps4"]
-        self.assertEqual(platform.default_emulator, "shadps5")
-        self.assertEqual(platform.emulator_ids, ["shadps5", "rpcs4", "bachatas4"])
+        self.assertEqual(platform.default_emulator, "shadps4")
+        self.assertEqual(platform.emulator_ids, ["shadps4", "shadps5", "bachatas4"])
         self.assertEqual(self.catalog.find_platform("playstation4").id, "ps4")
         for emulator_id in platform.emulator_ids:
             self.assertIn("ps4", self.catalog.emulators[emulator_id].platforms, emulator_id)
         specs = load_specs(self.catalog)
-        self.assertTrue(specs["shadps5"].args, "shadPS5 needs a game argument")
-        self.assertEqual(specs["rpcs4"].args, [], "RPCS4 takes no game argument")
+        for emulator_id in ("shadps4", "shadps5"):
+            self.assertEqual((specs[emulator_id].args, specs[emulator_id].select), (["-g", "{rom_path}"], "eboot"))
+        self.assertNotIn("rpcs4", self.catalog.emulators)
+
+    def test_retroarch_plays_xbox_360_and_model_3_with_their_own_cores(self):
+        for platform_id, core in (("xbox360", "xenia_edge"), ("model3", "supermodel")):
+            self.assertIn("retroarch", self.catalog.platforms[platform_id].emulator_ids)
+            for family in ("linux", "windows"):
+                cores = load_specs(self.catalog, family)["retroarch"].platform_cores[platform_id]
+                self.assertEqual(cores[0], core, (platform_id, family))
+
+    def test_new_romm_platforms_can_be_played(self):
+        """The slugs RomM uses, each with an emulator and the file it takes."""
+        expected = {
+            "browser": ("ruffle", ".swf"), "ngage": ("eka2l1", ".zip"), "symbian": ("eka2l1", ".sis"),
+            "openbor": ("openbor", ".pak"), "solarus": ("solarus", ".solarus"), "visual-pinball": ("visual-pinball", ".vpx"),
+            "nuon": ("retroarch", ".nuon"), "hyperscan": ("retroarch", ".cue"), "uzebox": ("retroarch", ".uze"),
+            "enterprise": ("retroarch", ".tap"), "bk": ("retroarch", ".bin"), "epoch-cassette-vision": ("retroarch", ".bin777"),
+            "p2000t": ("retroarch", ".cas"), "vmu": ("retroarch", ".vms"),
+        }
+        for platform_id, (emulator_id, extension) in expected.items():
+            platform = self.catalog.platforms[platform_id]
+            self.assertEqual(platform.default_emulator, emulator_id)
+            self.assertIn(extension, platform.rom_extensions)
+            if emulator_id == "retroarch":
+                for family in ("linux", "windows", "macos", "android"):
+                    self.assertTrue(load_specs(self.catalog, family)["retroarch"].platform_cores[platform_id], (platform_id, family))
+        for alias, platform_id in (("flash", "browser"), ("vpinball", "visual-pinball"), ("bk-0010", "bk")):
+            self.assertEqual(self.catalog.find_platform(alias).id, platform_id)
 
     def test_ps5_and_switch_2_are_covered(self):
         """RomM knows PS5 and Switch 2; the catalogue has to resolve both.

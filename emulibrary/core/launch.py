@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 import shlex
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +39,11 @@ class LaunchSpec:
     cwd: str = ""
     runtime_support: str = "supported"
     notes: list[str] = field(default_factory=list)
+    # What a Flatpak is given instead, where the sandbox changes it.
+    args_flatpak: list[str] | None = None
+    # A platform whose games start differently: its own args, select,
+    # select_extensions and notes.
+    platforms: dict[str, dict[str, Any]] = field(default_factory=dict)
     # Android: the activity to start and what it is given (see _android_plan).
     android: dict[str, Any] | None = None
 
@@ -66,13 +71,14 @@ def load_specs(catalog: Catalog, family: str = "linux") -> dict[str, LaunchSpec]
             continue
         core_raw = linux.get("core")
         core: dict[str, Any] = core_raw if isinstance(core_raw, dict) else {}
-        # An explicit empty list is a contract, not a missing value: RPCS4 takes
-        # no game argument at all, and defaulting it to {rom_path} would hand a
-        # Qt GUI a path it ignores.
+        # An explicit empty list is a contract, not a missing value: the emulator
+        # takes no game argument, and {rom_path} would be a path it ignores.
         args_raw = linux.get("args")
         args = [str(value) for value in args_raw] if isinstance(args_raw, list) else ["{rom_path}"]
         out[emulator_id] = LaunchSpec(
             args=args,
+            platforms={} if family == "android" else dict(linux.get("platforms") or {}),
+            args_flatpak=[str(value) for value in linux["args_flatpak"]] if "args_flatpak" in linux else None,
             core_required=bool(core.get("required", False)),
             core_args=[str(value) for value in (core.get("args") or ["-L", "{core_path}"])],
             core_dirs=[str(value) for value in (core.get("dirs") or [])],
@@ -273,7 +279,7 @@ def _installed_variant(status: Any, env: Environment) -> dict[str, Any] | None:
     return None
 
 
-def _select_rom(rom_path: Path, spec: LaunchSpec) -> tuple[Path | None, str | None]:
+def _select_rom(rom_path: Path, spec: LaunchSpec, name: str) -> tuple[Path | None, str | None]:
     if not rom_path.exists():
         return None, f"ROM path does not exist: {rom_path}"
     if spec.select == "iso":
@@ -292,18 +298,18 @@ def _select_rom(rom_path: Path, spec: LaunchSpec) -> tuple[Path | None, str | No
             return None, "xemu needs an XISO (.iso) image; this install has no ISO"
         return sorted(candidates)[0], None
     if spec.select == "eboot":
-        # shadPS5 resolves a folder or an eboot.bin, and compiles from there. A
+        # shadPS4 and shadPS5 start from a game folder's eboot.bin. A
         # PKG is not a game it can read, so say that instead of handing it over.
         if rom_path.is_file():
             if rom_path.suffix.lower() in {".zar", ".elf"} or rom_path.name.lower() == "eboot.bin":
                 return rom_path, None
             if rom_path.suffix.lower() == ".pkg":
-                return None, "shadPS5 runs installed game folders, not .pkg files; install or extract the PKG first"
-            return None, "shadPS5 needs a game folder with eboot.bin, a .zar archive or an .elf"
+                return None, f"{name} runs installed game folders, not .pkg files; install or extract the PKG first"
+            return None, f"{name} needs a game folder with eboot.bin, a .zar archive or an .elf"
         eboot = rom_path / "eboot.bin"
         if eboot.is_file():
             return eboot, None
-        return None, "this game folder has no eboot.bin; shadPS5 can only start an installed PS4 game"
+        return None, f"this game folder has no eboot.bin; {name} can only start an installed game"
     if spec.select == "game_file":
         extensions = set(spec.select_extensions or [".nsp", ".xci", ".nca", ".nro"])
         if rom_path.is_file() and rom_path.suffix.lower() in extensions:
@@ -486,6 +492,9 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
         return {"platform": platform_id, "emulator": chosen.id, "available": False,
                 "reason": "LAUNCH_NOT_SUPPORTED", "message": f"unsupported variant {variant['kind']}"}
 
+    own = spec.platforms.get(platform_id) or {}
+    if own:
+        spec = replace(spec, **{key: own[key] for key in ("args", "select", "select_extensions", "notes") if key in own})
     app_id = variant.get("app_id")
     source_rom = Path(rom_path).expanduser()
     if not source_rom.is_absolute():
@@ -494,7 +503,7 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
             "available": False, "reason": "ROM_PATH_NOT_ABSOLUTE",
             "message": "rom_path must be an absolute local path",
         }
-    selected_rom, rom_error = _select_rom(source_rom, spec)
+    selected_rom, rom_error = _select_rom(source_rom, spec, chosen.name)
     if selected_rom is None:
         return {
             "platform": platform_id, "emulator": chosen.id, "emulator_name": chosen.name,
@@ -523,13 +532,15 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
         "core_path": str(core_path) if core_path else "",
         "app_id": app_id or "",
         "binary": str(variant.get("path") or ""),
+        "binary_dir": str(Path(variant["path"]).parent) if variant.get("path") else "",
         "rom_dir": str(selected_rom.parent),
         "rom_name": selected_rom.stem,
         "bios_folder": f"{env.path_ctx.variables().get('layout_bios', '')}/{platform_id}",
         "home": str(env.path_ctx.home),
         "data_home": str(env.path_ctx.data_home),
     }
-    args = _substitute(spec.args, mapping)
+    flatpak_args = spec.args_flatpak if variant["kind"] == "flatpak" else None
+    args = _substitute(spec.args if flatpak_args is None else flatpak_args, mapping)
     command = list(base)
     if core_path is not None:
         command.extend(_substitute(spec.core_args, mapping))
@@ -540,7 +551,7 @@ def build_launch_plan(catalog: Catalog, env: Environment, platform_id: str,
         # A portable emulator (shadPS5 writes user/ beside its working
         # directory) must not be started inside the game folder: that is a
         # read-only RomM share as often as not.
-        cwd = _substitute([spec.cwd], mapping)[0]
+        cwd = _substitute([spec.cwd], mapping)[0] or cwd  # a Flatpak has no {binary_dir}
     bios = None
     if check_bios:
         from emulibrary.core.bios import scan_bios

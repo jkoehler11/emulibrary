@@ -102,17 +102,33 @@ struct Release {
     std::string problem;
 };
 
+// The newest of a repository's releases, test builds included, with an asset
+// that matches `asset`.
+json newest_with_asset(const json &releases, const std::string &asset) {
+    const std::regex wanted(asset);
+    for (const auto &release : releases) {
+        if (!release.is_object() || get_bool(release, "draft")) continue;
+        for (const auto &item : release.value("assets", json::array())) {
+            if (std::regex_search(get_string(item, "name"), wanted)) return release;
+        }
+    }
+    return nullptr;
+}
+
 // The repository's newest release, kept for five minutes: GitHub allows few
-// anonymous requests an hour.
-Release latest_release(const std::string &repo, const Environment &env) {
+// anonymous requests an hour. With `asset`, test builds count too: GitHub's
+// "latest" leaves them out.
+Release latest_release(const std::string &repo, const Environment &env, const std::string &asset = {}) {
     static std::mutex mutex;
     static std::map<std::string, std::pair<std::chrono::steady_clock::time_point, Release>> cache;
     const std::string override_base = env_value("EMULIBRARY_GITHUB_API");
-    const std::string url = (override_base.empty() ? "https://api.github.com" : override_base) + "/repos/" + repo + "/releases/latest";
+    const std::string url = (override_base.empty() ? "https://api.github.com" : override_base) + "/repos/" + repo +
+                            (asset.empty() ? "/releases/latest" : "/releases?per_page=10");
+    const std::string key = url + " " + asset;
     const auto now = std::chrono::steady_clock::now();
     {
         std::lock_guard<std::mutex> lock(mutex);
-        const auto found = cache.find(url);
+        const auto found = cache.find(key);
         if (found != cache.end() && now - found->second.first < std::chrono::minutes(5)) return found->second.second;
     }
     std::vector<std::string> headers = {"Accept: application/vnd.github+json"};
@@ -129,10 +145,13 @@ Release latest_release(const std::string &repo, const Environment &env) {
     else if (answer.status != 200) release.problem = "GitHub answered " + std::to_string(answer.status) + " for " + repo;
     else {
         release.data = json::parse(answer.body, nullptr, false);
-        if (!release.data.is_object()) release = {nullptr, "GitHub's answer for " + repo + " was not readable"};
+        if (!asset.empty() && release.data.is_array()) {
+            release.data = newest_with_asset(release.data, asset);
+            if (release.data.is_null()) release.problem = "None of " + repo + "'s newest releases has a build for this system";
+        } else if (!release.data.is_object()) release = {nullptr, "GitHub's answer for " + repo + " was not readable"};
     }
     std::lock_guard<std::mutex> lock(mutex);
-    cache[url] = {now, release};
+    cache[key] = {now, release};
     return release;
 }
 
@@ -295,7 +314,7 @@ Download find_download(const json &method, const InstallHost &host) {
     if (repo.empty() || pattern.empty()) {
         return none("PORTABLE_SPEC_INCOMPLETE", "Add repo+asset or url+sha256 to the catalogue entry.");
     }
-    const Release release = latest_release(repo, host.env);
+    const Release release = latest_release(repo, host.env, get_bool(method, "prerelease") ? pattern : std::string());
     if (!release.data.is_object()) return none("RELEASE_FEED_UNAVAILABLE", release.problem);
     out.version = get_string(release.data, "tag_name");
     const std::regex wanted(pattern);
@@ -1287,6 +1306,10 @@ json JobRunner::run_download(const JobPtr &job) {
         throw DomainError("INSTALL_VERIFY_FAILED", "the archive did not hold the expected program",
                           "The release layout changed; update the catalogue entry.");
     }
+#if !defined(_WIN32)
+    // Not every project's zip marks its program as one that can run.
+    fs::permissions(*binary, fs::perms::owner_exec | fs::perms::group_exec | fs::perms::others_exec, fs::perm_options::add);
+#endif
     return {{"installed", true}, {"method", "portable_zip"}, {"path", to_utf8(*binary)}, {"dest", to_utf8(target)},
             {"version", plan.provider["version"]}, {"asset", plan.provider["asset"]}};
 }
