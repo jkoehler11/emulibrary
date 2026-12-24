@@ -88,7 +88,7 @@ XENIA = {
     "config_targets": [],
     "capabilities": {"saves": False, "bios": False, "configs": False},
     "notes": [
-        "Windows-only Xbox 360 emulator. The catalogue previously mapped xbox360 to "
+        "Xbox 360 emulator. The catalogue previously mapped xbox360 to "
         "RetroArch, which has no Xbox 360 core and could never launch a game.",
     ],
     "sources": [{"url": "https://xenia.jp/", "confidence": "documented"}],

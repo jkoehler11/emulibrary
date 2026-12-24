@@ -2258,6 +2258,14 @@
     "notes": [
      "Xenia Canary opens a .iso/.xex directly."
     ]
+   },
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ],
+    "notes": [
+     "Xenia Canary opens a .iso/.xex directly."
+    ]
    }
   },
   "armsx2": {

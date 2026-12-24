@@ -171,6 +171,22 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(plan.provider_data["url"], "https://example.invalid/x.AppImage")
         self.assertTrue(plan.provider_data["destination"].endswith("appimages/rpcs3/rpcs3-v9_linux64.AppImage"))
 
+    def test_xenia_installs_its_linux_appimage(self):
+        from unittest import mock
+        release = {"tag_name": "c8a920e", "assets": [
+            {"name": "xenia_canary_windows.7z", "browser_download_url": "https://example.invalid/x.7z",
+             "digest": "sha256:" + "cd" * 32},
+            {"name": "xenia_canary_linux.AppImage", "browser_download_url": "https://example.invalid/x.AppImage",
+             "digest": "sha256:" + "ab" * 32},
+        ]}
+        emulator = self.ctx.catalog.emulators["xenia"]
+        with mock.patch("emulibrary.core.installs.latest_github_release", return_value=(release, "")):
+            plan = resolve_plan(self.ctx.catalog, emulator, self._env(with_flatpak=True))
+        self.assertTrue(plan.applicable, plan.reason)
+        self.assertEqual(plan.method_type, "appimage")
+        self.assertEqual(plan.provider_data["url"], "https://example.invalid/x.AppImage")
+        self.assertTrue(plan.provider_data["destination"].endswith("appimages/xenia/xenia_canary_linux.AppImage"))
+
     def test_system_plan_needs_sudo(self):
         env = self._env(with_flatpak=False)
         emulator = self.ctx.catalog.emulators["dolphin"]
