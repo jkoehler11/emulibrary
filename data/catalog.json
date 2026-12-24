@@ -13561,6 +13561,9 @@
      "os": {
       "families": [
        "macos"
+      ],
+      "arch": [
+       "arm64"
       ]
      },
      "scope": "user",
@@ -13568,7 +13571,7 @@
      "confidence": "documented",
      "source": "https://github.com/trzy/Supermodel/releases",
      "notes": [
-      "The project's own macOS build."
+      "The project's own macOS build, for Apple silicon only."
      ]
     }
    ],
@@ -13691,7 +13694,7 @@
      "confidence": "documented",
      "source": "https://github.com/shadps4-emu/shadPS4/releases",
      "notes": [
-      "The project's own macOS build."
+      "The project's own macOS build. It is made for Intel, so Apple silicon runs it through Rosetta."
      ]
     }
    ],
@@ -14308,6 +14311,9 @@
      "os": {
       "families": [
        "linux"
+      ],
+      "arch": [
+       "x86_64"
       ]
      },
      "scope": "user",

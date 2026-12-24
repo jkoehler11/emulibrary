@@ -151,10 +151,10 @@ class MacInstallMethodTests(unittest.TestCase):
     def test_each_cpu_gets_a_build_it_can_run(self):
         intel, arm = self._methods("x86_64"), self._methods("arm64")
         both = {"retroarch", "dolphin", "pcsx2", "duckstation", "ppsspp", "mgba", "melonds", "azahar", "rpcs3", "cemu",
-                "flycast", "mame", "snes9x", "xemu", "ares", "desmume", "supermodel", "shadps4", "vita3k", "ruffle",
+                "flycast", "mame", "snes9x", "xemu", "ares", "desmume", "shadps4", "vita3k", "ruffle",
                 "solarus", "visual-pinball"}
         self.assertEqual({k for k, v in intel.items() if v}, both)
-        self.assertEqual({k for k, v in arm.items() if v}, both | {"eden", "eka2l1"})
+        self.assertEqual({k for k, v in arm.items() if v}, both | {"eden", "eka2l1", "supermodel"})
         self.assertEqual([m.id for m in intel["rpcs3"]], ["app-x86_64"])
         self.assertEqual([m.id for m in arm["rpcs3"]], ["app-arm64"])
         self.assertEqual([m.id for m in intel["vita3k"]], ["app-x86_64"])
