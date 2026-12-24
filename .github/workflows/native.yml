@@ -21,12 +21,13 @@ jobs:
             artifact: EmuLibrary-linux-x86_64
             library: build/libemulibrary.so
             machine: X86-64
-          # One universal library (arm64 + x86_64) built on the Apple silicon
-          # runner. It loads in today's Intel apps (natively or under Rosetta)
-          # and in native Apple silicon apps. Intel-only was a dead end: macOS
-          # 28 ends general Rosetta support and GitHub retires the last Intel
-          # runner (macos-15-intel) in fall 2027.
-          - os: macos-15
+          # One universal library (arm64 + x86_64). It loads in today's Intel
+          # apps (natively or under Rosetta) and in native Apple silicon apps.
+          # An Intel-only library was a dead end: macOS 28 ends general Rosetta
+          # support. The runner is Intel because GitHub is often out of Apple
+          # silicon Macs, so the arm64 slice is built and checked but its tests
+          # do not run. GitHub retires this runner in fall 2027.
+          - os: macos-15-intel
             artifact: EmuLibrary-macos-universal
             library: build/libemulibrary.dylib
             osx_architectures: arm64;x86_64
@@ -120,12 +121,6 @@ jobs:
           EMULIBRARY_TEST_REAL_CORE: "1"
           GITHUB_TOKEN: ${{ github.token }}
         run: ctest --test-dir build -C Release --output-on-failure --verbose
-      # ctest runs the arm64 slice; run the same tests on the x86_64 slice
-      # under Rosetta, which is what an Intel app loads.
-      - name: Test the x86_64 slice
-        if: runner.os == 'macOS'
-        shell: bash
-        run: arch -x86_64 build/emulibrary_tests
       - name: Stage package
         shell: bash
         run: |
