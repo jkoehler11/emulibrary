@@ -40,7 +40,7 @@ class ManualBinaryDetectionTests(unittest.TestCase):
         return detect_emulator(self.ctx.catalog, self.ctx.catalog.emulators[emulator_id], self._env())
 
     def test_ps4_emulators_in_local_bin_are_installed(self):
-        for name, emulator_id in (("shadPS5", "shadps5"), ("rpcs4", "rpcs4")):
+        for name, emulator_id in (("shadPS5", "shadps5"), ("shadps4", "shadps4")):
             executable = write(self.home / ".local" / "bin" / name, "#!/bin/sh\nexit 0\n")
             executable.chmod(0o755)
             status = self._status(emulator_id)
@@ -50,16 +50,23 @@ class ManualBinaryDetectionTests(unittest.TestCase):
                              [str(self.home / ".local" / "bin" / name)])
 
     def test_home_bin_is_searched_too(self):
-        executable = write(self.home / "bin" / "rpcs4", "#!/bin/sh\nexit 0\n")
+        executable = write(self.home / "bin" / "shadps5", "#!/bin/sh\nexit 0\n")
         executable.chmod(0o755)
-        status = self._status("rpcs4")
+        status = self._status("shadps5")
         self.assertTrue(status.installed)
-        self.assertEqual([item["path"] for item in status.binaries], [str(self.home / "bin" / "rpcs4")])
+        self.assertEqual([item["path"] for item in status.binaries], [str(self.home / "bin" / "shadps5")])
 
     def test_absent_manual_binary_stays_manual_required(self):
-        status = self._status("rpcs4")
+        status = self._status("shadps5")
         self.assertFalse(status.installed)
         self.assertEqual(status.install_state, "manual_required")
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux folders")
+    def test_a_release_unpacked_on_linux_is_found_though_it_is_not_on_path(self):
+        program = write(self.home / ".local/share/emulibrary/portable/visual-pinball/VPinballX_BGFX", b"")
+        status = self._status("visual-pinball")
+        self.assertEqual([(i["path"], i["scope"], i["evidence"]) for i in status.installs],
+                         [(str(program), "user", "installer path")])
 
 
 class ToolVersionProbeTests(unittest.TestCase):

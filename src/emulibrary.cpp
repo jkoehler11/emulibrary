@@ -1129,8 +1129,9 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
     }
     // Windows installers land in Program Files or %LOCALAPPDATA% and never add
     // themselves to PATH, so the row carries its real binary paths as templates.
-    if (ctx.family == "windows") {
-        for (const auto &binary_template : string_list(emulator, "binaries_windows")) {
+    // A release archive unpacked on Linux or a Mac is not on PATH either.
+    if (ctx.family == "windows" || ctx.family == "linux" || ctx.family == "macos") {
+        for (const auto &binary_template : string_list(emulator, "binaries_" + ctx.family)) {
             const auto path = ctx.expand(binary_template);
             if (!path || !fs::is_regular_file(*path)) continue;
             const std::string found = path_string(*path);
@@ -1139,7 +1140,7 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
             });
             if (seen) continue;
             installs.push_back({{"kind", "native"}, {"variant", "native"}, {"app_id", ""},
-                                {"path", found}, {"scope", "system"}, {"evidence", "installer path"}});
+                                {"path", found}, {"scope", under_home(found) ? "user" : "system"}, {"evidence", "installer path"}});
         }
     }
     // A Mac app is a bundle dragged into /Applications or ~/Applications; it
@@ -1985,11 +1986,16 @@ public:
         if (chosen.is_null()) return json{{"platform", id}, {"available", false}, {"reason", "NO_EMULATOR"},
                                           {"message", "no emulator is registered for this platform"}};
         const std::string emulator_id = get_string(chosen, "id");
-        const json spec = launch_spec(emulator_id);
+        json spec = launch_spec(emulator_id);
         if (spec.is_null()) return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
                                         {"reason", "LAUNCH_NOT_SUPPORTED"},
                                         {"message", "no launch contract for " + get_string(chosen, "name", emulator_id)}};
         if (get_string(spec, "kind") == "android") return android_launch_plan(payload, id, *platform, chosen, chosen_status, spec);
+        // A platform whose games start differently has args of its own.
+        const json own = spec["platforms"].is_object() ? spec["platforms"].value(id, json::object()) : json::object();
+        for (const char *key : {"args", "select", "select_extensions", "notes"}) {
+            if (own.contains(key)) spec[key] = own[key];
+        }
         const json installs = chosen_status.value("installs", json::array());
         json variant;
         for (const auto &kind : {"flatpak", "appimage", "native"}) {
@@ -2031,27 +2037,28 @@ public:
                 selected_rom = candidates_iso.front();
             }
         } else if (select == "eboot") {
-            // shadPS5 resolves a folder or an eboot.bin and compiles from there.
+            // shadPS4 and shadPS5 start from a game folder's eboot.bin.
             // A PKG is not a game it can read, so say that instead of handing it over.
             const std::string ext = lower(source_rom.extension().string());
+            const std::string name = get_string(chosen, "name", emulator_id);
             if (fs::is_regular_file(source_rom)) {
                 if (ext == ".zar" || ext == ".elf" || lower(source_rom.filename().string()) == "eboot.bin") {
                     selected_rom = source_rom;
                 } else if (ext == ".pkg") {
                     return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
                                 {"reason", "ROM_SELECTION_FAILED"},
-                                {"message", "shadPS5 runs installed game folders, not .pkg files; install or extract the PKG first"}};
+                                {"message", name + " runs installed game folders, not .pkg files; install or extract the PKG first"}};
                 } else {
                     return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
                                 {"reason", "ROM_SELECTION_FAILED"},
-                                {"message", "shadPS5 needs a game folder with eboot.bin, a .zar archive or an .elf"}};
+                                {"message", name + " needs a game folder with eboot.bin, a .zar archive or an .elf"}};
                 }
             } else {
                 const fs::path eboot = source_rom / "eboot.bin";
                 if (!fs::is_regular_file(eboot)) {
                     return json{{"platform", id}, {"emulator", emulator_id}, {"available", false},
                                 {"reason", "ROM_SELECTION_FAILED"},
-                                {"message", "this game folder has no eboot.bin; shadPS5 can only start an installed PS4 game"}};
+                                {"message", "this game folder has no eboot.bin; " + name + " can only start an installed game"}};
                 }
                 selected_rom = eboot;
             }
@@ -2141,12 +2148,15 @@ public:
                                                {"message", "no libretro core is installed for this platform"},
                                                {"available_cores", available_cores}};
         }
+        std::string binary_dir = variant.value("path", "");
+        binary_dir.erase(std::min(binary_dir.find_last_of("/\\"), binary_dir.size()));
         auto substitute = [&](const std::string &input) {
             std::string text = input;
             const std::map<std::string, std::string> values = {
                 {"rom_path", path_string(selected_rom)}, {"source_rom", path_string(source_rom)},
                 {"core_path", path_string(core_path)}, {"app_id", variant.value("app_id", "")},
                 {"binary", variant.value("path", "")}, {"home", path_string(config_.home)},
+                {"binary_dir", binary_dir},
                 {"rom_dir", path_string(selected_rom.parent_path())}, {"rom_name", path_string(selected_rom.stem())},
                 {"bios_folder", path_string(layout_.bios_root / platform_folder(*platform, layout_.naming))},
                 {"data_home", path_string(path_context().data_home)}};
@@ -2165,7 +2175,9 @@ public:
                 if (arg.is_string()) command.push_back(substitute(arg.get<std::string>()));
             }
         }
-        for (const auto &arg : spec.value("args", json::array({"{rom_path}"}))) {
+        json args = spec.value("args", json::array({"{rom_path}"}));
+        if (variant.value("kind", "") == "flatpak" && spec["args_flatpak"].is_array()) args = spec["args_flatpak"];
+        for (const auto &arg : args) {
             if (arg.is_string()) command.push_back(substitute(arg.get<std::string>()));
         }
         json command_json = command;
@@ -2176,7 +2188,8 @@ public:
         // read-only RomM share as often as not.
         std::string cwd = path_string(fs::is_regular_file(selected_rom) ? selected_rom.parent_path() : selected_rom);
         const std::string cwd_template = get_string(spec, "cwd");
-        if (!cwd_template.empty()) cwd = substitute(cwd_template);
+        const std::string own_cwd = substitute(cwd_template);
+        if (!own_cwd.empty()) cwd = own_cwd;  // a Flatpak has no {binary_dir}
         return json{{"platform", id}, {"platform_name", get_string(*platform, "name", id)},
                     {"emulator", emulator_id}, {"emulator_name", get_string(chosen, "name", emulator_id)},
                     {"available", true}, {"variant", variant.value("variant", "")},
@@ -2674,10 +2687,13 @@ private:
                     {"select", get_string(linux, "select")},
                     {"select_extensions", linux.value("select_extensions", json::array())},
                     {"cwd", get_string(linux, "cwd")},
+                    {"platforms", linux.value("platforms", json::object())},
                     {"notes", linux.value("notes", json::array())}};
         }
         json spec = {
             {"args", host.value("args", json::array({"{rom_path}"}))},
+            {"args_flatpak", host.value("args_flatpak", json())},
+            {"platforms", host.value("platforms", json::object())},
             {"select", get_string(host, "select")},
             {"select_extensions", host.value("select_extensions", json::array())},
             {"cwd", get_string(host, "cwd")},

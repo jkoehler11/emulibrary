@@ -88,8 +88,7 @@ XENIA = {
     "config_targets": [],
     "capabilities": {"saves": False, "bios": False, "configs": False},
     "notes": [
-        "Xbox 360 emulator. The catalogue previously mapped xbox360 to "
-        "RetroArch, which has no Xbox 360 core and could never launch a game.",
+        "Xbox 360 emulator for Windows and Linux.",
     ],
     "sources": [{"url": "https://xenia.jp/", "confidence": "documented"}],
 }
@@ -144,7 +143,8 @@ def patch_catalog(path: Path) -> list[str]:
     for platform in data["platforms"]:
         if platform["id"] == "xbox360":
             platform["default_emulator"] = "xenia"
-            platform["emulator_ids"] = ["xenia"]
+            others = [item for item in platform["emulator_ids"] if item != "xenia"]
+            platform["emulator_ids"] = ["xenia", *others]
             changed.append("platform:xbox360")
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return changed
@@ -154,8 +154,7 @@ def patch_launch(path: Path) -> list[str]:
     data = json.loads(path.read_text(encoding="utf-8"))
     emulators = data["emulators"]
     # A launch row is only reachable through a catalogue emulator. Creating one
-    # for an id the catalogue lacks is how an orphan `shadps4` row (the
-    # catalogue's PS4 emulator is shadPS5) shipped unnoticed.
+    # for an id the catalogue lacks is how an orphan row once shipped unnoticed.
     known = {e["id"] for e in json.loads(CATALOG_COPIES[0].read_text(encoding="utf-8"))["emulators"]}
     changed: list[str] = []
     for emu_id, block in LAUNCH_WINDOWS.items():

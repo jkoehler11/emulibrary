@@ -634,30 +634,194 @@
   {
    "id": "ps4-firmware",
    "platform": "ps4",
-   "label": "PlayStation 4 firmware",
+   "label": "PlayStation 4 firmware modules",
    "mode": "all_of",
    "kind": "firmware",
    "required": false,
    "required_for": [],
    "recommended_for": [
-    "rpcs4"
+    "shadps4"
    ],
    "files": [
     {
-     "name": "system",
+     "name": "libSceAt9Enc.sprx",
      "region": "region-free",
-     "match": "dir",
-     "size_bytes": null,
-     "note": "Installed by RPCS4 firmware installer from a PS4UPDATE.PUP file."
+     "required": false
+    },
+    {
+     "name": "libSceAudiodec.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceAudiodecCpu.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceAudiodecCpuDdp.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceAudiodecCpuDtsHdLbr.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceAudiodecCpuHevag.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceAudiodecCpuM4aac.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceAvPlayer.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceAvPlayerStreaming.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceBeisobmf.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceBemp2sys.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceCesCs.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceDepth.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceFont.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceFontFt.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceFreeTypeOl.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceFreeTypeOptOl.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceFreeTypeOt.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceJpegDec.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceJpegEnc.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceJson.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceJson2.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceLibcInternal.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceMoveTracker.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceNgs2.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libScePadTracker.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libScePngEnc.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libScePsmKitSystem.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceRtc.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceRudp.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceSystemGesture.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceUlt.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceWkFontConfig.sprx",
+     "region": "region-free",
+     "required": false
+    },
+    {
+     "name": "libSceXml.sprx",
+     "region": "region-free",
+     "required": false
     }
    ],
    "notes": [
-    "shadPS5 runs games through its own HLE runtime and needs no firmware files. RPCS4 installs PS4 firmware through File -> Install Firmware; this report checks the system directory only."
+    "shadPS4 loads these modules from its sys_modules folder; a game that uses one does not run properly without it. They have to be copied from the owner's own PlayStation 4.",
+    "shadPS5 runs games through its own HLE runtime and needs no firmware files."
    ],
    "sources": [
     {
-     "url": "https://github.com/RPCS4/rpcs4/blob/master/src/gui/dialogs/firmware_install_dialog.cpp",
-     "checked": "2026-12-03"
+     "url": "https://github.com/shadps4-emu/shadPS4#firmware-files",
+     "checked": "2026-12-24"
     }
    ]
   },
@@ -2551,6 +2715,178 @@
      "url": "https://github.com/libretro/libretro-core-info/blob/master/mu_libretro.info",
      "checked": "2026-12-21",
      "note": "firmware paths"
+    }
+   ]
+  },
+  {
+   "id": "bk-bios",
+   "platform": "bk",
+   "label": "Elektronika BK ROMs",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "MONIT10.ROM",
+     "region": "region-free",
+     "md5": [
+      "95f8c41c6abf7640e35a6a03cecebd01"
+     ],
+     "expected_subdirs": [
+      "bk"
+     ],
+     "required": true,
+     "note": "BK-0010 monitor"
+    },
+    {
+     "name": "FOCAL10.ROM",
+     "region": "region-free",
+     "md5": [
+      "5737f972e8638831ab71e9139abae052"
+     ],
+     "expected_subdirs": [
+      "bk"
+     ],
+     "required": true,
+     "note": "BK-0010 FOCAL"
+    },
+    {
+     "name": "BASIC10.ROM",
+     "region": "region-free",
+     "md5": [
+      "3fa774326d75410a065659aea80252f0"
+     ],
+     "expected_subdirs": [
+      "bk"
+     ],
+     "required": false,
+     "note": "BK-0010.01 BASIC"
+    },
+    {
+     "name": "B11M_BOS.ROM",
+     "region": "region-free",
+     "md5": [
+      "fe4627d1e3a1535874085050733263e7"
+     ],
+     "expected_subdirs": [
+      "bk"
+     ],
+     "required": false,
+     "note": "BK-0011M system"
+    },
+    {
+     "name": "B11M_EXT.ROM",
+     "region": "region-free",
+     "md5": [
+      "dc52f365d56fa1951f5d35b1101b9e3f"
+     ],
+     "expected_subdirs": [
+      "bk"
+     ],
+     "required": false,
+     "note": "BK-0011M extension"
+    },
+    {
+     "name": "BAS11M_0.ROM",
+     "region": "region-free",
+     "md5": [
+      "946f6f23ded03c0e26187f0b3ca75993"
+     ],
+     "expected_subdirs": [
+      "bk"
+     ],
+     "required": false,
+     "note": "BK-0011M BASIC, part 1"
+    },
+    {
+     "name": "BAS11M_1.ROM",
+     "region": "region-free",
+     "md5": [
+      "1e6637f32aa7d1de03510030cac40bcf"
+     ],
+     "expected_subdirs": [
+      "bk"
+     ],
+     "required": false,
+     "note": "BK-0011M BASIC, part 2"
+    },
+    {
+     "name": "DISK_327.ROM",
+     "region": "region-free",
+     "md5": [
+      "5015228eeeb238e65da8edcd1b6dfac7"
+     ],
+     "expected_subdirs": [
+      "bk"
+     ],
+     "required": false,
+     "note": "Disk controller"
+    }
+   ],
+   "notes": [
+    "The core starts as a BK-0010, which needs the monitor and FOCAL. The other files are for the models chosen in the core's options."
+   ],
+   "sources": [
+    {
+     "url": "https://docs.libretro.com/library/bk/",
+     "checked": "2026-12-24",
+     "note": "File names and MD5 values"
+    }
+   ]
+  },
+  {
+   "id": "nuon-bios",
+   "platform": "nuon",
+   "label": "NUON system files",
+   "mode": "all_of",
+   "kind": "bios",
+   "required": true,
+   "required_for": [
+    "retroarch"
+   ],
+   "recommended_for": [],
+   "allow_unknown": false,
+   "files": [
+    {
+     "name": "bios.cof",
+     "region": "region-free",
+     "expected_subdirs": [
+      "nuance"
+     ],
+     "required": true,
+     "note": "Main BIOS"
+    },
+    {
+     "name": "minibios.cof",
+     "region": "region-free",
+     "expected_subdirs": [
+      "nuance"
+     ],
+     "required": true,
+     "note": "BIOS for processors 0 to 2"
+    },
+    {
+     "name": "minibiosX.cof",
+     "region": "region-free",
+     "expected_subdirs": [
+      "nuance"
+     ],
+     "required": true,
+     "note": "Extended BIOS"
+    }
+   ],
+   "notes": [
+    "These are free replacements that come with the Nuance emulator, not copies of a console BIOS."
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/nuance_libretro.info",
+     "checked": "2026-12-24"
     }
    ]
   }

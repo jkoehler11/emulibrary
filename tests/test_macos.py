@@ -151,11 +151,25 @@ class MacInstallMethodTests(unittest.TestCase):
     def test_each_cpu_gets_a_build_it_can_run(self):
         intel, arm = self._methods("x86_64"), self._methods("arm64")
         both = {"retroarch", "dolphin", "pcsx2", "duckstation", "ppsspp", "mgba", "melonds", "azahar", "rpcs3", "cemu",
-                "flycast", "mame", "snes9x", "xemu", "ares", "desmume"}
+                "flycast", "mame", "snes9x", "xemu", "ares", "desmume", "supermodel", "shadps4", "vita3k", "ruffle",
+                "solarus", "visual-pinball"}
         self.assertEqual({k for k, v in intel.items() if v}, both)
-        self.assertEqual({k for k, v in arm.items() if v}, both | {"eden"})
+        self.assertEqual({k for k, v in arm.items() if v}, both | {"eden", "eka2l1"})
         self.assertEqual([m.id for m in intel["rpcs3"]], ["app-x86_64"])
         self.assertEqual([m.id for m in arm["rpcs3"]], ["app-arm64"])
+        self.assertEqual([m.id for m in intel["vita3k"]], ["app-x86_64"])
+        self.assertEqual([m.id for m in arm["vita3k"]], ["app-arm64"])
+
+    def test_a_release_archive_without_an_app_is_found_where_it_was_unpacked(self):
+        # Supermodel and shadPS4 publish a bare program for the Mac, not a bundle.
+        for emulator_id, program in (("supermodel", "supermodel"), ("shadps4", "shadps4")):
+            emulator = self.ctx.catalog.emulators[emulator_id]
+            folder = self.home / ".local/share/emulibrary/portable" / emulator_id
+            write(folder / program, b"")
+            env = snapshot(self.ctx.path_ctx, parse_os_string("macos/15", arch="arm64"), self.ctx.catalog, path_env="")
+            found = detect_emulator(self.ctx.catalog, emulator, env)
+            self.assertEqual([item["path"] for item in found.installs], [str(folder / program)], emulator_id)
+            self.assertEqual(found.installs[0]["scope"], "user")
 
 
 def make_bundle(apps: Path, name: str, executable: str, *, plist: str | None = "xml") -> Path:

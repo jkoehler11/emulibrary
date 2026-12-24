@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-22",
+ "updated": "2026-12-24",
  "platforms": [
   {
    "id": "nes",
@@ -494,10 +494,10 @@
     ".zip",
     ".7z"
    ],
-   "default_emulator": "shadps5",
+   "default_emulator": "shadps4",
    "emulator_ids": [
+    "shadps4",
     "shadps5",
-    "rpcs4",
     "bachatas4"
    ],
    "bios_group_ids": [
@@ -515,6 +515,10 @@
     {
      "url": "https://emudeck.github.io/",
      "checked": "2026-12-03"
+    },
+    {
+     "url": "https://github.com/shadps4-emu/shadPS4",
+     "checked": "2026-12-24"
     }
    ]
   },
@@ -887,6 +891,7 @@
    "default_emulator": "xenia",
    "emulator_ids": [
     "xenia",
+    "retroarch",
     "ax360e"
    ],
    "bios_group_ids": [],
@@ -898,6 +903,10 @@
     {
      "url": "https://docs.libretro.com/library/xenia_edge/",
      "checked": "2026-12-03"
+    },
+    {
+     "url": "https://docs.libretro.com/library/xenia_edge/",
+     "checked": "2026-12-24"
     }
    ]
   },
@@ -1363,10 +1372,11 @@
    "rom_extensions": [
     ".zip"
    ],
-   "default_emulator": "mame",
+   "default_emulator": "retroarch",
    "emulator_ids": [
-    "mame",
     "retroarch",
+    "supermodel",
+    "mame",
     "mame4droid"
    ],
    "bios_group_ids": [],
@@ -1378,6 +1388,10 @@
     {
      "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
      "checked": "2026-12-03"
+    },
+    {
+     "url": "https://docs.libretro.com/library/supermodel/",
+     "checked": "2026-12-24"
     }
    ]
   },
@@ -1393,6 +1407,7 @@
    "emudeck_dir": "psvita",
    "rom_extensions": [
     ".vpk",
+    ".zip",
     ".psvita"
    ],
    "default_emulator": "retroarch",
@@ -1409,6 +1424,10 @@
     {
      "url": "https://gitlab.com/es-de/emulationstation-de/-/blob/master/resources/systems/linux/es_systems.xml",
      "checked": "2026-12-03"
+    },
+    {
+     "url": "https://github.com/Vita3K/Vita3K/releases",
+     "checked": "2026-12-24"
     }
    ]
   },
@@ -5145,6 +5164,371 @@
      "checked": "2026-12-03"
     }
    ]
+  },
+  {
+   "id": "browser",
+   "name": "Web Browser (Flash)",
+   "short_name": "Flash",
+   "manufacturer": null,
+   "aliases": [
+    "flash",
+    "web-browser"
+   ],
+   "emudeck_dir": "flash",
+   "rom_extensions": [
+    ".swf"
+   ],
+   "default_emulator": "ruffle",
+   "emulator_ids": [
+    "ruffle"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/raw/master/resources/systems/linux/es_systems.xml",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "ngage",
+   "name": "Nokia N-Gage",
+   "short_name": "N-Gage",
+   "manufacturer": "Nokia",
+   "aliases": [
+    "n-gage"
+   ],
+   "emudeck_dir": "ngage",
+   "rom_extensions": [
+    ".zip"
+   ],
+   "default_emulator": "eka2l1",
+   "emulator_ids": [
+    "eka2l1"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/raw/master/resources/systems/linux/es_systems.xml",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "symbian",
+   "name": "Symbian",
+   "short_name": "Symbian",
+   "manufacturer": "Symbian",
+   "aliases": [
+    "symbian-os"
+   ],
+   "emudeck_dir": "symbian",
+   "rom_extensions": [
+    ".sis",
+    ".sisx"
+   ],
+   "default_emulator": "eka2l1",
+   "emulator_ids": [
+    "eka2l1"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/raw/master/resources/systems/linux/es_systems.xml",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "openbor",
+   "name": "OpenBOR",
+   "short_name": "OpenBOR",
+   "manufacturer": null,
+   "aliases": [],
+   "emudeck_dir": "openbor",
+   "rom_extensions": [
+    ".pak"
+   ],
+   "default_emulator": "openbor",
+   "emulator_ids": [
+    "openbor"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/raw/master/resources/systems/linux/es_systems.xml",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "solarus",
+   "name": "Solarus",
+   "short_name": "Solarus",
+   "manufacturer": null,
+   "aliases": [],
+   "emudeck_dir": "solarus",
+   "rom_extensions": [
+    ".solarus"
+   ],
+   "default_emulator": "solarus",
+   "emulator_ids": [
+    "solarus"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/raw/master/resources/systems/linux/es_systems.xml",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "visual-pinball",
+   "name": "Visual Pinball",
+   "short_name": "VPinball",
+   "manufacturer": null,
+   "aliases": [
+    "vpinball",
+    "visualpinball"
+   ],
+   "emudeck_dir": "vpinball",
+   "rom_extensions": [
+    ".vpx",
+    ".vpt"
+   ],
+   "default_emulator": "visual-pinball",
+   "emulator_ids": [
+    "visual-pinball"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/raw/master/resources/systems/linux/es_systems.xml",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "nuon",
+   "name": "NUON",
+   "short_name": "NUON",
+   "manufacturer": "VM Labs",
+   "aliases": [],
+   "emudeck_dir": "nuon",
+   "rom_extensions": [
+    ".nuon",
+    ".run",
+    ".cof",
+    ".cd",
+    ".iso",
+    ".img",
+    ".chd"
+   ],
+   "default_emulator": "retroarch",
+   "emulator_ids": [
+    "retroarch"
+   ],
+   "bios_group_ids": [
+    "nuon-bios"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/nuance_libretro.info",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "hyperscan",
+   "name": "Mattel HyperScan",
+   "short_name": "HyperScan",
+   "manufacturer": "Mattel",
+   "aliases": [
+    "mattel-hyperscan"
+   ],
+   "emudeck_dir": "hyperscan",
+   "rom_extensions": [
+    ".cue",
+    ".bin",
+    ".zip"
+   ],
+   "default_emulator": "retroarch",
+   "emulator_ids": [
+    "retroarch"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/hyperscanemu_libretro.info",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "uzebox",
+   "name": "Uzebox",
+   "short_name": "Uzebox",
+   "manufacturer": null,
+   "aliases": [],
+   "emudeck_dir": "uzebox",
+   "rom_extensions": [
+    ".uze"
+   ],
+   "default_emulator": "retroarch",
+   "emulator_ids": [
+    "retroarch"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/uzem_libretro.info",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "enterprise",
+   "name": "Enterprise 64/128",
+   "short_name": "Enterprise",
+   "manufacturer": "Enterprise Computers",
+   "aliases": [
+    "enterprise-128"
+   ],
+   "emudeck_dir": "enterprise",
+   "rom_extensions": [
+    ".img",
+    ".dsk",
+    ".tap",
+    ".dtf",
+    ".com",
+    ".trn",
+    ".128",
+    ".bas",
+    ".cas",
+    ".cdt",
+    ".tzx",
+    ".wav"
+   ],
+   "default_emulator": "retroarch",
+   "emulator_ids": [
+    "retroarch"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/ep128emu_core_libretro.info",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "bk",
+   "name": "Elektronika BK",
+   "short_name": "BK",
+   "manufacturer": "Elektronika",
+   "aliases": [
+    "bk-0010",
+    "elektronika-bk"
+   ],
+   "emudeck_dir": "bk",
+   "rom_extensions": [
+    ".bin",
+    ".bkd",
+    ".dsk",
+    ".img"
+   ],
+   "default_emulator": "retroarch",
+   "emulator_ids": [
+    "retroarch"
+   ],
+   "bios_group_ids": [
+    "bk-bios"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/bk_libretro.info",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "epoch-cassette-vision",
+   "name": "Epoch Cassette Vision",
+   "short_name": "Cassette Vision",
+   "manufacturer": "Epoch",
+   "aliases": [
+    "cassette-vision",
+    "cassettevision"
+   ],
+   "emudeck_dir": "epoch-cassette-vision",
+   "rom_extensions": [
+    ".zip",
+    ".bin777",
+    ".ptn777"
+   ],
+   "default_emulator": "retroarch",
+   "emulator_ids": [
+    "retroarch"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/pd777_libretro.info",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "p2000t",
+   "name": "Philips P2000T",
+   "short_name": "P2000T",
+   "manufacturer": "Philips",
+   "aliases": [
+    "philips-p2000t"
+   ],
+   "emudeck_dir": "p2000t",
+   "rom_extensions": [
+    ".cas"
+   ],
+   "default_emulator": "retroarch",
+   "emulator_ids": [
+    "retroarch"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/m2000_libretro.info",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "vmu",
+   "name": "Dreamcast VMU",
+   "short_name": "VMU",
+   "manufacturer": "Sega",
+   "aliases": [
+    "dreamcast-vmu",
+    "visual-memory-unit"
+   ],
+   "emudeck_dir": "vmu",
+   "rom_extensions": [
+    ".vms",
+    ".dci",
+    ".bin"
+   ],
+   "default_emulator": "retroarch",
+   "emulator_ids": [
+    "retroarch"
+   ],
+   "bios_group_ids": [],
+   "sources": [
+    {
+     "url": "https://github.com/libretro/libretro-core-info/blob/master/vemulator_libretro.info",
+     "checked": "2026-12-24"
+    }
+   ]
   }
  ],
  "emulators": [
@@ -5283,7 +5667,15 @@
     "naomi2",
     "naomigd",
     "atomiswave",
-    "playdia"
+    "playdia",
+    "nuon",
+    "hyperscan",
+    "uzebox",
+    "enterprise",
+    "bk",
+    "epoch-cassette-vision",
+    "p2000t",
+    "vmu"
    ],
    "binaries": [
     "retroarch"
@@ -6670,6 +7062,9 @@
      "sg1000": [
       "genesis_plus_gx",
       "bluemsx"
+     ],
+     "uzebox": [
+      "uzem"
      ]
     },
     "note": "RetroArch keeps one account, but achievements only work in the libretro cores RetroAchievements lists as supported. The cores map is that list, per platform, ordered with the core this app launches first; a core the list leaves out (Nestopia, SameBoy, bsnes, PCSX-ReARMed, DuckStation's libretro core, Kronos, MAME and its variants, Beetle PCE, gearsystem on SG-1000) is reported unsupported rather than assumed to work. Verified 2026-12-03 against the emulator support page and its unsupported-cores companion."
@@ -10035,112 +10430,6 @@
    ]
   },
   {
-   "id": "rpcs4",
-   "name": "RPCS4",
-   "kind": "standalone",
-   "homepage": "https://rpcs4.com/",
-   "platforms": [
-    "ps4"
-   ],
-   "binaries": [
-    "rpcs4",
-    "RPCS4"
-   ],
-   "launcher_ids": [],
-   "install_methods": [
-    {
-     "id": "manual-linux",
-     "type": "manual",
-     "os": {
-      "families": [
-       "linux"
-      ]
-     },
-     "runtime_support": "manual",
-     "confidence": "documented",
-     "notes": [
-      "RPCS4's rpcs4-linux.zip contains one executable named rpcs4. Put it in ~/.local/bin; emulibrary detects the binary and never downloads it."
-     ]
-    },
-    {
-     "id": "manual",
-     "type": "manual",
-     "os": {
-      "families": [
-       "windows",
-       "macos"
-      ]
-     },
-     "runtime_support": "manual",
-     "confidence": "documented",
-     "notes": [
-      "Download the build for this OS from rpcs4.com. emulibrary does not download or install it."
-     ]
-    }
-   ],
-   "locations": [
-    {
-     "id": "rpcs4-savedata-native",
-     "kind": "save",
-     "format": "ps4-savedata",
-     "scope": "game",
-     "mode": "dir",
-     "path": "{data_home}/ChonkyStation/ChonkyStation4/users",
-     "globs": [
-      "*/savedata/*"
-     ],
-     "depth": 3,
-     "variants": [
-      "native"
-     ],
-     "rom_key": "dirname",
-     "confidence": "documented",
-     "note": "RPCS4 keeps each title save under users/<id>_<name>/savedata/<CUSA title id>; the directory is named with the game serial, not the RomM filename."
-    }
-   ],
-   "bios_dirs": [
-    {
-     "path": "{data_home}/RPCS4",
-     "variants": [
-      "native"
-     ],
-     "confidence": "inferred",
-     "source": "https://github.com/RPCS4/rpcs4/blob/master/src/gui/dialogs/firmware_install_dialog.cpp"
-    }
-   ],
-   "config_targets": [],
-   "retroachievements": {
-    "supported": false,
-    "reason": "RPCS4 has no RetroAchievements support.",
-    "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"
-   },
-   "capabilities": {
-    "bios": true,
-    "saves": true,
-    "save_import": false,
-    "configs": false,
-    "install": false
-   },
-   "notes": [
-    "RPCS4 is a Qt6 desktop emulator with no command-line game argument: RomMArcade opens it and the title is booted from RPCS4 own library.",
-    "PS4 firmware is installed from File -> Install Firmware into the system directory, which defaults to ./system relative to the working directory; the launch plan starts RPCS4 in ~/.local/share/RPCS4 so it lands in a stable place."
-   ],
-   "sources": [
-    {
-     "url": "https://rpcs4.com/docs",
-     "checked": "2026-12-03"
-    },
-    {
-     "url": "https://github.com/RPCS4/rpcs4",
-     "checked": "2026-12-03"
-    }
-   ],
-   "apps_macos": [
-    "RPCS4.app",
-    "rpcs4.app"
-   ]
-  },
-  {
    "id": "cemu",
    "name": "Cemu",
    "kind": "standalone",
@@ -12732,11 +13021,123 @@
    "platforms": [
     "psvita"
    ],
-   "binaries": [],
+   "binaries": [
+    "Vita3K",
+    "vita3k"
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/emulibrary/portable/vita3k/Vita3K.exe"
+   ],
    "launcher_ids": [
     "vita3k"
    ],
    "install_methods": [
+    {
+     "id": "appimage",
+     "type": "appimage",
+     "repo": "Vita3K/Vita3K",
+     "asset": "^Vita3K-x86_64\\.AppImage$",
+     "os": {
+      "families": [
+       "linux"
+      ],
+      "arch": [
+       "x86_64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/Vita3K/Vita3K/releases",
+     "notes": [
+      "The project's own build, updated with every change."
+     ]
+    },
+    {
+     "id": "appimage-arm64",
+     "type": "appimage",
+     "repo": "Vita3K/Vita3K",
+     "asset": "^Vita3K-aarch64\\.AppImage$",
+     "os": {
+      "families": [
+       "linux"
+      ],
+      "arch": [
+       "aarch64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/Vita3K/Vita3K/releases",
+     "notes": [
+      "The project's own build, updated with every change."
+     ]
+    },
+    {
+     "id": "portable",
+     "type": "portable_zip",
+     "repo": "Vita3K/Vita3K",
+     "asset": "^windows-latest\\.zip$",
+     "dest": "{win_localappdata}/emulibrary/portable/vita3k",
+     "binaries": [
+      "Vita3K.exe"
+     ],
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/Vita3K/Vita3K/releases",
+     "notes": [
+      "The project's own build, updated with every change."
+     ]
+    },
+    {
+     "id": "app-x86_64",
+     "type": "mac_app",
+     "repo": "Vita3K/Vita3K",
+     "asset": "^macos-latest\\.dmg$",
+     "os": {
+      "families": [
+       "macos"
+      ],
+      "arch": [
+       "x86_64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/Vita3K/Vita3K/releases",
+     "notes": [
+      "The project's own build, updated with every change."
+     ]
+    },
+    {
+     "id": "app-arm64",
+     "type": "mac_app",
+     "repo": "Vita3K/Vita3K",
+     "asset": "^macos-arm64-latest\\.dmg$",
+     "os": {
+      "families": [
+       "macos"
+      ],
+      "arch": [
+       "arm64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/Vita3K/Vita3K/releases",
+     "notes": [
+      "The project's own build, updated with every change."
+     ]
+    },
     {
      "id": "android",
      "type": "manual",
@@ -12773,7 +13174,8 @@
     "install": true
    },
    "notes": [
-    "Android here; Vita3K also has desktop builds, which this catalogue does not cover yet."
+    "It needs the PlayStation Vita firmware, installed once from its own first-run screen.",
+    "On a computer a .vpk, .zip or game folder is installed into Vita3K and then started, every time it is launched. On Android it starts games that are already installed."
    ],
    "sources": [
     {
@@ -12795,6 +13197,9 @@
    "android_abis": [
     "arm64-v8a",
     "x86_64"
+   ],
+   "apps_macos": [
+    "Vita3K.app"
    ]
   },
   {
@@ -13081,6 +13486,1132 @@
    ],
    "android_setup": [
     "BachataS4 plays games added inside it. Open it and add the game from {rom_folder}. After that a game whose file name has its title ID (CUSA00000) starts by itself; any other opens BachataS4."
+   ],
+   "android_abis": [
+    "arm64-v8a"
+   ]
+  },
+  {
+   "id": "supermodel",
+   "name": "Supermodel",
+   "kind": "standalone",
+   "homepage": "https://supermodel3.com/",
+   "platforms": [
+    "model3"
+   ],
+   "binaries": [
+    "supermodel"
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/emulibrary/portable/supermodel/supermodel.exe"
+   ],
+   "binaries_macos": [
+    "{data_home}/emulibrary/portable/supermodel/supermodel"
+   ],
+   "launcher_ids": [
+    "supermodel"
+   ],
+   "install_methods": [
+    {
+     "id": "flatpak",
+     "type": "flatpak",
+     "app_id": "com.supermodel3.Supermodel",
+     "remote": "flathub",
+     "os": {
+      "families": [
+       "linux"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://flathub.org/apps/com.supermodel3.Supermodel"
+    },
+    {
+     "id": "portable",
+     "type": "portable_zip",
+     "repo": "trzy/Supermodel",
+     "asset": "^supermodel-.*-windows\\.zip$",
+     "dest": "{win_localappdata}/emulibrary/portable/supermodel",
+     "binaries": [
+      "supermodel.exe"
+     ],
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/trzy/Supermodel/releases",
+     "notes": [
+      "The project's own Windows build."
+     ]
+    },
+    {
+     "id": "portable-macos",
+     "type": "portable_zip",
+     "repo": "trzy/Supermodel",
+     "asset": "^supermodel-.*-macos\\.tar\\.gz$",
+     "dest": "{data_home}/emulibrary/portable/supermodel",
+     "binaries": [
+      "supermodel"
+     ],
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/trzy/Supermodel/releases",
+     "notes": [
+      "The project's own macOS build."
+     ]
+    }
+   ],
+   "locations": [],
+   "bios_dirs": [],
+   "config_targets": [],
+   "retroachievements": {
+    "supported": false,
+    "reason": "Supermodel has no RetroAchievements support.",
+    "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"
+   },
+   "capabilities": {
+    "bios": false,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Sega Model 3 only. It takes a MAME ROM set (.zip) and finds the game by the chips in it.",
+    "Its list of games (Config/Games.xml) is read from the folder it starts in, so a plan starts it in its own folder; the Flatpak is told where its copy is."
+   ],
+   "sources": [
+    {
+     "url": "https://supermodel3.com/",
+     "checked": "2026-12-24"
+    },
+    {
+     "url": "https://github.com/trzy/Supermodel",
+     "checked": "2026-12-24"
+    },
+    {
+     "url": "https://flathub.org/apps/com.supermodel3.Supermodel",
+     "checked": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "id": "shadps4",
+   "name": "shadPS4",
+   "kind": "standalone",
+   "homepage": "https://shadps4.net/",
+   "platforms": [
+    "ps4"
+   ],
+   "binaries": [
+    "shadps4",
+    "shadPS4"
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/Microsoft/WinGet/Links/shadPS4.exe"
+   ],
+   "binaries_macos": [
+    "{data_home}/emulibrary/portable/shadps4/shadps4"
+   ],
+   "launcher_ids": [
+    "shadps4"
+   ],
+   "install_methods": [
+    {
+     "id": "appimage",
+     "type": "portable_zip",
+     "repo": "shadps4-emu/shadPS4",
+     "asset": "^shadps4-linux-sdl-[0-9.]+\\.zip$",
+     "dest": "{data_home}/emulibrary/appimages/shadps4",
+     "binaries": [
+      "Shadps4-sdl.AppImage"
+     ],
+     "os": {
+      "families": [
+       "linux"
+      ],
+      "arch": [
+       "x86_64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/shadps4-emu/shadPS4/releases",
+     "notes": [
+      "The project's own Linux build: an AppImage inside a zip."
+     ]
+    },
+    {
+     "id": "winget",
+     "type": "winget",
+     "packages": {
+      "windows": "shadps4-emu.shadPS4"
+     },
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/microsoft/winget-pkgs",
+     "notes": [
+      "Installed through App Installer (winget), which ships with Windows 11. It adds the Visual C++ runtime shadPS4 needs."
+     ]
+    },
+    {
+     "id": "portable-macos",
+     "type": "portable_zip",
+     "repo": "shadps4-emu/shadPS4",
+     "asset": "^shadps4-macos-sdl-[0-9.]+\\.zip$",
+     "dest": "{data_home}/emulibrary/portable/shadps4",
+     "binaries": [
+      "shadps4"
+     ],
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/shadps4-emu/shadPS4/releases",
+     "notes": [
+      "The project's own macOS build."
+     ]
+    }
+   ],
+   "locations": [
+    {
+     "id": "shadps4-savedata-native",
+     "kind": "save",
+     "format": "ps4-savedata",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{data_home}/shadPS4/home",
+     "globs": [
+      "*/savedata/*"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "note": "shadPS4 keeps each title's saves under home/<user>/savedata/<CUSA title id>; the directory is named with the game serial, not the RomM filename."
+    },
+    {
+     "id": "shadps4-savedata-windows",
+     "kind": "save",
+     "format": "ps4-savedata",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{win_localappdata}/shadPS4/user/home",
+     "globs": [
+      "*/savedata/*"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "note": "shadPS4 keeps each title's saves under home/<user>/savedata/<CUSA title id>; the directory is named with the game serial, not the RomM filename."
+    },
+    {
+     "id": "shadps4-savedata-macos",
+     "kind": "save",
+     "format": "ps4-savedata",
+     "scope": "game",
+     "mode": "dir",
+     "path": "{mac_appsupport}/shadPS4/home",
+     "globs": [
+      "*/savedata/*"
+     ],
+     "depth": 3,
+     "variants": [
+      "native"
+     ],
+     "rom_key": "dirname",
+     "confidence": "documented",
+     "note": "shadPS4 keeps each title's saves under home/<user>/savedata/<CUSA title id>; the directory is named with the game serial, not the RomM filename."
+    }
+   ],
+   "bios_dirs": [
+    {
+     "path": "{data_home}/shadPS4/sys_modules",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://github.com/shadps4-emu/shadPS4#firmware-files",
+     "note": "Linux"
+    },
+    {
+     "path": "{win_localappdata}/shadPS4/user/sys_modules",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://github.com/shadps4-emu/shadPS4#firmware-files",
+     "note": "Windows"
+    },
+    {
+     "path": "{mac_appsupport}/shadPS4/sys_modules",
+     "variants": [
+      "native"
+     ],
+     "confidence": "documented",
+     "source": "https://github.com/shadps4-emu/shadPS4#firmware-files",
+     "note": "macOS"
+    }
+   ],
+   "config_targets": [],
+   "retroachievements": {
+    "supported": false,
+    "reason": "shadPS4 has no RetroAchievements support.",
+    "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"
+   },
+   "capabilities": {
+    "bios": true,
+    "saves": true,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "It needs an installed game folder (eboot.bin) or a .zar archive. A .pkg has to be installed or extracted first.",
+    "Many games need firmware modules from the owner's own PlayStation 4, in shadPS4's sys_modules folder.",
+    "This is shadPS4's own program, which takes a game on the command line. The Flathub app is its separate launcher, which first has to download a version of shadPS4, so it is not used here."
+   ],
+   "sources": [
+    {
+     "url": "https://shadps4.net/",
+     "checked": "2026-12-24"
+    },
+    {
+     "url": "https://github.com/shadps4-emu/shadPS4",
+     "checked": "2026-12-24"
+    }
+   ],
+   "apps_macos": [
+    "shadps4.app",
+    "shadPS4.app"
+   ]
+  },
+  {
+   "id": "ruffle",
+   "name": "Ruffle",
+   "kind": "standalone",
+   "homepage": "https://ruffle.rs/",
+   "platforms": [
+    "browser"
+   ],
+   "binaries": [
+    "ruffle"
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/emulibrary/portable/ruffle/ruffle.exe"
+   ],
+   "launcher_ids": [
+    "ruffle"
+   ],
+   "install_methods": [
+    {
+     "id": "flatpak",
+     "type": "flatpak",
+     "app_id": "rs.ruffle.Ruffle",
+     "remote": "flathub",
+     "os": {
+      "families": [
+       "linux"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://flathub.org/apps/rs.ruffle.Ruffle"
+    },
+    {
+     "id": "portable",
+     "type": "portable_zip",
+     "repo": "ruffle-rs/ruffle",
+     "asset": "^ruffle-[0-9.]+-windows-x86_64\\.zip$",
+     "dest": "{win_localappdata}/emulibrary/portable/ruffle",
+     "binaries": [
+      "ruffle.exe"
+     ],
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/ruffle-rs/ruffle/releases",
+     "notes": [
+      "The project's own Windows build."
+     ]
+    },
+    {
+     "id": "app",
+     "type": "mac_app",
+     "repo": "ruffle-rs/ruffle",
+     "asset": "^ruffle-[0-9.]+-macos-universal\\.tar\\.gz$",
+     "os": {
+      "families": [
+       "macos"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/ruffle-rs/ruffle/releases",
+     "notes": [
+      "The project's own build, for both kinds of Mac."
+     ]
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a"
+       ],
+       "package": "rs.ruffle",
+       "version": "0.261223",
+       "url": "https://github.com/ruffle-rs/ruffle-android/releases/download/0.261223/app-arm64-v8a-release.apk",
+       "sha256": "515e7d9ebe87db73c3c6f40b9ee146ea6aedfc81246e7f1932fb998022cdc87c",
+       "size_bytes": 34115173
+      },
+      {
+       "abis": [
+        "armeabi-v7a"
+       ],
+       "package": "rs.ruffle",
+       "version": "0.261223",
+       "url": "https://github.com/ruffle-rs/ruffle-android/releases/download/0.261223/app-armeabi-v7a-release.apk",
+       "sha256": "86b60a436f432ccd0045e11a8ac8767e56228482f904a0af1a556df0c0e942cb",
+       "size_bytes": 25979501
+      },
+      {
+       "abis": [
+        "x86_64"
+       ],
+       "package": "rs.ruffle",
+       "version": "0.261223",
+       "url": "https://github.com/ruffle-rs/ruffle-android/releases/download/0.261223/app-x86_64-release.apk",
+       "sha256": "d396cdfc03b29007fca7ec8dc224579aa821518bb5a57a55000ace2c54e89c3d",
+       "size_bytes": 37456115
+      }
+     ],
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "source": "https://github.com/ruffle-rs/ruffle-android/releases",
+     "notes": [
+      "The project's own Android app, still marked as a pre-release. F-Droid has it too."
+     ]
+    }
+   ],
+   "locations": [],
+   "bios_dirs": [],
+   "config_targets": [],
+   "retroachievements": {
+    "supported": false,
+    "reason": "Ruffle has no RetroAchievements support.",
+    "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"
+   },
+   "capabilities": {
+    "bios": false,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Plays Flash (.swf) games. It needs a graphics card with Vulkan, Metal or DirectX 12."
+   ],
+   "sources": [
+    {
+     "url": "https://ruffle.rs/",
+     "checked": "2026-12-24"
+    },
+    {
+     "url": "https://github.com/ruffle-rs/ruffle",
+     "checked": "2026-12-24"
+    },
+    {
+     "url": "https://flathub.org/apps/rs.ruffle.Ruffle",
+     "checked": "2026-12-24"
+    },
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-24"
+    }
+   ],
+   "apps_macos": [
+    "Ruffle.app"
+   ],
+   "android_packages": [
+    "rs.ruffle"
+   ],
+   "android_setup": [
+    "No setup or BIOS is needed."
+   ],
+   "android_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+   ]
+  },
+  {
+   "id": "eka2l1",
+   "name": "EKA2L1",
+   "kind": "standalone",
+   "homepage": "https://github.com/EKA2L1/EKA2L1",
+   "platforms": [
+    "ngage",
+    "symbian"
+   ],
+   "binaries": [
+    "eka2l1_qt",
+    "eka2l1"
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/emulibrary/portable/eka2l1/eka2l1_qt.exe"
+   ],
+   "launcher_ids": [
+    "eka2l1"
+   ],
+   "install_methods": [
+    {
+     "id": "appimage",
+     "type": "appimage",
+     "repo": "EKA2L1/EKA2L1",
+     "asset": "^EKA2L1-Linux-x86_64\\.AppImage$",
+     "os": {
+      "families": [
+       "linux"
+      ],
+      "arch": [
+       "x86_64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/EKA2L1/EKA2L1/releases",
+     "notes": [
+      "The project's own Linux build."
+     ]
+    },
+    {
+     "id": "portable",
+     "type": "portable_zip",
+     "repo": "EKA2L1/EKA2L1",
+     "asset": "^EKA2L1-Windows-x86_64\\.zip$",
+     "dest": "{win_localappdata}/emulibrary/portable/eka2l1",
+     "binaries": [
+      "eka2l1_qt.exe"
+     ],
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/EKA2L1/EKA2L1/releases",
+     "notes": [
+      "The project's own Windows build."
+     ]
+    },
+    {
+     "id": "app-arm64",
+     "type": "mac_app",
+     "repo": "EKA2L1/EKA2L1",
+     "asset": "^EKA2L1-MacOS-arm64\\.dmg$",
+     "os": {
+      "families": [
+       "macos"
+      ],
+      "arch": [
+       "arm64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/EKA2L1/EKA2L1/releases",
+     "notes": [
+      "The project's own macOS build, for Apple silicon only."
+     ]
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "source": "https://play.google.com/store/apps/details?id=com.github.eka2l1",
+     "notes": [
+      "The Google Play version."
+     ]
+    },
+    {
+     "id": "android-github",
+     "type": "manual",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a"
+       ],
+       "package": "com.github.eka2l1",
+       "repo": "EKA2L1/EKA2L1",
+       "asset": "^EKA2L1-Android\\.apk$"
+      }
+     ],
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "source": "https://github.com/EKA2L1/EKA2L1/releases",
+     "notes": [
+      "The project's own build."
+     ]
+    }
+   ],
+   "locations": [],
+   "bios_dirs": [],
+   "config_targets": [],
+   "retroachievements": {
+    "supported": false,
+    "reason": "EKA2L1 has no RetroAchievements support.",
+    "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"
+   },
+   "capabilities": {
+    "bios": false,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "It needs the firmware of a Symbian phone, installed once from its own first-run screen: a Nokia N-Gage QD (RH-29) for N-Gage games.",
+    "An N-Gage game is a .zip or folder with the System folder of its card. A Symbian .sis or .sisx is installed, and then started from the list in EKA2L1."
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/EKA2L1/EKA2L1",
+     "checked": "2026-12-24"
+    },
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-24"
+    }
+   ],
+   "apps_macos": [
+    "EKA2L1.app"
+   ],
+   "android_packages": [
+    "com.github.eka2l1"
+   ],
+   "android_setup": [
+    "EKA2L1 plays games installed inside it. Open it, install the phone firmware, then install the game from {rom_folder}. After that, launching a game opens its list of games."
+   ],
+   "android_abis": [
+    "arm64-v8a"
+   ]
+  },
+  {
+   "id": "openbor",
+   "name": "OpenBOR",
+   "kind": "standalone",
+   "homepage": "https://github.com/DCurrent/openbor",
+   "platforms": [
+    "openbor"
+   ],
+   "binaries": [
+    "OpenBOR",
+    "openbor"
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/emulibrary/portable/openbor/OpenBOR.exe"
+   ],
+   "launcher_ids": [
+    "openbor"
+   ],
+   "install_methods": [
+    {
+     "id": "appimage",
+     "type": "appimage",
+     "url": "https://github.com/DCurrent/openbor/releases/download/v7533/OpenBOR-Linux-x64-v4.0.Build.7533.AppImage",
+     "sha256": "c7725c4f3c9fa75fef18180665eb93fe47e1ce159f2fe996ba2f6cb408da6da6",
+     "os": {
+      "families": [
+       "linux"
+      ],
+      "arch": [
+       "x86_64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/DCurrent/openbor/releases",
+     "notes": [
+      "The project's own Linux build."
+     ]
+    },
+    {
+     "id": "portable",
+     "type": "portable_zip",
+     "url": "https://github.com/DCurrent/openbor/releases/download/v7533/OpenBOR.v4.0.Build.7533.rar",
+     "sha256": "dc7d23631348a9f3310a05355fbdb419e43106668bc1349e780fa1c5b29081fe",
+     "dest": "{win_localappdata}/emulibrary/portable/openbor",
+     "binaries": [
+      "OpenBOR.exe"
+     ],
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/DCurrent/openbor/releases",
+     "notes": [
+      "The project's own Windows build."
+     ]
+    },
+    {
+     "id": "android-github",
+     "type": "manual",
+     "apk": [
+      {
+       "abis": [
+        "arm64-v8a",
+        "armeabi-v7a"
+       ],
+       "package": "org.openbor.engine",
+       "repo": "DCurrent/openbor",
+       "asset": "^OpenBOR-Android\\..*\\.apk$"
+      }
+     ],
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "source": "https://github.com/DCurrent/openbor/releases",
+     "notes": [
+      "The project's own build."
+     ]
+    }
+   ],
+   "locations": [],
+   "bios_dirs": [],
+   "config_targets": [],
+   "retroachievements": {
+    "supported": false,
+    "reason": "OpenBOR has no RetroAchievements support.",
+    "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"
+   },
+   "capabilities": {
+    "bios": false,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Runs OpenBOR games (.pak). The project publishes no macOS build.",
+    "It keeps Paks, Saves, Logs and ScreenShots in the folder it starts in, so a plan starts it in a folder of its own.",
+    "Some games were made for an older OpenBOR and do not run in this version."
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/DCurrent/openbor",
+     "checked": "2026-12-24"
+    },
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-24"
+    }
+   ],
+   "android_packages": [
+    "org.openbor.engine"
+   ],
+   "android_setup": [
+    "OpenBOR lists only the games in its own Paks folder. Open it once, then copy the game there from {rom_folder}."
+   ],
+   "android_abis": [
+    "arm64-v8a",
+    "armeabi-v7a"
+   ]
+  },
+  {
+   "id": "solarus",
+   "name": "Solarus",
+   "kind": "standalone",
+   "homepage": "https://www.solarus-games.org/",
+   "platforms": [
+    "solarus"
+   ],
+   "binaries": [
+    "solarus-launcher"
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/emulibrary/portable/solarus/solarus-launcher.exe"
+   ],
+   "launcher_ids": [
+    "solarus"
+   ],
+   "install_methods": [
+    {
+     "id": "flatpak",
+     "type": "flatpak",
+     "app_id": "org.solarus_games.solarus.Launcher",
+     "remote": "flathub",
+     "os": {
+      "families": [
+       "linux"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://flathub.org/apps/org.solarus_games.solarus.Launcher"
+    },
+    {
+     "id": "portable",
+     "type": "portable_zip",
+     "url": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-windows-x64.zip",
+     "sha256": "11387b0e7d769c618fea5de09db8f502d6f421bc20ccdf578e78c9892c027a81",
+     "dest": "{win_localappdata}/emulibrary/portable/solarus",
+     "binaries": [
+      "solarus-launcher.exe"
+     ],
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://gitlab.com/solarus-games/solarus/-/releases",
+     "notes": [
+      "The project's own Windows build."
+     ]
+    },
+    {
+     "id": "app-x86_64",
+     "type": "mac_app",
+     "url": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-macos-x64.dmg",
+     "sha256": "023b20c2d8cc3295a6882fbaf32f5d9571e6fd1500a514ee5f5b0e587ed165e5",
+     "os": {
+      "families": [
+       "macos"
+      ],
+      "arch": [
+       "x86_64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://gitlab.com/solarus-games/solarus/-/releases",
+     "notes": [
+      "The project's own build."
+     ]
+    },
+    {
+     "id": "app-arm64",
+     "type": "mac_app",
+     "url": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-macos-arm64.dmg",
+     "sha256": "250afb546ee1e0fcfe5a146a830ca67aa6b6a2e92bff437f832877ecbd756cd9",
+     "os": {
+      "families": [
+       "macos"
+      ],
+      "arch": [
+       "arm64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://gitlab.com/solarus-games/solarus/-/releases",
+     "notes": [
+      "The project's own build."
+     ]
+    }
+   ],
+   "locations": [],
+   "bios_dirs": [],
+   "config_targets": [],
+   "retroachievements": {
+    "supported": false,
+    "reason": "Solarus has no RetroAchievements support.",
+    "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"
+   },
+   "capabilities": {
+    "bios": false,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Runs Solarus quests (.solarus). No Android version is published."
+   ],
+   "sources": [
+    {
+     "url": "https://www.solarus-games.org/",
+     "checked": "2026-12-24"
+    },
+    {
+     "url": "https://gitlab.com/solarus-games/solarus/-/releases",
+     "checked": "2026-12-24"
+    },
+    {
+     "url": "https://flathub.org/apps/org.solarus_games.solarus.Launcher",
+     "checked": "2026-12-24"
+    }
+   ],
+   "apps_macos": [
+    "Solarus Launcher.app"
+   ]
+  },
+  {
+   "id": "visual-pinball",
+   "name": "Visual Pinball",
+   "kind": "standalone",
+   "homepage": "https://github.com/vpinball/vpinball",
+   "platforms": [
+    "visual-pinball"
+   ],
+   "binaries": [
+    "VPinballX_BGFX",
+    "VPinballX_GL"
+   ],
+   "binaries_windows": [
+    "{win_localappdata}/emulibrary/portable/visual-pinball/VPinballX64.exe",
+    "C:/Visual Pinball/VPinballX64.exe"
+   ],
+   "binaries_linux": [
+    "{data_home}/emulibrary/portable/visual-pinball/VPinballX_BGFX"
+   ],
+   "launcher_ids": [
+    "visual-pinball"
+   ],
+   "install_methods": [
+    {
+     "id": "portable-linux",
+     "type": "portable_zip",
+     "repo": "vpinball/vpinball",
+     "prerelease": true,
+     "asset": "^VPinballX-[0-9.]+-[0-9]+-[0-9a-f]+-linux-x64-Release\\.tar\\.gz$",
+     "dest": "{data_home}/emulibrary/portable/visual-pinball",
+     "binaries": [
+      "VPinballX_BGFX"
+     ],
+     "os": {
+      "families": [
+       "linux"
+      ],
+      "arch": [
+       "x86_64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/vpinball/vpinball/releases",
+     "notes": [
+      "A 10.9 test build. Version 10.8 for this system is packed in a way that cannot be installed automatically."
+     ]
+    },
+    {
+     "id": "portable-linux-arm64",
+     "type": "portable_zip",
+     "repo": "vpinball/vpinball",
+     "prerelease": true,
+     "asset": "^VPinballX-[0-9.]+-[0-9]+-[0-9a-f]+-rpi-linux-aarch64-Release\\.tar\\.gz$",
+     "dest": "{data_home}/emulibrary/portable/visual-pinball",
+     "binaries": [
+      "VPinballX_BGFX"
+     ],
+     "os": {
+      "families": [
+       "linux"
+      ],
+      "arch": [
+       "aarch64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/vpinball/vpinball/releases",
+     "notes": [
+      "A 10.9 test build. Version 10.8 for this system is packed in a way that cannot be installed automatically."
+     ]
+    },
+    {
+     "id": "portable",
+     "type": "portable_zip",
+     "url": "https://github.com/vpinball/vpinball/releases/download/v10.8.0-2051-28dd6c3/Main.Download.Minimal.-.VPinballX80_Minimal.zip",
+     "sha256": "21fde49f489e7349633f148b75af33ffc2918b0a1727afb36024f55deb0d3beb",
+     "dest": "{win_localappdata}/emulibrary/portable/visual-pinball",
+     "binaries": [
+      "VPinballX64.exe"
+     ],
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/vpinball/vpinball/releases",
+     "notes": [
+      "The project's own 10.8 build."
+     ]
+    },
+    {
+     "id": "app-x86_64",
+     "type": "mac_app",
+     "repo": "vpinball/vpinball",
+     "prerelease": true,
+     "asset": "^VPinballX-[0-9.]+-[0-9]+-[0-9a-f]+-macos-x64-Release\\.dmg$",
+     "os": {
+      "families": [
+       "macos"
+      ],
+      "arch": [
+       "x86_64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/vpinball/vpinball/releases",
+     "notes": [
+      "A 10.9 test build. Version 10.8 for this system is packed in a way that cannot be installed automatically."
+     ]
+    },
+    {
+     "id": "app-arm64",
+     "type": "mac_app",
+     "repo": "vpinball/vpinball",
+     "prerelease": true,
+     "asset": "^VPinballX-[0-9.]+-[0-9]+-[0-9a-f]+-macos-arm64-Release\\.dmg$",
+     "os": {
+      "families": [
+       "macos"
+      ],
+      "arch": [
+       "arm64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/vpinball/vpinball/releases",
+     "notes": [
+      "A 10.9 test build. Version 10.8 for this system is packed in a way that cannot be installed automatically."
+     ]
+    },
+    {
+     "id": "android",
+     "type": "manual",
+     "android_tv": false,
+     "os": {
+      "families": [
+       "android"
+      ]
+     },
+     "runtime_support": "manual",
+     "confidence": "documented",
+     "source": "https://play.google.com/store/apps/details?id=org.vpinball.vpinball_bgfx",
+     "notes": [
+      "The Google Play version."
+     ]
+    }
+   ],
+   "locations": [],
+   "bios_dirs": [],
+   "config_targets": [],
+   "retroachievements": {
+    "supported": false,
+    "reason": "Visual Pinball has no RetroAchievements support.",
+    "source": "https://docs.retroachievements.org/general/emulator-support-and-issues.html"
+   },
+   "capabilities": {
+    "bios": false,
+    "saves": false,
+    "save_import": false,
+    "configs": false,
+    "install": true
+   },
+   "notes": [
+    "Plays Visual Pinball X tables (.vpx).",
+    "Many tables also need the original machine's ROM, which Visual PinMAME reads from its own folder. EmuLibrary does not install either."
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/vpinball/vpinball",
+     "checked": "2026-12-24"
+    },
+    {
+     "url": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android",
+     "checked": "2026-12-24"
+    }
+   ],
+   "apps_macos": [
+    "VPinballX_BGFX.app",
+    "VPinballX_GL.app"
+   ],
+   "android_packages": [
+    "org.vpinball.vpinball_bgfx"
+   ],
+   "android_setup": [
+    "No setup is needed for tables that do not use a machine ROM."
    ],
    "android_abis": [
     "arm64-v8a"

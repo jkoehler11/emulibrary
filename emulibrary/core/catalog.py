@@ -81,6 +81,8 @@ class InstallMethodSpec:
     # `binaries` are the executables to find inside the archive.
     repo: str | None = None
     asset: str | None = None
+    # The project's test builds count as releases (GitHub's "latest" omits them).
+    prerelease: bool = False
     dest: str | None = None
     binaries: list[str] = field(default_factory=list)
     requires_root: bool = False
@@ -205,6 +207,8 @@ class EmulatorSpec:
     # Real binary paths for OSes whose installers never touch PATH (Windows).
     # Each entry is a catalogue template: {program_files}..., {win_localappdata}...
     binaries_windows: list[str]
+    binaries_linux: list[str]
+    binaries_macos: list[str]
     apps_macos: list[str]
     android_packages: list[str]
     android_abis: list[str]
@@ -392,6 +396,7 @@ class Catalog:
                     location=item.get("location"),
                     repo=item.get("repo"),
                     asset=item.get("asset"),
+                    prerelease=bool(item.get("prerelease", False)),
                     dest=item.get("dest"),
                     binaries=[str(b) for b in item.get("binaries", [])],
                     requires_root=bool(item.get("requires_root", method_type == "system")),
@@ -460,6 +465,8 @@ class Catalog:
                 binaries=[str(b) for b in raw.get("binaries", [])],
                 launcher_ids=[str(l) for l in raw.get("launcher_ids", [])],
                 binaries_windows=[str(b) for b in raw.get("binaries_windows", [])],
+                binaries_linux=[str(b) for b in raw.get("binaries_linux", [])],
+                binaries_macos=[str(b) for b in raw.get("binaries_macos", [])],
                 apps_macos=[str(b) for b in raw.get("apps_macos", [])],
                 android_packages=[str(b) for b in raw.get("android_packages", [])],
                 android_abis=[str(b) for b in raw.get("android_abis", [])],

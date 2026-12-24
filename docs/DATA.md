@@ -84,6 +84,9 @@ An emulator's `binaries_windows` lists the full paths its Windows installer (or
 a documented hand install) leaves the executable at, as templates. Installers do
 not add themselves to `PATH`, so on a Windows host detection checks these paths
 as well as `PATH`, and reports a hit with `"evidence": "installer path"`.
+`binaries_linux` and `binaries_macos` do the same there, for a release archive that is
+unpacked into a folder and is neither an AppImage nor an app bundle (Visual Pinball on
+Linux, Supermodel and shadPS4 on a Mac).
 
 ### macOS path variables
 
@@ -123,6 +126,10 @@ have them on `PATH`.
 file by a pinned `url` and `sha256`, or by `repo` and `asset` for the newest GitHub release with a
 published SHA-256. `"preferred": true` on any method puts it before the others: RPCS3's Flatpak asks
 "Do you wish to use this build anyway?" before every game, so its own AppImage comes first.
+
+A project that publishes only test builds has no "latest" release on GitHub. `"prerelease": true`
+beside `repo` and `asset` takes the newest release of any kind that has a matching asset (Visual
+Pinball 10.9, which also deletes its older builds, so a pinned `url` would soon stop working).
 
 #### Installing on a Mac
 
@@ -203,7 +210,7 @@ overrides `default_emulator` there: PS1, NAOMI and Atomiswave use RetroArch, who
 other apps can write, where DuckStation's and Flycast's are closed. An installed emulator that can
 start the game now goes before RetroArch without its core. `android_by_choice` names emulators
 used there only when a person picks them: Flycast plays none of the Arcade platform's MAME sets. A test starts every platform on a
-simulated phone; only PS5 and Taito Type X have no Android emulator.
+simulated phone; only PS5, Taito Type X and Solarus have no Android emulator.
 
 **RetroArch's two builds.** The Play Store build (`com.retroarch`) offers 50 cores as add-on
 modules, listed in `core.package_cores` (read from the 1.22.2 APK's module names). The builds on
@@ -347,10 +354,16 @@ User submissions are not written to `configs.json`; they live in SQLite and can 
 
 `launch.json` holds one entry per emulator under `emulators`, keyed by emulator
 id. `linux.args` is the argv tail after the emulator binary, with
-`{rom_path}`, `{source_rom}`, `{core_path}`, `{app_id}`, `{binary}`, `{home}`,
+`{rom_path}`, `{source_rom}`, `{core_path}`, `{app_id}`, `{binary}`, `{binary_dir}`
+(the program's folder; empty for a Flatpak), `{home}`,
 `{data_home}`, `{rom_dir}` (the game's folder), `{rom_name}` (its file name without
 the ending) and `{bios_folder}` (this platform's) substituted. An **explicit empty list** means the emulator
 takes no game argument; omitting `args` means `["{rom_path}"]`.
+
+`args_flatpak` replaces `args` for a Flatpak whose sandbox changes them: Supermodel's Flatpak
+has its list of games in `/app/bin/Config`, where the program does not look by itself.
+`platforms` gives one platform its own `args`, `select`, `select_extensions` or `notes`:
+EKA2L1 mounts an N-Gage card and starts it, but installs a Symbian package.
 
 `select` narrows what is handed over: `iso` picks an XISO out of a folder,
 `game_file` picks the largest file with a `select_extensions` suffix, and
@@ -361,7 +374,8 @@ takes no game argument; omitting `args` means `["{rom_path}"]`.
 emulator that works and one that writes into the game share: shadPS5 keeps
 `user/` beside its working directory, so its plan names `{data_home}/shadps5`
 rather than the folder the game lives in. The client creates the directory
-before spawning.
+before spawning. Supermodel reads `Config/Games.xml` from its working directory,
+so its plan names `{binary_dir}`. A `cwd` that comes out empty is ignored.
 
 ## Adding data safely
 

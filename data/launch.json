@@ -142,6 +142,7 @@
        "picodrive"
       ],
       "model3": [
+       "supermodel",
        "mame"
       ],
       "psvita": [
@@ -458,6 +459,30 @@
       ],
       "playdia": [
        "playdiaemu"
+      ],
+      "nuon": [
+       "nuance"
+      ],
+      "hyperscan": [
+       "hyperscanemu"
+      ],
+      "uzebox": [
+       "uzem"
+      ],
+      "enterprise": [
+       "ep128emu_core"
+      ],
+      "bk": [
+       "bk"
+      ],
+      "epoch-cassette-vision": [
+       "pd777"
+      ],
+      "p2000t": [
+       "m2000"
+      ],
+      "vmu": [
+       "vemulator"
       ]
      }
     },
@@ -603,6 +628,7 @@
        "picodrive"
       ],
       "model3": [
+       "supermodel",
        "mame"
       ],
       "psvita": [
@@ -919,6 +945,30 @@
       ],
       "playdia": [
        "playdiaemu"
+      ],
+      "nuon": [
+       "nuance"
+      ],
+      "hyperscan": [
+       "hyperscanemu"
+      ],
+      "uzebox": [
+       "uzem"
+      ],
+      "enterprise": [
+       "ep128emu_core"
+      ],
+      "bk": [
+       "bk"
+      ],
+      "epoch-cassette-vision": [
+       "pd777"
+      ],
+      "p2000t": [
+       "m2000"
+      ],
+      "vmu": [
+       "vemulator"
       ]
      }
     },
@@ -1054,6 +1104,7 @@
        "picodrive"
       ],
       "model3": [
+       "supermodel",
        "mame"
       ],
       "atari7800": [
@@ -1367,6 +1418,30 @@
       ],
       "playdia": [
        "playdiaemu"
+      ],
+      "nuon": [
+       "nuance"
+      ],
+      "hyperscan": [
+       "hyperscanemu"
+      ],
+      "uzebox": [
+       "uzem"
+      ],
+      "enterprise": [
+       "ep128emu_core"
+      ],
+      "bk": [
+       "bk"
+      ],
+      "epoch-cassette-vision": [
+       "pd777"
+      ],
+      "p2000t": [
+       "m2000"
+      ],
+      "vmu": [
+       "vemulator"
       ]
      }
     },
@@ -1788,6 +1863,30 @@
       ],
       "playdia": [
        "playdiaemu"
+      ],
+      "nuon": [
+       "nuance"
+      ],
+      "hyperscan": [
+       "hyperscanemu"
+      ],
+      "uzebox": [
+       "uzem"
+      ],
+      "enterprise": [
+       "ep128emu_core"
+      ],
+      "bk": [
+       "bk"
+      ],
+      "epoch-cassette-vision": [
+       "pd777"
+      ],
+      "p2000t": [
+       "m2000"
+      ],
+      "vmu": [
+       "vemulator"
       ]
      },
      "package_cores": {
@@ -2239,16 +2338,6 @@
    },
    "runtime_support": "supported"
   },
-  "rpcs4": {
-   "linux": {
-    "args": [],
-    "cwd": "{data_home}/RPCS4",
-    "notes": [
-     "RPCS4 has no command-line game selection; it opens its own library."
-    ]
-   },
-   "runtime_support": "supported"
-  },
   "xenia": {
    "runtime_support": "supported",
    "windows": {
@@ -2462,6 +2551,14 @@
    }
   },
   "vita3k": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ],
+    "notes": [
+     "Vita3K installs the game before it starts, so a large game takes a while to appear."
+    ]
+   },
    "runtime_support": "supported",
    "android": {
     "activity": "org.vita3k.emulator.Emulator",
@@ -2525,6 +2622,156 @@
     },
     "notes": [
      "Starts a game that is already added in BachataS4."
+    ],
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
+   }
+  },
+  "supermodel": {
+   "linux": {
+    "args": [
+     "{rom_path}",
+     "-fullscreen"
+    ],
+    "args_flatpak": [
+     "-game-xml-file=/app/bin/Config/Games.xml",
+     "{rom_path}",
+     "-fullscreen"
+    ],
+    "cwd": "{binary_dir}"
+   },
+   "runtime_support": "supported"
+  },
+  "shadps4": {
+   "linux": {
+    "args": [
+     "-g",
+     "{rom_path}"
+    ],
+    "select": "eboot",
+    "cwd": "{data_home}/shadPS4"
+   },
+   "runtime_support": "supported"
+  },
+  "ruffle": {
+   "linux": {
+    "args": [
+     "--fullscreen",
+     "{rom_path}"
+    ]
+   },
+   "runtime_support": "supported",
+   "android": {
+    "activity": ".PlayerActivity",
+    "rom": "uri",
+    "action": "android.intent.action.VIEW",
+    "data": "{rom_uri}",
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
+   }
+  },
+  "eka2l1": {
+   "linux": {
+    "args": [
+     "--fullscreen",
+     "--device",
+     "RH-29",
+     "--mount",
+     "{rom_path}",
+     "--runng"
+    ],
+    "platforms": {
+     "symbian": {
+      "args": [
+       "--install",
+       "{rom_path}"
+      ],
+      "select": "game_file",
+      "select_extensions": [
+       ".sis",
+       ".sisx"
+      ],
+      "notes": [
+       "Installs the game; start it from the list in EKA2L1."
+      ]
+     }
+    }
+   },
+   "runtime_support": "supported",
+   "android": {
+    "activity": ".MainActivity",
+    "rom": "path",
+    "action": "android.intent.action.MAIN",
+    "notes": [
+     "Opens EKA2L1 at its own list of games."
+    ],
+    "source": "https://github.com/EKA2L1/EKA2L1/blob/master/src/emu/android/app/src/main/AndroidManifest.xml"
+   }
+  },
+  "openbor": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ],
+    "select": "game_file",
+    "select_extensions": [
+     ".pak"
+    ],
+    "cwd": "{data_home}/openbor"
+   },
+   "runtime_support": "supported",
+   "android": {
+    "activity": ".GameActivity",
+    "rom": "path",
+    "action": "android.intent.action.MAIN",
+    "notes": [
+     "Opens OpenBOR at its own list of games."
+    ],
+    "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
+   }
+  },
+  "solarus": {
+   "linux": {
+    "args": [
+     "{rom_path}"
+    ],
+    "select": "game_file",
+    "select_extensions": [
+     ".solarus"
+    ]
+   },
+   "runtime_support": "supported"
+  },
+  "visual-pinball": {
+   "linux": {
+    "args": [
+     "-play",
+     "{rom_path}"
+    ],
+    "select": "game_file",
+    "select_extensions": [
+     ".vpx",
+     ".vpt"
+    ]
+   },
+   "windows": {
+    "args": [
+     "-minimized",
+     "-play",
+     "{rom_path}"
+    ],
+    "select": "game_file",
+    "select_extensions": [
+     ".vpx",
+     ".vpt"
+    ]
+   },
+   "runtime_support": "supported",
+   "android": {
+    "activity": "org.vpinball.app.VPinballActivity",
+    "rom": "uri",
+    "data": "{rom_uri}",
+    "flags": [
+     "ACTIVITY_CLEAR_TASK",
+     "ACTIVITY_CLEAR_TOP"
     ],
     "source": "https://gitlab.com/es-de/emulationstation-de/-/tree/master/resources/systems/android"
    }
