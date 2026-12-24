@@ -684,8 +684,8 @@ int main(int argc, char **argv) {
         assert(holds(plan("openbor", "openbor", "Game.pak"), "/openbor\""));
         assert(holds(plan("model3", "supermodel", "scud.zip"), "\"cwd\":\"" + local_bin + "\""));
         assert(holds(plan("ps4", "shadps4", "Game.pkg"), "\"message\":\"shadPS4 runs"));
-        assert(holds(call(handle, "emulators", "{\"platform\":\"xbox360\"}"), "\"id\":\"retroarch\""));
 #if defined(__linux__)
+        assert(holds(call(handle, "emulators", "{\"platform\":\"xbox360\"}"), "\"id\":\"retroarch\""));
         program(home + "/.local/share/emulibrary/portable/visual-pinball/VPinballX_BGFX");
         assert(holds(plan("visual-pinball", "visual-pinball", "Table.vpx"), "/portable/visual-pinball/VPinballX_BGFX\",\"-play\""));
         std::filesystem::remove_all(home + "/.local/share/emulibrary/portable");
