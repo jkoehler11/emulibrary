@@ -6,7 +6,7 @@ cmake_minimum_required(VERSION 3.20)
 # build. Must be set before project().
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS the library loads on")
 
-project(emulibrary VERSION 1.10.0 LANGUAGES CXX)
+project(emulibrary VERSION 1.11.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
