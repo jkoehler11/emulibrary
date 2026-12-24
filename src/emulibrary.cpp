@@ -2233,7 +2233,12 @@ public:
         const std::string platform = get_string(payload, "platform");
         const std::string emulator = get_string(payload, "emulator");
         if (!catalog_.platform(platform)) throw DomainError("PLATFORM_NOT_FOUND", "unknown platform " + platform);
-        return saves_scan(platform, emulator, get_bool(payload, "checksum"), get_bool(payload, "include_locations"));
+        // RetroArch can be started on another folder than its settings name.
+        const std::string folder = get_string(payload, "saves_folder");
+        if (!folder.empty() && emulator != "retroarch") {
+            throw DomainError("UNSUPPORTED", "saves_folder is for RetroArch only");
+        }
+        return saves_scan(platform, emulator, get_bool(payload, "checksum"), get_bool(payload, "include_locations"), folder);
     }
 
     json call(const std::string &method, const json &payload) {
@@ -3421,7 +3426,7 @@ private:
     }
 
     // Folders an emulator's own settings name for its saves.
-    std::vector<SaveLocation> configured_saves(const json &emulator, const std::string &platform) const {
+    std::vector<SaveLocation> configured_saves(const json &emulator, const std::string &platform, const std::string &chosen) const {
         const std::string id = get_string(emulator, "id");
         const auto location = [](const fs::path &path, json row) {
             row["confidence"] = "documented";
@@ -3429,7 +3434,7 @@ private:
             return SaveLocation{std::move(row), path, {}, {}, true};
         };
         if (id == "retroarch") {
-            const auto folder = retroarch_dir("savefile_directory");
+            const auto folder = chosen.empty() ? retroarch_dir("savefile_directory") : std::optional<fs::path>(from_utf8(chosen).lexically_normal());
             if (!folder) return {};
             const std::string suffix = sha256_text(to_utf8(*folder)).substr(0, 8);
             std::vector<SaveLocation> out;
@@ -3459,7 +3464,8 @@ private:
                                                      {"globs", {"*.ps2", "*.mcd"}}})};
     }
 
-    json saves_scan(const std::string &platform, const std::string &emulator, bool checksum, bool include_locations) const {
+    json saves_scan(const std::string &platform, const std::string &emulator, bool checksum, bool include_locations,
+                    const std::string &folder = "") const {
         json by_emulator = json::array(), saves = json::array();
         const PathContext ctx = path_context();
         int total = 0, existing = 0, writable = 0, private_locations = 0;
@@ -3472,8 +3478,9 @@ private:
         for (const auto &candidate : platform_emulators(platform)) {
             const std::string emulator_id = get_string(candidate, "id");
             if (!emulator.empty() && emulator_id != emulator) continue;
-            std::vector<SaveLocation> locations = configured_saves(candidate, platform);
+            std::vector<SaveLocation> locations = configured_saves(candidate, platform, folder);
             for (const auto &row : candidate.value("locations", json::array())) {
+                if (!folder.empty()) break;  // only the folder that was asked for
                 if (!save_kind(get_string(row, "kind", "save"))) continue;
                 const auto platforms = string_list(row, "platforms");
                 if (!platforms.empty() && std::find(platforms.begin(), platforms.end(), platform) == platforms.end()) continue;

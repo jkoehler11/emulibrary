@@ -188,6 +188,10 @@ first identical one in `duplicate_of`. `include_locations: true` lists every fol
 looked in under `by_emulator[].locations`, with `exists`, `writable` and, when a
 folder was not read, the `reason`.
 
+`saves_folder` reads that folder instead of every known one, for a RetroArch that is
+started on a folder of its own. It needs `"emulator": "retroarch"`; any other emulator
+answers `UNSUPPORTED`.
+
 The save folder in RetroArch's `retroarch.cfg` and the memory card folder in
 `PCSX2.ini` are scanned as well, with `configured: true` on the location. Saves an
 emulator keeps beside the games (mGBA, Snes9x) are not listed here; that location

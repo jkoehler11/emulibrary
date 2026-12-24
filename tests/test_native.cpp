@@ -937,6 +937,20 @@ int main(int argc, char **argv) {
         assert(cards == 2);
         const std::string snes = call(handle, "saves", "{\"platform\":\"snes\",\"emulator\":\"retroarch\"}");
         assert(snes.find("MK-51035") == std::string::npos);
+        // A second player's folder is read instead of the configured one, not
+        // beside it, and only for RetroArch.
+        const std::string second = home + "/second saves";
+        std::filesystem::create_directories(second);
+        std::ofstream(dir + "/Game.srm") << "first";
+        std::ofstream(second + "/Game.srm") << "second";
+        const auto theirs = data_of(handle, "saves",
+            ("{\"platform\":\"snes\",\"emulator\":\"retroarch\",\"include_locations\":true,\"saves_folder\":\"" + second + "\"}").c_str());
+        assert(theirs["saves"].size() == 1 && theirs["saves"][0]["path"] == second + "/Game.srm");
+        for (const auto &row : theirs["by_emulator"][0]["locations"]) assert(row["path"] == second);
+        const std::string refused = call(handle, "saves",
+            ("{\"platform\":\"ps2\",\"emulator\":\"pcsx2\",\"saves_folder\":\"" + second + "\"}").c_str());
+        assert(refused.find("UNSUPPORTED") != std::string::npos);
+        std::filesystem::remove_all(second);
         std::filesystem::remove_all(dir);
         std::filesystem::remove_all(config_dir);
     }
