@@ -48,8 +48,9 @@ Matching has three distinct uses:
   client can prefer exact over family fallback. Pin a version only when the settings differ by
   release (Windows 10 vs 11). The Steam Deck configs pin `distros: ["steamos"]` and
   `device: "steamdeck"` but no version, so they keep matching as SteamOS updates.
-- **Local scan**: `saves` and `bios` bind to the host. A different distro/version is rejected
-  with `OS_MISMATCH` rather than silently reading the host's files under another OS's label.
+- **Local scan**: `saves` and `bios` bind to the host. In the Python core a different
+  distro/version is rejected with `OS_MISMATCH` rather than silently reading the host's files under
+  another OS's label. The native library only answers for the host.
 - **Install preflight**: plans are host-only. `install-options` for another OS reports catalogue
   applicability and `runtime_support`, with `FOREIGN_OS` / `OS_NOT_SUPPORTED_YET`, but does not
   pretend it can install it here.
@@ -193,7 +194,7 @@ Fields: `kind` (`save`, `memory_card`, `state`), `format`, `scope` (`game`, `car
 - **ROM index.** When ROM dirs are configured, artifacts get `orphan` and `matching_rom` fields.
   For title-ID saves the key is a title id, not a filename.
 - **Stable ids.** `id` is base64url JSON of emulator, platform, location, relative path, and an
-  optional ROM-root index. The server validates the emulator/location/path and re-scans on read,
+  optional ROM-root index. The library validates the emulator/location/path and re-scans on read,
   so a crafted id cannot read arbitrary files.
 - **Import.** File-based locations only in v0.1. `kind: "auto"` selects `memory_card` for
   `.mcd/.mcr/.vmu/.vmi/.ps2/.raw/.gci/.mpk`. The target directory is the fixed prefix of the
@@ -213,8 +214,8 @@ slug, emulator, platforms, OS constraint, device, settings, author, license, tes
 status, source, provenance, version, review metadata.
 
 Status flow: `builtin` (trusted), `pending` (submitted), `approved` (public), `rejected`.
-Public listing returns builtin + approved only. Review requires localhost or
-`EMULIB_ADMIN_TOKEN`.
+Listings return builtin + approved only. The store is part of the Python core; the native library
+reads the built-ins alone.
 
 Submission validation:
 
@@ -247,8 +248,12 @@ flag, and remediation. Providers:
   possible polkit authorization instead of prompting.
 - **System**: distro/version-gated package names; preflight checks the manager and package;
   refuses unless root or explicitly allowed passwordless `sudo -n`.
+- **winget** (Windows): the package id from the catalogue, without prompts.
 - **AppImage**: requires SHA-256, downloads to a managed data directory, verifies before
   `chmod`/rename; unverified downloads are refused.
+- **Portable archive** and **Mac app**: a release from the emulator's own project, checked against
+  its published or pinned SHA-256 and unpacked into the user's data folder, or `~/Applications`.
+  The native library runs these.
 - **Manual/planned**: returns a structured reason and remediation; never runs an unverified
   installer.
 
@@ -261,8 +266,8 @@ On restart, unfinished jobs become `failed` with `JOB_INTERRUPTED` rather than s
 
 ## Error/status contract
 
-HTTP errors use the same envelope with `ok: false` and a `status` object containing `code`,
-`message`, `level`, optional `remediation`, and optional `details`. Important codes:
+Errors use the same envelope with `ok: false` and an `error` object containing `code`, `message`
+and optional `remediation`. Important codes:
 `PLATFORM_NOT_FOUND`, `EMULATOR_NOT_FOUND`, `EMULATOR_PLATFORM_MISMATCH`, `OS_MISMATCH`,
 `OS_NOT_SUPPORTED_YET`, `READ_ONLY`, `SAVE_TARGET_MISSING`, `SAVE_FORMAT_MISMATCH`,
 `SAVE_EXISTS`, `BIOS_*`, `CONFIG_INVALID`, `CONFIG_OS_MISMATCH`, `FLATPAK_NOT_AVAILABLE`,
@@ -281,8 +286,8 @@ already-installed idempotency.
 
 - **Catalogue confidence over completeness.** Missing a platform entry is better than inventing
   hashes or paths. `confidence` and `sources` are part of each record.
-- **No automatic BIOS repair.** Moving/renaming BIOS is reported with remediation but not done
-  silently; BIOS files are user data and legal context varies.
+- **BIOS repair only when asked.** `bios.repair` copies files the scan accepts into the folder the
+  emulator reads, and never moves, renames or replaces one. A scan changes nothing.
 - **No directory-save import yet.** Refusing is safer than a half-supported zip extraction.
 - **Local-only v0.1 scanning.** A remote/multi-host deployment needs a host agent; the API shape
   is ready for it, but pretending a Linux process can scan Windows is not.

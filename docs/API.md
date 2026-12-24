@@ -68,10 +68,10 @@ Payload `{}`. Returns:
 ```json
 {
   "available": true,
-  "version": "1.0.0",
+  "version": "1.12.0",
   "os": {"family": "linux", "distro": "endeavouros", "version": "", "canonical": "linux/endeavouros"},
   "device": {"id": "linux-desktop", "label": "Linux desktop"},
-  "catalog": {"platforms": 151, "emulators": 18, "bios_groups": 53},
+  "catalog": {"platforms": 168, "emulators": 36, "bios_groups": 62},
   "emudeck": {"detected": true, "root": "/home/me/Emulation"},
   "layout": {"preset": "emudeck", "root": "/home/me/Emulation", "roms_root": "..."},
   "warnings": []
@@ -134,9 +134,28 @@ The plan is side-effect-free: EmuLibrary chooses the installed variant
 (Flatpak, AppImage, native), selects a ROM file when the emulator expects an ISO
 or game file, and resolves the libretro core. The caller spawns it.
 
+On Android the plan has an `intent` to start instead of a program, and the same intent
+as an `am start` command. Emulators that open games by `content://` address need it in
+`rom_uri`.
+
 Refusal reasons include `EMULATOR_NOT_INSTALLED`, `CORE_REQUIRED`,
 `ROM_SELECTION_FAILED`, `ROM_PATH_NOT_ABSOLUTE`, `LAUNCH_NOT_SUPPORTED`,
-`EMULATOR_PLATFORM_MISMATCH` and `PLATFORM_NOT_FOUND`.
+`EMULATOR_PLATFORM_MISMATCH` and `PLATFORM_NOT_FOUND`, and on Android
+`CORE_NOT_IN_BUILD` and `ROM_URI_REQUIRED`.
+
+### `android.cores`
+
+An Android app sees things the library cannot. This tells it which RetroArch cores and
+which emulator apps are there, for the calls that follow:
+
+```json
+{"packages": {"com.retroarch": {"store": true, "cores": ["fceumm", "snes9x"]}},
+ "installed": ["com.retroarch", "org.ppsspp.ppsspp"]}
+```
+
+`store` is `true` for the Play Store's RetroArch, which takes only its own cores.
+Without `installed`, the emulator list stays as it was. [DATA.md](DATA.md#android) has
+the rules.
 
 ### `bios`
 
@@ -269,8 +288,9 @@ the caller passes `false`.
 
 `install` takes `emulator`, and optionally `method` (an id from the catalogue's
 `install_methods`), `scope` (`user` or `system`) and `allow_sudo`. Without a
-method, the first one that can run on this host is used, in the order Flatpak,
-system package, winget, portable archive, AppImage. It returns a job:
+method, the first one that can run on this host is used: one the catalogue marks
+`preferred`, then in the order Flatpak, system package, winget, portable archive, Mac
+app, AppImage. It returns a job:
 
 ```json
 {"id": "job_1f2e3d4c5b6a", "emulator": "dolphin", "method": "flatpak",
@@ -295,8 +315,11 @@ job, another one for it answers `JOB_ACTIVE`.
 | `winget` | `package_id` |
 
 `uninstall` takes an optional `kind` and answers when it is done. It removes a
-user-scoped Flatpak or an AppImage in a user-managed folder, keeps the
-emulator's own data, and refuses anything a package manager owns.
+user-scoped Flatpak, an AppImage in a user-managed folder or a Mac app in the
+user's own `~/Applications`, keeps the emulator's own data, and refuses anything
+a package manager owns. It does not remove a portable archive's folder yet, unless
+an AppImage is what it held: that answers `UNINSTALL_SYSTEM_MANAGED`, and the user
+deletes the folder.
 
 Downloads use the host's `curl`, or `wget`; without either the job fails with
 `HTTP_CLIENT_MISSING`. Nothing is installed without a matching SHA-256.

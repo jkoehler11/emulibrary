@@ -35,6 +35,60 @@ callers that already use the Python API, but it is not a server.
   locations, with stable artifact IDs.
 - **Config catalogue** - per-OS configuration documents and render targets.
 
+## What it supports
+
+168 platforms and 36 emulators. Most platforms can be played with a RetroArch core; the rest have an
+emulator of their own.
+
+| Emulator | Plays | Linux | Windows | macOS | Android |
+| --- | --- | --- | --- | --- | --- |
+| RetroArch | 138 systems | installs | installs | installs | APK |
+| aPS3e | Sony PlayStation 3 | — | — | — | APK |
+| ares | Super Nintendo Entertainment System, Nintendo 64, Game Boy, Game Boy Color, Game Boy Advance, Sega Genesis / Mega Drive, Sega Saturn | installs | installs | installs | — |
+| ARMSX2 | Sony PlayStation 2 | — | — | — | APK |
+| aX360e | Xbox 360 | — | — | — | web page |
+| Azahar | Nintendo 3DS, New Nintendo 3DS | installs | installs | installs | APK |
+| BachataS4 | Sony PlayStation 4 | — | — | — | APK |
+| Cemu | Nintendo Wii U | installs, x86-64 only | installs | installs | APK |
+| DeSmuME | Nintendo DS | installs | installs | installs | — |
+| Dolphin | Nintendo GameCube, Nintendo Wii, Namco-Sega-Nintendo Triforce | installs | installs | installs | web page |
+| DuckStation | Sony PlayStation | installs | installs | installs | web page |
+| Eden | Nintendo Switch, Nintendo Switch 2 | finds it | installs | installs, Apple silicon only | web page |
+| EKA2L1 | Nokia N-Gage, Symbian | installs, x86-64 only | installs | installs, Apple silicon only | APK |
+| Flycast | Sega Dreamcast, Arcade, Sammy Atomiswave, Sega NAOMI, Sega NAOMI 2, Sega NAOMI GD-ROM | installs | installs | installs | APK |
+| Lime3DS | Nintendo 3DS, New Nintendo 3DS | installs | finds it | finds it | — |
+| MAME | 20 systems | installs | installs | installs | — |
+| MAME4droid | 27 systems | — | — | — | APK |
+| melonDS | Nintendo DS, Nintendo DSi | installs | installs | installs | APK |
+| mGBA | Game Boy, Game Boy Color, Game Boy Advance | installs | installs | installs | — |
+| NetherSX2 | Sony PlayStation 2 | — | — | — | APK |
+| OpenBOR | OpenBOR | installs, x86-64 only | installs | — | APK |
+| PCSX2 | Sony PlayStation 2 | installs, x86-64 only | installs | installs | — |
+| PPSSPP | Sony PSP | installs | installs | installs | APK |
+| RPCS3 | Sony PlayStation 3 | installs | installs | installs | — |
+| Ruffle | Web Browser (Flash) | installs | installs | installs | APK |
+| Ryujinx | Nintendo Switch | finds it | finds it | finds it | — |
+| shadPS4 | Sony PlayStation 4 | installs, x86-64 only | installs | installs | — |
+| shadPS5 | Sony PlayStation 4, Sony PlayStation 5 | finds it | finds it | finds it | — |
+| Snes9x | Super Nintendo Entertainment System | installs | finds it | installs | — |
+| Solarus | Solarus | installs, x86-64 only | installs | installs | — |
+| Supermodel | Sega Model 3 | installs | installs | installs, Apple silicon only | — |
+| Visual Pinball | Visual Pinball | installs | installs | installs | web page |
+| Vita3K | PlayStation Vita | installs | installs | installs | APK |
+| X1 BOX | Microsoft Xbox | — | — | — | web page |
+| xemu | Microsoft Xbox | installs | installs | installs | — |
+| Xenia | Xbox 360 | installs, x86-64 only | installs | — | — |
+
+- **installs**: `install` downloads it from its own project, Flathub, winget or the distribution.
+- **finds it**: you install it yourself, and EmuLibrary detects and starts it.
+- **APK**: the catalogue names the APK, so an Android front-end can install it. **web page**: it
+  names only the store or release page.
+- **—**: no version for that system that EmuLibrary can start.
+
+The catalogue says what an emulator is for, not that each game runs in it. The newest entries have
+been tried the least: see the notes of [the release](https://github.com/jkoehler11/emulibrary/releases)
+that added them.
+
 ## Build
 
 Requirements: CMake 3.20+, a C++17 compiler, and no third-party runtime
@@ -54,7 +108,8 @@ Outputs:
 
 | Host | Library | Package artifact |
 | --- | --- | --- |
-| Linux | `build/libemulibrary.so` | `EmuLibrary-linux-x86_64` |
+| Linux, x86-64 | `build/libemulibrary.so` | `EmuLibrary-linux-x86_64` |
+| Linux, ARM (Raspberry Pi 4 and newer) | `build/libemulibrary.so` | `EmuLibrary-linux-aarch64` |
 | macOS | `build/libemulibrary.dylib` (universal: arm64 + x86_64, macOS 11+) | `EmuLibrary-macos-universal` (also published as `EmuLibrary-macos-x86_64`) |
 | Windows | `build/Release/emulibrary.dll` + `.lib` | `EmuLibrary-windows-x64` |
 | Android | `jniLibs/<abi>/libemulibrary.so` (arm64-v8a, armeabi-v7a, x86_64; API 26+, 16 KB aligned) | `EmuLibrary-android` |
@@ -63,9 +118,13 @@ The Android build uses the NDK toolchain (`-DCMAKE_TOOLCHAIN_FILE=$NDK/build/cma
 -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26`); `.github/workflows/android.yml` builds
 the ABIs and runs the native tests on Android 8, 10, 11, 13, 15, 16 and 17 emulators, and on Android TV.
 
-The GitHub Actions workflow `.github/workflows/native.yml` builds and tests all
-three platforms and uploads one package per platform. Each package contains the
-shared library, `include/emulibrary/emulibrary.h`, the Python ctypes binding and
+Both Linux libraries are built on Ubuntu 22.04 and need glibc 2.35 or newer.
+
+The GitHub Actions workflow `.github/workflows/native.yml` builds and tests Linux (x86-64 and
+ARM), macOS and Windows and uploads one package for each. On macOS the tests run on Intel; the
+Apple silicon half is built and checked, not run. Each
+[release](https://github.com/jkoehler11/emulibrary/releases/latest) carries the same packages as zip
+files, with checksums in `SHA256SUMS`. Each package contains the shared library, `include/emulibrary/emulibrary.h`, the Python ctypes binding and
 the JSON data directory.
 
 Install locally with `cmake --install build --prefix /usr/local`; the data goes
@@ -115,7 +174,7 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 | `bios.repair` | `{"platform":"psx","emulator":"retroarch","dry_run":false}` | Copies BIOS files found elsewhere into the folder the emulator reads. |
 | `cores` | `{"platform":"snes"}` | Installed libretro cores and the ones the platform prefers. |
 | `core.install`, `core.uninstall` | `{"platform":"snes","core":"snes9x","dry_run":false}` | Downloads or removes one libretro core. |
-| `saves` | `{"platform":"snes"}` | Save and memory-card inventory. |
+| `saves` | `{"platform":"snes"}` | Save and memory-card inventory. `saves_folder` reads RetroArch's saves from a folder you name. |
 | `configs` | `{"emulator":"retroarch"}` | Built-in configuration documents. |
 | `config` | `{"slug":"retroarch-crt"}` | One configuration document. |
 | `config.render`, `config.apply` | `{"slug":"retroarch-crt","dry_run":false}` | A configuration merged into the emulator's own files; backed up first. |
@@ -125,15 +184,14 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 | `cheevos.login`, `cheevos.logout` | `{"username":"me","token":"…","dry_run":false}` | Writes or clears the account in one emulator, or every installed one. |
 | `install` | `{"emulator":"dolphin","dry_run":false}` | An install job. `dry_run` defaults to `true`: the plan only. |
 | `update` | `{"emulator":"dolphin","kind":"flatpak","app_id":"…","dry_run":false}` | An update job for one existing install. |
-| `uninstall` | `{"emulator":"dolphin","dry_run":false}` | Removes a user-scoped Flatpak or AppImage. |
+| `uninstall` | `{"emulator":"dolphin","dry_run":false}` | Removes a user-scoped Flatpak, an AppImage, or an app in your own `~/Applications` on a Mac. |
 | `jobs`, `job`, `job.cancel` | `{}`, `{"id":"job_…"}` | Job history, one job, and stopping one. |
+| `android.cores` | `{"packages":{"com.retroarch":{"store":true,"cores":["snes9x"]}}}` | Tells the library what an Android app can see: RetroArch's cores and, in `installed`, the emulator apps. |
 
 `launch_plan` also accepts `emulator` and `core` overrides. It returns
 `available:false` with a stable `reason` (`EMULATOR_NOT_INSTALLED`,
 `CORE_REQUIRED`, `ROM_SELECTION_FAILED`, `LAUNCH_NOT_SUPPORTED`, ...) when the
-caller must install or select something first. On a foreign-OS target the
-library returns `OS_MISMATCH`/`OS_NOT_SUPPORTED_YET` rather than touching the
-local filesystem.
+caller must install or select something first.
 
 ## RetroAchievements
 
@@ -214,7 +272,7 @@ bindings/python/        ctypes binding
 data/                   Runtime catalogue
 tests/                  C++ tests plus the Python compatibility test suite
 emulibrary/             Python compatibility core (no HTTP server)
-docs/                   API and design notes
+docs/                   API reference, catalogue format and design notes
 tools/                  One-off catalogue patch scripts
 ```
 
@@ -226,6 +284,14 @@ tools/                  One-off catalogue patch scripts
   the filesystem root.
 - The native library is side-effect-free for launch: it returns a plan and lets
   the front-end decide whether and how to spawn it.
+
+## Documentation
+
+| Document | What's inside |
+| --- | --- |
+| [API reference](docs/API.md) | Every method, its payload and what it returns |
+| [Catalogue data](docs/DATA.md) | The JSON files, their fields, and how to add an emulator |
+| [Design](docs/DESIGN.md) | OS matching, layouts, launch plans, BIOS, saves and installs |
 
 ## Community
 
