@@ -12269,7 +12269,10 @@
    "platforms": [
     "xbox360"
    ],
-   "binaries": [],
+   "binaries": [
+    "xenia_canary",
+    "xenia-canary"
+   ],
    "binaries_windows": [
     "{win_localappdata}/Microsoft/WinGet/Links/xenia_canary.exe"
    ],
@@ -12295,6 +12298,27 @@
      "notes": [
       "Installed through App Installer (winget), which ships with Windows 11."
      ]
+    },
+    {
+     "id": "appimage",
+     "type": "appimage",
+     "repo": "xenia-canary/xenia-canary",
+     "asset": "^xenia_canary_linux\\.AppImage$",
+     "scope": "user",
+     "os": {
+      "families": [
+       "linux"
+      ],
+      "arch": [
+       "x86_64"
+      ]
+     },
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/xenia-canary/xenia-canary/releases",
+     "notes": [
+      "The project's own Linux build."
+     ]
     }
    ],
    "locations": [],
@@ -12306,11 +12330,16 @@
     "configs": false
    },
    "notes": [
-    "Windows-only Xbox 360 emulator. The catalogue previously mapped xbox360 to RetroArch, which has no Xbox 360 core and could never launch a game."
+    "Xbox 360 emulator for Windows and Linux. Linux uses Xenia Canary's own AppImage, which is x86-64 only."
    ],
    "sources": [
     {
      "url": "https://xenia.jp/",
+     "confidence": "documented"
+    },
+    {
+     "url": "https://github.com/xenia-canary/xenia-canary/releases",
+     "checked": "2026-12-24",
      "confidence": "documented"
     }
    ]
