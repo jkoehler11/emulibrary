@@ -68,7 +68,7 @@ Payload `{}`. Returns:
 ```json
 {
   "available": true,
-  "version": "1.12.0",
+  "version": "1.13.0",
   "os": {"family": "linux", "distro": "endeavouros", "version": "", "canonical": "linux/endeavouros"},
   "device": {"id": "linux-desktop", "label": "Linux desktop"},
   "catalog": {"platforms": 168, "emulators": 36, "bios_groups": 62},
@@ -107,6 +107,7 @@ missing from its source.
 Two more fields tell a front-end what an install will ask of the user, so it can say
 so first. `setup: "flatpak"` means this Linux has no Flatpak, as Ubuntu comes, and
 `install` adds the distribution's own `flatpak` package before the emulator.
+`setup: "libraries"` means the same for a system library an AppImage needs to start.
 `needs_admin: true` means the desktop will ask for an administrator's password, through
 `pkexec`. Without a desktop to ask with, the reason is `FLATPAK_NOT_AVAILABLE` or
 `NEEDS_SUDO`.

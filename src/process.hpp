@@ -66,8 +66,9 @@ struct HttpResponse {
 HttpResponse http_get(const std::string &url, const std::vector<std::string> &headers,
                       const Environment &env, int timeout_seconds);
 
-// POSTs a form. It may carry a password, so it goes in on curl's stdin and the
-// answer comes back on its stdout: neither is on a command line or on disk.
+// POSTs a form. It may carry a password, so it is never on a command line: curl
+// reads it from stdin. Without curl, wget reads it from a file only this user
+// can open, which is removed at once.
 HttpResponse http_post_form(const std::string &url, const std::vector<std::pair<std::string, std::string>> &form,
                             const Environment &env, int timeout_seconds);
 
