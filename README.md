@@ -53,7 +53,7 @@ emulator of their own.
 | DeSmuME | Nintendo DS | installs | installs | installs | — |
 | Dolphin | Nintendo GameCube, Nintendo Wii, Namco-Sega-Nintendo Triforce | installs | installs | installs | web page |
 | DuckStation | Sony PlayStation | installs | installs | installs | web page |
-| Eden | Nintendo Switch, Nintendo Switch 2 | finds it | installs | installs, Apple silicon only | web page |
+| Eden | Nintendo Switch, Nintendo Switch 2 | installs | installs | installs, Apple silicon only | web page |
 | EKA2L1 | Nokia N-Gage, Symbian | installs, x86-64 only | installs | installs, Apple silicon only | APK |
 | Flycast | Sega Dreamcast, Arcade, Sammy Atomiswave, Sega NAOMI, Sega NAOMI 2, Sega NAOMI GD-ROM | installs | installs | installs | APK |
 | Lime3DS | Nintendo 3DS, New Nintendo 3DS | installs | finds it | finds it | — |

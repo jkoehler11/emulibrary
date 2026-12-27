@@ -173,12 +173,71 @@ std::string system_manager(const json &method, const InstallHost &host) {
     return manager;
 }
 
-InstallPlan flatpak_plan(InstallPlan plan, const json &method, const InstallHost &host) {
+bool is_root() {
+#if defined(_WIN32)
+    return false;
+#else
+    return ::geteuid() == 0;
+#endif
+}
+
+// Whether the desktop can ask for an administrator's password: pkexec needs a
+// session with something to show the question in.
+bool desktop_asks(const InstallHost &host) {
+    if (host.family != "linux" || find_program("pkexec", host.env).empty()) return false;
+    const auto set = [&](const char *name) {
+        const auto found = host.env.find(name);
+        return found != host.env.end() && !found->second.empty();
+    };
+    return set("WAYLAND_DISPLAY") || set("DISPLAY");
+}
+
+// What to put before a command that needs administrator rights, or nothing
+// when this process has no way to get them.
+std::optional<std::vector<std::string>> admin_prefix(const InstallHost &host, bool allow_sudo) {
+    if (is_root()) return std::vector<std::string>{};
+    if (allow_sudo && ask({"sudo", "-n", "true"}, host.env, 4).ok()) return words({"sudo", "-n"});
+    if (desktop_asks(host)) return words({"pkexec"});
+    return std::nullopt;
+}
+
+// A new system updates itself in the background, and apt gives up at once when
+// something else holds its lock. Its package list may also be older than the
+// server's files; an apt too old for APT::Update ignores that.
+std::vector<std::string> manager_install(const std::string &manager, const std::string &package) {
+    if (manager == "pacman") return {"pacman", "-S", "--noconfirm", "--needed", package};
+    if (manager == "apt-get" || manager == "apt") {
+        return {manager, "-o", "APT::Update=true", "-o", "DPkg::Lock::Timeout=600", "install", "-y", package};
+    }
+    if (manager == "dnf") return {"dnf", "install", "-y", package};
+    if (manager == "zypper") return {"zypper", "--non-interactive", "install", package};
+    if (manager == "brew") return {"brew", "install", package};
+    return {};
+}
+
+// The distribution's own Flatpak package, for a system that comes without it,
+// as Ubuntu does. Empty where a package cannot be installed.
+std::vector<std::string> flatpak_package(const InstallHost &host) {
+    if (host.family != "linux" || !read_only_system(host.distro).empty()) return {};
+    const std::string manager = system_manager(json::object(), host);
+    return manager.empty() || manager == "brew" ? std::vector<std::string>{} : manager_install(manager, "flatpak");
+}
+
+InstallPlan flatpak_plan(InstallPlan plan, const json &method, const InstallHost &host, bool allow_sudo) {
     const std::string app = get_string(method, "app_id");
     if (app.empty()) return refused(plan, "FLATPAK_APP_ID_MISSING", "Fix the catalogue entry.");
     if (find_program("flatpak", host.env).empty()) {
         plan.notes = {"Flatpak is the recommended Linux install path because it is distro-independent."};
-        return refused(plan, "FLATPAK_NOT_AVAILABLE", "Install Flatpak first, then retry.");
+        std::vector<std::string> command = flatpak_package(host);
+        const auto prefix = command.empty() ? std::nullopt : admin_prefix(host, allow_sudo);
+        if (!prefix) {
+            return refused(plan, "FLATPAK_NOT_AVAILABLE", command.empty() ? "Install Flatpak first, then retry."
+                           : "Run `sudo " + command.front() + " install flatpak` in a terminal, then retry.");
+        }
+        const std::string manager = command.front();
+        command.insert(command.begin(), prefix->begin(), prefix->end());
+        plan.steps.push_back({"setup-flatpak", "preflight", "Install Flatpak using " + manager, command, 1800, true});
+        plan.warnings.push_back("Flatpak is not installed; the plan installs it first, which needs an administrator's password");
     }
     plan.scope = remote_scope(plan.scope);
     const std::string remote = get_string(method, "remote", "flathub");
@@ -200,7 +259,7 @@ InstallPlan flatpak_plan(InstallPlan plan, const json &method, const InstallHost
             plan.warnings.push_back("flathub is not configured for " + plan.scope + " installs; the plan adds it first");
         }
         plan.steps.push_back({"install", "installing", "Install " + app + " from Flathub",
-                              {"flatpak", "install", "--" + plan.scope, "--noninteractive", remote, app}, 1800,
+                              {"flatpak", "install", "--" + plan.scope, "--noninteractive", remote, app}, 7200,
                               plan.scope == "system"});
         if (plan.scope == "system") plan.warnings.push_back("a system-scope Flatpak may need authorization");
     }
@@ -236,21 +295,18 @@ InstallPlan system_plan(InstallPlan plan, const json &method, const InstallHost 
                        (host.family == "macos" ? "." : " on this distro/version. Use the Flatpak method instead."));
     }
     std::vector<std::string> install, verify;
-    if (manager == "pacman") install = {"pacman", "-S", "--noconfirm", package}, verify = {"pacman", "-Q", package};
-    else if (manager == "apt-get" || manager == "apt") install = {manager, "install", "-y", package}, verify = {"dpkg", "-s", package};
-    else if (manager == "dnf") install = {"dnf", "install", "-y", package}, verify = {"rpm", "-q", package};
-    else if (manager == "zypper") install = {"zypper", "--non-interactive", "install", package}, verify = {"rpm", "-q", package};
-    else if (manager == "brew") install = {"brew", "install", package}, verify = {"brew", "list", package};
-    else throw DomainError("PACKAGE_MANAGER_UNSUPPORTED", "unsupported package manager " + manager);
-    bool root = false;
-#if !defined(_WIN32)
-    root = ::geteuid() == 0;
-#endif
-    if (!root && manager != "brew") {  // Homebrew refuses to run as root
-        if (!allow_sudo || !ask({"sudo", "-n", "true"}, host.env, 4).ok()) {
+    install = manager_install(manager, package);
+    if (install.empty()) throw DomainError("PACKAGE_MANAGER_UNSUPPORTED", "unsupported package manager " + manager);
+    if (manager == "pacman") verify = {"pacman", "-Q", package};
+    else if (manager == "apt-get" || manager == "apt") verify = {"dpkg", "-s", package};
+    else if (manager == "brew") verify = {"brew", "list", package};
+    else verify = {"rpm", "-q", package};
+    if (manager != "brew") {  // Homebrew refuses to run as root
+        const auto prefix = admin_prefix(host, allow_sudo);
+        if (!prefix) {
             return refused(plan, "NEEDS_SUDO", "Run `sudo " + manager + " install " + package + "` manually, or use the Flatpak method.");
         }
-        install.insert(install.begin(), {"sudo", "-n"});
+        install.insert(install.begin(), prefix->begin(), prefix->end());
     }
     plan.steps = {{"install", "installing", "Install " + package + " using " + manager, install, 1800, manager != "brew"},
                   {"verify", "verifying", "Verify " + package + " is installed", verify, 60}};
@@ -427,7 +483,7 @@ InstallPlan method_plan(const InstallHost &host, const json &method, const std::
                        (source.empty() ? std::string() : " Get it from " + source));
     }
     if (scope.empty()) plan.scope = get_string(method, "scope", "user");
-    if (plan.type == "flatpak") return flatpak_plan(plan, method, host);
+    if (plan.type == "flatpak") return flatpak_plan(plan, method, host, allow_sudo);
     if (plan.type == "system") return system_plan(plan, method, host, allow_sudo);
     if (plan.type == "winget") return winget_plan(plan, method, host);
     if (plan.type == "portable_zip") return portable_plan(plan, method, host);
@@ -633,19 +689,32 @@ json describe_method(const InstallHost &host, json method, bool applicable) {
     const std::string type = lower(get_string(method, "type")), support = get_string(method, "runtime_support", "supported");
     const std::string package = package_for(method, host);
     std::string reason;
+    bool admin = false;  // the desktop asks for a password first
     if (!applicable) reason = "OS_NOT_SUPPORTED";
     else if (support == "planned") reason = "OS_NOT_SUPPORTED_YET";
     else if (support == "manual" || type == "manual") reason = "MANUAL_INSTALL_REQUIRED";
-    else if (type == "flatpak") reason = find_program("flatpak", host.env).empty() ? "FLATPAK_NOT_AVAILABLE" : "";
+    else if (type == "flatpak") {
+        if (find_program("flatpak", host.env).empty()) {
+            const bool possible = !flatpak_package(host).empty() && (is_root() || desktop_asks(host));
+            if (possible) method["setup"] = "flatpak";
+            else reason = "FLATPAK_NOT_AVAILABLE";
+            admin = possible && !is_root();
+        }
+    }
     else if (type == "winget") reason = package.empty() ? "WINGET_PACKAGE_ID_MISSING" : find_program("winget", host.env).empty() ? "WINGET_NOT_AVAILABLE" : "";
     else if (type == "appimage") reason = get_string(method, "sha256").empty() && get_string(method, "repo").empty() ? "UNVERIFIED_DOWNLOAD_REFUSED" : "";
     else if (type == "system") {
         reason = !read_only_system(host.distro).empty() ? "SYSTEM_READ_ONLY" : package.empty() ? "PACKAGE_NAME_MISSING"
                  : system_manager(method, host).empty() ? "PACKAGE_MANAGER_NOT_AVAILABLE" : "";
+        if (reason.empty() && host.family == "linux" && !is_root()) {
+            admin = desktop_asks(host);
+            if (!admin) reason = "NEEDS_SUDO";
+        }
     }
     method["package"] = text_or_null(package);
     method["applicable"] = applicable;
     method["available"] = reason.empty();
+    if (admin) method["needs_admin"] = true;
     method["reason"] = text_or_null(reason);
     return method;
 }
@@ -1213,7 +1282,19 @@ json JobRunner::run_steps(const JobPtr &job) {
         }
         if (!result.ok()) {
             std::string remediation;
-            if (plan.type == "flatpak") {
+            if (step.requires_root && step.command.front() == "pkexec") {
+                // pkexec's own exit codes: 126 when the question was closed, 127
+                // for a wrong password, no right to ask or nothing to ask with.
+                std::string by_hand = "sudo";
+                for (size_t i = 1; i < step.command.size(); ++i) {
+                    if (step.command[i] == "-o") ++i;
+                    else by_hand += " " + step.command[i];
+                }
+                const std::string retry = "Retry, or run `" + by_hand + "` in a terminal.";
+                if (result.code == 126) throw DomainError("ADMIN_DECLINED", "The password question was closed", retry);
+                if (result.code == 127) throw DomainError("ADMIN_REFUSED", "The system did not give administrator rights", retry);
+                remediation = "Check the job log, or run `" + by_hand + "` in a terminal.";
+            } else if (plan.type == "flatpak") {
                 remediation = plan.scope == "user" ? "Check the network and Flathub availability, then retry. "
                                                      "User-scoped Flatpak installs do not need sudo."
                                                    : "Check the job log; a system-scope Flatpak may need authorization.";

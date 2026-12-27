@@ -104,6 +104,13 @@ when it is for this OS and `available` when it could run now; if not, `reason`
 says why. Nothing is asked over the network, so a package may still turn out to be
 missing from its source.
 
+Two more fields tell a front-end what an install will ask of the user, so it can say
+so first. `setup: "flatpak"` means this Linux has no Flatpak, as Ubuntu comes, and
+`install` adds the distribution's own `flatpak` package before the emulator.
+`needs_admin: true` means the desktop will ask for an administrator's password, through
+`pkexec`. Without a desktop to ask with, the reason is `FLATPAK_NOT_AVAILABLE` or
+`NEEDS_SUDO`.
+
 ### `platform_mapping`
 
 Payload `{"platform": "snes"}`. Returns the platform's ROM folder, launcher,
@@ -303,7 +310,9 @@ app, AppImage. It returns a job:
 `state` is `planned` (a dry run), `queued`, `running`, `cancelling`,
 `succeeded`, `failed` or `cancelled`. A plan that cannot run gives a `failed`
 job whose `error.code` is the plan's `reason`, such as `FLATPAK_NOT_AVAILABLE`,
-`NEEDS_SUDO` or `MANUAL_INSTALL_REQUIRED`. While an emulator has an unfinished
+`NEEDS_SUDO` or `MANUAL_INSTALL_REQUIRED`. When the desktop asked for an administrator's
+password and did not get it, the code is `ADMIN_DECLINED` (the question was closed) or
+`ADMIN_REFUSED`. While an emulator has an unfinished
 job, another one for it answers `JOB_ACTIVE`.
 
 `update` also returns a job. It takes `kind` and what identifies the install:

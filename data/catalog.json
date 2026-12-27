@@ -12362,7 +12362,7 @@
       ]
      },
      "repo": "Eglantine-Community/Eglantine",
-     "asset": "^eglantine-windows-x86_64-pgo\\.zip$",
+     "asset": "windows-x86_64-pgo\\.zip$",
      "dest": "{win_localappdata}/emulibrary/portable/eden",
      "binaries": [
       "eglantine.exe"
@@ -12377,17 +12377,47 @@
      ]
     },
     {
-     "id": "manual-linux",
-     "type": "manual",
+     "id": "appimage",
+     "type": "appimage",
+     "repo": "Eglantine-Community/Eglantine",
+     "asset": "_linux-x86_64\\.AppImage$",
      "os": {
       "families": [
        "linux"
+      ],
+      "arch": [
+       "x86_64"
       ]
      },
-     "runtime_support": "manual",
+     "scope": "user",
+     "runtime_support": "supported",
      "confidence": "documented",
+     "source": "https://github.com/Eglantine-Community/Eglantine/releases",
      "notes": [
-      "Eden ships a Linux AppImage on eden-emu.dev and is not on Flathub. Put it in ~/Applications or ~/.local/bin and emulibrary detects it; nothing is downloaded automatically."
+      "Eden's Linux build comes from Eglantine, its successor fork, as on Windows and macOS.",
+      "Switch 2 titles are experimental there."
+     ]
+    },
+    {
+     "id": "appimage-arm64",
+     "type": "appimage",
+     "repo": "Eglantine-Community/Eglantine",
+     "asset": "_linux-aarch64\\.AppImage$",
+     "os": {
+      "families": [
+       "linux"
+      ],
+      "arch": [
+       "aarch64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/Eglantine-Community/Eglantine/releases",
+     "notes": [
+      "Eden's Linux build comes from Eglantine, its successor fork, as on Windows and macOS.",
+      "Switch 2 titles are experimental there."
      ]
     },
     {
@@ -12519,7 +12549,7 @@
     "saves": false,
     "save_import": false,
     "configs": false,
-    "install": false
+    "install": true
    },
    "notes": [
     "Eden is a Switch 1 emulator. The builds that boot Switch 2 titles are community forks of it (Eglantine, Lichii, Orchid); a binary or AppImage named after one of those is detected as this emulator, and Switch 2 support in them is experimental.",
