@@ -10093,6 +10093,9 @@
      "source": "https://rpcs3.net/download",
      "notes": [
       "The project's own Linux build. The Flatpak asks \"Do you wish to use this build anyway?\" before every game, with No as the default answer (rpcs3qt/gui_application.cpp)."
+     ],
+     "needs": [
+      "libOpenGL.so.0"
      ]
     },
     {
@@ -12018,7 +12021,11 @@
       ]
      },
      "confidence": "documented",
-     "source": "https://flathub.org/apps/io.github.lime3ds.Lime3DS"
+     "source": "https://github.com/Lime3DS/Lime3DS/releases",
+     "runtime_support": "manual",
+     "notes": [
+      "Lime3DS became Azahar, and Flathub installs Azahar in its place. A copy that is already installed is still found."
+     ]
     },
     {
      "id": "manual",
@@ -12362,7 +12369,7 @@
       ]
      },
      "repo": "Eglantine-Community/Eglantine",
-     "asset": "^eglantine-windows-x86_64-pgo\\.zip$",
+     "asset": "windows-x86_64-pgo\\.zip$",
      "dest": "{win_localappdata}/emulibrary/portable/eden",
      "binaries": [
       "eglantine.exe"
@@ -12377,17 +12384,53 @@
      ]
     },
     {
-     "id": "manual-linux",
-     "type": "manual",
+     "id": "appimage",
+     "type": "appimage",
+     "repo": "Eglantine-Community/Eglantine",
+     "asset": "_linux-x86_64\\.AppImage$",
      "os": {
       "families": [
        "linux"
+      ],
+      "arch": [
+       "x86_64"
       ]
      },
-     "runtime_support": "manual",
+     "scope": "user",
+     "runtime_support": "supported",
      "confidence": "documented",
+     "source": "https://github.com/Eglantine-Community/Eglantine/releases",
      "notes": [
-      "Eden ships a Linux AppImage on eden-emu.dev and is not on Flathub. Put it in ~/Applications or ~/.local/bin and emulibrary detects it; nothing is downloaded automatically."
+      "Eden's Linux build comes from Eglantine, its successor fork, as on Windows and macOS.",
+      "Switch 2 titles are experimental there."
+     ],
+     "needs": [
+      "libOpenGL.so.0"
+     ]
+    },
+    {
+     "id": "appimage-arm64",
+     "type": "appimage",
+     "repo": "Eglantine-Community/Eglantine",
+     "asset": "_linux-aarch64\\.AppImage$",
+     "os": {
+      "families": [
+       "linux"
+      ],
+      "arch": [
+       "aarch64"
+      ]
+     },
+     "scope": "user",
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/Eglantine-Community/Eglantine/releases",
+     "notes": [
+      "Eden's Linux build comes from Eglantine, its successor fork, as on Windows and macOS.",
+      "Switch 2 titles are experimental there."
+     ],
+     "needs": [
+      "libOpenGL.so.0"
      ]
     },
     {
@@ -12519,7 +12562,7 @@
     "saves": false,
     "save_import": false,
     "configs": false,
-    "install": false
+    "install": true
    },
    "notes": [
     "Eden is a Switch 1 emulator. The builds that boot Switch 2 titles are community forks of it (Eglantine, Lichii, Orchid); a binary or AppImage named after one of those is detected as this emulator, and Switch 2 support in them is experimental.",
@@ -14027,6 +14070,9 @@
      "source": "https://github.com/EKA2L1/EKA2L1/releases",
      "notes": [
       "The project's own Linux build."
+     ],
+     "needs": [
+      "libOpenGL.so.0"
      ]
     },
     {
@@ -14193,6 +14239,9 @@
      "source": "https://github.com/DCurrent/openbor/releases",
      "notes": [
       "The project's own Linux build."
+     ],
+     "needs": [
+      "libfuse.so.2"
      ]
     },
     {

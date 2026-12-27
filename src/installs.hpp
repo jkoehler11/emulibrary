@@ -109,6 +109,7 @@ private:
     void work();
     void run(const JobPtr &job);
     json execute(const JobPtr &job);
+    void run_setup(const JobPtr &job, const InstallStep &step);
     json run_steps(const JobPtr &job);
     json run_download(const JobPtr &job);
     RunResult stream(const JobPtr &job, const InstallStep &step, int from, int to);

@@ -210,6 +210,17 @@ std::string config_quote(const std::string &text) {
     return out + "\"";
 }
 
+// The last status line of `wget --server-response`: a redirect has its own.
+int wget_status(const RunResult &result) {
+    int status = 0;
+    for (const auto &line : result.lines) {
+        const std::string text = trim(line);
+        const size_t space = text.find(' ');
+        if (starts_with(text, "HTTP/") && space != std::string::npos) status = std::atoi(text.c_str() + space);
+    }
+    return status;
+}
+
 bool web_address(const std::string &url) {
     return starts_with(url, "https://") || starts_with(url, "http://");
 }
@@ -623,11 +634,8 @@ HttpResponse http_get(const std::string &url, const std::vector<std::string> &he
     for (const auto &line : result.lines) {
         const std::string text = trim(line);
         if (curl && starts_with(text, "status:")) response.status = std::atoi(text.c_str() + 7);
-        if (!curl && starts_with(text, "HTTP/")) {
-            const size_t space = text.find(' ');
-            if (space != std::string::npos) response.status = std::atoi(text.c_str() + space);
-        }
     }
+    if (!curl) response.status = wget_status(result);
     if (response.status == 0) {
         response.error = result.state == RunState::timed_out ? "timed out" : (result.lines.empty() ? result.error : result.lines.front());
         return response;
@@ -639,8 +647,9 @@ HttpResponse http_get(const std::string &url, const std::vector<std::string> &he
 HttpResponse http_post_form(const std::string &url, const std::vector<std::pair<std::string, std::string>> &form,
                             const Environment &env, int timeout_seconds) {
     HttpResponse response;
-    if (find_program("curl", env).empty()) {
-        response.error = "curl is not installed";
+    const bool curl = !find_program("curl", env).empty();
+    if (!curl && find_program("wget", env).empty()) {
+        response.error = "this needs curl or wget, and neither is installed";
         return response;
     }
     std::string body;
@@ -658,6 +667,24 @@ HttpResponse http_post_form(const std::string &url, const std::vector<std::pair<
     }
     RunOptions options;
     options.timeout_seconds = timeout_seconds + 5;
+    if (!curl) {
+        // wget takes a form from its command line, which others can read, or
+        // from a file: one only this user can open, gone when this returns.
+        const Removed sent{temp_file(fs::temp_directory_path(), "emulibrary-form")};
+        const Removed answer{temp_file(fs::temp_directory_path(), "emulibrary-answer")};
+        std::error_code ec;
+        std::ofstream(sent.path).close();
+        fs::permissions(sent.path, fs::perms::owner_read | fs::perms::owner_write, ec);
+        std::ofstream(sent.path, std::ios::binary) << body;
+        const RunResult result = run_program(
+            {"wget", "--no-verbose", "--server-response", "--content-on-error", "--tries=1", "--timeout=" + std::to_string(timeout_seconds),
+             "--user-agent=emulibrary/1", "--header=Accept: application/json", "--post-file=" + to_utf8(sent.path),
+             "-O", to_utf8(answer.path), "--", url}, env, options);
+        response.status = wget_status(result);
+        response.body = read_file(answer.path);
+        if (response.status == 0) response.error = result.state == RunState::timed_out ? "timed out" : "no answer";
+        return response;
+    }
     options.input = "data = " + config_quote(body) + "\n";
     const RunResult result = run_program(
         {"curl", "--disable", "--silent", "--show-error", "--proto", "=https,http", "--max-time", std::to_string(timeout_seconds),

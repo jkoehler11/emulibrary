@@ -1,5 +1,5 @@
 // Installs, updates, removals and their jobs, against stand-in host programs:
-// this test binary, copied under the names `flatpak`, `winget` and `curl`.
+// this test binary, copied under the names `flatpak`, `winget`, `curl`, `wget`, `pkexec` and `apt-get`.
 
 #include "emulibrary/emulibrary.h"
 #include "nlohmann/json.hpp"
@@ -14,6 +14,9 @@
 #include <string>
 #include <thread>
 #include <vector>
+#if defined(__linux__)
+#  include <unistd.h>
+#endif
 
 namespace fs = std::filesystem;
 using nlohmann::json;
@@ -98,7 +101,8 @@ void expect(const json &actual, const json &wanted, const json &whole, int line)
 // package, and `log` with every command line. -1: not a stand-in.
 int fake_program(int argc, char **argv) {
     const std::string name = fs::path(argv[0]).stem().string();
-    if (name != "flatpak" && name != "winget" && name != "curl") return -1;
+    if (name != "flatpak" && name != "winget" && name != "curl" && name != "wget" && name != "pkexec" && name != "apt-get" &&
+        name != "apt-cache") return -1;
     const std::vector<std::string> args(argv + 1, argv + argc);
     const fs::path state = env_of("FAKE_STATE");
     // The host's programs die on an AppImage's libraries.
@@ -111,6 +115,27 @@ int fake_program(int argc, char **argv) {
         return std::string();
     };
     const auto mode = env_of("FAKE_MODE");
+    if (name == "pkexec" || name == "apt-get") {  // flatpak, or a library
+        if (mode == "declined") return 126;
+        if (mode == "refused") return 127;
+        if (mode == "fail") return 100;
+        if (args.back() == "flatpak") fs::copy_file(argv[0], fs::path(argv[0]).parent_path() / "flatpak", fs::copy_options::overwrite_existing);
+        else write(fs::path(env_of("EMULIBRARY_LIBRARY_DIRS")) / "libfuse.so.2", "");
+        return 0;
+    }
+    if (name == "apt-cache") return 0;
+    if (name == "wget") {
+        std::cout << "  HTTP/1.1 302 Found\n  HTTP/1.1 " << (mode == "offline" ? 503 : 200) << " OK\n";
+        for (const auto &arg : args) {
+            if (arg.rfind("--post-file=", 0) != 0) continue;
+            const fs::path form = arg.substr(12);
+            if ((fs::status(form).permissions() & (fs::perms::group_all | fs::perms::others_all)) != fs::perms::none) return 1;
+            write(state / "form", slurp(form));
+            std::ofstream(state / "form-path") << form.string();
+        }
+        write(after("-O"), slurp(state / fs::path(args.back()).filename()));
+        return 0;
+    }
     if (name == "curl") {
         if (mode == "offline") {
             std::cout << "curl: (6) Could not resolve host\n";
@@ -244,6 +269,131 @@ void mac_tests(const fs::path &base, const fs::path &bin, const fs::path &state,
     (void)bin;
 }
 
+// A Linux without Flatpak, as Ubuntu comes: the distribution's package is part
+// of the plan, with a password the desktop asks for.
+void flatpak_setup_tests(const std::string &self, const fs::path &base, const fs::path &state, const fs::path &catalog) {
+#if defined(__linux__) && !defined(__ANDROID__)
+    if (::geteuid() == 0) return;  // root is asked for nothing
+    const fs::path bin = base / "bare-bin", home = base / "bare-home";
+    for (const auto &dir : {bin, home}) fs::create_directories(dir);
+    for (const char *name : {"pkexec", "apt-get"}) fs::copy_file(fs::absolute(fs::path(self)), bin / name);
+    const std::string path_before = env_of("PATH"), display_before = env_of("DISPLAY"), wayland_before = env_of("WAYLAND_DISPLAY");
+    set_env("PATH", bin.string());
+    set_env("WAYLAND_DISPLAY", "");
+    set_env("DISPLAY", ":9");
+    for (const char *file : {"remote", "installed-org.example.Flat", "log"}) fs::remove(state / file);
+    const auto open = [&](const std::string &distro) {
+        write(base / "os-release", "ID=" + distro + "\nVERSION_ID=26.04\n");
+        set_env("EMULIBRARY_OS_RELEASE", (base / "os-release").string());
+        const std::string config = json{{"home", home.string()}, {"data_dir", catalog.string()},
+                                        {"state_dir", (base / "bare-state").string()}}.dump();
+        EmuLibraryHandle *h = emulibrary_create(config.c_str());
+        assert(h);
+        return h;
+    };
+    const auto offered = [](EmuLibraryHandle *h, const std::string &type) {
+        const json row = data(h, "emulators")["emulators"][0];
+        for (const auto &method : row["install_methods"]) if (method["type"] == type) return method;
+        return json();
+    };
+    EmuLibraryHandle *h = open("ubuntu");
+    json method = offered(h, "flatpak");
+    EXPECT(method["available"], true, method);
+    EXPECT(method["setup"], "flatpak", method);
+    EXPECT(method["needs_admin"], true, method);
+    json job = data(h, "install", {{"emulator", "flat"}});
+    EXPECT(job["plan"]["steps"][0]["id"], "setup-flatpak", job);
+    EXPECT(job["plan"]["steps"][0]["command_display"],
+           "pkexec apt-get -o APT::Update=true -o DPkg::Lock::Timeout=600 install -y flatpak", job);
+    EXPECT(job["plan"]["steps"][1]["id"], "ensure-remote", job);
+
+    for (const auto &[mode, code] : std::vector<std::pair<std::string, std::string>>{
+             {"declined", "ADMIN_DECLINED"}, {"refused", "ADMIN_REFUSED"}, {"fail", "INSTALL_COMMAND_FAILED"}}) {
+        set_env("FAKE_MODE", mode);
+        job = finished(h, data(h, "install", {{"emulator", "flat"}, {"dry_run", false}}));
+        EXPECT(job["error"]["code"], code, job);
+        assert(job["error"]["remediation"].get<std::string>().find("`sudo apt-get install -y flatpak`") != std::string::npos);
+        assert(!fs::exists(bin / "flatpak"));
+    }
+    set_env("FAKE_MODE", "");
+    job = finished(h, data(h, "install", {{"emulator", "flat"}, {"dry_run", false}}));
+    EXPECT(job["state"], "succeeded", job);
+    EXPECT(job["result"]["version"], "1.2.3", job);
+    method = offered(h, "flatpak");  // from now on it is like any other
+    EXPECT(method["available"], true, method);
+    assert(!method.contains("setup") && !method.contains("needs_admin"));
+    emulibrary_destroy(h);
+
+    // No curl either: signing in to RetroAchievements uses wget, and leaves
+    // no password behind.
+    fs::copy_file(fs::absolute(fs::path(self)), bin / "wget");
+    write(state / "account", R"({"Success":true,"User":"Me","Token":"t0ken"})");
+    set_env("EMULIBRARY_CHEEVOS_API", "https://example.org/account");
+    h = open("ubuntu");
+    EXPECT(data(h, "cheevos.connect", {{"username", "me"}, {"password", "p&ss w0rd"}})["token"], "t0ken", nullptr);
+    EXPECT(json(slurp(state / "form")), "r=login2&u=me&p=p%26ss%20w0rd", nullptr);
+    assert(slurp(state / "log").find("w0rd") == std::string::npos);
+    assert(!fs::exists(slurp(state / "form-path")));
+    emulibrary_destroy(h);
+    set_env("EMULIBRARY_CHEEVOS_API", "");
+
+    // An AppImage that would install and never start gets its library first.
+    fs::copy_file(fs::absolute(fs::path(self)), bin / "apt-cache");
+    set_env("EMULIBRARY_LIBRARY_DIRS", (base / "lib").string());
+    h = open("ubuntu");
+    const auto needy = [&] {
+        const json all = data(h, "emulators");
+        for (const auto &row : all["emulators"]) if (row["id"] == "needy") return json(row["install_methods"][0]);
+        return json();
+    };
+    EXPECT(needy()["setup"], "libraries", needy());
+    EXPECT(needy()["needs_admin"], true, needy());
+    set_env("FAKE_MODE", "declined");
+    job = finished(h, data(h, "install", {{"emulator", "needy"}, {"dry_run", false}}));
+    EXPECT(job["error"]["code"], "ADMIN_DECLINED", job);
+    set_env("FAKE_MODE", "");
+    job = finished(h, data(h, "install", {{"emulator", "needy"}, {"dry_run", false}}));
+    EXPECT(job["state"], "succeeded", job);
+    EXPECT(job["plan"]["steps"][0]["description"], "Install libfuse2t64 using apt-get", job);
+    assert(fs::is_regular_file(job["result"]["path"].get<std::string>()));
+    assert(!needy().contains("setup"));
+    job = data(h, "install", {{"emulator", "needy"}});  // the library is there now
+    EXPECT(job["plan"]["steps"][0]["id"], "download", job);
+    emulibrary_destroy(h);
+    // Where nothing can add it, the install goes on with a warning.
+    fs::remove_all(base / "lib");
+    set_env("DISPLAY", "");
+    h = open("ubuntu");
+    job = data(h, "install", {{"emulator", "needy"}});
+    EXPECT(job["plan"]["steps"][0]["id"], "download", job);
+    EXPECT(job["plan"]["warnings"].size(), 1u, job);
+    emulibrary_destroy(h);
+    set_env("DISPLAY", ":9");
+    set_env("EMULIBRARY_LIBRARY_DIRS", "");
+
+    // Nothing to ask with, and a system that takes no packages.
+    fs::remove(bin / "flatpak");
+    set_env("DISPLAY", "");
+    h = open("ubuntu");
+    EXPECT(offered(h, "flatpak")["reason"], "FLATPAK_NOT_AVAILABLE", nullptr);
+    job = finished(h, data(h, "install", {{"emulator", "flat"}, {"dry_run", false}}));
+    EXPECT(job["error"]["code"], "FLATPAK_NOT_AVAILABLE", job);
+    EXPECT(job["error"]["remediation"], "Run `sudo apt-get install flatpak` in a terminal, then retry.", job);
+    emulibrary_destroy(h);
+    set_env("DISPLAY", ":9");
+    h = open("steamos");
+    EXPECT(offered(h, "flatpak")["reason"], "FLATPAK_NOT_AVAILABLE", nullptr);
+    emulibrary_destroy(h);
+
+    set_env("PATH", path_before);
+    set_env("DISPLAY", display_before);
+    set_env("WAYLAND_DISPLAY", wayland_before);
+    set_env("EMULIBRARY_OS_RELEASE", "");
+#else
+    (void)self, (void)base, (void)state, (void)catalog;
+#endif
+}
+
 int install_tests(const std::string &self, const std::string &root) {
 #if defined(__ANDROID__)
     (void)self, (void)root;
@@ -274,6 +424,8 @@ int install_tests(const std::string &self, const std::string &root) {
                                       {{"id", "flatpak"}, {"type", "flatpak"}, {"app_id", "org.example.Flat"}}})),
         emulator("win", json::array({{{"id", "winget"}, {"type", "winget"}, {"package", "Example.Win"}}})),
         emulator("image", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}, {"sha256", hello}}})),
+        emulator("needy", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}, {"sha256", hello},
+                                        {"needs", json::array({"libfuse.so.2"})}}})),
         emulator("forged", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}, {"sha256", std::string(64, '0')}}})),
         emulator("unpinned", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}}})),
         emulator("released", json::array({{{"id", "flatpak"}, {"type", "flatpak"}, {"app_id", "org.example.Released"}},
@@ -486,6 +638,7 @@ int install_tests(const std::string &self, const std::string &root) {
     EXPECT(again["jobs"][0]["error"]["code"], "JOB_INTERRUPTED", again["jobs"][0]);
     emulibrary_destroy(h);
 
+    flatpak_setup_tests(self, base, state, catalog);
     mac_tests(base, bin, state, catalog);
 
     // With EMULIBRARY_TEST_REAL_INSTALL, one real emulator from its real

@@ -140,6 +140,11 @@ A project that publishes only test builds has no "latest" release on GitHub. `"p
 beside `repo` and `asset` takes the newest release of any kind that has a matching asset (Visual
 Pinball 10.9, which also deletes its older builds, so a pinned `url` would soon stop working).
 
+`"needs": ["libOpenGL.so.0"]` names the system libraries the AppImage expects and does not carry. A
+new Ubuntu has neither that one nor `libfuse.so.2`, and the emulator would install and then never
+start. The native library installs the distribution's package for it first; the package names are in
+`library_package()` in `src/installs.cpp`. Start an AppImage on a new system before adding it here.
+
 #### Installing on a Mac
 
 `"type": "mac_app"` copies one app from its project's own release into `~/Applications`, which

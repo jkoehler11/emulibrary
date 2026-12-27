@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import unittest
 
 from emulibrary.core.catalog import Catalog
@@ -155,6 +156,21 @@ class CatalogTests(unittest.TestCase):
                     self.assertTrue(load_specs(self.catalog, family)["retroarch"].platform_cores[platform_id], (platform_id, family))
         for alias, platform_id in (("flash", "browser"), ("vpinball", "visual-pinball"), ("bk-0010", "bk")):
             self.assertEqual(self.catalog.find_platform(alias).id, platform_id)
+
+    def test_eden_downloads_match_the_names_eglantine_uses(self):
+        # The release's own file names: one renamed file is an emulator nobody can install.
+        names = [f"eglantine_v1.1.0_{name}" for name in (
+            "linux-aarch64-pgo.AppImage", "linux-aarch64.AppImage", "linux-aarch64.AppImage.zsync",
+            "linux-x86_64-pgo.AppImage", "linux-x86_64.AppImage", "linux-x86_64.AppImage.zsync", "linux-x86_64.tar.gz",
+            "macos-arm64.zip", "windows-x86_64-pgo.zip", "windows-x86_64.zip")]
+        found = {method.id: [name for name in names if re.search(method.asset, name)]
+                 for method in self.catalog.emulators["eden"].install_methods if method.asset}
+        self.assertEqual(found, {
+            "portable": ["eglantine_v1.1.0_windows-x86_64-pgo.zip"],
+            "appimage": ["eglantine_v1.1.0_linux-x86_64.AppImage"],
+            "appimage-arm64": ["eglantine_v1.1.0_linux-aarch64.AppImage"],
+            "app": ["eglantine_v1.1.0_macos-arm64.zip"],
+        })
 
     def test_ps5_and_switch_2_are_covered(self):
         """RomM knows PS5 and Switch 2; the catalogue has to resolve both.

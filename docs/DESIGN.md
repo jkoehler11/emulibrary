@@ -245,12 +245,15 @@ flag, and remediation. Providers:
 
 - **Flatpak** (default on Linux): user scope, `flatpak install --user --noninteractive flathub
   <app>`, optional `remote-add`, then `flatpak info --show-version`. No sudo; system scope reports
-  possible polkit authorization instead of prompting.
-- **System**: distro/version-gated package names; preflight checks the manager and package;
-  refuses unless root or explicitly allowed passwordless `sudo -n`.
+  possible polkit authorization instead of prompting. The native library adds the distribution's
+  `flatpak` package first where there is none.
+- **System**: distro/version-gated package names; preflight checks the manager and package.
+  Administrator rights come from being root, from explicitly allowed passwordless `sudo -n`, or, in
+  the native library, from the desktop's own password question (`pkexec`); otherwise it refuses.
 - **winget** (Windows): the package id from the catalogue, without prompts.
 - **AppImage**: requires SHA-256, downloads to a managed data directory, verifies before
-  `chmod`/rename; unverified downloads are refused.
+  `chmod`/rename; unverified downloads are refused. The native library first installs a system
+  library the method `needs` and the host lacks, or warns where it cannot.
 - **Portable archive** and **Mac app**: a release from the emulator's own project, checked against
   its published or pinned SHA-256 and unpacked into the user's data folder, or `~/Applications`.
   The native library runs these.
