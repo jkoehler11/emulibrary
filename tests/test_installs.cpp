@@ -172,12 +172,16 @@ int fake_program(int argc, char **argv) {
         std::cout << "Installation complete.\n";
         if (mode == "odd-exit") return 43;
     } else if (args[0] == "uninstall") {
-        fs::remove(mark);
+        if (mode == "stays") return 0;
+        fs::remove(name == "winget" && package.empty() ? state / ("installed-" + after("--product-code").substr(0, after("--product-code").find('_'))) : mark);
+        if (name == "winget") fs::remove(env_of("FAKE_PROGRAM"));
     } else if (args[0] == "info") {
         if (!fs::exists(mark)) return 1;
         std::cout << "ID: " << package << "\nVersion: " << slurp(mark) << "\n";
     } else if (args[0] == "list" && name == "winget") {
-        if (fs::exists(mark)) std::cout << "Name      Id      Version\n----\nEmu 64 2.0  " << package << "  " << slurp(mark) << "  winget\n";
+        const bool hidden = mode == "unlisted" || (mode == "inexact" && std::find(args.begin(), args.end(), "--exact") != args.end());
+        if (mode == "inexact") std::cout << "Emu 64 beta  " << package << ".Beta  9.9  winget\n";
+        if (fs::exists(mark) && !hidden) std::cout << "Name      Id      Version\n----\nEmu 64 2.0  " << package << "  " << slurp(mark) << "  winget\n";
         else std::cout << "No installed package found matching input criteria.\n";
     } else if (args[0] == "list") {
         const bool scopes = line.find("installation") != std::string::npos;
@@ -423,6 +427,17 @@ int install_tests(const std::string &self, const std::string &root) {
         emulator("flat", json::array({{{"id", "manual"}, {"type", "manual"}, {"source", "https://example.org"}},
                                       {{"id", "flatpak"}, {"type", "flatpak"}, {"app_id", "org.example.Flat"}}})),
         emulator("win", json::array({{{"id", "winget"}, {"type", "winget"}, {"package", "Example.Win"}}})),
+        [&] {
+            json row = emulator("winapp", json::array({{{"id", "winget"}, {"type", "winget"}, {"package", "Example.App"}, {"installer_type", "inno"},
+                                                        {"portable_data", json::array({"portable"})}}}));
+            row["binaries_windows"] = json::array({"{home}/winapp/app.exe"});
+            return row;
+        }(),
+        [&] {
+            json row = emulator("winkeep", json::array({{{"id", "winget"}, {"type", "winget"}, {"package", "Example.Keep"}, {"uninstall", false}}}));
+            row["binaries_windows"] = json::array({"{home}/winkeep/app.exe"});
+            return row;
+        }(),
         emulator("image", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}, {"sha256", hello}}})),
         emulator("needy", json::array({{{"id", "appimage"}, {"type", "appimage"}, {"url", "https://example.org/Tool.AppImage"}, {"sha256", hello},
                                         {"needs", json::array({"libfuse.so.2"})}}})),
@@ -517,6 +532,57 @@ int install_tests(const std::string &self, const std::string &root) {
     job = finished(h, data(h, "update", {{"emulator", "win"}, {"kind", "winget"}, {"package_id", "Example.Win"}, {"dry_run", false}}));
     EXPECT(job["state"], "failed", job);  // the old version being there is no success
     set_env("FAKE_MODE", "");
+
+    // Some packages are in winget's list but not found with --exact, and MAME's is in neither: its program is the evidence.
+    const fs::path app = home / "winapp" / "app.exe";
+    set_env("FAKE_MODE", "unlisted");
+    job = finished(h, data(h, "install", {{"emulator", "winapp"}, {"dry_run", false}}));
+    EXPECT(job["error"]["code"], "INSTALL_VERIFY_FAILED", job);
+    write(app, "x");
+    job = finished(h, data(h, "install", {{"emulator", "winapp"}, {"dry_run", false}}));
+    EXPECT(job["state"], "succeeded", job);
+    set_env("FAKE_MODE", "inexact");
+    job = data(h, "install", {{"emulator", "winapp"}});
+    EXPECT(job["plan"]["already_installed"], true, job);
+    const json change = {{"emulator", "winapp"}, {"kind", "winget"}, {"package_id", "Example.App"}};
+    job = data(h, "update", change);
+    EXPECT(job["plan"]["steps"][0]["command"][1], "install", job);
+    set_env("FAKE_MODE", "");
+    job = data(h, "update", change);
+    EXPECT(job["plan"]["steps"][0]["command"][1], "upgrade", job);
+    assert(slurp(state / "log").find("--id Example.App --exact --silent --accept-package-agreements --accept-source-agreements "
+                                     "--disable-interactivity --installer-type inno") != std::string::npos);
+#if defined(_WIN32)
+    // A removal: what winget installed, unless saves would go with it.
+    const auto listed = [&](const std::string &id) {
+        const json all = data(h, "emulators");
+        for (const auto &row : all["emulators"]) if (row["id"] == id) return json(row);
+        return json();
+    };
+    json found = listed("winapp");
+    EXPECT(found["installs"][0]["removable"], true, found);
+    EXPECT(found["installs"][0]["manager"], "winget", found);
+    write(app.parent_path() / "portable" / "save", "mine");
+    EXPECT(refusal(h, "uninstall", {{"emulator", "winapp"}, {"dry_run", false}}), "UNINSTALL_WOULD_LOSE_DATA", nullptr);
+    EXPECT(refusal(h, "update", change), "UPDATE_WOULD_LOSE_DATA", nullptr);
+    fs::remove_all(app.parent_path() / "portable");
+    set_env("FAKE_PROGRAM", app.string());
+    EXPECT(data(h, "uninstall", {{"emulator", "winapp"}, {"kind", "native"}})["command"][3], "Example.App", nullptr);
+    assert(fs::exists(app));
+    set_env("FAKE_MODE", "inexact");
+    json removed = data(h, "uninstall", {{"emulator", "winapp"}, {"dry_run", false}});
+    EXPECT(removed["removed"], true, removed);
+    EXPECT(removed["command"][3], "Example.App_Microsoft.Winget.Source_8wekyb3d8bbwe", removed);
+    assert(!fs::exists(app));
+    set_env("FAKE_MODE", "");
+    write(app, "x");  // a copy winget never installed
+    EXPECT(refusal(h, "uninstall", {{"emulator", "winapp"}, {"dry_run", false}}), "UNINSTALL_SYSTEM_MANAGED", nullptr);
+    write(home / "winkeep" / "app.exe", "x");
+    found = listed("winkeep");
+    EXPECT(found["installs"][0].contains("removable"), false, found);
+    EXPECT(refusal(h, "uninstall", {{"emulator", "winkeep"}, {"dry_run", false}}), "UNINSTALL_SYSTEM_MANAGED", nullptr);
+#endif
+    fs::remove_all(app.parent_path());
 
     // AppImage: verified, then put in place in one step.
     job = finished(h, data(h, "install", {{"emulator", "image"}, {"dry_run", false}}));
