@@ -78,6 +78,7 @@ std::string file_component(const std::string &name, const std::string &fallback)
 struct WingetRow {
     bool installed = false;
     std::string version;
+    bool exact = true;  // whether `--exact` finds it, so whether upgrade and uninstall do
 };
 
 std::vector<std::string> winget_list(const std::string &package) {
@@ -85,16 +86,51 @@ std::vector<std::string> winget_list(const std::string &package) {
 }
 
 WingetRow winget_row(const std::string &package, const Environment &env) {
-    static const std::regex version(R"(\b(\d+(?:\.\d+){1,3})\b)");
-    for (const auto &line : ask(winget_list(package), env, 120).lines) {
-        const std::string text = lower(line);
-        if (text.find(lower(package)) == std::string::npos || text.find("no installed package") != std::string::npos) continue;
-        // After the id: the name column may hold a number of its own.
-        const std::string rest = line.substr(text.rfind(lower(package)) + package.size());
-        std::smatch match;
-        return {true, std::regex_search(rest, match, version) ? match[1].str() : std::string()};
+    static const std::regex version(R"(^\s+(\d+(?:\.\d+){0,3})\b)");
+    // winget puts some portable packages (Cemu) in its list and still answers
+    // "no installed package" when asked for that id with --exact.
+    for (const bool exact : {true, false}) {
+        auto command = winget_list(package);
+        if (!exact) command.erase(std::find(command.begin(), command.end(), "--exact"));
+        for (const auto &line : ask(command, env, 120).lines) {
+            const auto at = lower(line).rfind(lower(package));
+            if (at == std::string::npos) continue;
+            // After the id: the name column may hold a number of its own, and
+            // Cemu.Cemu.Experimental is another package.
+            const std::string rest = line.substr(at + package.size());
+            if (rest.empty() || !std::isspace(static_cast<unsigned char>(rest[0]))) continue;
+            std::smatch match;
+            return {true, std::regex_search(rest, match, version) ? match[1].str() : std::string(), exact};
+        }
     }
     return {};
+}
+
+// How a portable package is registered; the one name `winget uninstall` takes
+// for a package that --exact does not find.
+std::string winget_product_code(const std::string &package) { return package + "_Microsoft.Winget.Source_8wekyb3d8bbwe"; }
+
+const json *winget_method(const InstallHost &host) {
+    const auto methods = host.emulator.find("install_methods");
+    if (methods == host.emulator.end()) return nullptr;
+    for (const auto &method : *methods) {
+        if (lower(get_string(method, "type")) == "winget" && applies(host, method)) return &method;
+    }
+    return nullptr;
+}
+
+// winget deletes the folder an archive brought, with whatever is in it. Some
+// emulators keep saves there once the user has asked for a portable setup.
+void refuse_data_loss(const InstallHost &host, const json &method, const std::string &code) {
+    for (const auto &install : host.detected.value("installs", json::array())) {
+        std::error_code ec;
+        const fs::path folder = fs::weakly_canonical(from_utf8(get_string(install, "path")), ec).parent_path();
+        for (const auto &name : string_list(method, "portable_data")) {
+            if (folder.empty() || !fs::exists(folder / from_utf8(name), ec)) continue;
+            throw DomainError(code, get_string(host.emulator, "name") + " keeps its saves and settings in its own folder here, and winget would delete them: " + to_utf8(folder),
+                              "Copy that folder somewhere safe, then use winget yourself.");
+        }
+    }
 }
 
 struct Release {
@@ -371,6 +407,8 @@ InstallPlan winget_plan(InstallPlan plan, const json &method, const InstallHost 
             plan.provider["location"] = to_utf8(*folder);
             command.insert(command.end(), {"--location", to_utf8(*folder)});
         }
+        const std::string installer = get_string(method, "installer_type");
+        if (!installer.empty()) command.insert(command.end(), {"--installer-type", installer});
         plan.steps.push_back({"install", "installing", "Install " + package + " with winget", command, 3600});
     }
     plan.steps.push_back({"verify", "verifying", "Verify that " + package + " is installed", winget_list(package), 180});
@@ -378,6 +416,11 @@ InstallPlan winget_plan(InstallPlan plan, const json &method, const InstallHost 
                   "an installer that needs elevation reports INSTALL_NEEDS_ELEVATION."};
     plan.provider["package_id"] = package;
     plan.provider["version"] = text_or_null(row.version);
+    // MAME's package only unpacks: winget never lists it, but its program is there.
+    plan.provider["binaries"] = json::array();
+    for (const auto &binary : string_list(host.emulator, "binaries_windows")) {
+        if (const auto path = host.expand(binary)) plan.provider["binaries"].push_back(to_utf8(*path));
+    }
     return plan;
 }
 
@@ -883,8 +926,13 @@ InstallPlan plan_update(const InstallHost &host, const json &payload) {
         const std::string package = trim(get_string(payload, "package_id"));
         if (package.empty()) throw DomainError("WINGET_PACKAGE_ID_MISSING", "This install has no winget package id.");
         if (find_program("winget", host.env).empty()) throw DomainError("WINGET_NOT_AVAILABLE", "winget is not installed.");
+        const json *method = winget_method(host);
+        if (method) refuse_data_loss(host, *method, "UPDATE_WOULD_LOSE_DATA");
+        // `install` replaces a package that `upgrade` cannot find with the newest one.
+        const WingetRow row = winget_row(package, host.env);
+        const std::string verb = row.installed && !row.exact ? "install" : "upgrade";
         plan.steps = {{"update", "installing", "Update " + plan.name + " with winget",
-                       {"winget", "upgrade", "--id", package, "--exact", "--silent", "--accept-package-agreements",
+                       {"winget", verb, "--id", package, "--exact", "--silent", "--accept-package-agreements",
                         "--accept-source-agreements", "--disable-interactivity"}, 3600},
                       {"verify", "verifying", "Verify " + package, winget_list(package), 180}};
         plan.provider = {{"package_id", package}};
@@ -923,6 +971,36 @@ json uninstall(const InstallHost &host, const json &payload) {
         if (!result.ok()) {
             const std::string detail = trim(tail(result));
             throw DomainError("FLATPAK_UNINSTALL_FAILED", detail.empty() ? "flatpak exited " + std::to_string(result.code) : detail);
+        }
+        action["output"] = trim(tail(result));
+    } else if (get_string(target, "manager") == "winget") {
+        const json *method = winget_method(host);
+        const std::string package = method ? package_for(*method, host) : std::string();
+        const WingetRow row = package.empty() ? WingetRow{} : winget_row(package, host.env);
+        if (!row.installed) {
+            throw DomainError("UNINSTALL_SYSTEM_MANAGED", "winget does not know this copy of " + name + ".",
+                              "Remove it in Windows Settings, Apps, or delete its folder.");
+        }
+        refuse_data_loss(host, *method, "UNINSTALL_WOULD_LOSE_DATA");
+        auto command = words({"winget", "uninstall"});
+        if (row.exact) command.insert(command.end(), {"--id", package, "--exact"});
+        else command.insert(command.end(), {"--product-code", winget_product_code(package)});
+        command.insert(command.end(), {"--silent", "--accept-source-agreements", "--disable-interactivity"});
+        const fs::path program = from_utf8(get_string(target, "path"));
+        action["package"] = package;
+        action["path"] = to_utf8(program);
+        action["command"] = command;
+        if (dry_run) return action;
+        const RunResult result = ask(command, host.env, 900);
+        // An uninstaller can finish after winget has answered: the program
+        // being gone is the evidence, not the exit code.
+        std::error_code ec;
+        const auto there = [&] { return fs::exists(fs::symlink_status(program, ec)); };
+        for (int i = 0; i < (result.ok() ? 60 : 0) && there(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        if (there()) {
+            const std::string detail = trim(tail(result));
+            throw DomainError("UNINSTALL_FAILED", name + " is still installed" + (detail.empty() || result.ok() ? "." : ": " + detail),
+                              "Close " + name + " and allow the change if Windows asks, or remove it in Windows Settings, Apps.");
         }
         action["output"] = trim(tail(result));
     } else if (get_bool(target, "removable")) {
@@ -1354,7 +1432,12 @@ json JobRunner::run_steps(const JobPtr &job) {
             // A winget exit code is not evidence either way; its list is.
             const WingetRow row = winget_row(package, plan.env);
             if (row.installed) version = row.version;
-            if (step.id == "verify" && !row.installed) {
+            const auto unpacked = [&] {
+                const auto binaries = string_list(plan.provider, "binaries");
+                std::error_code ec;
+                return std::any_of(binaries.begin(), binaries.end(), [&](const std::string &path) { return fs::is_regular_file(from_utf8(path), ec); });
+            };
+            if (step.id == "verify" && !row.installed && !unpacked()) {
                 throw DomainError("INSTALL_VERIFY_FAILED", "winget finished but " + package + " is not in `winget list`",
                                   "Check the job log: the installer may have needed elevation.");
             }

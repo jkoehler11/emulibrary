@@ -184,7 +184,7 @@ Configuration passed to `emulibrary_create` is optional and may contain:
 | `cheevos.login`, `cheevos.logout` | `{"username":"me","token":"…","dry_run":false}` | Writes or clears the account in one emulator, or every installed one. |
 | `install` | `{"emulator":"dolphin","dry_run":false}` | An install job. `dry_run` defaults to `true`: the plan only. |
 | `update` | `{"emulator":"dolphin","kind":"flatpak","app_id":"…","dry_run":false}` | An update job for one existing install. |
-| `uninstall` | `{"emulator":"dolphin","dry_run":false}` | Removes a user-scoped Flatpak, an AppImage, or an app in your own `~/Applications` on a Mac. |
+| `uninstall` | `{"emulator":"dolphin","dry_run":false}` | Removes a user-scoped Flatpak, an AppImage, what winget installed on Windows, or an app in your own `~/Applications` on a Mac. |
 | `jobs`, `job`, `job.cancel` | `{}`, `{"id":"job_…"}` | Job history, one job, and stopping one. |
 | `android.cores` | `{"packages":{"com.retroarch":{"store":true,"cores":["snes9x"]}}}` | Tells the library what an Android app can see: RetroArch's cores and, in `installed`, the emulator apps. |
 

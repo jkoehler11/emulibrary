@@ -327,7 +327,12 @@ job, another one for it answers `JOB_ACTIVE`.
 `uninstall` takes an optional `kind` and answers when it is done. It removes a
 user-scoped Flatpak, an AppImage in a user-managed folder or a Mac app in the
 user's own `~/Applications`, keeps the emulator's own data, and refuses anything
-a package manager owns. It does not remove a portable archive's folder yet, unless
+a package manager owns. On Windows it removes what winget installed, which its
+row marks with `"removable": true` and `"manager": "winget"`; Windows may ask for
+permission. RetroArch and MAME have no such mark: RetroArch's own uninstaller
+deletes cores, saves and states, and winget only unpacks MAME. A Cemu or ares set
+up as portable keeps its saves in the folder winget would delete, so that answers
+`UNINSTALL_WOULD_LOSE_DATA`, and an update of it `UPDATE_WOULD_LOSE_DATA`. It does not remove a portable archive's folder yet, unless
 an AppImage is what it held: that answers `UNINSTALL_SYSTEM_MANAGED`, and the user
 deletes the folder.
 

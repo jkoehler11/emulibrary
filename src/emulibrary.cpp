@@ -1143,6 +1143,27 @@ json detect_emulator(const Catalog &catalog, const json &emulator, const PathCon
                                 {"path", found}, {"scope", under_home(found) ? "user" : "system"}, {"evidence", "installer path"}});
         }
     }
+    // winget can remove what it installed, except where the emulator's own
+    // uninstaller deletes the player's saves ("uninstall": false) or the
+    // package only unpacks a folder ("location").
+    if (ctx.family == "windows") {
+        const json methods = emulator.value("install_methods", json::array());
+        const bool winget = std::any_of(methods.begin(), methods.end(), [](const json &method) {
+            return lower(get_string(method, "type")) == "winget" && get_bool(method, "uninstall", true) && get_string(method, "location").empty();
+        });
+        for (auto &install : installs) {
+            if (!winget || get_string(install, "kind") != "native") continue;
+            const fs::path program = from_utf8(get_string(install, "path"));
+            for (const auto &binary_template : string_list(emulator, "binaries_windows")) {
+                if (binary_template.find("/emulibrary/portable/") != std::string::npos) continue;
+                const auto path = ctx.expand(binary_template);
+                std::error_code ec;
+                if (!path || !fs::equivalent(*path, program, ec) || ec) continue;
+                install["removable"] = true;
+                install["manager"] = "winget";
+            }
+        }
+    }
     // A Mac app is a bundle dragged into /Applications or ~/Applications; it
     // is never on PATH. The catalogue names the bundles ("PCSX2*.app" covers
     // PCSX2's versioned release name) and the install is the executable inside.

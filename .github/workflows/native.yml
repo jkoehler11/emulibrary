@@ -144,3 +144,25 @@ jobs:
           name: EmuLibrary-macos-x86_64
           path: package
           if-no-files-found: error
+
+  # Stand-ins cannot tell how a real package registers itself, and packages
+  # change: PPSSPP's turned from an installer into a zip, and was lost.
+  winget:
+    needs: build
+    runs-on: windows-2025  # windows-2022 has no winget
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        emulators:
+          - ruffle ppsspp cemu mame retroarch
+          - pcsx2 duckstation mgba melonds azahar
+          - xemu ares desmume xenia shadps4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: EmuLibrary-windows-x64
+          path: package
+      - name: Install, find and remove real emulators
+        run: python tests/winget_real.py package/emulibrary.dll ${{ matrix.emulators }}

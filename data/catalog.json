@@ -5703,8 +5703,10 @@
      "confidence": "documented",
      "source": "https://github.com/microsoft/winget-pkgs",
      "notes": [
-      "Installed through App Installer (winget), which ships with Windows 11."
-     ]
+      "Installed through App Installer (winget), which ships with Windows 11.",
+      "RetroArch's own uninstaller deletes its whole folder: cores, saves and states. So it is never run from here."
+     ],
+     "uninstall": false
     },
     {
      "id": "flatpak",
@@ -8706,8 +8708,10 @@
      "confidence": "documented",
      "source": "https://github.com/microsoft/winget-pkgs",
      "notes": [
-      "Installed through App Installer (winget), which ships with Windows 11."
-     ]
+      "Installed through App Installer (winget), which ships with Windows 11.",
+      "The package also holds a portable zip, which keeps its settings elsewhere and which winget cannot update."
+     ],
+     "installer_type": "inno"
     },
     {
      "id": "flatpak",
@@ -9094,7 +9098,8 @@
    ],
    "binaries_windows": [
     "{program_files}/PPSSPP/PPSSPPWindows64.exe",
-    "{program_files}/PPSSPP/PPSSPPWindows.exe"
+    "{program_files}/PPSSPP/PPSSPPWindows.exe",
+    "{win_localappdata}/Microsoft/WinGet/Packages/PPSSPPTeam.PPSSPP_Microsoft.Winget.Source_8wekyb3d8bbwe/PPSSPPWindows64.exe"
    ],
    "apps_macos": [
     "PPSSPPSDL.app"
@@ -10465,6 +10470,10 @@
      "source": "https://github.com/microsoft/winget-pkgs",
      "notes": [
       "Installed through App Installer (winget), which ships with Windows 11."
+     ],
+     "portable_data": [
+      "portable",
+      "settings.xml"
      ]
     },
     {
@@ -11612,6 +11621,9 @@
      "source": "https://github.com/microsoft/winget-pkgs",
      "notes": [
       "Installed through App Installer (winget), which ships with Windows 11."
+     ],
+     "portable_data": [
+      "settings.bml"
      ]
     },
     {
@@ -13871,6 +13883,7 @@
     "ruffle"
    ],
    "binaries_windows": [
+    "{program_files}/ruffle/bin/ruffle.exe",
     "{win_localappdata}/emulibrary/portable/ruffle/ruffle.exe"
    ],
    "launcher_ids": [
@@ -13891,6 +13904,26 @@
      "runtime_support": "supported",
      "confidence": "documented",
      "source": "https://flathub.org/apps/rs.ruffle.Ruffle"
+    },
+    {
+     "id": "winget",
+     "type": "winget",
+     "packages": {
+      "windows": "Ruffle.Ruffle"
+     },
+     "installer_type": "wix",
+     "scope": "user",
+     "os": {
+      "families": [
+       "windows"
+      ]
+     },
+     "runtime_support": "supported",
+     "confidence": "documented",
+     "source": "https://github.com/microsoft/winget-pkgs",
+     "notes": [
+      "Installed through App Installer (winget), which ships with Windows 11. Windows asks for permission, and winget can update it afterwards."
+     ]
     },
     {
      "id": "portable",

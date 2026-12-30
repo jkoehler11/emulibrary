@@ -121,6 +121,14 @@ removes it. One in `/Applications` is left to its owner. Programs that Homebrew 
 `/opt/homebrew/bin` or `/usr/local/bin` are found although an app opened from the Finder does not
 have them on `PATH`.
 
+#### Installing with winget
+
+`"type": "winget"` names a package under `packages.windows`. `installer_type` picks one of the
+installers a package offers, `location` is a folder for a package that only unpacks,
+`"uninstall": false` keeps `uninstall` away from a package that deletes saves, and `portable_data`
+lists what beside the program means that its saves are in the folder winget deletes.
+`tests/winget_real.py` installs, finds and removes every one of them in CI.
+
 #### Installing a portable archive
 
 `"type": "portable_zip"` unpacks a release into its `dest`, a folder under the user's own data folder
